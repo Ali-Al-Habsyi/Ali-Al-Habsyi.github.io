@@ -1,0 +1,374 @@
+[
+ {
+  "term": "Omni-intelligence",
+  "definition": "The programme's aim: architectural designs for a learning system that automates conceptualization by observing from the sharpest to the largest scale.",
+  "chapter": "vision",
+  "source": "final-proposal · p. 1, 26"
+ },
+ {
+  "term": "Observer, lens and oculary",
+  "definition": "Every system is treated as an observer whose cognition is specialised to its setting. A 'lens' is any data collector (camera, thermal lens, audiogram, even a virtual collector over a DataSpace).",
+  "chapter": "vision",
+  "source": "final-proposal · p. 1, 5, 7, 9"
+ },
+ {
+  "term": "𝒟_f — the phenomenon of interest",
+  "definition": "𝒟_f names a phenomenon one has encountered but has little theory for. The system must first find a representation of it, then learn it.",
+  "chapter": "vision",
+  "source": "final-proposal · p. 4–5, 16–19"
+ },
+ {
+  "term": "The device as the learner",
+  "definition": "The whole device (satellite, drone) is the learner. One specifies the target, and the device alternately observes and learns until a terminal criterion is reached.",
+  "chapter": "vision",
+  "source": "final-proposal · p. 5"
+ },
+ {
+  "term": "Preconceptualization",
+  "definition": "If everything is connected, answering any question reduces to finding the right notions and deducing. An observer interprets, conceptualizes, and then preconceptualizes.",
+  "chapter": "vision",
+  "source": "final-proposal · p. 9"
+ },
+ {
+  "term": "Data-space synchronization",
+  "definition": "Inputs and outputs must be aligned on shared indices (time, location, or a constructed order). Time-delay is no obstacle when a time index is included.",
+  "chapter": "vision",
+  "source": "final-proposal · p. 8"
+ },
+ {
+  "term": "OAGSI",
+  "definition": "The 'Last problem' and 'Project Objective': a continuation and generalization of the Outline, with the query to build mathematics beyond the solutions of the Millennium problems. Machines in software and hardware are to follow.",
+  "chapter": "vision",
+  "source": "final-proposal · p. 26"
+ },
+ {
+  "term": "AlphaChip analogy",
+  "definition": "The central technical bet: assembling a neural network layer by layer with deep RL is the same kind of problem as placing components on a chip with deep RL (AlphaChip). An RL agent can therefore construct perception networks.",
+  "chapter": "agents",
+  "source": "final-proposal · p. 1, 3, 7, 9"
+ },
+ {
+  "term": "Navigation through observables",
+  "definition": "Learning where to look. The observer moves its viewpoint (zoom, telescope orientation, microscope sample) through more observables than can be seen from one vicinity. The document says this navigation is itself learnable.",
+  "chapter": "agents",
+  "source": "final-proposal · p. 2"
+ },
+ {
+  "term": "[CrossDL]",
+  "definition": "The cross-domain deep-learning component that represents the target phenomenon 𝒟_f from observations. It is equated with [CrossCNNRNN] (CNN feature extraction plus a recurrent network), and its losses define the rewards.",
+  "chapter": "crossdl",
+  "source": "final-proposal · p. 2–6, 12–13"
+ },
+ {
+  "term": "[WalkerDRL]",
+  "definition": "The deep-RL 'walker' that moves the observing device through an environment (physical, simulated or data space). States come from vision, actions are device movements, and rewards come from changes in [CrossDL] loss.",
+  "chapter": "agents",
+  "source": "final-proposal · p. 2–8, 12"
+ },
+ {
+  "term": "Loss-configuration rewards",
+  "definition": "The reward is the change in loss between consecutive states, or its negative ('Simplest loss-configuration'). Which configuration is best can itself be learned by an 'agent-configuror'.",
+  "chapter": "agents",
+  "source": "final-proposal · p. 7"
+ },
+ {
+  "term": "Lens construction",
+  "definition": "A trained RL agent assembles a CNN layer after layer (type, specification, depth), yielding what the doc calls an 'optimal lens'. The simplest alternative is greedy addition of C_i×C_o×K×K layers.",
+  "chapter": "agents",
+  "source": "final-proposal · p. 7, 9, 13"
+ },
+ {
+  "term": "obs-CNN and CombPer",
+  "definition": "Applying an observation CNN repeatedly splits an observation into k sub-observations each time, so index depth grows with every application. Losses over all index combinations ('CombPer') feed the rewards.",
+  "chapter": "agents",
+  "source": "final-proposal · p. 6–7"
+ },
+ {
+  "term": "Hypersimplex state space",
+  "definition": "Generalize states into a hypersimplex recording how long the device spends in each ordinary state. Actions shrink, expand or fluctuate it, with the sum bounded by a constant L.",
+  "chapter": "agents",
+  "source": "final-proposal · p. 10"
+ },
+ {
+  "term": "Technicality check",
+  "definition": "A worked 'sample': 'location equals acceleration' (y″ = y) and x′ = Ax, solved with matrix exponentials, diagonalization, Jordan blocks, a nilpotent shift and the Fibonacci matrix.",
+  "chapter": "math",
+  "source": "final-proposal · p. 10–12"
+ },
+ {
+  "term": "Nilpotent shift N",
+  "definition": "N has 1s just above the diagonal and 0s elsewhere. Adding λI gives a Jordan-type matrix. The doc shows its successive powers and its exponential as a diagonal plus a superdiagonal band.",
+  "chapter": "math",
+  "source": "final-proposal · p. 11–12"
+ },
+ {
+  "term": "Fibonacci matrix and ϕ",
+  "definition": "Multiplying [[1,1],[1,0]] by itself generates Fibonacci numbers in its entries. The golden ratio ϕ enters through its eigen-decomposition.",
+  "chapter": "math",
+  "source": "final-proposal · p. 10"
+ },
+ {
+  "term": "Starlink order",
+  "definition": "The author's name for the order of a star system: the 5-node example is 'Starlink Order 5'. Orders 1–5 are reported to work; higher orders 'would but require a heavier computer'.",
+  "chapter": "orders",
+  "source": "final-proposal · p. 16"
+ },
+ {
+  "term": "Construction cycles",
+  "definition": "The programme 'Creation' proceeds in construction cycles. In the newer copy, the DL-StarSystem section is labelled 'Creation: Construction-Cycle 1' and the header reads 'CREATION: CONSTRUCTION-CYCLE 2'.",
+  "chapter": "cycles",
+  "source": "final-proposal · p. 1, 16"
+ },
+ {
+  "term": "DL-StarSystem",
+  "definition": "A network of data-nodes D_1…D_n where every pair is linked in both directions, i.e. a complete bidirectional graph. The order of a StarSystem is its number of nodes.",
+  "chapter": "star",
+  "source": "construction-cycle-2 · p. 2–3, 9; original 16, 28–29"
+ },
+ {
+  "term": "Intralinks and interlinks",
+  "definition": "A vertex is an 'intralink': a network trained on one data-environment's dataset (a 'brain'). An edge is an 'interlink': a CNN-RNN link between nodes, used to infer one node from others (e.g. D1 ← D5).",
+  "chapter": "star",
+  "source": "construction-cycle-2 · p. 3, 5, 9; original 16"
+ },
+ {
+  "term": "DLStarSystemization",
+  "definition": "The proposed training procedure. Train node D1's network and store its parameters. Retrain it on similar data with different initialization or hyperparameters and store it again as Intralink^(2).",
+  "chapter": "cluster",
+  "source": "construction-cycle-2 · p. 3, 5"
+ },
+ {
+  "term": "Learning to the n'th order",
+  "definition": "Learning over trained learners is 'learning learning'. Each further layer adds another 'learning', giving 'learning to the n'th order'.",
+  "chapter": "cluster",
+  "source": "construction-cycle-2 · p. 2, 4, 5; original 22"
+ },
+ {
+  "term": "Combinatoric integration",
+  "definition": "To infer a target node D_T := D1, any single node or combination of the other nodes can serve as input: D1 ← D5, D1 ← (D2, D3), …, D1 ← (D2, D3, D4, D5). The author asks to automate this for larger StarSystems.",
+  "chapter": "integration",
+  "source": "construction-cycle-2 · p. 4, 7–8"
+ },
+ {
+  "term": "Vertex–edge swap",
+  "definition": "Turning the links of a CBG into nodes (a 'vertex-edge-swap') produces a 'dual' CBG. The author states this yields duals of higher order only if the original CBG has order ≥ 3.",
+  "chapter": "orders",
+  "source": "construction-cycle-2 · p. 2"
+ },
+ {
+  "term": "(−1)-order nodes",
+  "definition": "Nodes of order −1 are raw observations ('the bservations in their purest forms'), not outputs of other networks. An order-0 node is a link between two (−1)-nodes, an order-1 node links two order-0 nodes, and so on.",
+  "chapter": "orders",
+  "source": "construction-cycle-2 · p. 6, 9, 10, 14"
+ },
+ {
+  "term": "DLClusterSystem",
+  "definition": "A larger, clustered StarSystem. The drawn example has 32 data-nodes in a hierarchical H-shaped tree with CNN-RNN links, an environment 'for learning … to the 6th order'.",
+  "chapter": "cluster",
+  "source": "construction-cycle-2 · p. 4, 7–8, 11"
+ },
+ {
+  "term": "NavigatorDRL and the configuror",
+  "definition": "NavigatorDRL is a 'first lower-order' RL learner for navigation control. Its configuration (states, actions, loss-configuration) is itself learned by a higher Reinforcement Learning Configuror, iterated 'until threshold criterion or (near)…",
+  "chapter": "agents",
+  "source": "construction-cycle-2 · p. 17–18, 29"
+ },
+ {
+  "term": "Optimal Online Exploration (OOE)",
+  "definition": "The search step that decides which data-environment nodes to integrate. Candidate nodes are scored by their loss against the target, L_i = loss(D_T, D_i).",
+  "chapter": "agents",
+  "source": "construction-cycle-2 · p. 5–7, 17; original 19–21"
+ },
+ {
+  "term": "HypersimplecticDRL",
+  "definition": "A DRL whose state is a 'scaled hypersimplex' over a set of ordinary states. The hypersimplex records how long the device dwells in each ordinary state (discretized).",
+  "chapter": "agents",
+  "source": "construction-cycle-2 · p. 2, 7–8, 11, 16–17; original 10, 21"
+ },
+ {
+  "term": "CompletionExpansionDRL",
+  "definition": "An extra RL agent that 'might expand the ClusterSystem by searching for data-nodes that give the optimal improvement' of the DRL-equipped DLClusterSystem. Data-variability decisions are deferred to it.",
+  "chapter": "agents",
+  "source": "construction-cycle-2 · p. 2, 5, 8; original 20–21"
+ },
+ {
+  "term": "Concatenation ⊕ and delegation-splitting",
+  "definition": "Two elementary flow shapes: concatenation (branches merging) and 'delegation-splitting' (one branch delegating into several), which the author calls 'inverse concatenation'.",
+  "chapter": "cosmos",
+  "source": "construction-cycle-2 · p. 9–12"
+ },
+ {
+  "term": "Cross-backpropagation",
+  "definition": "How to backpropagate through a cross-linked triangle A, B, C: - One solution sends A into the concatenation [B : C] while B and C exchange (B ↔ C). - The cycle (A↔B)→(B↔C)→(C↔A) gives 'full StarSymmetry'.",
+  "chapter": "crossdl",
+  "source": "construction-cycle-2 · p. 12"
+ },
+ {
+  "term": "CrossDL ring: Clock and StarShock",
+  "definition": "A ring (drawn as an octagon) of (−1)-order intralink nodes around central cross-parameters; 'the universe is embedded' on it and backpropagation circulates around it.",
+  "chapter": "crossdl",
+  "source": "construction-cycle-2 · p. 12–14"
+ },
+ {
+  "term": "Ring merging",
+  "definition": "Rings ('belts') carry intralink-nodes of order −1. Rings connect: two rings sharing a node form an '8', and three or more can merge; rings can be of arbitrary size ('One ring can in magnitude approach infinity').",
+  "chapter": "cluster",
+  "source": "construction-cycle-2 · p. 14–16"
+ },
+ {
+  "term": "Star symmetry",
+  "definition": "LLMs are trained with L_CE, the cross-entropy negative log-likelihood. For a Star, the author asks whether derivatives are invariant under the star's symmetry ('Star-Group-Invariant backpropagation') or must be given separately.",
+  "chapter": "star",
+  "source": "construction-cycle-2 · p. 9–11; original 25"
+ },
+ {
+  "term": "DLCosmos",
+  "definition": "Six nodes A-F, each pair joined by two opposite directed links; the link u→v carries matrix M_uv (30 in all). Each node state is the ⊕-combination of the other five states, each multiplied by the matrix on its incoming link.",
+  "chapter": "cosmos",
+  "source": "wormpropagation · p. 1-6"
+ },
+ {
+  "term": "Complete bidirectional graph (CBG)",
+  "definition": "Every pair of nodes is linked in both directions. The p.1 DLCosmos is a CBG; p.6 gives a 'following link' without corner-to-corner links. Later the author asks to imagine CBGs of 5th-7th order and their duals under a vertex-edge swap.",
+  "chapter": "star",
+  "source": "wormpropagation · p. 1, 6, 27, 29"
+ },
+ {
+  "term": "All-towards-one elimination",
+  "definition": "Substituting A-E into F expresses x_F through the inputs and itself: x_F = G + Hx_F, so x_F = (I−H)⁻¹G when invertible. The author says this generalizes to interlinks of all higher orders.",
+  "chapter": "cosmos",
+  "source": "wormpropagation · p. 1-2, 4"
+ },
+ {
+  "term": "StarPropagation",
+  "definition": "Training scheme: run Worm²Propagation from the three corner nodes A, C, E to obtain all six node states, then fit all edge matrices with SGD. Claimed to work for all directed graphs.",
+  "chapter": "worm",
+  "source": "wormpropagation · p. 6"
+ },
+ {
+  "term": "WormPropagation",
+  "definition": "Only invoked here: 'Fortunately, we also have wormpropagation' and Worm²Propagation(x_A, x_C, x_E) inside StarPropagation. The superscript 2 is unexplained.",
+  "chapter": "worm",
+  "source": "wormpropagation · p. 2, 6"
+ },
+ {
+  "term": "InnerConvergence",
+  "definition": "The derivative formulas refer to one another because the graph has cycles. The document therefore turns them into an ordered list of assignments, written with '←' instead of '='. For one matrix after another, the derivatives of x_A ...",
+  "chapter": "crossdl",
+  "source": "crossdl-derivatives · p. I pp.54-103"
+ },
+ {
+  "term": "OuterConvergence",
+  "definition": "This is the second assignment loop. The loss gradients ∂Q/∂M are assigned item by item (32 items are printed for Q^F) in the same assign-and-repeat manner as InnerConvergence.",
+  "chapter": "cosmos",
+  "source": "crossdl-derivatives · p. I p.110"
+ },
+ {
+  "term": "Worm kinds: looped, loopless, finite, infinite",
+  "definition": "The paragraph makes these claims. Infinite loopless worms converge. Finite loopless worms need [HyperparametricDRL]. Finite looped worms converge. ∞-length worms give 'probable' convergence and lengthy derivatives but take long to train.",
+  "chapter": "worm",
+  "source": "crossdl-derivatives · p. I p.1"
+ },
+ {
+  "term": "Parameter matrices M_XY",
+  "definition": "Every directed link has its own parameter matrix. M_XY multiplies state x_X inside the equation for x_Y, so it carries information from X into Y. The equations use 36 such matrices.",
+  "chapter": "crossdl",
+  "source": "crossdl-derivatives · p. I p.2 (also I pp.103, 110); II p.2"
+ },
+ {
+  "term": "Terminal points",
+  "definition": "G, H and I each have a single input: x_G = σ(M_AG x_A), x_H = σ(M_CH x_C), x_I = σ(M_EI x_E). Their derivatives are single chain-rule terms.",
+  "chapter": "cosmos",
+  "source": "crossdl-derivatives · p. I p.2 (equations) and every derivative block, e.g. I p.3, I pp.50-52"
+ },
+ {
+  "term": "Coupled equilibrium",
+  "definition": "The graph's output is not one forward pass. It is the state at which every node agrees with the messages it receives from the others, that is, a fixed point of the graph-wide update map F_theta.",
+  "chapter": "cosmos",
+  "source": "cycle-reports · p. Cycle 24 PDF p. 6; README 'Mathematical model'"
+ },
+ {
+  "term": "Contraction bound and residual certificate",
+  "definition": "If every node's sensitivity bound is below q < 1, the update is a contraction. There is then exactly one equilibrium per drive vector, and the current residual divided by (1-q) bounds how far the numerical state can be from it.",
+  "chapter": "cosmos",
+  "source": "cycle-reports · p. Cycle PRIME PDF p. 4; Cycle 24 PDF p. 6"
+ },
+ {
+  "term": "Picard, Anderson and Newton solvers",
+  "definition": "- Picard repeats the map and is the reference solver. - Damping mixes old and new states, with bound 1-eta+eta*q. - Anderson accelerates, but checks the residual and falls back to a Picard update.",
+  "chapter": "cosmos",
+  "source": "cycle-reports · p. Cycle PRIME PDF p. 4; Cycle 24 PDF pp. 6-7"
+ },
+ {
+  "term": "Implicit adjoint",
+  "definition": "Training differentiates through the equilibrium implicitly. It does not backpropagate through every solver iteration; it solves one adjoint linear system at the fixed point and applies the chain rule.",
+  "chapter": "worm",
+  "source": "cycle-reports · p. Cycle PRIME PDF p. 5; Cycle 24 PDF p. 6"
+ },
+ {
+  "term": "NRMSE and the 0.15 target",
+  "definition": "Model error relative to a naive predictor that always outputs the training mean. A value of 1.0 means no better than the mean; 0.15 is the accuracy goal; lower is better.",
+  "chapter": "evidence",
+  "source": "cycle-reports · p. Cycle PRIME PDF p. 6; Cycle 24 PDF p. 7; README"
+ },
+ {
+  "term": "Parameter-movement audit",
+  "definition": "Every trainable number must have moved more than 1e-8 from its reconstructed initial value and must end above 1e-8 in size. This shows that every part of the model took part in fitting.",
+  "chapter": "evidence",
+  "source": "cycle-reports · p. Cycle 24 PDF p. 3; Cycle PRIME PDF p. 6"
+ },
+ {
+  "term": "Five-node inquiry D1, D2 → D5",
+  "definition": "The final proposal's finite example has five data nodes, D1-D5, linked by all 20 possible directed interlinks. The task is to predict D5 when only D1 and/or D2 are observed, using four named routes: two direct and two that pass through the…",
+  "chapter": "integration",
+  "source": "cycle-reports · p. Cycle 24 PDF pp. 3, 5"
+ },
+ {
+  "term": "Route composition",
+  "definition": "A translator is a learned nonlinear map from one node's state to another's. A multi-hop route chains these maps starting from the original measured source, never from intermediate measurements.",
+  "chapter": "integration",
+  "source": "cycle-reports · p. Cycle 24 PDF p. 5; Cycle PRIME PDF p. 8"
+ },
+ {
+  "term": "Source-aware calibration",
+  "definition": "Instead of one combiner, a separate ridge-regularised affine readout is fitted for every nonempty set of available sources: 3, 7 or 15 readouts for 2, 3 or 4 sources. When a source is missing, the readout for the remaining sources is used.",
+  "chapter": "integration",
+  "source": "cycle-reports · p. Cycle 24 PDF p. 5; README"
+ },
+ {
+  "term": "Portable checkpoints",
+  "definition": "Trained PyTorch models are exported to JSON and solved by a JavaScript engine in Node and in the browser. Results agree with PyTorch double precision to about 1e-13: 2.78e-13 over 8,000 inputs in Cycle 22 and 2.56e-13 over 11,520…",
+  "chapter": "explorer",
+  "source": "cycle-reports · p. Cycle 22 PDF pp. 3-4; Cycle 23 PDF p. 4"
+ },
+ {
+  "term": "Topology migration",
+  "definition": "After a trained graph is edited, alignment copies every surviving learned channel to its new position, sets new channels to zero and drops removed ones.",
+  "chapter": "cycles",
+  "source": "cycle-reports · p. Cycle 23 PDF pp. 2-3"
+ },
+ {
+  "term": "Finite linear flows",
+  "definition": "Three exactly solvable linear systems from the final proposal: - a Jordan block lambda I + N, whose nilpotent shift makes the exponential a finite polynomial with d terms; - the Fibonacci transition, with eigenvalues (1 +/- sqrt5)/2;",
+  "chapter": "math",
+  "source": "cycle-reports · p. Cycle 24 PDF p. 8; README"
+ },
+ {
+  "term": "LOOM",
+  "definition": "In the first half of the notes, LOOM names the system of interdependent neural equations whose training is being formulated (Levels 1, 2, 3, ∞). From p.6 the same object is renamed SDNC (“formerly referred to as LOOM's”).",
+  "chapter": "vision",
+  "source": "creation-notes · p. 1–4, 7–8, 9, 20–22"
+ },
+ {
+  "term": "SDNC — Super Deep Neural Crystal",
+  "definition": "The notes' new name for the interdependent network system: data-nodes whose states are deep neural maps of each other's states, trained through the (I − Ã)^{-1}b̃ derivative system.",
+  "chapter": "vision",
+  "source": "creation-notes · p. 6–8, 10–17"
+ },
+ {
+  "term": "Contraction condition",
+  "definition": "Choose activation parameters Θ̄ so that the derivative of the update (activation slope times the weights) has norm below 1. Then fixed-point iteration converges.",
+  "chapter": "cosmos",
+  "source": "creation-notes · p. 19–20"
+ }
+]

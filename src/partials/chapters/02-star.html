@@ -1,0 +1,292 @@
+<section class="chapter" id="star" data-module="star" data-accent="violet" data-title="DL-StarSystem"
+         data-preview="Build a complete bidirectional graph of n data nodes, choose a target and watch its interlinks, source subsets and routes converge on it.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>DL-StarSystem · complete bidirectional graph</p>
+        <h2 class="t-display star-title" data-split="lines">Bidirectional in <span class="t-grad">every edge</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Every data node is joined to every other in both directions. A DL-StarSystem of the <i>n</i>’th order holds <tex>n</tex> intralinks and <tex>n(n-1)</tex> interlinks — choose any node as the target <tex>D_T</tex> and infer it from the rest of the star.</p>
+    </header>
+
+    <div class="chapter__body">
+      <div class="col-text prose star-intro" data-stagger>
+        <p>Creation’s first construction cycle starts from one figure: five data nodes <tex>D_1,\dots,D_5</tex>, each pair joined by two edges, one in each direction. Its caption fixes the vocabulary of the whole programme — <strong>vertices represent intralinks, edges represent interlinks</strong> — and generalises at once to a DL-StarSystem of the <i>n</i>’th order, a complete bidirectional graph with <i>n</i> vertices.</p>
+        <p>Each data node is a data-environment — numeric array, image or sound — and the network inside its vertex learns that node’s own data: “The links in every intralink-vertex are the datasets” <span class="star-ref">C2 · p. 16</span>. Between vertices, every ordered pair carries its own learned translation, so <tex>D_i\to D_j</tex> and <tex>D_j\to D_i</tex> are two different interlinks. The first experimental design makes both kinds CNN-RNNs: five data-environments, “CNNRNN Interlinks, CNNRNN Intralinks” <span class="star-ref">C2P · p. 3</span>.</p>
+        <p>Make one node the target and the star turns into evidence for it: single interlinks, every combination of sources — the file asks to “automate combinatoric integration” <span class="star-ref">C2P · p. 4</span> — and chains such as <tex>D_1\to D_2\to D_5</tex> <span class="star-ref">C2 · p. 16</span>. The node count is a dial, not a constant — “no MAGIC-NUMBERS, but hyperparameters” <span class="star-ref">C2P · p. 6</span> — and every count below grows with it: slowly, then explosively.</p>
+        <p class="star-legend t-micro">C2 = CREATION__CONSTRUCTION_CYCLE_2 · C2P = CREATION_CONSTRUCTION_CYCLE_2_PRIME · both in Claude-CCycleI-2</p>
+      </div>
+
+      <figure class="col-side star-fig1 panel panel--pad" data-reveal="up">
+        <p class="star-fig1__tag t-micro"><span>Figure 1 · redrawn</span><span>20 interlinks</span></p>
+        <svg class="star-fig1__svg" viewBox="0 0 260 250" role="img" aria-labelledby="star-fig1-t">
+            <title id="star-fig1-t">Figure 1 redrawn: five data nodes D1 to D5 on a pentagon, every pair joined by two directed edges, one in each direction — twenty interlinks.</title>
+            <g class="star-fig1__edges"><path class="e" style="--i:0" pathLength="1" d="M141.42 47.51L203.02 92.27"/><path class="e" style="--i:1" pathLength="1" d="M206.08 88.06L144.47 43.3"/><path class="e" style="--i:2" pathLength="1" d="M132.47 52.02L176.66 188.02"/><path class="e" style="--i:3" pathLength="1" d="M181.6 186.41L137.42 50.41"/><path class="e" style="--i:4" pathLength="1" d="M122.58 50.41L78.4 186.41"/><path class="e" style="--i:5" pathLength="1" d="M83.34 188.02L127.53 52.02"/><path class="e" style="--i:6" pathLength="1" d="M115.53 43.3L53.92 88.06"/><path class="e" style="--i:7" pathLength="1" d="M56.98 92.27L118.58 47.51"/><path class="e" style="--i:8" pathLength="1" d="M210.08 113.98L186.55 186.41"/><path class="e" style="--i:9" pathLength="1" d="M191.49 188.02L215.03 115.59"/><path class="e" style="--i:10" pathLength="1" d="M203.02 106.87L87.34 190.92"/><path class="e" style="--i:11" pathLength="1" d="M90.4 195.13L206.08 111.08"/><path class="e" style="--i:12" pathLength="1" d="M201.5 96.97L58.5 96.97"/><path class="e" style="--i:13" pathLength="1" d="M58.5 102.17L201.5 102.17"/><path class="e" style="--i:14" pathLength="1" d="M168.08 199.83L91.92 199.83"/><path class="e" style="--i:15" pathLength="1" d="M91.92 205.03L168.08 205.03"/><path class="e" style="--i:16" pathLength="1" d="M172.66 190.92L56.98 106.87"/><path class="e" style="--i:17" pathLength="1" d="M53.92 111.08L169.6 195.13"/><path class="e" style="--i:18" pathLength="1" d="M73.45 186.41L49.92 113.98"/><path class="e" style="--i:19" pathLength="1" d="M44.97 115.59L68.51 188.02"/></g>
+            <g class="star-fig1__heads"><path class="h" style="--i:0" d="M197.14 91.53L203.02 92.27"/><path class="h" style="--i:1" d="M150.36 44.04L144.47 43.3"/><path class="h" style="--i:2" d="M172.33 183.95L176.66 188.02"/><path class="h" style="--i:3" d="M141.74 54.48L137.42 50.41"/><path class="h" style="--i:4" d="M77.28 180.58L78.4 186.41"/><path class="h" style="--i:5" d="M128.64 57.85L127.53 52.02"/><path class="h" style="--i:6" d="M56.44 82.69L53.92 88.06"/><path class="h" style="--i:7" d="M116.06 52.88L118.58 47.51"/><path class="h" style="--i:8" d="M185.43 180.58L186.55 186.41"/><path class="h" style="--i:9" d="M216.14 121.42L215.03 115.59"/><path class="h" style="--i:10" d="M89.87 185.55L87.34 190.92"/><path class="h" style="--i:11" d="M203.56 116.45L206.08 111.08"/><path class="h" style="--i:12" d="M63.7 94.11L58.5 96.97"/><path class="h" style="--i:13" d="M196.3 105.03L201.5 102.17"/><path class="h" style="--i:14" d="M97.12 196.97L91.92 199.83"/><path class="h" style="--i:15" d="M162.88 207.89L168.08 205.03"/><path class="h" style="--i:16" d="M62.86 107.61L56.98 106.87"/><path class="h" style="--i:17" d="M163.72 194.39L169.6 195.13"/><path class="h" style="--i:18" d="M54.25 118.05L49.92 113.98"/><path class="h" style="--i:19" d="M64.18 183.95L68.51 188.02"/></g>
+            <g class="star-fig1__nodes"><g class="n" style="--i:0"><circle cx="130" cy="36" r="14"/><text x="130" y="39.4" text-anchor="middle">D1</text></g><g class="n" style="--i:1"><circle cx="217.5" cy="99.57" r="14"/><text x="217.5" y="102.97" text-anchor="middle">D2</text></g><g class="n" style="--i:2"><circle cx="184.08" cy="202.43" r="14"/><text x="184.08" y="205.83" text-anchor="middle">D3</text></g><g class="n" style="--i:3"><circle cx="75.92" cy="202.43" r="14"/><text x="75.92" y="205.83" text-anchor="middle">D4</text></g><g class="n" style="--i:4"><circle cx="42.5" cy="99.57" r="14"/><text x="42.5" y="102.97" text-anchor="middle">D5</text></g></g>
+          </svg>
+        <figcaption>
+          <blockquote class="pull star-fig1__quote">Complete bidirectional graph for a so-called DL-StarSystem of the fifth order, vertices represent intralinks, edges represent interlinks.<cite>CREATION__CONSTRUCTION_CYCLE_2 · p. 16 · Figure 1</cite></blockquote>
+          <p class="star-fig1__note">“The above graph is bidirectional in every edge. See https://github.com/Ali-Al-Habsyi/DLStarSystem for full implementations.” <span class="t-dim">— same page; the figure points to the file <code>Ytractorfunctional.py</code> in that repository.</span></p>
+        </figcaption>
+      </figure>
+
+      <!-- ===================================================== star builder -->
+      <div class="col-wide star-builder" id="star-builder">
+        <div class="star-builder__head">
+          <div class="star-builder__title">
+            <p class="t-micro star-builder__eyebrow"><span class="star-dot" aria-hidden="true"></span>Star builder · illustrative simulation</p>
+            <h3 class="t-h2">A DL-StarSystem of the <span class="t-grad" data-star-ordinal>fifth</span> order</h3>
+          </div>
+          <div class="star-controls" aria-label="Star builder controls">
+            <div class="ctrl star-ctrl star-ctrl--n">
+              <label class="ctrl__label" for="star-n">Data-node-count <output data-star-n-out>5</output></label>
+              <input type="range" id="star-n" min="3" max="12" step="1" value="5" aria-describedby="star-n-help">
+              <span id="star-n-help" class="sr-only">Number of data nodes n, from 3 to 12.</span>
+            </div>
+            <div class="ctrl star-ctrl">
+              <span class="ctrl__label" id="star-fam-l">Interlink family</span>
+              <div class="seg star-seg" data-star-family role="group" aria-labelledby="star-fam-l">
+                <button type="button" data-value="linear" aria-pressed="false">Linear</button>
+                <button type="button" data-value="mlp" aria-pressed="false">MLP</button>
+                <button type="button" data-value="cnn" aria-pressed="false">CNN</button>
+                <button type="button" data-value="cnnrnn" aria-pressed="true">CNN-RNN</button>
+              </div>
+            </div>
+            <div class="ctrl star-ctrl">
+              <span class="ctrl__label" id="star-view-l">View</span>
+              <div class="seg star-seg" data-star-view role="group" aria-labelledby="star-view-l">
+                <button type="button" data-value="links" aria-pressed="true">Interlinks</button>
+                <button type="button" data-value="subsets" aria-pressed="false">Subsets</button>
+                <button type="button" data-value="routes" aria-pressed="false">Routes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="star-viewport">
+          <div class="stage star-stage" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="Star builder: a complete bidirectional graph of data nodes with a directed, pulsing interlink for every ordered pair of nodes. The target node's incoming interlinks are highlighted."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label star-stage__label t-micro" aria-hidden="true"><b>DLStarSystem</b> <span data-star-sig>n = 5 · 20 interlinks</span></div>
+            <p class="star-stage__hint t-micro" aria-hidden="true" data-star-hint>Click a node: make it <b>D<sub>T</sub></b> · hover: open its intralink</p>
+            <div class="stage__hud star-hud" aria-hidden="true">
+              <span class="star-hud__live">Live · illustrative</span>
+              <span>n <b data-hud="n">5</b></span>
+              <span>Interlinks <b data-hud="links">20</b></span>
+              <span>Pairs × 2 directions <b data-hud="pairs">10 × 2</b></span>
+              <span>Target <b data-hud="target">D1</b></span>
+              <span>Family <b data-hud="family">CNN-RNN</b></span>
+            </div>
+          </div>
+
+          <aside class="star-insp" aria-label="Star builder inspector">
+            <div class="star-insp__target">
+              <span class="t-micro">Target</span>
+              <div class="star-insp__tt"><b data-o="target">D1</b><span data-o="target-sub">inferred from 4 data nodes</span></div>
+            </div>
+
+            <div class="star-insp__sec" data-panel="links">
+              <p class="star-insp__k"><span class="t-micro">Incoming interlinks</span><b data-o="in-count">4</b></p>
+              <div class="star-insp__chips" data-o="in-list"></div>
+              <dl class="star-insp__split">
+                <div><dt>into <i>D</i><sub>T</sub></dt><dd data-o="split-in">4</dd></div>
+                <div><dt>out of <i>D</i><sub>T</sub></dt><dd data-o="split-out">4</dd></div>
+                <div><dt>between the rest</dt><dd data-o="split-rest">12</dd></div>
+              </dl>
+              <p class="star-insp__note">Each source translates its own data into <span class="star-nw"><tex>D_T</tex>.</span> The reverse links <tex>D_T\to D_i</tex> are separate interlinks with their own parameters.</p>
+            </div>
+
+            <div class="star-insp__sec" data-panel="subsets" hidden>
+              <p class="star-insp__k"><span class="t-micro">Source subsets</span><b data-o="sub-k">1 / 15</b></p>
+              <div class="star-insp__bits" data-o="bits" aria-hidden="true"></div>
+              <p class="star-insp__expr" data-o="sub-expr">D1 ← (D2)</p>
+              <p class="star-insp__note"><em>Combinatoric integration:</em> every nonempty set of sources is one avenue of inference, <tex>2^{n-1}-1</tex> in all — listed as the file does for <span class="star-nw"><tex>D_T := D_1</tex>:</span> singles, then pairs, up to <span class="t-mono">D1 ← (D2, D3, D4, D5)</span>.</p>
+              <div class="star-insp__play">
+                <button type="button" class="btn btn--sm" data-act="prev" aria-label="Previous subset">‹</button>
+                <button type="button" class="btn btn--sm star-play" data-act="play" aria-label="Pause the sequence">Pause</button>
+                <button type="button" class="btn btn--sm" data-act="next" aria-label="Next subset">›</button>
+              </div>
+            </div>
+
+            <div class="star-insp__sec" data-panel="routes" hidden>
+              <p class="star-insp__k"><span class="t-micro" data-o="route-title">Paths into D<sub>T</sub></span><b data-o="route-k">1 / 64</b></p>
+              <div class="star-insp__hist" data-o="hist" aria-hidden="true"></div>
+              <p class="star-insp__expr" data-o="route-expr">D2 → D1</p>
+              <p class="star-insp__comp" data-o="route-comp">T<sub>2→1</sub></p>
+              <p class="star-insp__note" data-o="route-note">A route composes fitted translations of the original source; bars count the simple paths of each length <i>k</i>.</p>
+              <div class="star-insp__play">
+                <button type="button" class="btn btn--sm" data-act="prev" aria-label="Previous route">‹</button>
+                <button type="button" class="btn btn--sm star-play" data-act="play" aria-label="Pause the sequence">Pause</button>
+                <button type="button" class="btn btn--sm" data-act="next" aria-label="Next route">›</button>
+              </div>
+            </div>
+
+            <div class="star-insp__fam">
+              <p class="star-insp__k"><span class="t-micro">Interlink family</span><b data-o="fam-name">CNN-RNN</b></p>
+              <p class="star-insp__famdesc" data-o="fam-desc">Convolution in space, recurrence in time.</p>
+              <p class="star-insp__cite" data-o="fam-cite">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 3</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="star-nodes">
+          <span class="t-micro star-nodes__label" id="star-nodes-l">Choose the target</span>
+          <div class="star-nodes__list" role="group" aria-labelledby="star-nodes-l" data-star-nodes></div>
+          <button type="button" class="btn btn--sm star-inq-btn" data-act="inquiry" data-cursor="replay"><span class="star-dot" aria-hidden="true"></span>Replay the p. 16 inquiry</button>
+        </div>
+        <p class="sr-only" aria-live="polite" data-star-live></p>
+
+        <div class="stats star-stats">
+          <div class="stat star-stat" data-stat="n">
+            <span class="stat__value" data-v="n">5</span>
+            <span class="star-stat__eq"><tex>\{D_i\}_{i=1}^{n}</tex></span>
+            <span class="stat__label">Data nodes · the order of the star</span>
+          </div>
+          <div class="stat star-stat" data-stat="links" data-view="links" role="button" tabindex="0" aria-label="Show all interlinks" data-cursor="view">
+            <span class="stat__value" data-v="links">20</span>
+            <span class="star-stat__eq"><tex>|E| = n(n-1)</tex></span>
+            <span class="stat__label">Directed interlinks · one per ordered pair</span>
+          </div>
+          <div class="stat star-stat" data-stat="subsets" data-view="subsets" role="button" tabindex="0" aria-label="Show the source subsets" data-cursor="view">
+            <span class="stat__value" data-v="subsets">15</span>
+            <span class="star-stat__eq"><tex>\textstyle\sum_{k=1}^{n-1}\binom{n-1}{k} = 2^{n-1}-1</tex></span>
+            <span class="stat__label">Source subsets per target</span>
+          </div>
+          <div class="stat star-stat" data-stat="routes" data-view="routes" role="button" tabindex="0" aria-label="Show the routes into the target" data-cursor="view">
+            <span class="stat__value" data-v="routes">64</span>
+            <span class="star-stat__eq"><tex>\textstyle\sum_{k=1}^{n-1}\frac{(n-1)!}{(n-1-k)!} = \lfloor e\,(n-1)!\rfloor - 1</tex></span>
+            <span class="stat__label">Simple directed paths into <i>D</i><sub>T</sub></span>
+          </div>
+        </div>
+
+        <div class="star-builder__foot">
+          <blockquote class="pull star-explode" data-reveal="up">Interlinking but two vertices already gives construction that can explode in magnitude.<cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 10</cite></blockquote>
+          <p class="star-builder__fine t-micro" data-reveal="up">Counts are exact for a complete bidirectional graph of <i>n</i> nodes. Data flow, link families and intralink codes are an illustrative browser simulation — no network is trained on this page.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee star-marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item">Bidirectional in every edge</span>
+      <span class="marquee__item"><span class="t-outline">Full CNNRNN-linked</span></span>
+      <span class="marquee__item">Learning links of links</span>
+      <span class="marquee__item"><span class="t-outline">Starlink Order 5</span></span>
+      <span class="marquee__item">Automate combinatoric integration</span>
+      <span class="marquee__item"><span class="t-outline">Infer the rest as good as possible</span></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="chapter__body star-body2">
+      <!-- ===================================================== intralink vs interlink -->
+      <div class="col-wide star-duo" data-stagger="0.12">
+        <article class="panel panel--pad star-card star-card--intra">
+          <header class="star-card__head"><span class="t-micro">01 · inside a vertex</span><span class="t-micro star-card__sym"><tex>D_i^{-1}\leftrightarrow \text{code}</tex></span></header>
+          <h3 class="t-h2">Intralink</h3>
+          <svg class="star-card__svg" viewBox="0 0 320 132" role="img" aria-label="An intralink: the node's observation grid is encoded through a narrowing layer into a short code, then decoded back into the observation.">
+            <g class="ia-grid ia-grid--in"><rect class="ia-px" style="--o:0.20;--k:0" x="17" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.53;--k:1" x="29" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.64;--k:2" x="41" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.50;--k:3" x="53" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.52;--k:4" x="17" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.72;--k:5" x="29" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.92;--k:6" x="41" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.61;--k:7" x="53" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.40;--k:8" x="17" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.77;--k:9" x="29" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.67;--k:10" x="41" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.47;--k:11" x="53" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.12;--k:12" x="17" y="76" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.38;--k:13" x="29" y="76" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.48;--k:14" x="41" y="76" width="10" height="10" rx="1.5"/><rect class="ia-px" style="--o:0.15;--k:15" x="53" y="76" width="10" height="10" rx="1.5"/></g>
+            <g class="ia-wires"><path d="M63 45L96 36"/><path d="M63 45L96 54"/><path d="M63 45L96 72"/><path d="M63 45L96 90"/><path d="M63 57L96 36"/><path d="M63 57L96 54"/><path d="M63 57L96 72"/><path d="M63 57L96 90"/><path d="M63 69L96 36"/><path d="M63 69L96 54"/><path d="M63 69L96 72"/><path d="M63 69L96 90"/><path d="M63 81L96 36"/><path d="M63 81L96 54"/><path d="M63 81L96 72"/><path d="M63 81L96 90"/><path d="M96 36L160 54"/><path d="M96 36L160 72"/><path d="M96 54L160 54"/><path d="M96 54L160 72"/><path d="M96 72L160 54"/><path d="M96 72L160 72"/><path d="M96 90L160 54"/><path d="M96 90L160 72"/><path d="M160 54L224 36"/><path d="M160 54L224 54"/><path d="M160 54L224 72"/><path d="M160 54L224 90"/><path d="M160 72L224 36"/><path d="M160 72L224 54"/><path d="M160 72L224 72"/><path d="M160 72L224 90"/><path d="M224 36L257 45"/><path d="M224 36L257 57"/><path d="M224 36L257 69"/><path d="M224 36L257 81"/><path d="M224 54L257 45"/><path d="M224 54L257 57"/><path d="M224 54L257 69"/><path d="M224 54L257 81"/><path d="M224 72L257 45"/><path d="M224 72L257 57"/><path d="M224 72L257 69"/><path d="M224 72L257 81"/><path d="M224 90L257 45"/><path d="M224 90L257 57"/><path d="M224 90L257 69"/><path d="M224 90L257 81"/></g>
+            <g class="ia-neurons"><circle class="ia-n" cx="96" cy="36" r="4.2"/><circle class="ia-n" cx="96" cy="54" r="4.2"/><circle class="ia-n" cx="96" cy="72" r="4.2"/><circle class="ia-n" cx="96" cy="90" r="4.2"/><circle class="ia-n ia-n--code" cx="160" cy="54" r="5.6"/><circle class="ia-n ia-n--code" cx="160" cy="72" r="5.6"/><circle class="ia-n" cx="224" cy="36" r="4.2"/><circle class="ia-n" cx="224" cy="54" r="4.2"/><circle class="ia-n" cx="224" cy="72" r="4.2"/><circle class="ia-n" cx="224" cy="90" r="4.2"/></g>
+            <g class="ia-flow"><path style="--i:0" pathLength="1" d="M63 45L96 36L160 54L224 54L257 45"/><path style="--i:1" pathLength="1" d="M63 57L96 72L160 72L224 72L257 69"/><path style="--i:2" pathLength="1" d="M63 69L96 54L160 54L224 36L257 57"/><path style="--i:3" pathLength="1" d="M63 81L96 90L160 72L224 90L257 81"/></g>
+            <g class="ia-grid ia-grid--out"><rect class="ia-px ia-px--out" style="--o:0.20;--k:0" x="257" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.53;--k:1" x="269" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.64;--k:2" x="281" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.50;--k:3" x="293" y="40" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.52;--k:4" x="257" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.72;--k:5" x="269" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.92;--k:6" x="281" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.61;--k:7" x="293" y="52" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.40;--k:8" x="257" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.77;--k:9" x="269" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.67;--k:10" x="281" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.47;--k:11" x="293" y="64" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.12;--k:12" x="257" y="76" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.38;--k:13" x="269" y="76" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.48;--k:14" x="281" y="76" width="10" height="10" rx="1.5"/><rect class="ia-px ia-px--out" style="--o:0.15;--k:15" x="293" y="76" width="10" height="10" rx="1.5"/></g>
+            <g class="ia-labels">
+              <text x="40" y="124" text-anchor="middle">observation</text>
+              <text x="160" y="124" text-anchor="middle">code</text>
+              <text x="280" y="124" text-anchor="middle">reconstruction</text>
+              <text x="100" y="12" text-anchor="middle" class="ia-dir">encode →</text>
+              <text x="220" y="12" text-anchor="middle" class="ia-dir">decode →</text>
+            </g>
+          </svg>
+          <p class="star-card__text">The network that lives inside a vertex and learns its own node’s observations. Train it, store its parameters, retrain it on similar data under other initialisation and hyperparameters, store <span class="t-mono">Intralink<sup>(2)</sup></span>, and so on: many brains on the same dataset. The file calls the procedure <em>DLStarSystemization</em>, and notes that interlinks are trained the same way.</p>
+          <blockquote class="pull star-card__quote">To vary Intralink is to ’sample brains’, therefore vary hyperparameters, as required.<cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 5</cite></blockquote>
+          <p class="star-card__foot t-micro">At order −1 the inputs are the raw observations themselves, not intralink outputs · C2P · p. 6</p>
+        </article>
+
+        <article class="panel panel--pad star-card star-card--inter">
+          <header class="star-card__head"><span class="t-micro">02 · between vertices</span><span class="t-micro star-card__sym"><tex>T_{i\to j}\neq T_{j\to i}</tex></span></header>
+          <h3 class="t-h2">Interlink</h3>
+          <svg class="star-card__svg" viewBox="0 0 320 132" role="img" aria-label="Two data nodes joined by two interlinks: one carries data from D i to D j, the other from D j to D i.">
+            <path class="il-arc il-arc--a" d="M76 52 Q160 -6 244 52" pathLength="1"/>
+            <path class="il-arc il-arc--b" d="M244 80 Q160 138 76 80" pathLength="1"/>
+            <path class="il-flow il-flow--a" d="M76 52 Q160 -6 244 52" pathLength="1"/>
+            <path class="il-flow il-flow--a il-flow--2" d="M76 52 Q160 -6 244 52" pathLength="1"/>
+            <path class="il-flow il-flow--b" d="M244 80 Q160 138 76 80" pathLength="1"/>
+            <path class="il-flow il-flow--b il-flow--2" d="M244 80 Q160 138 76 80" pathLength="1"/>
+            <path class="il-head il-head--a" d="M233.15 50.17 244 52 238.43 42.51"/>
+            <path class="il-head il-head--b" d="M86.85 81.83 76 80 81.57 89.49"/>
+            <g class="il-node il-node--i"><circle cx="56" cy="66" r="24"/><circle class="il-ring" cx="56" cy="66" r="13" pathLength="1"/><text x="56" y="70" text-anchor="middle">D<tspan dy="3" font-size="8">i</tspan></text></g>
+            <g class="il-node il-node--j"><circle cx="264" cy="66" r="24"/><circle class="il-ring" cx="264" cy="66" r="13" pathLength="1"/><text x="264" y="70" text-anchor="middle">D<tspan dy="3" font-size="8">j</tspan></text></g>
+            <text class="il-lab" x="160" y="14" text-anchor="middle">T<tspan dy="3" font-size="8">i→j</tspan></text>
+            <text class="il-lab" x="160" y="128" text-anchor="middle">T<tspan dy="3" font-size="8">j→i</tspan></text>
+          </svg>
+          <p class="star-card__text">A learned translation from one node’s data to another’s. Every ordered pair has its own, so a star of <i>n</i> nodes holds <i>n</i>(<i>n</i>−1) of them, and a two-hop route simply composes two: <tex>T_{1\rightsquigarrow 5}(z_1)=T_{2\to5}(T_{1\to2}(z_1))</tex>. In the Cycle code a <span class="t-mono">StarSystem</span> is “A complete directional graph of learned translations between domains.”</p>
+          <blockquote class="pull star-card__quote">The interlink is an additional link and can be used for inference upon request.<cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 9</cite></blockquote>
+          <p class="star-card__foot t-micro">Code: Creation-CCycleI-24-PRIME · src/crossdl/star.py · composition from report/PROPOSAL-REPORT.md</p>
+        </article>
+      </div>
+
+      <!-- ===================================================== notation + evidence -->
+      <div class="star-nota" data-reveal="up">
+        <p class="t-micro star-nota__eyebrow">Reading the star notation</p>
+        <h3 class="t-h2">Brackets, a state, an environment</h3>
+        <div class="eq star-nota__eq"><span class="eq__tag">C2P · p. 4</span><tex display>\bigl\{[\mathrm{CrossDL}]^{s}_{D_f} \rightleftarrows [\mathrm{WalkerDRL}]^{s}_{D_f}\bigr\}</tex></div>
+        <dl class="star-nota__list">
+          <div class="star-nota__row">
+            <dt><tex>[\,\cdot\,]</tex></dt>
+            <dd>An architecture named by its parts — <span class="t-mono">[DLStarSystem]</span>, <span class="t-mono">[CNNRNNStarSystem]</span>, <span class="t-mono">[CrossDL]</span>. “[CrossDL := CrossCNNRNN]<sup>s</sup><sub>Df</sub> is one example for a form that [CrossDL]<sup>s</sup><sub>Df</sub> can assume.” <cite>CREATION__CONSTRUCTION_CYCLE_2 · p. 19</cite></dd>
+          </div>
+          <div class="star-nota__row">
+            <dt><tex>s</tex></dt>
+            <dd>The state. “In state s, we have environment Df towards [CrossDL]sDf …” <cite>WORMPROPAGATION_PRIME · p. 12</cite></dd>
+          </div>
+          <div class="star-nota__row">
+            <dt><tex>D_f</tex></dt>
+            <dd>The data-environment, all data nodes together: <tex>(D_1,\dots,D_6) =: D_f</tex>, <tex>D_f = D_1\oplus\cdots\oplus D_6</tex>. It has “∞-information density”. <cite>WORMPROPAGATION_PRIME · p. 6 · CREATION__CONSTRUCTION_CYCLE_2 · p. 16</cite></dd>
+          </div>
+          <div class="star-nota__row">
+            <dt><tex>D_T</tex></dt>
+            <dd>The target node — “Let D1 := DT be the target Node”; losses are defined by the quality of inferring <tex>D_1</tex> from <tex>D_2, D_3, D_4,\dots</tex> <cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · pp. 5–6</cite></dd>
+          </div>
+          <div class="star-nota__row">
+            <dt><tex>D_i^{(k)}</tex></dt>
+            <dd>Orders: <tex>D_1^{(0)} \mathrel{:\overset{\sim}{=}} [D_1^{-1}\leftrightarrow D_2^{-1}]</tex>, <tex>D_1^{(1)} \mathrel{:\overset{\sim}{=}} [D_1^{(0)}\leftrightarrow D_2^{(0)}]</tex>. “Higher orders define deeper interlinks.” <cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 6</cite></dd>
+          </div>
+          <div class="star-nota__row">
+            <dt><tex>\rightleftarrows</tex></dt>
+            <dd>Observer and walker, coupled: “There is talk on two-stage deployment of {[CrossDL]sDf ⇄ [WalkerDRL]sDf}.” <cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 7</cite></dd>
+          </div>
+        </dl>
+        <div class="eq star-nota__eq star-nota__eq--long"><span class="eq__tag">C2P · p. 3</span><tex display>[\mathrm{CrossDL}]^{s}_{D_f} \mathrel{:\overset{\sim}{=}} \mathrm{CrossCNNRNN(LLM)LClusterSystemNNHSDRL}\prod_{i=1}^{N} C_i\,\mathrm{DRL(LLM)}^{s}_{\mathcal{D}_f}</tex></div>
+      </div>
+
+      <aside class="star-evid panel panel--pad" data-reveal="up" data-delay="0.1">
+        <p class="t-micro star-evid__eyebrow"><span class="star-dot" aria-hidden="true"></span>Evidence · Cycle 24</p>
+        <h3 class="t-h3">The p. 16 inquiry, implemented</h3>
+        <blockquote class="pull star-evid__quote">Inquiry towards D5, access to D1 and D2: try D1 → D5, D2 → D5, try D1 → D2 → D5 and D2 → D1 → D5.<cite>CREATION__CONSTRUCTION_CYCLE_2 · p. 16</cite></blockquote>
+        <p class="star-evid__k t-micro">Held-out MSE per route · 5 nodes, 20 links · run complete-5-131</p>
+        <ul class="star-evid__bars" role="list" data-star-bars>
+          <li style="--v:.4677"><span class="star-evid__lab">D1 → D5</span><span class="star-evid__bar"><i></i></span><b>0.00515</b></li>
+          <li style="--v:.5600"><span class="star-evid__lab">D2 → D5</span><span class="star-evid__bar"><i></i></span><b>0.00617</b></li>
+          <li style="--v:1"><span class="star-evid__lab">D1 → D2 → D5</span><span class="star-evid__bar"><i></i></span><b>0.01102</b></li>
+          <li style="--v:.9956"><span class="star-evid__lab">D2 → D1 → D5</span><span class="star-evid__bar"><i></i></span><b>0.01097</b></li>
+        </ul>
+        <p class="star-evid__k t-micro">Held-out NRMSE with both sources · scale to the 0.15 target</p>
+        <ul class="star-evid__bars star-evid__bars--nrmse" role="list" data-star-bars>
+          <li style="--v:.446" class="is-best"><span class="star-evid__lab">All four routes, calibrated</span><span class="star-evid__bar"><i></i></span><b>0.0669</b></li>
+          <li style="--v:.5907"><span class="star-evid__lab">Equal averaging</span><span class="star-evid__bar"><i></i></span><b>0.0886</b></li>
+          <li style="--v:.6607"><span class="star-evid__lab">Best single route</span><span class="star-evid__bar"><i></i></span><b>0.0991</b></li>
+        </ul>
+        <p class="star-evid__text">Two-hop routes roughly double the error of direct ones — a route across several nodes accumulates approximation error — yet a calibrated readout over all four routes beats the best single route. Across both seeds the readout scores 0.0639–0.0669.</p>
+        <button type="button" class="btn btn--sm star-evid__btn" data-act="inquiry" data-magnetic data-cursor="replay">Replay in the star builder <span aria-hidden="true">↑</span></button>
+        <p class="star-evid__src t-micro">Creation-CCycleI-24-PRIME · report/PROPOSAL-REPORT.md · results/proposal-fusion/summary.json</p>
+      </aside>
+    </div>
+  </div>
+</section>

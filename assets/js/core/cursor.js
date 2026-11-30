@@ -1,0 +1,56 @@
+// Custom cursor: a dot plus a lagging ring that grows over interactive
+// elements and can show a short label (data-cursor="drag" / "open" / …).
+
+import { isTouch, prefersReducedMotion } from './utils.js';
+
+export function initCursor() {
+  if (isTouch()) return null;
+  const root = document.createElement('div');
+  root.className = 'cursor is-hidden';
+  root.setAttribute('aria-hidden', 'true');
+  root.innerHTML = '<div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot"></div>';
+  document.body.append(root);
+  document.documentElement.classList.add('has-cursor');
+  const ring = root.querySelector('.cursor__ring');
+  const dot = root.querySelector('.cursor__dot');
+  const label = root.querySelector('.cursor__label');
+  const reduced = prefersReducedMotion();
+
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, raf = 0;
+  const interactive = 'a, button, [role="button"], input, select, label, summary, [data-cursor]';
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    root.classList.remove('is-hidden');
+    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    if (reduced) ring.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => root.classList.add('is-hidden'));
+  window.addEventListener('pointerdown', () => root.classList.add('is-down'));
+  window.addEventListener('pointerup', () => root.classList.remove('is-down'));
+
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest?.(interactive);
+    if (!t) return;
+    const text = t.dataset.cursor || (t.matches('a[href^="http"]') ? 'open' : '');
+    label.textContent = text && text !== 'none' ? text : '';
+    root.classList.toggle('is-hover', text !== 'none');
+  });
+  document.addEventListener('pointerout', (e) => {
+    const t = e.target.closest?.(interactive);
+    if (!t) return;
+    if (e.relatedTarget && t.contains(e.relatedTarget)) return;
+    root.classList.remove('is-hover');
+  });
+
+  if (!reduced) {
+    const tick = () => {
+      rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
+      ring.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  return { destroy() { cancelAnimationFrame(raf); root.remove(); } };
+}

@@ -1,0 +1,327 @@
+<section class="chapter" id="integration" data-module="integration" data-accent="magenta" data-title="Combinatoric integration"
+         data-preview="Choose a target and every subset of the other data nodes becomes an avenue of inference; then watch Cycle 24 fuse four routes from D1 and D2 into D5.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Combinatoric integration · the Cycle 24 inquiry</p>
+        <h2 class="t-display ig-title" data-split="lines">Fifteen avenues <span class="t-grad">into one node</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Choose a target <tex>D_T</tex> and every other data node becomes a possible source. Each non-empty combination of sources is an avenue of inference — four singles, six pairs, four triples and the full set: fifteen in a DL-StarSystem of the fifth order. The core file writes them out by hand and asks for the rest to be automated; Cycle 24 fits one calibrated readout per subset and reports how well they infer.</p>
+    </header>
+
+    <div class="chapter__body">
+      <div class="col-text prose ig-intro" data-stagger>
+        <p>Page 4 of <span class="ig-doc-name">CREATION_CONSTRUCTION_CYCLE_2_PRIME</span> draws a 32-node data-environment for “learning to the 6th order”, then turns to the plainest use of interlinks: inferring one target, <tex>D_T := D_1</tex>, from a choice of the others. The list climbs from single sources, <span class="ig-nw">D<sub>1</sub> ← D<sub>5</sub></span>, through pairs and triples to the whole star, <span class="ig-nw">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, and ends with an instruction to automate it.</p>
+        <p>Ordered by size, the avenues form a lattice: every avenue sits above each smaller avenue it contains, joined by one edge per source it adds. A target in a star of <tex>n</tex> nodes has <tex>2^{n-1}-1</tex> of them — <strong>15</strong> at <tex>n=5</tex>, and <strong>2,147,483,647</strong> for the 32 data-nodes drawn on the same page. Hence the instruction.</p>
+      </div>
+
+      <figure class="col-side ig-doc panel panel--pad" data-reveal="up">
+        <p class="ig-doc__tag t-micro"><span>Core file · page 4</span><span class="ig-doc__dt"><tex>D_T := D_1</tex></span></p>
+        <blockquote class="ig-doc__quote" data-ig-excerpt>
+          <p>Interlinks can be useful. Inferring <tex>D_T := D_1</tex> can e.g. occurs as follow: <span class="ig-li" data-li="0">D<sub>1</sub> ← D<sub>5</sub></span>, <span class="ig-li" data-li="1">D<sub>1</sub> ← D<sub>4</sub></span>, <span class="ig-li" data-li="2">D<sub>1</sub> ← D<sub>2</sub></span>, <span class="ig-li" data-li="3">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>)</span>, <span class="ig-li" data-li="4">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>4</sub>)</span>, <span class="ig-li" data-li="5">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="6">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>4</sub>)</span>, <span class="ig-li" data-li="7">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="8">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>)</span>, <span class="ig-li" data-li="9">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="10">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="11">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="12">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>.</p>
+          <p class="ig-doc__auto">Automate combinatoric integration for higher order DLStarSystems.</p>
+        </blockquote>
+        <figcaption>
+          <cite class="ig-cite">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 4</cite>
+          <button type="button" class="btn btn--sm ig-doc__play" data-act="play-p4" data-cursor="play">Play this list in the lattice <span aria-hidden="true">↓</span></button>
+        </figcaption>
+      </figure>
+
+      <!-- ============================================================ integration lattice -->
+      <div class="col-wide ig-lab" id="ig-lab">
+        <div class="ig-lab__head">
+          <div class="ig-lab__title">
+            <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>Integration lattice · interactive</p>
+            <h3 class="t-h2">One avenue for every <span class="t-grad">subset of sources</span></h3>
+          </div>
+          <div class="ig-pick">
+            <span class="ctrl__label" id="ig-target-l">Target <span class="ig-dt">D<sub>T</sub></span></span>
+            <div class="ig-chips" role="group" aria-labelledby="ig-target-l" data-ig-targets>
+              <button type="button" class="ig-chip" data-target="0" aria-pressed="true" style="--c:#4df3ff"><i aria-hidden="true"></i>D<sub>1</sub></button>
+              <button type="button" class="ig-chip" data-target="1" aria-pressed="false" style="--c:#8c6bff"><i aria-hidden="true"></i>D<sub>2</sub></button>
+              <button type="button" class="ig-chip" data-target="2" aria-pressed="false" style="--c:#ff4fd8"><i aria-hidden="true"></i>D<sub>3</sub></button>
+              <button type="button" class="ig-chip" data-target="3" aria-pressed="false" style="--c:#c3ff4a"><i aria-hidden="true"></i>D<sub>4</sub></button>
+              <button type="button" class="ig-chip" data-target="4" aria-pressed="false" style="--c:#ffb547"><i aria-hidden="true"></i>D<sub>5</sub></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ig-lab__grid">
+          <div class="stage ig-stage" tabindex="0" aria-describedby="ig-stage-help" data-cursor="avenue">
+            <canvas class="stage__canvas" role="img" aria-label="Integration lattice: the target data node on the left, its four source nodes on the right, and between them all fifteen non-empty subsets of the sources arranged by size — four singles, six pairs, four triples and the full set — with an edge wherever one subset adds a single source to another."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label ig-stage__label t-micro" aria-hidden="true"><b>Hasse lattice</b> <span data-ig-sig>4 sources · 15 avenues</span></div>
+            <p class="ig-hint t-micro" aria-hidden="true"><span class="ig-hint--fine">Hover an avenue · click a source to cut its access</span><span class="ig-hint--touch">Tap an avenue · tap a source to cut its access</span></p>
+            <p id="ig-stage-help" class="sr-only">Use the arrow keys to step through the avenues in the order of the file’s list. The selected avenue is announced below the lattice.</p>
+            <div class="stage__hud ig-hud" aria-hidden="true">
+              <span class="ig-hud__live">Counts exact · streams illustrative</span>
+              <span>n <b data-hud="n">5</b></span>
+              <span>Avenues <b data-hud="avenues">15</b> <span class="ig-hud__sum" data-hud="sum">= 4 + 6 + 4 + 1</span></span>
+              <span>Access <b data-hud="access">4 / 4</b></span>
+              <span>Usable <b data-hud="usable">15</b></span>
+              <span class="ig-hud__big">n = 32 → <b>2,147,483,647</b></span>
+            </div>
+          </div>
+
+          <aside class="ig-insp panel" aria-label="Avenue inspector">
+            <div class="ig-insp__sec ig-insp__avenue">
+              <p class="ig-insp__k"><span class="t-micro">Avenue</span><b class="t-micro" data-ig-o="idx">15 / 15</b></p>
+              <p class="ig-nota" data-ig-o="nota"><span class="ig-nota__tok" style="--c:#4df3ff">D<sub>1</sub></span> <span class="ig-nota__arrow">←</span> <span class="ig-nota__tok">(</span><span class="ig-nota__tok" style="--c:#8c6bff">D<sub>2</sub></span><span class="ig-nota__tok">, </span><span class="ig-nota__tok" style="--c:#ff4fd8">D<sub>3</sub></span><span class="ig-nota__tok">, </span><span class="ig-nota__tok" style="--c:#c3ff4a">D<sub>4</sub></span><span class="ig-nota__tok">, </span><span class="ig-nota__tok" style="--c:#ffb547">D<sub>5</sub></span><span class="ig-nota__tok">)</span></p>
+              <p class="sr-only" aria-live="polite" data-ig-live></p>
+              <dl class="ig-meta">
+                <div><dt>Sources</dt><dd data-ig-o="size">4</dd></div>
+                <div><dt>Of this size</dt><dd data-ig-o="rank">1 of 1</dd></div>
+                <div><dt>Contains</dt><dd data-ig-o="contains">14 avenues</dd></div>
+              </dl>
+              <p class="ig-insp__state t-micro" data-ig-o="state">The full set · every source at once</p>
+            </div>
+
+            <div class="ig-insp__sec">
+              <p class="ig-insp__k"><span class="t-micro" id="ig-access-l">Sources with access</span><b class="t-micro" data-ig-o="access">4 / 4</b></p>
+              <div class="ig-chips ig-chips--access" role="group" aria-labelledby="ig-access-l" data-ig-access></div>
+              <p class="ig-insp__note">Cut a source and only the avenues without it remain; the inquiry falls back to the readout of <em>whatever remains</em> — the top of the smaller lattice.</p>
+            </div>
+
+            <div class="ig-insp__sec ig-insp__play">
+              <div class="ig-actions">
+                <button type="button" class="btn btn--sm ig-btn-play" data-act="play-p4" data-cursor="play"><span class="ig-play-ico" aria-hidden="true"></span>Play the p. 4 list</button>
+                <button type="button" class="btn btn--sm ig-btn-auto" data-act="auto" aria-pressed="true" data-cursor="toggle"><span class="ig-auto-ico" aria-hidden="true"></span>Automate</button>
+              </div>
+              <ol class="ig-ledger" data-ig-ledger aria-label="The p. 4 list, entry by entry" hidden></ol>
+              <p class="ig-ledger__sum t-micro" data-ig-ledger-sum hidden></p>
+            </div>
+
+            <div class="ig-insp__sec ig-insp__formula">
+              <p class="t-micro">In Cycle 24, one affine readout per avenue</p>
+              <div class="ig-insp__tex"><tex>\widehat y_S=\overline y+z_S^\top\widehat B_S</tex></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="ig-code" data-reveal="up">
+          <div class="ig-code__head">
+            <div>
+              <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>The lattice in the Cycle 24 code</p>
+              <h4 class="t-h3">Automated: every width, every combination</h4>
+            </div>
+            <p class="ig-code__path t-micro"><code>src/creation_prime/fusion.py</code> · <code>MaskedFusion.fit</code></p>
+          </div>
+          <div class="ig-code__grid">
+            <pre class="ig-code__snip" aria-label="Excerpt of MaskedFusion.fit"><code><span class="k">for</span> width <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="f">len</span>(sources) + <span class="n">1</span>):
+    <span class="k">for</span> subset <span class="k">in</span> <span class="f">combinations</span>(sources, width):
+        data = <span class="f">combine</span>(features, subset).<span class="f">double</span>()
+        <span class="c">⋮</span>
+        coefficients = torch.linalg.<span class="f">solve</span>(gram + penalty, inputs.T @ centered)
+        result[subset] = <span class="f">WeightedReadout</span>(subset, center, scale, coefficients, average)</code></pre>
+            <div class="ig-cases" role="group" aria-label="Show a Cycle 24 inquiry fit in the lattice" data-ig-cases>
+              <button type="button" class="ig-case" data-case="c5" aria-pressed="false" data-cursor="show">
+                <span class="ig-case__k t-micro">5 nodes · 20 links</span>
+                <span class="ig-case__route">D<sub>1</sub>, D<sub>2</sub> → D<sub>5</sub></span>
+                <span class="ig-case__n"><b>3</b> readouts <i>2² − 1</i></span>
+                <span class="ig-case__f t-micro">81 coefficients · NRMSE 0.0669 / 0.0639</span>
+              </button>
+              <button type="button" class="ig-case" data-case="c8" aria-pressed="false" data-cursor="show">
+                <span class="ig-case__k t-micro">8 nodes · 16 links</span>
+                <span class="ig-case__route">D<sub>1</sub>, D<sub>2</sub>, D<sub>4</sub> → D<sub>5</sub></span>
+                <span class="ig-case__n"><b>7</b> readouts <i>2³ − 1</i></span>
+                <span class="ig-case__f t-micro">201 coefficients · NRMSE 0.1000 / 0.0953</span>
+              </button>
+              <button type="button" class="ig-case" data-case="c14" aria-pressed="false" data-cursor="show">
+                <span class="ig-case__k t-micro">14 nodes · 40 links</span>
+                <span class="ig-case__route">D<sub>1</sub>, D<sub>2</sub>, D<sub>4</sub>, D<sub>6</sub> → D<sub>9</sub></span>
+                <span class="ig-case__n"><b>15</b> readouts <i>2⁴ − 1</i></span>
+                <span class="ig-case__f t-micro">621 coefficients · NRMSE 0.1390 / 0.1267</span>
+              </button>
+            </div>
+          </div>
+          <p class="ig-code__foot t-micro">Held-out NRMSE with all sources, seeds 131 / 179 · coefficients include intercepts: 1,806 over the six fits, the smallest of magnitude 1.73 × 10<sup>−4</sup> · <span class="ig-path">results/proposal-fusion/summary.json</span> · README.md</p>
+        </div>
+      </div>
+
+      <blockquote class="pull col-main ig-pullbig" data-reveal="up">Permutative Integration gives various avenues of inference of D<sub>T</sub>, so vary avenue of inference by Traversal over permutative integration configurations.<cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 7</cite></blockquote>
+    </div>
+  </div>
+
+  <div class="marquee ig-marquee" data-speed="34" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item">D<sub>1</sub> ← D<sub>5</sub></span>
+      <span class="marquee__item"><span class="t-outline">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>)</span></span>
+      <span class="marquee__item">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>
+      <span class="marquee__item"><span class="t-outline">2<sup>n−1</sup> − 1 avenues</span></span>
+      <span class="marquee__item">3 · 7 · 15 readouts</span>
+      <span class="marquee__item"><span class="t-outline">T<sub>2→5</sub>(T<sub>1→2</sub>(z<sub>1</sub>))</span></span>
+      <span class="marquee__item">36 / 36</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="chapter__body ig-body2">
+      <div class="col-text prose ig-c24" data-stagger>
+        <p class="t-micro ig-eyebrow ig-eyebrow--prose"><span class="ig-dot" aria-hidden="true"></span>Cycle 24 · the D1/D2-to-D5 inquiry</p>
+        <p>Cycle 24 takes the proposal’s own five-node example — an inquiry towards D5 with access to D1 and D2 — and builds it as a complete graph with 20 directed interlinks. Four routes carry the sources to the target: two direct, <tex>T_{1\to5}(z_1)</tex> and <tex>T_{2\to5}(z_2)</tex>, and two composed, <tex>T_{2\to5}(T_{1\to2}(z_1))</tex> and <tex>T_{1\to5}(T_{2\to1}(z_2))</tex>. A composed route applies two fitted translators to the original source: measured D2 values never enter the route that starts at D1 and passes through D2.</p>
+        <p>The integration happens in the readout. On a separate 920-row calibration partition the fusion code walks the lattice literally — every width, every combination — and solves one ridge-regularised affine map <tex>\widehat B_S</tex> per non-empty source subset <tex>S</tex>: 3 readouts for two sources, 7 for three, 15 for four. When a source is missing, the readout of whatever remains is used; an entirely absent source contributes no features.</p>
+        <p>On 480 held-out scenes per fit the calibrated readout reaches a held-out NRMSE of <strong>0.0639–0.0669</strong> with both sources and <strong>0.0794–0.0821</strong> when sources are withheld at random — each dropped with probability 0.24, never both. Over all six inquiry fits (5, 8 and 14 nodes, two seeds each) it beat the best available single route, equal averaging and inverse-MSE weighting in <strong>all 36 nominal comparisons</strong> after Holm correction, every adjusted <i>p</i> at most 0.0030. The systems are synthetic; accuracy on external measurements, the report notes, needs separate validation.</p>
+      </div>
+
+      <aside class="col-side ig-side">
+        <blockquote class="pull ig-side__quote" data-reveal="up">Start rudimentarily with 5 nodes. Implement and report performance.<cite>FINAL_PROPOSAL · p. 16</cite></blockquote>
+        <dl class="ig-spec panel panel--pad" data-reveal="up" data-delay="0.1">
+          <div><dt>Target</dt><dd>D<sub>5</sub></dd></div>
+          <div><dt>Access</dt><dd>D<sub>1</sub>, D<sub>2</sub></dd></div>
+          <div><dt>Interlinks</dt><dd>20 <span>= 5 · 4</span></dd></div>
+          <div><dt>Routes</dt><dd>4 <span>2 direct · 2 composed</span></dd></div>
+          <div><dt>Translator rows</dt><dd>1,520</dd></div>
+          <div><dt>Validation</dt><dd>360</dd></div>
+          <div><dt>Calibration</dt><dd>920</dd></div>
+          <div><dt>Held-out / fit</dt><dd>480</dd></div>
+          <p class="ig-spec__src t-micro">Cycle 24 report · §1.2 · p. 4</p>
+        </dl>
+      </aside>
+
+      <div class="col-wide ig-eqs" data-stagger="0.1">
+        <div class="eq ig-eq"><span class="eq__tag">Cycle 24 · §1.2</span><p class="ig-eq__k t-micro">Route</p><tex display>\begin{gathered}T_{i\rightsquigarrow j}=T_{i_{k-1}\to j}\circ\cdots\circ T_{i\to i_1}\\ T_{1\rightsquigarrow5}(z_1)=T_{2\to5}(T_{1\to2}(z_1))\end{gathered}</tex><p class="ig-eq__c">A route composes fitted translations of the original source.</p></div>
+        <div class="eq ig-eq"><span class="eq__tag">Cycle 24 · §1.2</span><p class="ig-eq__k t-micro">Readout</p><tex display>\begin{gathered}\widehat B_S=(Z_S^\top Z_S+m\lambda I)^{-1}Z_S^\top Y_c\\ \widehat y_S=\overline y+z_S^\top\widehat B_S,\quad m=920,\ \lambda=10^{-3}\end{gathered}</tex><p class="ig-eq__c">One ridge readout per observed-source subset <tex>S</tex>.</p></div>
+        <div class="eq ig-eq"><span class="eq__tag">Cycle 24 · §1.4</span><p class="ig-eq__k t-micro">Score</p><tex display>\begin{gathered}\operatorname{NRMSE}_m=\sqrt{\frac{\sum_i e_m(i)}{\sum_i e_{\overline y_{\text{train}}}(i)}}\\ \widehat d=\frac1N\sum_{i=1}^{N}\bigl(e_{\text{control}}(i)-e_m(i)\bigr)\end{gathered}</tex><p class="ig-eq__c">Error against the training-mean predictor; the paired gain over a control.</p></div>
+      </div>
+
+      <!-- ============================================================ the four routes -->
+      <div class="col-wide ig-routes" id="ig-routes">
+        <div class="ig-routes__head">
+          <div class="ig-routes__title">
+            <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>The four routes · D1 &amp; D2 → D5</p>
+            <h3 class="t-h2">Two sources, four routes, <span class="t-grad">one readout</span></h3>
+          </div>
+          <div class="ig-routes__ctrls">
+            <div class="ctrl ig-ctrl">
+              <span class="ctrl__label" id="ig-vis-l">Sources</span>
+              <div class="seg" role="group" aria-labelledby="ig-vis-l" data-ig-vis>
+                <button type="button" data-value="all" aria-pressed="true">Both seen</button>
+                <button type="button" data-value="missing" aria-pressed="false">Withheld</button>
+              </div>
+            </div>
+            <div class="ctrl ig-ctrl">
+              <span class="ctrl__label" id="ig-seed-l">Fitted seed</span>
+              <div class="seg" role="group" aria-labelledby="ig-seed-l" data-ig-seed>
+                <button type="button" data-value="131" aria-pressed="true">131</button>
+                <button type="button" data-value="179" aria-pressed="false">179</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ig-routes__grid">
+          <div class="stage ig-rstage" data-cursor="route">
+            <canvas class="stage__canvas" role="img" aria-label="The five-node inquiry: data nodes D1 to D5 joined by twenty directed interlinks. Four routes from D1 and D2 into D5 — two direct, two passing through the other source — carry packets into a calibrated readout at D5."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label ig-stage__label t-micro" aria-hidden="true"><b>Inquiry towards D5</b> <span>5 nodes · 20 interlinks</span></div>
+            <div class="ig-readout" data-ig-readout aria-hidden="true"><span class="ig-readout__b">B̂</span><span class="ig-readout__s" data-r="set">{D1, D2}</span></div>
+            <div class="stage__hud ig-hud" aria-hidden="true">
+              <span class="ig-hud__live">Live · illustrative packets</span>
+              <span>Scene <b data-r="scene">—</b></span>
+              <span>Seen <b data-r="seen">D1, D2</b></span>
+              <span class="ig-hud__wide">Single-source scenes <b data-r="one">0 / 480</b></span>
+            </div>
+          </div>
+
+          <div class="ig-routes__side">
+            <div class="ig-block">
+              <p class="ig-block__k"><span class="t-micro">Each route alone</span><span class="t-micro">held-out MSE</span></p>
+              <ol class="ig-rlist" data-ig-rlist>
+                <li class="ig-route" data-route="0" tabindex="0" style="--c:#4df3ff">
+                  <span class="ig-route__name">D1 → D5</span><span class="ig-route__tex"><tex>T_{1\to5}(z_1)</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.005153</b>
+                </li>
+                <li class="ig-route" data-route="1" tabindex="0" style="--c:#8c6bff">
+                  <span class="ig-route__name">D2 → D5</span><span class="ig-route__tex"><tex>T_{2\to5}(z_2)</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.006169</b>
+                </li>
+                <li class="ig-route" data-route="2" tabindex="0" style="--c:#4df3ff">
+                  <span class="ig-route__name">D1 → D2 → D5</span><span class="ig-route__tex"><tex>T_{2\to5}(T_{1\to2}(z_1))</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.011016</b>
+                </li>
+                <li class="ig-route" data-route="3" tabindex="0" style="--c:#8c6bff">
+                  <span class="ig-route__name">D2 → D1 → D5</span><span class="ig-route__tex"><tex>T_{1\to5}(T_{2\to1}(z_2))</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.010968</b>
+                </li>
+              </ol>
+              <p class="ig-block__note">Composed routes chain two fitted maps and carry more error: “A route across multiple nodes can accumulate approximation error.” <span class="t-dim">Cycle 24 report · p. 19</span></p>
+            </div>
+
+            <div class="ig-block ig-fuse">
+              <p class="ig-block__k"><span class="t-micro">Fused · held-out NRMSE</span><span class="t-micro" data-ig-fuse-n>480 scenes · both seen</span></p>
+              <div class="ig-fuse__axis" aria-hidden="true"><span>0</span><span>0.05</span><span>0.10</span><span class="ig-fuse__target">0.15 target</span></div>
+              <ul class="ig-fuse__rows" role="list" data-ig-fuse>
+                <li class="ig-fuse__row is-main" data-k="stacked"><span class="ig-fuse__lab">Calibrated readout <span class="ig-fuse__b">B̂<sub>S</sub></span></span><span class="ig-fuse__bar"><i></i><em class="ig-fuse__ci" aria-hidden="true"></em></span><b data-v>0.0669</b></li>
+                <li class="ig-fuse__row" data-k="best_single"><span class="ig-fuse__lab">Best single route</span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0991</b></li>
+                <li class="ig-fuse__row" data-k="equal"><span class="ig-fuse__lab">Equal averaging</span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0886</b></li>
+                <li class="ig-fuse__row" data-k="inverse_mse"><span class="ig-fuse__lab">Inverse-MSE weighting</span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0882</b></li>
+              </ul>
+              <p class="ig-block__note" data-ig-fuse-note>Controls see exactly the sources the readout sees. Readout 95% interval <span data-ig-ci>0.0634–0.0707</span>.</p>
+            </div>
+          </div>
+        </div>
+        <p class="ig-routes__src t-micro">Packets, scene sampling and the readout switch animate the method and are illustrative. Numbers: Creation-CCycleI-24-PRIME · <span class="ig-path">results/proposal-fusion/summary.json</span> (runs complete-5-131, complete-5-179); single-source scene counts from <span class="ig-path">test-errors.csv</span>.</p>
+      </div>
+
+      <!-- ============================================================ evidence -->
+      <div class="col-wide ig-tests">
+        <div class="stats ig-stats">
+          <div class="stat ig-stat">
+            <span class="stat__value"><span class="ig-stat__pre">0.0639–</span><span data-count="0.0669" data-decimals="4">0.0669</span></span>
+            <span class="stat__label">Held-out NRMSE · D1 &amp; D2 → D5 · both sources seen</span>
+          </div>
+          <div class="stat ig-stat">
+            <span class="stat__value"><span class="ig-stat__pre">0.0794–</span><span data-count="0.0821" data-decimals="4">0.0821</span></span>
+            <span class="stat__label">Held-out NRMSE · sources withheld at random</span>
+          </div>
+          <div class="stat ig-stat">
+            <span class="stat__value"><span data-count="36">36</span><span class="ig-stat__of"> / 36</span></span>
+            <span class="stat__label">Paired comparisons won after Holm correction</span>
+          </div>
+          <div class="stat ig-stat">
+            <span class="stat__value">3·7·15</span>
+            <span class="stat__label">Affine readouts for 2, 3, 4 sources — one per non-empty subset</span>
+          </div>
+        </div>
+
+        <div class="ig-matrix panel panel--pad" data-reveal="up">
+          <div class="ig-matrix__head">
+            <div>
+              <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>Paired tests · Holm-adjusted</p>
+              <h3 class="t-h3">36 of 36 comparisons won</h3>
+            </div>
+            <p class="ig-matrix__legend t-micro"><span class="ig-matrix__sw" aria-hidden="true"></span>Bar = mean reduction in held-out MSE against the control · 480 paired scenes per cell</p>
+          </div>
+          <div class="ig-tbl-wrap">
+            <table class="ig-tbl" data-ig-tbl>
+              <caption class="sr-only">Mean reduction in held-out mean squared error of the calibrated readout against three controls, for six inquiry fits and two visibility conditions; all 36 comparisons won after Holm correction.</caption>
+              <thead>
+                <tr><td class="ig-tbl__corner"></td><th scope="colgroup" colspan="3">Both sources seen</th><th scope="colgroup" colspan="3">Sources withheld</th></tr>
+                <tr><th scope="col" class="ig-tbl__nodes">Nodes</th><th scope="col">Single</th><th scope="col">Equal</th><th scope="col">Inv-MSE</th><th scope="col">Single</th><th scope="col">Equal</th><th scope="col">Inv-MSE</th></tr>
+              </thead>
+              <tbody>
+                <tr data-row="5-131"><th scope="row"><b>5</b><span>20 links · D1, D2 → D5 · seed 131</span></th><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="131" data-cond="all_sources" data-ctrl="best_single" data-g="0.0028076236352102763" data-lo="0.0022430817984798717" data-hi="0.0034669966823376664" data-p="0.0029997500208315975" data-n="480" style="--g:0.2583"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 131, both sources seen, against best single route: won; mean held-out MSE reduction 0.00281, 95% interval 0.00224 to 0.00347, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="131" data-cond="all_sources" data-ctrl="equal" data-g="0.0017730476981075564" data-lo="0.0012316789306749886" data-hi="0.002436080914721244" data-p="0.0029997500208315975" data-n="480" style="--g:0.1631"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 131, both sources seen, against equal averaging: won; mean held-out MSE reduction 0.00177, 95% interval 0.00123 to 0.00244, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="131" data-cond="all_sources" data-ctrl="inverse_mse" data-g="0.0017324351626674432" data-lo="0.0011942249742557865" data-hi="0.0023912452260096656" data-p="0.0029997500208315975" data-n="480" style="--g:0.1594"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 131, both sources seen, against inverse-mse weighting: won; mean held-out MSE reduction 0.00173, 95% interval 0.00119 to 0.00239, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="131" data-cond="missing_sources" data-ctrl="best_single" data-g="0.0018519670424247056" data-lo="0.0014682958721620907" data-hi="0.0023031689490746327" data-p="0.0029997500208315975" data-n="480" style="--g:0.1704"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 131, sources withheld, against best single route: won; mean held-out MSE reduction 0.00185, 95% interval 0.00147 to 0.00230, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="131" data-cond="missing_sources" data-ctrl="equal" data-g="0.0013093396787950387" data-lo="0.0009446572802803096" data-hi="0.0017653741742566472" data-p="0.0029997500208315975" data-n="480" style="--g:0.1205"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 131, sources withheld, against equal averaging: won; mean held-out MSE reduction 0.00131, 95% interval 0.00094 to 0.00177, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="131" data-cond="missing_sources" data-ctrl="inverse_mse" data-g="0.0012766330934806077" data-lo="0.000917063980010253" data-hi="0.001725619935524554" data-p="0.0029997500208315975" data-n="480" style="--g:0.1175"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 131, sources withheld, against inverse-mse weighting: won; mean held-out MSE reduction 0.00128, 95% interval 0.00092 to 0.00173, Holm-adjusted p 0.0030</span></td></tr>
+                <tr data-row="5-179"><th scope="row"><b>5</b><span>20 links · D1, D2 → D5 · seed 179</span></th><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="179" data-cond="all_sources" data-ctrl="best_single" data-g="0.0032347838064605487" data-lo="0.0027090482162065105" data-hi="0.003840337432671232" data-p="0.0029997500208315975" data-n="480" style="--g:0.2976"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 179, both sources seen, against best single route: won; mean held-out MSE reduction 0.00323, 95% interval 0.00271 to 0.00384, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="179" data-cond="all_sources" data-ctrl="equal" data-g="0.0016141777197357942" data-lo="0.001210328782607669" data-hi="0.0020949042869680226" data-p="0.0029997500208315975" data-n="480" style="--g:0.1485"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 179, both sources seen, against equal averaging: won; mean held-out MSE reduction 0.00161, 95% interval 0.00121 to 0.00209, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="179" data-cond="all_sources" data-ctrl="inverse_mse" data-g="0.001615652406911904" data-lo="0.001210557108470965" data-hi="0.0020971463765589063" data-p="0.0029997500208315975" data-n="480" style="--g:0.1486"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 179, both sources seen, against inverse-mse weighting: won; mean held-out MSE reduction 0.00162, 95% interval 0.00121 to 0.00210, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="179" data-cond="missing_sources" data-ctrl="best_single" data-g="0.0021481266544145297" data-lo="0.0017079602696257424" data-hi="0.00268563638375343" data-p="0.0029997500208315975" data-n="480" style="--g:0.1976"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 179, sources withheld, against best single route: won; mean held-out MSE reduction 0.00215, 95% interval 0.00171 to 0.00269, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="179" data-cond="missing_sources" data-ctrl="equal" data-g="0.0011862061181928387" data-lo="0.0008371470165220187" data-hi="0.0015965965076366055" data-p="0.0029997500208315975" data-n="480" style="--g:0.1091"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 179, sources withheld, against equal averaging: won; mean held-out MSE reduction 0.00119, 95% interval 0.00084 to 0.00160, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="5" data-seed="179" data-cond="missing_sources" data-ctrl="inverse_mse" data-g="0.0011874758450389057" data-lo="0.0008378645538207101" data-hi="0.0015989734908945124" data-p="0.0029997500208315975" data-n="480" style="--g:0.1093"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">5 nodes, seed 179, sources withheld, against inverse-mse weighting: won; mean held-out MSE reduction 0.00119, 95% interval 0.00084 to 0.00160, Holm-adjusted p 0.0030</span></td></tr>
+                <tr data-row="8-131"><th scope="row"><b>8</b><span>16 links · D1, D2, D4 → D5 · seed 131</span></th><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="131" data-cond="all_sources" data-ctrl="best_single" data-g="0.0031050502520265184" data-lo="0.0027697874872714464" data-hi="0.003435468260972465" data-p="0.0029997500208315975" data-n="480" style="--g:0.2857"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 131, both sources seen, against best single route: won; mean held-out MSE reduction 0.00311, 95% interval 0.00277 to 0.00344, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="131" data-cond="all_sources" data-ctrl="equal" data-g="0.005628114051051418" data-lo="0.004174911480662774" data-hi="0.007330573213726614" data-p="0.0029997500208315975" data-n="480" style="--g:0.5178"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 131, both sources seen, against equal averaging: won; mean held-out MSE reduction 0.00563, 95% interval 0.00417 to 0.00733, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="131" data-cond="all_sources" data-ctrl="inverse_mse" data-g="0.003963838107342323" data-lo="0.0029310357592894965" data-hi="0.005208693010597321" data-p="0.0029997500208315975" data-n="480" style="--g:0.3647"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 131, both sources seen, against inverse-mse weighting: won; mean held-out MSE reduction 0.00396, 95% interval 0.00293 to 0.00521, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="131" data-cond="missing_sources" data-ctrl="best_single" data-g="0.003641514663755353" data-lo="0.0030047878338023094" data-hi="0.004398965137293209" data-p="0.0029997500208315975" data-n="480" style="--g:0.3350"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 131, sources withheld, against best single route: won; mean held-out MSE reduction 0.00364, 95% interval 0.00300 to 0.00440, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="131" data-cond="missing_sources" data-ctrl="equal" data-g="0.004718340161575837" data-lo="0.003496589519292074" data-hi="0.0061214607807808736" data-p="0.0029997500208315975" data-n="480" style="--g:0.4341"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 131, sources withheld, against equal averaging: won; mean held-out MSE reduction 0.00472, 95% interval 0.00350 to 0.00612, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="131" data-cond="missing_sources" data-ctrl="inverse_mse" data-g="0.0037484000491769883" data-lo="0.0027511624254689007" data-hi="0.004895285232428282" data-p="0.0029997500208315975" data-n="480" style="--g:0.3449"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 131, sources withheld, against inverse-mse weighting: won; mean held-out MSE reduction 0.00375, 95% interval 0.00275 to 0.00490, Holm-adjusted p 0.0030</span></td></tr>
+                <tr data-row="8-179"><th scope="row"><b>8</b><span>16 links · D1, D2, D4 → D5 · seed 179</span></th><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="179" data-cond="all_sources" data-ctrl="best_single" data-g="0.0027593584521762517" data-lo="0.002424305453521758" data-hi="0.0031079509604700745" data-p="0.0029997500208315975" data-n="480" style="--g:0.2539"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 179, both sources seen, against best single route: won; mean held-out MSE reduction 0.00276, 95% interval 0.00242 to 0.00311, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="179" data-cond="all_sources" data-ctrl="equal" data-g="0.0046829269249508585" data-lo="0.0036770247541654537" data-hi="0.005821416759001928" data-p="0.0029997500208315975" data-n="480" style="--g:0.4308"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 179, both sources seen, against equal averaging: won; mean held-out MSE reduction 0.00468, 95% interval 0.00368 to 0.00582, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="179" data-cond="all_sources" data-ctrl="inverse_mse" data-g="0.003203814777650454" data-lo="0.0024717967224711828" data-hi="0.004013272525109903" data-p="0.0029997500208315975" data-n="480" style="--g:0.2948"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 179, both sources seen, against inverse-mse weighting: won; mean held-out MSE reduction 0.00320, 95% interval 0.00247 to 0.00401, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="179" data-cond="missing_sources" data-ctrl="best_single" data-g="0.0027363331909370475" data-lo="0.002259049259125911" data-hi="0.0032840194379422077" data-p="0.0029997500208315975" data-n="480" style="--g:0.2518"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 179, sources withheld, against best single route: won; mean held-out MSE reduction 0.00274, 95% interval 0.00226 to 0.00328, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="179" data-cond="missing_sources" data-ctrl="equal" data-g="0.00397242843760358" data-lo="0.0029974428613062784" data-hi="0.005022747757432659" data-p="0.0029997500208315975" data-n="480" style="--g:0.3655"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 179, sources withheld, against equal averaging: won; mean held-out MSE reduction 0.00397, 95% interval 0.00300 to 0.00502, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="8" data-seed="179" data-cond="missing_sources" data-ctrl="inverse_mse" data-g="0.0029843240190237327" data-lo="0.0022179871071200145" data-hi="0.0037978213667994635" data-p="0.0029997500208315975" data-n="480" style="--g:0.2746"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">8 nodes, seed 179, sources withheld, against inverse-mse weighting: won; mean held-out MSE reduction 0.00298, 95% interval 0.00222 to 0.00380, Holm-adjusted p 0.0030</span></td></tr>
+                <tr data-row="14-131"><th scope="row"><b>14</b><span>40 links · D1, D2, D4, D6 → D9 · seed 131</span></th><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="131" data-cond="all_sources" data-ctrl="best_single" data-g="0.007195054387827551" data-lo="0.006145487398910522" data-hi="0.008376215468226067" data-p="0.0029997500208315975" data-n="480" style="--g:0.6620"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 131, both sources seen, against best single route: won; mean held-out MSE reduction 0.00720, 95% interval 0.00615 to 0.00838, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="131" data-cond="all_sources" data-ctrl="equal" data-g="0.010869095862187516" data-lo="0.009175074368743954" data-hi="0.012790588478829093" data-p="0.0029997500208315975" data-n="480" style="--g:1.0000"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 131, both sources seen, against equal averaging: won; mean held-out MSE reduction 0.01087, 95% interval 0.00918 to 0.01279, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="131" data-cond="all_sources" data-ctrl="inverse_mse" data-g="0.009724820394228423" data-lo="0.00816616431433529" data-hi="0.011521532781144712" data-p="0.0029997500208315975" data-n="480" style="--g:0.8947"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 131, both sources seen, against inverse-mse weighting: won; mean held-out MSE reduction 0.00972, 95% interval 0.00817 to 0.01152, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="131" data-cond="missing_sources" data-ctrl="best_single" data-g="0.007387214267688597" data-lo="0.006327116805368045" data-hi="0.008615180190596839" data-p="0.0029997500208315975" data-n="480" style="--g:0.6797"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 131, sources withheld, against best single route: won; mean held-out MSE reduction 0.00739, 95% interval 0.00633 to 0.00862, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="131" data-cond="missing_sources" data-ctrl="equal" data-g="0.009738143779838174" data-lo="0.008162208383911535" data-hi="0.011589466917150215" data-p="0.0029997500208315975" data-n="480" style="--g:0.8959"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 131, sources withheld, against equal averaging: won; mean held-out MSE reduction 0.00974, 95% interval 0.00816 to 0.01159, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="131" data-cond="missing_sources" data-ctrl="inverse_mse" data-g="0.00886874530652277" data-lo="0.0074070165145788775" data-hi="0.010597405524005869" data-p="0.0029997500208315975" data-n="480" style="--g:0.8160"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 131, sources withheld, against inverse-mse weighting: won; mean held-out MSE reduction 0.00887, 95% interval 0.00741 to 0.01060, Holm-adjusted p 0.0030</span></td></tr>
+                <tr data-row="14-179"><th scope="row"><b>14</b><span>40 links · D1, D2, D4, D6 → D9 · seed 179</span></th><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="179" data-cond="all_sources" data-ctrl="best_single" data-g="0.0057680197844440385" data-lo="0.005070008819675583" data-hi="0.006490860608973053" data-p="0.0029997500208315975" data-n="480" style="--g:0.5307"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 179, both sources seen, against best single route: won; mean held-out MSE reduction 0.00577, 95% interval 0.00507 to 0.00649, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="179" data-cond="all_sources" data-ctrl="equal" data-g="0.009335330359205689" data-lo="0.008232038899702544" data-hi="0.010550002534188693" data-p="0.0029997500208315975" data-n="480" style="--g:0.8589"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 179, both sources seen, against equal averaging: won; mean held-out MSE reduction 0.00934, 95% interval 0.00823 to 0.01055, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="179" data-cond="all_sources" data-ctrl="inverse_mse" data-g="0.008211678381698246" data-lo="0.007219946481781891" data-hi="0.009314971094597217" data-p="0.0029997500208315975" data-n="480" style="--g:0.7555"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 179, both sources seen, against inverse-mse weighting: won; mean held-out MSE reduction 0.00821, 95% interval 0.00722 to 0.00931, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="179" data-cond="missing_sources" data-ctrl="best_single" data-g="0.005529925878344944" data-lo="0.0048412162050025485" data-hi="0.006232509831120666" data-p="0.0029997500208315975" data-n="480" style="--g:0.5088"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 179, sources withheld, against best single route: won; mean held-out MSE reduction 0.00553, 95% interval 0.00484 to 0.00623, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="179" data-cond="missing_sources" data-ctrl="equal" data-g="0.008370563627268873" data-lo="0.007401933786624581" data-hi="0.009463246309041948" data-p="0.0029997500208315975" data-n="480" style="--g:0.7701"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 179, sources withheld, against equal averaging: won; mean held-out MSE reduction 0.00837, 95% interval 0.00740 to 0.00946, Holm-adjusted p 0.0030</span></td><td class="ig-cell" tabindex="0" data-cell data-nodes="14" data-seed="179" data-cond="missing_sources" data-ctrl="inverse_mse" data-g="0.007400391256367675" data-lo="0.006519925329958538" data-hi="0.008381779355981599" data-p="0.0029997500208315975" data-n="480" style="--g:0.6809"><span class="ig-cell__bar" aria-hidden="true"><i></i></span><span class="ig-cell__tick" aria-hidden="true"></span><span class="sr-only">14 nodes, seed 179, sources withheld, against inverse-mse weighting: won; mean held-out MSE reduction 0.00740, 95% interval 0.00652 to 0.00838, Holm-adjusted p 0.0030</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ig-matrix__note t-micro">Six fits × two visibility conditions × three controls (best single route, equal averaging, inverse-MSE weighting). One-sided paired sign-flip tests on identical scenes; Holm-adjusted p = 0.0030 in every cell. Source: <span class="ig-path">results/proposal-fusion/summary.json</span> · comparisons.</p>
+        </div>
+      </div>
+
+      <p class="col-wide ig-sources t-micro">Sources · Claude-CCycleI-2: CREATION_CONSTRUCTION_CYCLE_2_PRIME pp. 4, 7 · FINAL_PROPOSAL p. 16 — Creation-CCycleI-24-PRIME: report/Creation-Construction-Cycle-24-PRIME.pdf §1.2, §1.4, §2.1–2.2 · README.md · src/creation_prime/fusion.py · scripts/run_proposal_fusion.py · results/proposal-fusion/summary.json, test-errors.csv · report/figures/18-proposal-graphs.png, 19-inquiry-inference.png</p>
+    </div>
+  </div>
+  <script type="application/json" data-ig-data>{"source":"results/proposal-fusion/summary.json","counts":"results/proposal-fusion/test-errors.csv","runs":{"complete-5-131":{"nodes":5,"links":20,"seed":131,"target":"D5","sources":["D1","D2"],"readouts":3,"coefficients":81,"all":{"stacked":0.06686580051808322,"best_single":0.09911617105990989,"equal":0.08860872322284973,"inverse_mse":0.08817071214049713,"mean":1.0,"ci":[0.06337161140193896,0.07070249249499087]},"missing":{"stacked":0.08211345690606725,"best_single":0.10135855657790542,"equal":0.09611966734656985,"inverse_mse":0.09579474142438106,"mean":1.0,"ci":[0.07620315995289705,0.08869514578456421]},"scenes":480,"oneSource":204,"routes":{"D1 → D5 [e1_5]":0.005152669735252857,"D1 → D2 → D5 [e1_2, e2_5]":0.011016168631613255,"D2 → D5 [e2_5]":0.006169384811073542,"D2 → D1 → D5 [e2_1, e1_5]":0.010967747308313847}},"complete-5-179":{"nodes":5,"links":20,"seed":179,"target":"D5","sources":["D1","D2"],"readouts":3,"coefficients":81,"all":{"stacked":0.06394133377772049,"best_single":0.09962637697233474,"equal":0.08367290378505611,"inverse_mse":0.08368880324411271,"mean":1.0,"ci":[0.06042379883771471,0.06766577326358275]},"missing":{"stacked":0.07944315960397114,"best_single":0.10093238541430734,"equal":0.09193276964959764,"inverse_mse":0.09194522967920118,"mean":1.0,"ci":[0.07438571756221658,0.08444438636218422]},"scenes":480,"oneSource":219,"routes":{"D1 → D5 [e1_5]":0.005500600673258305,"D1 → D2 → D5 [e1_2, e2_5]":0.008031894452869892,"D2 → D5 [e2_5]":0.005308590829372406,"D2 → D1 → D5 [e2_1, e1_5]":0.010966267436742783}},"bidirectional-8-131":{"nodes":8,"links":16,"seed":131,"target":"D5","sources":["D1","D2","D4"],"readouts":7,"coefficients":201,"all":{"stacked":0.1000298999106391,"best_single":0.12629952141761094,"equal":0.14416227856029404,"inverse_mse":0.13264986471474782,"mean":1.0,"ci":[0.09121342028337408,0.11074397568714338]},"missing":{"stacked":0.11889767063547363,"best_single":0.14529099400730147,"equal":0.15222152142587558,"inverse_mse":0.14599362446391786,"mean":1.0,"ci":[0.1065796388083771,0.13235551973443907]},"scenes":480,"oneSource":78,"routes":{}},"bidirectional-8-179":{"nodes":8,"links":16,"seed":179,"target":"D5","sources":["D1","D2","D4"],"readouts":7,"coefficients":201,"all":{"stacked":0.09534148584384128,"best_single":0.11867193199368763,"equal":0.13252812253937601,"inverse_mse":0.12201338547637236,"mean":1.0,"ci":[0.09037606375615759,0.10019907787632838]},"missing":{"stacked":0.10931936415788386,"best_single":0.13000803031046151,"equal":0.13834301061771048,"inverse_mse":0.1317225288195415,"mean":1.0,"ci":[0.10228434289945185,0.11671589323468952]},"scenes":480,"oneSource":63,"routes":{}},"clustered-14-131":{"nodes":14,"links":40,"seed":131,"target":"D9","sources":["D1","D2","D4","D6"],"readouts":15,"coefficients":621,"all":{"stacked":0.13898759917415207,"best_single":0.18178751372282065,"equal":0.20014313269181017,"inverse_mse":0.19461202309925305,"mean":1.0,"ci":[0.12322379824994012,0.15635252316335427]},"missing":{"stacked":0.1508264636882129,"best_single":0.19194904764372642,"equal":0.20329862714856106,"inverse_mse":0.19917680752615502,"mean":1.0,"ci":[0.1359329778676827,0.16701606775482022]},"scenes":480,"oneSource":27,"routes":{}},"clustered-14-179":{"nodes":14,"links":40,"seed":179,"target":"D9","sources":["D1","D2","D4","D6"],"readouts":15,"coefficients":621,"all":{"stacked":0.12670324400716046,"best_single":0.1628470675955724,"equal":0.18163609544756962,"inverse_mse":0.17593443312237947,"mean":1.0,"ci":[0.11778999338788726,0.13590949750083664]},"missing":{"stacked":0.13639343753545488,"best_single":0.16922360722248783,"equal":0.18382236755762074,"inverse_mse":0.17897035716738602,"mean":1.0,"ci":[0.12637592181335697,0.14744992948758473]},"scenes":480,"oneSource":16,"routes":{}}}}</script>
+</section>

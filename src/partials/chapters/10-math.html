@@ -1,0 +1,323 @@
+<section class="chapter" id="math" data-module="math" data-title="Finite linear systems"
+         data-preview="The proposal’s technicality check: x′ = Ax solved by the matrix exponential. Jordan blocks, the Fibonacci matrix and y″ = y in closed form, checked in float64."
+         data-accent="cyan">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Technicality check · x′ = Ax</p>
+        <h2 class="t-display mx-title" data-split="lines">Let location equal <span class="t-grad">acceleration</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Between lenses and architectures, the proposal stops for a “first (and quick) technicality check”: linear systems <tex>x' = Ax</tex>, solved by the matrix exponential. Hand it a starting state <tex>x_0</tex> and one matrix, <tex>e^{tA}</tex>, returns the state at every time <tex>t</tex>. For a Jordan block, the Fibonacci matrix and <tex>y'' = y</tex> that matrix has a closed form, and Cycle&nbsp;24 checked all three in float64 to within <tex>1.07\times 10^{-14}</tex>.</p>
+    </header>
+
+    <div class="chapter__body mx-intro">
+      <div class="col-text prose mx-prose" data-reveal="up">
+        <p>The sample on p.&nbsp;10 of <em>FINAL_PROPOSAL</em> opens like an exercise: “Let location equal acceleration. Express location in terms of time.” Written for the state <tex>x = (y, y')</tex>, the equation <tex>y'' = y</tex> becomes the first-order system <tex>x' = Ax</tex>, and every such system has the same solution, <tex>x(t) = e^{tA}x_0</tex>. Four worked cases follow: <b>One</b>, a diagonalizable <tex>A</tex>; <b>Two</b>, this second-order equation; <b>Three</b>, the powers of a <tex>2\times 2</tex> Jordan block; <b>Four</b>, the Fibonacci matrix. Pages&nbsp;11–12 carry the Jordan computation on to <tex>\lambda I + N</tex>, with <tex>N</tex> the nilpotent shift.</p>
+        <p>The proposal gives its reason in one line: “Clear example for utility in solution is efficiency gains for software-encoding of movement reinforcement-learning agent.” A closed-form propagator moves a state across any span of time, forwards or backwards, in a single matrix–vector product.</p>
+      </div>
+      <aside class="col-side mx-side">
+        <blockquote class="pull mx-pull" data-reveal="up">
+          <p>The following is preliminary and serves to illustrate. There is more to come, deductions more ’advanced’.</p>
+          <cite>FINAL_PROPOSAL · p. 10</cite>
+        </blockquote>
+        <div class="eq mx-eq" data-reveal="up">
+          <span class="eq__tag">p. 10 · One</span>
+          <tex display>\begin{aligned}
+x'(t) &amp;= A\,x(t),\qquad x(0)=x_0\\
+x(t) &amp;= e^{tA}x_0=\sum_{k\ge 0}\frac{t^k}{k!}\,A^k x_0\\
+&amp;= C\operatorname{diag}\!\big(e^{\lambda_j t}\big)C^{-1}x_0=\sum_{j=1}^{m} v_j\,e^{\lambda_j t}\,c_j
+\end{aligned}</tex>
+          <p class="mx-eq__note"><tex>v_j = Ce_j</tex> are the eigenvectors and <tex>c_j = (C^{-1}x_0)_j</tex> their weights.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============================================================ centrepiece: phase-portrait lab -->
+  <div class="wrap mx-labwrap">
+    <div class="mx-lab" data-palette="Phase-portrait lab|Drag an initial state through the flow of x′ = Ax and watch e^(tA) update live">
+      <div class="mx-lab__stage stage" data-reveal="fade">
+        <canvas class="stage__canvas mx-lab__canvas" aria-label="Phase portrait of the chosen linear system. Particles flow along x′ = Ax, eigenvector directions glow as axes, and the trajectory e^(tA) x0 of the initial state is traced for t from −2 to 2."></canvas>
+        <span class="stage__corner stage__corner--tl"></span><span class="stage__corner stage__corner--tr"></span>
+        <span class="stage__corner stage__corner--bl"></span><span class="stage__corner stage__corner--br"></span>
+
+        <div class="mx-lab__label">
+          <span class="t-micro mx-lab__fig">Fig. {{N}}.1 — Phase-portrait lab</span>
+          <span class="t-micro mx-lab__sub" data-o="sub">Two · y″ = y · p. 10</span>
+        </div>
+        <ul class="mx-lab__eig" data-o="eig" role="list" aria-label="Eigenvalues"></ul>
+
+        <button class="mx-handle" type="button" data-cursor="drag" aria-label="Initial state x0. Drag it, or move it with the arrow keys.">
+          <i class="mx-handle__ring" aria-hidden="true"></i><span class="mx-handle__tag" aria-hidden="true">x<sub>0</sub></span>
+        </button>
+        <p class="mx-lab__hint t-micro" data-o="hint" aria-hidden="true"><span class="mx-fine">Click the plane to place x<sub>0</sub> · drag the ring</span><span class="mx-touch">Tap the plane to place x<sub>0</sub></span></p>
+
+        <div class="stage__hud mx-lab__hud">
+          <span>t <b data-h="t">0.00</b></span>
+          <span>x(t) <b data-h="x">(1.000, 0.000)</b></span>
+          <span class="mx-hud-det">det e<sup>tA</sup> = e<sup>t·tr A</sup> <b data-h="det">1.000</b></span>
+          <span>closed form vs series <b data-h="err">–</b></span>
+        </div>
+      </div>
+
+      <div class="mx-lab__panel panel">
+        <div class="mx-panel__block">
+          <p class="t-micro mx-panel__k"><span>01</span> System <span class="mx-panel__src">FINAL_PROPOSAL · pp. 10–12</span></p>
+          <div class="mx-sys" role="group" aria-label="Linear system">
+            <button class="mx-sys__btn" type="button" data-sys="hyp" aria-pressed="true">
+              <canvas class="mx-sys__icon" aria-hidden="true"></canvas>
+              <span class="mx-sys__txt"><span class="mx-sys__name">y″ = y</span><span class="mx-sys__src">Two · saddle</span></span>
+            </button>
+            <button class="mx-sys__btn" type="button" data-sys="jordan" aria-pressed="false">
+              <canvas class="mx-sys__icon" aria-hidden="true"></canvas>
+              <span class="mx-sys__txt"><span class="mx-sys__name">Jordan λI+N</span><span class="mx-sys__src">Three · shear</span></span>
+            </button>
+            <button class="mx-sys__btn" type="button" data-sys="fib" aria-pressed="false">
+              <canvas class="mx-sys__icon" aria-hidden="true"></canvas>
+              <span class="mx-sys__txt"><span class="mx-sys__name">Fibonacci</span><span class="mx-sys__src">Four · golden saddle</span></span>
+            </button>
+            <button class="mx-sys__btn" type="button" data-sys="rot" aria-pressed="false">
+              <canvas class="mx-sys__icon" aria-hidden="true"></canvas>
+              <span class="mx-sys__txt"><span class="mx-sys__name">y″ = −y</span><span class="mx-sys__src">added for contrast</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mx-panel__block mx-lam" data-o="lamwrap">
+          <div class="mx-lam__in">
+            <div class="ctrl">
+              <label class="ctrl__label" for="mx-lambda"><span><span class="mx-panel__n">02</span> Eigenvalue λ</span><output data-o="lamout">−0.70</output></label>
+              <input id="mx-lambda" type="range" min="-1" max="1" step="0.05" value="-0.7">
+              <div class="mx-marks" aria-hidden="true"><span style="--p:15%">−0.7</span><span style="--p:50%">0</span><span style="--p:85%">0.7</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mx-panel__block">
+          <div class="ctrl">
+            <label class="ctrl__label" for="mx-t"><span><span class="mx-panel__n" data-o="tnum">02</span> Time t</span><output data-o="tout">0.00</output></label>
+            <div class="mx-trow">
+              <button class="mx-play" type="button" aria-pressed="true" aria-label="Pause the time sweep" data-cursor="none"><i aria-hidden="true"></i></button>
+              <input id="mx-t" type="range" min="-2" max="2" step="0.01" value="0">
+            </div>
+            <div class="mx-ticks" data-o="ticks" aria-hidden="true"></div>
+            <p class="mx-ticks__cap t-micro">81 sample times on [−2, 2], the grid of the Cycle 24 check</p>
+          </div>
+        </div>
+
+        <div class="mx-panel__block mx-live">
+          <p class="t-micro mx-panel__k"><span data-o="lnum">03</span> Live propagator <span class="mx-panel__src">KaTeX · float64</span></p>
+          <div class="mx-live__sym" data-o="sym"><tex display>e^{tA}=\begin{pmatrix}\cosh t&amp;\sinh t\\ \sinh t&amp;\cosh t\end{pmatrix}</tex></div>
+          <div class="mx-live__num" data-o="num"></div>
+          <div class="mx-live__x" data-o="xt"></div>
+        </div>
+      </div>
+    </div>
+
+    <ol class="mx-legend" role="list" data-stagger="0.1">
+      <li><span class="mx-legend__k">Particles</span>Each one is carried by the exact map <tex>e^{hA}</tex> every frame, an illustrative sample of the flow.</li>
+      <li><span class="mx-legend__k">Glowing axes</span>Eigenvector directions. The flow stretches along magenta axes (<tex>\lambda &gt; 0</tex>) and contracts along cyan ones (<tex>\lambda &lt; 0</tex>).</li>
+      <li><span class="mx-legend__k">Bright curve</span><tex>e^{tA}x_0</tex> for <tex>t\in[-2,2]</tex>. Dashed lines split <tex>x(t)</tex> into its modes <tex>c_j e^{\lambda_j t} v_j</tex>; the small cell is the image of a square, of area <tex>\det e^{tA}</tex>.</li>
+    </ol>
+  </div>
+
+  <div class="wrap">
+    <!-- ============================================================ Jordan blocks: the series that stops -->
+    <div class="chapter__body mx-row mx-jordan">
+      <header class="col-wide mx-sub">
+        <p class="t-micro mx-sub__kicker" data-scramble>Three · Jordan blocks · pp. 10–12</p>
+        <h3 class="t-h1" data-split="lines">A series that <span class="t-grad">stops</span></h3>
+      </header>
+      <div class="col-text mx-stack">
+        <div class="prose" data-reveal="up">
+          <p>A Jordan block is one eigenvalue on the diagonal and a nilpotent shift above it, <tex>\tilde A = \lambda I + N</tex>. The two parts commute, and each multiplication by <tex>N</tex> moves the ones a diagonal further up: <tex>N^2</tex> two diagonals, <tex>N^{d-1}</tex> only the corner, and then <tex>N^d = 0</tex>. Powers follow the binomial theorem, and the exponential series ends after <tex>d</tex> terms: the <tex>k</tex>-th superdiagonal of <tex>e^{t(\lambda I+N)}</tex> holds <tex>e^{\lambda t}\,t^k/k!</tex>.</p>
+          <p>For <tex>d = 2</tex> this is case Three: <tex>A^n</tex> carries <tex>n\lambda^{n-1}</tex> in its corner and <tex>e^{tA} = e^{\lambda t}\left(\begin{smallmatrix}1&amp;t\\0&amp;1\end{smallmatrix}\right)</tex>. With a single eigenvector, the flow in the lab shears instead of splitting into two modes. The grid offers the sizes and eigenvalues of the Cycle&nbsp;24 check.</p>
+        </div>
+        <div class="mx-shift" data-reveal="up" data-palette="Nilpotent shift|Powers of N slide the ones up and off the matrix: N^d = 0">
+          <button class="mx-shift__grid" type="button" data-o="shiftgrid" aria-label="Show the next power of the shift N" data-cursor="next"></button>
+          <div class="mx-shift__txt">
+            <p class="mx-shift__pow"><span>N</span><sup data-o="shiftk">1</sup></p>
+            <p class="t-micro mx-shift__cap" data-o="shiftcap">ones on superdiagonal 1</p>
+          </div>
+        </div>
+        <div class="eq" data-reveal="up">
+          <span class="eq__tag">Cycle 24 · §1.5</span>
+          <tex display>\begin{aligned}
+(\lambda I+N)^n &amp;= \sum_{k=0}^{\min(n,\,d-1)}\binom{n}{k}\lambda^{n-k}N^k\\
+e^{t(\lambda I+N)} &amp;= e^{t\lambda}\sum_{k=0}^{d-1}\frac{t^k}{k!}N^k,\qquad N^d = 0
+\end{aligned}</tex>
+        </div>
+      </div>
+      <div class="col-side mx-side--sticky">
+        <div class="mx-jd panel" data-reveal="up" data-palette="Jordan propagator grid|The d×d matrix e^(t(λI+N)) for the sizes and eigenvalues of the Cycle 24 check">
+          <div class="mx-jd__head">
+            <p class="t-micro mx-jd__title">e<sup>t(λI+N)</sup> · d × d</p>
+            <div class="mx-jd__segs">
+              <div class="seg mx-jd__seg" data-o="segd" role="group" aria-label="Dimension d">
+                <button type="button" data-value="2" aria-pressed="false">d 2</button>
+                <button type="button" data-value="5" aria-pressed="true">5</button>
+                <button type="button" data-value="12" aria-pressed="false">12</button>
+              </div>
+              <div class="seg mx-jd__seg" data-o="segl" role="group" aria-label="Eigenvalue λ">
+                <button type="button" data-value="-0.7" aria-pressed="true">λ −0.7</button>
+                <button type="button" data-value="0" aria-pressed="false">0</button>
+                <button type="button" data-value="0.7" aria-pressed="false">0.7</button>
+              </div>
+            </div>
+          </div>
+          <div class="mx-jd__gridwrap">
+            <div class="mx-jd__grid" data-o="grid" role="img" aria-label="Heat map of the matrix exponential of a Jordan block: the k-th superdiagonal holds e^(λt) t^k / k!, everything below the diagonal is zero."></div>
+            <span class="mx-jd__stamp t-micro" data-o="stamp">N<sup>5</sup> = 0</span>
+          </div>
+          <div class="ctrl mx-jd__ctrl">
+            <label class="ctrl__label" for="mx-jd-t"><span>Time t</span><output data-o="jdt">1.00</output></label>
+            <input id="mx-jd-t" type="range" min="-2" max="2" step="0.05" value="1">
+          </div>
+          <dl class="mx-jd__hud">
+            <div><dt>terms</dt><dd data-o="terms">5</dd></div>
+            <div><dt>corner</dt><dd data-o="corner">–</dd></div>
+            <div><dt>vs series, here</dt><dd data-o="jderr">–</dd></div>
+            <div><dt>Cycle 24 max |Δ|</dt><dd data-o="jdref">–</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ Fibonacci: intro copy -->
+    <div class="chapter__body mx-row mx-fibintro">
+      <header class="col-wide mx-sub">
+        <p class="t-micro mx-sub__kicker" data-scramble>Four · the Fibonacci matrix · p. 10</p>
+        <h3 class="t-h1" data-split="lines">Counting up to <span class="t-grad">φ</span></h3>
+      </header>
+      <div class="col-text prose" data-reveal="up">
+        <p>Case Four multiplies by <tex>A = \left(\begin{smallmatrix}1&amp;1\\1&amp;0\end{smallmatrix}\right)</tex> over and over. Its powers carry the Fibonacci numbers, <tex>A^n = \left(\begin{smallmatrix}F_{n+1}&amp;F_n\\F_n&amp;F_{n-1}\end{smallmatrix}\right)</tex>, and the page lists them up to <tex>\left(\begin{smallmatrix}34&amp;21\\21&amp;13\end{smallmatrix}\right)</tex>. The eigenvalues are the roots of <tex>\mu^2-\mu-1</tex>: the Golden Ratio <tex>\varphi = (1+\sqrt5)/2</tex> and <tex>\psi = (1-\sqrt5)/2 = -1/\varphi</tex>.</p>
+        <p>Because <tex>|\psi| &lt; 1</tex>, the second part of <tex>A^n = \varphi^n P_+ + \psi^n P_-</tex> fades, and the ratio <tex>F_{n+1}/F_n</tex> closes in on <tex>\varphi</tex>, alternately from above and below, since <tex>\psi</tex> is negative. The flow in the lab uses the same projectors, with <tex>e^{\varphi t}</tex> and <tex>e^{\psi t}</tex> in place of <tex>\varphi^n</tex> and <tex>\psi^n</tex>. Scroll to raise the power.</p>
+      </div>
+      <aside class="col-side">
+        <div class="eq" data-reveal="up">
+          <span class="eq__tag">Cycle 24 · §1.5</span>
+          <tex display>\begin{aligned}
+\mu_\pm &amp;= \tfrac{1\pm\sqrt5}{2},\qquad P_\pm=\frac{A-\mu_\mp I}{\mu_\pm-\mu_\mp}\\
+A^n &amp;= \mu_+^{\,n} P_+ + \mu_-^{\,n} P_-\\
+e^{tA} &amp;= e^{\mu_+ t}P_+ + e^{\mu_- t}P_-
+\end{aligned}</tex>
+        </div>
+        <div class="eq" data-reveal="up">
+          <span class="eq__tag">x(0) = [1 0]ᵀ · p. 10</span>
+          <tex display>x(t)=\frac{1}{\sqrt5}\left(e^{\varphi t}\begin{pmatrix}\varphi\\1\end{pmatrix}-e^{\psi t}\begin{pmatrix}\psi\\1\end{pmatrix}\right)</tex>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============================================================ secondary: Fibonacci growth (pinned) -->
+  <div class="mx-fib" data-palette="Fibonacci powers|Raise A^n: the golden spiral grows and F(n+1)/F(n) locks onto φ">
+    <div class="mx-fib__frame">
+      <canvas class="mx-fib__canvas" aria-label="Fibonacci squares with quarter-circle arcs that approximate a golden spiral; the view zooms out as the power n of the Fibonacci matrix grows."></canvas>
+      <div class="mx-fib__scrim" aria-hidden="true"></div>
+      <span class="stage__corner stage__corner--tl"></span><span class="stage__corner stage__corner--tr"></span>
+      <span class="stage__corner stage__corner--bl"></span><span class="stage__corner stage__corner--br"></span>
+
+      <div class="mx-fib__head">
+        <span class="t-micro mx-fib__fig">Fig. {{N}}.2 — Powers of the Fibonacci matrix</span>
+        <p class="mx-fib__pow" aria-hidden="true">A<sup data-f="n">1</sup></p>
+      </div>
+
+      <div class="mx-fib__side" data-o="fibside">
+        <div class="mx-fmat" aria-live="polite" aria-atomic="true">
+          <span class="sr-only" data-f="sr">A to the power 1</span>
+          <span class="mx-fmat__cell" data-f="a" aria-hidden="true">1</span><span class="mx-fmat__cell" data-f="b" aria-hidden="true">1</span>
+          <span class="mx-fmat__cell" data-f="c" aria-hidden="true">1</span><span class="mx-fmat__cell" data-f="d" aria-hidden="true">0</span>
+        </div>
+        <p class="t-micro mx-fmat__cap">A<sup>n</sup> = [F<sub>n+1</sub> F<sub>n</sub> ; F<sub>n</sub> F<sub>n−1</sub>]</p>
+
+        <div class="mx-ratio">
+          <p class="t-micro mx-ratio__k">F<sub>n+1</sub> / F<sub>n</sub></p>
+          <p class="mx-ratio__val" data-f="ratio" aria-live="off">1.0000000000</p>
+          <p class="t-micro mx-ratio__meta"><span>φ = 1.6180339887…</span><span data-f="side">below φ</span><span>|error| <b data-f="err">0.62</b></span></p>
+        </div>
+        <canvas class="mx-ratio__plot" aria-hidden="true"></canvas>
+        <p class="t-micro mx-fib__modes">φ<sup>n</sup> <b data-f="phin">1.618</b> <span aria-hidden="true">·</span> ψ<sup>n</sup> <b data-f="psin">−0.618</b> <span aria-hidden="true">·</span> (φ<sup>n</sup> − ψ<sup>n</sup>)/√5 <b data-f="binet">1</b></p>
+
+        <div class="mx-fib__ctrl">
+          <button class="mx-fib__step" type="button" data-step="-1" aria-label="Lower the power" data-cursor="n − 1">−</button>
+          <div class="mx-fib__bar"><i data-f="bar"></i><input class="mx-fib__range" type="range" min="1" max="25" step="1" value="1" aria-label="Power n" data-f="range"></div>
+          <button class="mx-fib__step" type="button" data-step="1" aria-label="Raise the power" data-cursor="n + 1">+</button>
+        </div>
+        <p class="t-micro mx-fib__hint"><span class="mx-fib__hint-scroll">Scroll to raise the power · n </span><span class="mx-fib__hint-static">n </span><b data-f="nn">1</b> / 25</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- ============================================================ validation -->
+    <div class="chapter__body mx-row mx-check" data-palette="Float64 check|11 matrices, 81 times each: closed-form propagators against matrix exponentials, within 1.07×10⁻¹⁴">
+      <header class="col-wide mx-sub">
+        <p class="t-micro mx-sub__kicker" data-scramble>Cycle 24 · linear_flow.py · float64</p>
+        <h3 class="t-h1" data-split="lines">Code swiftly <span class="t-grad">follows</span></h3>
+      </header>
+      <div class="col-text prose" data-reveal="up">
+        <p>Cycle&nbsp;24 wrote the closed forms into <code>src/creation_prime/linear_flow.py</code>: a finite sum for <tex>\lambda I + N</tex>, the spectral form <tex>e^{\mu_+t}P_+ + e^{\mu_-t}P_-</tex> for the Fibonacci matrix and the cosh–sinh matrix for <tex>y'' = y</tex>. <code>scripts/check_linear_flow.py</code> compares them with <code>torch.linalg.matrix_exp</code> in float64 on 11 matrices, of dimensions 2, 5 and 12 with Jordan eigenvalues −0.7, 0 and 0.7, at 81 times each on <tex>[-2, 2]</tex>.</p>
+        <p>The largest difference, <tex>1.07\times10^{-14}</tex> for the Fibonacci matrix, is exactly 48 units of float64 rounding (<tex>\varepsilon = 2^{-52}\approx 2.2\times10^{-16}</tex>); every other case stays at 18&nbsp;ε or below. A semigroup test checks <tex>e^{tA}e^{sA}=e^{(t+s)A}</tex>, and a one-dimensional case checks where the nilpotent sum is cut off.</p>
+      </div>
+      <aside class="col-side">
+        <blockquote class="pull mx-pull" data-reveal="up">
+          <p>The written works dictate the direction, code swiftly follows.</p>
+          <cite>FINAL_PROPOSAL · p. 10</cite>
+        </blockquote>
+      </aside>
+
+      <figure class="col-wide mx-val" data-o="val">
+        <div class="mx-val__head">
+          <span class="t-micro">Fig. {{N}}.3 — Closed-form propagators against the general matrix exponential</span>
+          <span class="t-micro mx-val__legend"><i class="is-j"></i>Jordan <i class="is-f"></i>Fibonacci <i class="is-s"></i>y″ = y</span>
+        </div>
+        <div class="mx-val__plot" data-o="valplot" role="img" aria-label="Maximum absolute difference per matrix on a logarithmic axis from 10^-16 to 10^-14: y″ = y 4 ε, Fibonacci 48 ε, Jordan blocks between 1 and 18 ε."></div>
+        <figcaption>Max |closed form − <code>matrix_exp</code>| over 81 times, per matrix; ε = 2.2 × 10⁻¹⁶. Re-plotted from <span>results/proposal-linear-flow.json</span> (report fig. 21).</figcaption>
+      </figure>
+
+      <div class="col-wide stats mx-stats">
+        <div class="stat"><span class="stat__value" data-count="11">11</span><span class="stat__label">matrices compared · dimensions 2, 5, 12</span></div>
+        <div class="stat"><span class="stat__value" data-count="81">81</span><span class="stat__label">times per matrix on [−2, 2]</span></div>
+        <div class="stat"><span class="stat__value"><span data-count="1.07" data-decimals="2">1.07</span><small>×10⁻¹⁴</small></span><span class="stat__label">largest absolute difference · Fibonacci</span></div>
+        <div class="stat"><span class="stat__value"><span data-count="48">48</span><small>ε</small></span><span class="stat__label">the same, in units of float64 rounding</span></div>
+      </div>
+    </div>
+
+    <!-- ============================================================ printed vs computed -->
+    <div class="chapter__body mx-row mx-errata">
+      <header class="col-wide mx-sub mx-sub--small">
+        <p class="t-micro mx-sub__kicker">Printed, and as computed</p>
+        <h3 class="t-h2" data-split="lines">Where the pages and the code <span class="t-grad">differ</span></h3>
+      </header>
+      <p class="col-text prose mx-errata__intro" data-reveal="up">The lab, the grid and the Cycle&nbsp;24 code use the standard forms (“the proposal’s corrected finite propagators”, <code>check_linear_flow.py</code>). Where the printed formulas read differently, the difference is local:</p>
+      <div class="col-wide mx-err" data-stagger="0.08">
+        <div class="mx-err__row">
+          <p class="mx-err__what"><b>Powers of the 2 × 2 block</b><span class="t-micro">Three · p. 10</span></p>
+          <div class="mx-err__cell"><span class="t-micro">As printed</span><tex>A^n=\begin{pmatrix}\lambda^n&amp;(n-1)\lambda^{n-1}\\0&amp;\lambda^n\end{pmatrix}</tex></div>
+          <div class="mx-err__cell is-co"><span class="t-micro">Standard form</span><tex>A^n=\begin{pmatrix}\lambda^n&amp;n\lambda^{n-1}\\0&amp;\lambda^n\end{pmatrix}</tex></div>
+          <p class="mx-err__note">The printed induction step is consistent; at <tex>n = 1</tex> the printed form gives <tex>\lambda I</tex> instead of <tex>A</tex>, so the coefficient is shifted by one.</p>
+        </div>
+        <div class="mx-err__row">
+          <p class="mx-err__what"><b>Exponential of the block</b><span class="t-micro">pp. 11–12</span></p>
+          <div class="mx-err__cell"><span class="t-micro">As printed</span><tex>e^{tA}=\begin{pmatrix}e^\lambda&amp;\frac{\lambda-1}{\lambda}e^\lambda\\0&amp;e^\lambda\end{pmatrix}</tex></div>
+          <div class="mx-err__cell is-co"><span class="t-micro">Standard form</span><tex>e^{tA}=e^{\lambda t}\begin{pmatrix}1&amp;t\\0&amp;1\end{pmatrix}</tex></div>
+          <p class="mx-err__note">The printed entry is what the shifted powers sum to at <tex>t = 1</tex>; the same entry fills the superdiagonal of <tex>e^{t\tilde A}</tex> on p. 12, where the standard form has <tex>e^{\lambda t}t^k/k!</tex> on the <tex>k</tex>-th superdiagonal.</p>
+        </div>
+        <div class="mx-err__row">
+          <p class="mx-err__what"><b>Powers of λI + N</b><span class="t-micro">p. 11</span></p>
+          <div class="mx-err__cell"><span class="t-micro">As printed</span><span class="mx-err__txt"><tex>\lambda^{n-1}</tex> on the first superdiagonal</span></div>
+          <div class="mx-err__cell is-co"><span class="t-micro">Standard form</span><span class="mx-err__txt"><tex>\binom{n}{k}\lambda^{n-k}</tex> on the <tex>k</tex>-th, <tex>k &lt; d</tex></span></div>
+          <p class="mx-err__note">The binomial theorem applies because <tex>\lambda I</tex> and <tex>N</tex> commute.</p>
+        </div>
+        <div class="mx-err__row">
+          <p class="mx-err__what"><b>Fibonacci eigenpairs</b><span class="t-micro">Four · p. 10</span></p>
+          <div class="mx-err__cell"><span class="t-micro">As printed</span><span class="mx-err__txt"><tex>v_2=[-\varphi\ \ 1]^\top,\ \lambda_2=\varphi</tex>; modes <tex>e^{\pm\varphi t}</tex></span></div>
+          <div class="mx-err__cell is-co"><span class="t-micro">Standard form</span><span class="mx-err__txt"><tex>v_2=[\psi\ \ 1]^\top,\ \lambda_2=\psi=-1/\varphi</tex>; modes <tex>e^{\varphi t}, e^{\psi t}</tex></span></div>
+          <p class="mx-err__note">With <tex>x(0)=[1\ \,0]^\top</tex> the weights are <tex>c_1=-c_2=1/\sqrt5</tex>. The printed list of powers also reads <tex>[[5\ 2]^\top[3\ 2]^\top]</tex> for <tex>A^4=\left(\begin{smallmatrix}5&amp;3\\3&amp;2\end{smallmatrix}\right)</tex>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
