@@ -80,10 +80,15 @@ export function initNav() {
     for (let j = 0; j < tops.length; j++) { if (tops[j] <= probe) k = j; else break; }
     setCurrent(k >= 0 ? marks[k] : null);
   };
-  ScrollTrigger.addEventListener('refresh', () => { measure(); update(); });
-  measure();
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => update(self.scroll()) });
-  update();
+  if (chapters.length) {
+    ScrollTrigger.addEventListener('refresh', () => { measure(); update(); });
+    measure();
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => update(self.scroll()) });
+    update();
+  } else if (document.body.classList.contains('page-404')) {
+    if (chapterNum) chapterNum.textContent = '404';
+    if (chapterLabel) chapterLabel.textContent = 'Signal lost';
+  }
 
   // fullscreen menu
   if (menu && btn) {

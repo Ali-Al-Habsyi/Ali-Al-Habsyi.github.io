@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Render the Open Graph preview image (assets/img/og.png, 1200×630) from the live hero.
+// Render the Open Graph preview image (assets/img/og.jpg, 1200×630) from the live hero.
 //   node tools/og.cjs
 
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), '/opt/node-tools/node_modules'] }));
@@ -18,8 +18,8 @@ const PORT = 8100 + Math.floor(Math.random() * 800);
   await page.waitForSelector('.preloader', { state: 'detached', timeout: 30000 });
   await page.addStyleTag({ content: '.nav,.rail,.progress,.hero__hud,.hero__actions,.cursor,.grain{display:none!important}.hero__lede{font-size:1.25rem!important;max-width:34ch}' });
   await page.waitForTimeout(3500);
-  await page.screenshot({ path: path.join(ROOT, 'assets/img/og.png') });
+  await page.screenshot({ path: path.join(ROOT, 'assets/img/og.jpg'), type: 'jpeg', quality: 88 });
   await browser.close();
   server.kill();
-  console.log('wrote assets/img/og.png');
+  console.log('wrote assets/img/og.jpg');
 })().catch((e) => { console.error(e); process.exit(1); });
