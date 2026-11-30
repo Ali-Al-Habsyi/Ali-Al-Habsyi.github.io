@@ -55,7 +55,7 @@ async function main() {
   await page.waitForSelector('.preloader', { state: 'detached', timeout: 30000 }).catch(() => problems.push('[timeout] preloader never finished'));
   const loadMs = Date.now() - t0;
   await page.waitForTimeout(1600);
-  const tag = (PAGE ? PAGE.replace(/\.html$/, '') + '-' : '') + (MOBILE ? 'mobile' : 'desktop');
+  const tag = (PAGE ? PAGE.replace(/\.html$/, '') + '-' : '') + (MOBILE ? 'mobile' : 'desktop') + (REDUCED ? '-reduced' : '');
   await page.screenshot({ path: path.join(OUT, `${tag}-00-hero.png`) });
 
   const ids = await page.$$eval('section.chapter[id]', (els) => els.map((e) => e.id));
@@ -97,7 +97,15 @@ async function main() {
   }
   const overflow = await page.evaluate(() => {
     const w = document.documentElement.clientWidth;
-    return Array.from(document.querySelectorAll('body *')).filter((e) => { const r = e.getBoundingClientRect(); return r.right > w + 2 && getComputedStyle(e).position !== 'fixed' && r.width > 0; })
+    // only elements that really widen the page: skip fixed elements and content clipped by an ancestor
+    const clipped = (el) => {
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.position === 'fixed' || /(hidden|clip|auto|scroll)/.test(cs.overflowX)) return true;
+      }
+      return false;
+    };
+    return Array.from(document.querySelectorAll('body *')).filter((e) => { const r = e.getBoundingClientRect(); return r.right > w + 2 && r.width > 0 && getComputedStyle(e).position !== 'fixed' && !clipped(e); })
       .slice(0, 12).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ').slice(0, 2).join('.')} right=${Math.round(e.getBoundingClientRect().right)}`);
   });
   const docW = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);

@@ -1,0 +1,157 @@
+<section class="chapter" id="explorer" data-module="explorer" data-accent="cyan" data-title="Live explorer"
+         data-preview="Run the 61 real Cycle-24 checkpoints in your browser: watch the certified equilibrium solve, set it against held-out targets, perturb a drive or withhold a source.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Live explorer · Creation-CCycleI-24-PRIME checkpoints</p>
+        <h2 class="t-display xp-title" data-split="lines">Run the <span class="t-grad">real checkpoints</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Sixty-one fitted graphs, exported weight for weight. Choose one and this page iterates its coupled map until the residual certificate closes on the equilibrium <span class="xp-nw"><tex>x^\star = F_\theta(x^\star;u)</tex></span> — then sets the answer against the held-out target.</p>
+    </header>
+
+    <div class="chapter__body">
+      <div class="col-text prose xp-intro" data-stagger>
+        <p>Each checkpoint is one of the release’s fitted graphs; the code calls the model class <em>Crystal</em>. Named data nodes <tex>D_i</tex> carry a drive <tex>u_i</tex> and a state <tex>x_i</tex>, directed interlinks send learned messages <tex>M_{ji}(x_j)</tex> through bounded maps, and a recursive tree — concatenation, sum, mean, gates or attention — merges what arrives. The prediction is not a forward pass but a fixed point. For Cycle 22 an exporter cast every trained PyTorch model to double precision and wrote it as versioned JSON; Cycle 23 added 36 migrated checkpoints to the 25 inherited ones <span class="xp-ref">C24 · pp. 12–13</span>.</p>
+        <p>Every exported program declares the node sensitivity bound <tex>q = 0.8036</tex>. With <tex>q &lt; 1</tex> the map contracts, and “Banach’s fixed-point theorem gives a unique state for each finite drive vector” <span class="xp-ref">C24 · p. 17</span>. This page runs the release’s own browser engine, ported line for line, and stops when <span class="xp-nw"><tex>\|F(x,u)-x\|_\infty/(1-q)\le\varepsilon</tex></span> with <tex>\varepsilon = 10^{-12}</tex> — the tolerance of the release’s parity audit, where JavaScript and PyTorch float64 agreed to within <tex>2.78\times10^{-13}</tex> over 8,000 inputs and <tex>2.56\times10^{-13}</tex> over 11,520 migration runs <span class="xp-ref">C24 · p. 12</span>.</p>
+        <p>Targets come from the synthetic teacher behind each study: validation and test labels “come from the clean equilibrium” <span class="xp-ref">C24 · p. 18</span>. For every checkpoint the page carries the first eight of its 320 held-out scenarios, regenerated with the release’s own scripts and seeds, and the teacher itself in the same portable format, so a perturbed drive moves the target too. Withholding a node zeroes its outgoing messages — the ablation the report uses to measure how much a fitted model relies on its learned interlinks <span class="xp-ref">C24 · p. 23</span>.</p>
+        <p class="xp-legend t-micro">C24 = Creation-Construction-Cycle-24-PRIME.pdf · Creation-CCycleI-24-PRIME</p>
+      </div>
+
+      <aside class="col-side xp-side" data-reveal="up">
+        <div class="eq xp-eq"><span class="eq__tag">C24 · p. 6</span><tex display>x_i^\star=[F_\theta(x^\star;u)]_i=\phi_i\bigl(u_i,\mathcal{A}_i(\{M_{ji}(x_j^\star)\}_{j\to i})\bigr)</tex></div>
+        <div class="eq xp-eq"><span class="eq__tag">C24 · p. 17</span><tex display>\|x-x^\star\|_\infty\le\frac{\|F_\theta(x,u)-x\|_\infty}{1-q}</tex></div>
+        <div class="eq xp-eq"><span class="eq__tag">C24 · p. 18</span><tex display>\text{NRMSE}=\sqrt{\mathrm{MSE}_{\text{model}}/\mathrm{MSE}_{\text{mean}}}\;\le\;0.15</tex></div>
+        <blockquote class="pull xp-pull">The browser solves the coupled vector map from those trained weights and accepts optional coordinate measurements.<cite>Creation-Construction-Cycle-24-PRIME · p. 13</cite></blockquote>
+      </aside>
+
+      <div class="col-wide stats xp-stats" data-stagger>
+        <div class="stat"><span class="stat__value" data-count="61">61</span><span class="stat__label">Portable checkpoints · 25 inherited, 36 migrated</span></div>
+        <div class="stat"><span class="stat__value" data-count="19520">19,520</span><span class="stat__label">Paired JS ⇄ PyTorch float64 runs · 8,000 + 11,520</span></div>
+        <div class="stat"><span class="stat__value xp-exp">2.78<small>×10<sup>−13</sup></small></span><span class="stat__label">Largest state difference · inherited models</span></div>
+        <div class="stat"><span class="stat__value t-grad" data-count="0.8036" data-decimals="4">0.8036</span><span class="stat__label">Contraction bound q of every program</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="chapter__body">
+      <!-- ===================================================== live explorer -->
+      <div class="col-wide xp" id="xp-console" data-palette="Live explorer|Run a real Cycle-24 checkpoint in your browser: solve, compare with targets, perturb a drive or withhold a source">
+        <div class="xp-head">
+          <div class="xp-head__title">
+            <p class="t-micro xp-eyebrow"><span class="xp-live" aria-hidden="true"></span><span data-x="status">Real Cycle-24 checkpoint · running in your browser</span></p>
+            <h3 class="t-h2 xp-name" data-x="label">Complete, shared weights</h3>
+            <p class="xp-meta t-micro" data-x="meta">complete5-7 · seed 7 · 5 nodes · 20 interlinks</p>
+          </div>
+          <div class="xp-pick" aria-label="Choose a checkpoint">
+            <div class="seg xp-groups" data-x="groups" role="group" aria-label="Study">
+              <button type="button" data-value="benchmark" aria-pressed="true">Benchmark</button>
+              <button type="button" data-value="topology-matrix" aria-pressed="false">Topology</button>
+              <button type="button" data-value="tetrahedron" aria-pressed="false">Tetrahedron</button>
+              <button type="button" data-value="migration" aria-pressed="false">Migration</button>
+            </div>
+            <div class="xp-chips" data-x="fams" role="group" aria-label="Graph family"></div>
+            <div class="xp-row">
+              <div class="xp-opts" data-x="seeds" role="group" aria-label="Seed"></div>
+              <div class="xp-opts" data-x="methods" role="group" aria-label="Migration method" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="xp-console">
+          <div class="stage xp-stage" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="The selected checkpoint's graph: data nodes with their drive inputs and state coordinates, directed interlinks carrying messages while the equilibrium is solved, coloured by the error against the held-out target."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label xp-stage__label t-micro" aria-hidden="true"><b data-x="sig">complete5-7</b><span data-x="sha">sha256 · checking</span></div>
+            <p class="xp-hint t-micro" data-x="hint" aria-hidden="true">Hover a node · click it to perturb, withhold or measure · click an interlink to cut it</p>
+            <p class="xp-loading t-micro" data-x="loading" aria-hidden="true" hidden>Loading checkpoint</p>
+
+            <aside class="xp-insp" data-x="insp" hidden aria-label="Node inspector">
+              <header class="xp-insp__head">
+                <div><b class="xp-insp__name" data-x="node">D1</b><span class="t-micro" data-x="node-sub">linear encoder</span></div>
+                <button type="button" class="xp-x" data-act="close" aria-label="Close the node inspector">×</button>
+              </header>
+              <div class="xp-modes" role="group" aria-label="Node role">
+                <button type="button" data-mode="live" aria-pressed="true">Live</button>
+                <button type="button" data-mode="withheld" aria-pressed="false">Withhold</button>
+                <button type="button" data-mode="measured" aria-pressed="false">Measure</button>
+              </div>
+              <p class="xp-insp__note" data-x="mode-note"></p>
+              <p class="t-micro xp-insp__k">Drive coordinates · this scenario</p>
+              <div class="xp-drives" data-x="drives"></div>
+              <button type="button" class="btn btn--sm xp-insp__reset" data-act="node-reset">Reset this drive</button>
+            </aside>
+
+            <div class="stage__hud xp-hud" aria-hidden="true">
+              <span class="xp-hud__live">Live · in your browser</span>
+              <span>Iteration <b data-h="k">–</b></span>
+              <span>Residual <b data-h="res">–</b></span>
+              <span>Certificate ≤ <b data-h="cert">–</b></span>
+              <span>Solve · median of 3 <b data-h="ms">–</b></span>
+            </div>
+          </div>
+
+          <aside class="xp-cert" aria-label="Convergence certificate">
+            <p class="xp-k"><span class="t-micro">Convergence · Picard iteration</span><b data-x="kk">k = 0</b></p>
+            <div class="xp-trace" data-cursor="scrub"><canvas class="xp-trace__cv" role="img" aria-label="Convergence trace: the certificate (residual divided by 1 minus q) and the actual distance to the equilibrium fall below the tolerance line, on a log scale, iteration by iteration."></canvas></div>
+            <p class="xp-trace__key" aria-hidden="true"><span><span class="xp-key xp-key--cert"></span> certificate</span><span><span class="xp-key xp-key--true"></span> true distance</span><span><span class="xp-key xp-key--q"></span> rate q<sup>k</sup></span></p>
+            <dl class="xp-dl">
+              <div><dt>Iterations · recorded</dt><dd data-x="its">–</dd></div>
+              <div><dt>Residual <span class="xp-nw">‖F(x,u) − x‖<sub>∞</sub></span></dt><dd data-x="res">–</dd></div>
+              <div><dt>Certificate · residual / (1 − q)</dt><dd data-x="cert">–</dd></div>
+              <div><dt>q declared · recomputed</dt><dd data-x="q">–</dd></div>
+              <div><dt>vs PyTorch float64</dt><dd data-x="parity">–</dd></div>
+            </dl>
+            <p class="xp-cert__note">Each step applies <i>F</i> once. The dashed line is what the solver can prove from the residual alone; the solid line, measured afterwards against the final state, always stays below it.</p>
+            <div class="xp-play">
+              <button type="button" class="btn btn--sm" data-act="solve" data-magnetic><span aria-hidden="true">▶</span> Solve again</button>
+              <button type="button" class="btn btn--sm btn--ghost" data-act="step">Step +1</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="xp-lower">
+          <div class="xp-strip">
+            <div class="xp-strip__head">
+              <p class="xp-k"><span class="t-micro">Prediction vs held-out target</span><b data-x="scen-k">scenario 1 / 8</b></p>
+              <div class="xp-scens" data-x="scens" role="group" aria-label="Held-out scenario"></div>
+            </div>
+            <div class="xp-stripcv"><canvas role="img" aria-label="Error strip: for every state coordinate, the predicted value (dot) against the held-out target (tick) on the interval from minus one to one, and the absolute error as a colour cell."></canvas></div>
+            <p class="xp-strip__key" aria-hidden="true"><span><span class="xp-key xp-key--tgt"></span> held-out target</span><span><span class="xp-key xp-key--pred"></span> prediction</span><span><span class="xp-key xp-key--mean"></span> training mean</span><span><span class="xp-key xp-key--heat"></span> |error| 10<sup>−4</sup> → 10<sup>−1</sup>, log</span></p>
+            <div class="xp-metrics">
+              <div class="xp-metric"><b data-x="m-scen">–</b><span class="t-micro">This scenario · √(MSE / MSE<sub>mean</sub>)</span></div>
+              <div class="xp-metric"><b data-x="m-eight">–</b><span class="t-micro">NRMSE · 8 scenarios, as set now</span></div>
+              <div class="xp-metric"><b data-x="m-rec">–</b><span class="t-micro" data-x="m-rec-l">Recorded · 320 scenarios</span></div>
+            </div>
+          </div>
+
+          <div class="xp-tools">
+            <p class="xp-k"><span class="t-micro">Interventions</span><b data-x="int">none</b></p>
+            <div class="ctrl xp-ctrl">
+              <label class="ctrl__label" for="xp-scale">Drive scale · all 8 scenarios <output data-x="scale-out">×1.00</output></label>
+              <input type="range" id="xp-scale" min="0" max="2.5" step="0.01" value="1">
+              <span class="xp-mark t-micro" aria-hidden="true">×1.78 · the release’s shift test, SD 0.9 → 1.6 · C24 p. 22</span>
+            </div>
+            <div class="xp-acts">
+              <button type="button" class="btn btn--sm" data-act="cut-all" aria-pressed="false">Cut all interlinks</button>
+              <button type="button" class="btn btn--sm btn--ghost" data-act="reset">Reset</button>
+            </div>
+            <p class="xp-tools__note" data-x="abl-note">All-message ablation keeps each node’s local drive path and zeroes every message.</p>
+            <blockquote class="pull xp-pull xp-pull--sm">The certificate bounds how far the numerical state is from the fitted equilibrium, separately from how far that equilibrium is from a test label.<cite>Creation-Construction-Cycle-24-PRIME · p. 17</cite></blockquote>
+          </div>
+        </div>
+
+        <div class="xp-bank" data-palette="The checkpoint bank|All 61 Cycle-24 checkpoints by held-out NRMSE; click a dot to load it into the live explorer">
+          <p class="xp-k"><span class="t-micro">The bank · 61 checkpoints by recorded NRMSE (log)</span><b data-x="bank-k">click a dot to load it</b></p>
+          <div class="xp-bankcv" data-cursor="none"><canvas role="img" aria-label="All 61 checkpoints as dots on a logarithmic NRMSE axis, one row per study, with the 0.15 target line; the loaded checkpoint is ringed."></canvas></div>
+        </div>
+        <p class="sr-only" aria-live="polite" data-x="live"></p>
+        <p class="xp-fine">Models: byte-identical copies of the 61 portable checkpoints in Creation-CCycleI-24-PRIME · website/data/checkpoints, SHA-256-checked in your browser. Engine: a line-for-line port of website/js/checkpoint.mjs, bit-identical to it on all 488 shipped scenarios. Scenarios: the first 8 of 320 per checkpoint, regenerated from the repository’s seeds; the page reproduces each recorded scenario loss exactly. Drive edits, withholding, cuts and measurements are explorations beyond the recorded protocol.</p>
+      </div>
+    </div>
+  </div>
+</section>

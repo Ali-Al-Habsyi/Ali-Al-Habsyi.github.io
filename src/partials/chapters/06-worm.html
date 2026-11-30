@@ -1,0 +1,266 @@
+<section class="chapter" id="worm" data-module="worm" data-accent="amber" data-title="WormPropagation"
+         data-preview="Release worms on a DLCosmos: they crawl against the interlinks with gradient packets, and their path contributions converge on the implicit adjoint, computed live in your browser.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>WormPropagation · StarPropagation</p>
+        <h2 class="t-display worm-title" data-split="lines">The worm is a <span class="worm-grad">Brownian particle</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">In a DLCosmos every node feeds every other, in both directions: the graph has cycles, not layers. So the core files send in a worm. It crawls through the graph, training follows its route, and the gradient travels back along the same route in reverse.</p>
+    </header>
+
+    <div class="chapter__body worm-intro">
+      <div class="col-text prose worm-prose" data-stagger>
+        <p>The WormPropagation file opens with a drawing, “Creation. DLCOSMOS, CBG, OF THE 3RD ORDER”: six nodes <i>A</i>–<i>F</i>, every pair joined in both directions, a matrix <tex>\mathbf{M}_{uv}</tex> on each of the 30 directed links <span class="worm-ref">WP · p. 1</span>. (“For the moment, neglect any non-linearity”.) Substituting every equation into the one for <tex>\mathbf{x}_F</tex> gives <tex>\mathbf{x}_F=\mathbf{G}+\mathbf{H}\mathbf{x}_F</tex>, hence <tex>\mathbf{x}_F=(\mathbf{I}-\mathbf{H})^{-1}\mathbf{G}</tex> “under extra invertibility assumptions”. Then: “now take derivatives and SGD until convergence. … Fortunately, we also have wormpropagation.” <span class="worm-ref">WP · p. 2</span></p>
+        <p>The definition opens the CROSSDL file, under the same running title: <strong>“The Worm is a Brownian particle.”</strong> Training follows the worm’s route, backpropagation retraces it, and a walk through a cross-linked graph becomes an ordinary chain of maps. One hyperparameter is “worm-length, which can be of level ∞”; worms may loop or not, and several may be deployed at once <span class="worm-ref">CD · p. 1</span>.</p>
+        <p>Cycle 24 gives the worm an exact reading. At an equilibrium the implicit adjoint <tex>\lambda=\sum_{k}(J_F^\top)^k\nabla_x L</tex> “describes accumulation along interlink walks in the finite graph” <span class="worm-ref">C24 · p. 6</span>. Its <i>k</i>-th term sums the walks of <i>k</i> interlinks: exactly the routes a worm of length <i>k</i> can crawl.</p>
+        <p class="worm-legend t-micro">WP = WORMPROPAGATION_PRIME · CD = CROSSDL_DERIVATIVES (both in Claude-CCycleI-2) · C24 = Creation-Construction-Cycle-24-PRIME (report/)</p>
+      </div>
+
+      <!-- ===================================================== worm-directive (secondary interactive) -->
+      <figure class="col-side worm-dir panel panel--pad" data-reveal="up" data-palette="Worm-directive|The worm route A→B→C→B→C→A, then backpropagated as A←B←C←B←C←A">
+        <p class="worm-dir__tag t-micro"><span>Worm-directive · redrawn</span><span data-dir-state>5 hops · 3 nodes</span></p>
+        <svg class="worm-dir__svg" viewBox="0 0 300 222" role="img" aria-labelledby="worm-dir-t" data-bounds="0.183,0.3901,0.5953,0.817">
+          <title id="worm-dir-t">The worm route: A to B, B to C, C to B, B to C, C to A — five hops through three nodes — then backpropagated in reverse, A back to A.</title>
+          <g class="wd-hops"><path class="wd-hop" style="--i:0" pathLength="1" d="M131.7 48.2Q77.2 84.6 62.8 148.5"/><path class="wd-hop" style="--i:1" pathLength="1" d="M78.4 161.8Q150 133.2 221.6 161.8"/><path class="wd-hop" style="--i:2" pathLength="1" d="M221 176.7Q150 199.4 79 176.7"/><path class="wd-hop" style="--i:3" pathLength="1" d="M75.2 183.7Q150 243.6 224.8 183.7"/><path class="wd-hop" style="--i:4" pathLength="1" d="M237.2 148.5Q222.8 84.6 168.3 48.2"/></g>
+          <g class="wd-heads"><path class="wd-head" style="--i:0" d="M66.1 134.5L66.6 140.4L71 136.3"/><path class="wd-head" style="--i:1" d="M203 160.3L208.9 159.1L204.3 155.3"/><path class="wd-head" style="--i:2" d="M96.9 177.2L91.1 178.7L95.9 182.3"/><path class="wd-head" style="--i:3" d="M205.3 196.5L208.9 191.7L202.9 191.9"/><path class="wd-head" style="--i:4" d="M180.3 56.3L174.5 54.7L176.8 60.2"/></g>
+          <path class="wd-route wd-route--trail" pathLength="1" d="M150 36Q77.2 84.6 58 170Q150 133.2 242 170Q150 199.4 58 170Q150 243.6 242 170Q222.8 84.6 150 36"/>
+          <path class="wd-route wd-route--back" pathLength="1" d="M150 36Q77.2 84.6 58 170Q150 133.2 242 170Q150 199.4 58 170Q150 243.6 242 170Q222.8 84.6 150 36"/>
+          <path class="wd-route wd-route--worm" pathLength="1" d="M150 36Q77.2 84.6 58 170Q150 133.2 242 170Q150 199.4 58 170Q150 243.6 242 170Q222.8 84.6 150 36"/>
+          <g class="wd-labs"><g class="wd-lab" style="--i:0"><circle cx="90.6" cy="93.8" r="8"/><text x="90.6" y="97" text-anchor="middle">1</text></g><g class="wd-lab" style="--i:1"><circle cx="150" cy="151.6" r="8"/><text x="150" y="154.8" text-anchor="middle">2</text></g><g class="wd-lab" style="--i:2"><circle cx="150" cy="184.7" r="8"/><text x="150" y="187.9" text-anchor="middle">3</text></g><g class="wd-lab" style="--i:3"><circle cx="150" cy="206.8" r="8"/><text x="150" y="210" text-anchor="middle">4</text></g><g class="wd-lab" style="--i:4"><circle cx="209.4" cy="93.8" r="8"/><text x="209.4" y="97" text-anchor="middle">5</text></g></g>
+          <g class="wd-nodes"><g class="wd-n" data-n="A"><circle cx="150" cy="36" r="17"/><text x="150" y="40.5" text-anchor="middle">A</text></g><g class="wd-n" data-n="B"><circle cx="58" cy="170" r="17"/><text x="58" y="174.5" text-anchor="middle">B</text></g><g class="wd-n" data-n="C"><circle cx="242" cy="170" r="17"/><text x="242" y="174.5" text-anchor="middle">C</text></g></g>
+        </svg>
+        <div class="worm-dir__ctrl">
+          <button type="button" class="btn btn--sm" data-dir="fwd" data-cursor="crawl">Crawl <span aria-hidden="true">→</span></button>
+          <button type="button" class="btn btn--sm" data-dir="bwd" data-cursor="back">Backpropagate <span aria-hidden="true">←</span></button>
+        </div>
+        <div class="worm-dir__read" aria-live="polite">
+          <p class="worm-dir__row" data-chain="fwd"><span class="t-micro">Train</span><b>A→B→C→B→C→A</b></p>
+          <p class="worm-dir__row" data-chain="bwd"><span class="t-micro">Backpropagate</span><b>A←B←C←B←C←A</b></p>
+          <p class="worm-dir__row worm-dir__row--f" data-chain="f"><span class="t-micro">Chain</span><b>f<sub>1</sub> ∘ f<sub>2</sub> ∘ f<sub>3</sub> ∘ f<sub>4</sub> ∘ f<sub>5</sub></b></p>
+        </div>
+        <figcaption>
+          <blockquote class="pull worm-dir__quote">… train according to worm-directive, if worm goes through graph as A→B→C→B→C→A Backpropagate as A←B←C←B←C←A This is to maintain the chain f<sub>1</sub> ∘ f<sub>2</sub> ∘ f<sub>3</sub> ∘ f<sub>4</sub> ∘ f<sub>5</sub>.<cite>CROSSDL_DERIVATIVES · p. 1</cite></blockquote>
+        </figcaption>
+      </figure>
+    </div>
+
+    <!-- ===================================================== worm garden (centrepiece) -->
+    <div class="chapter__body worm-body-garden">
+      <div class="col-wide worm-garden" id="worm-garden" data-palette="Worm garden|Release worms on a nine-node DLCosmos and watch their path contributions converge on the implicit gradient, computed live">
+        <div class="worm-garden__head">
+          <div class="worm-garden__title">
+            <p class="t-micro worm-eyebrow"><span class="worm-dot" aria-hidden="true"></span>Worm garden · illustrative, computed in your browser</p>
+            <h3 class="t-h2">Release the <span class="worm-grad">worms</span></h3>
+            <p class="worm-garden__sub">Each worm leaves the objective node, crawls against the interlinks and drops a gradient packet at every node it reaches. Averaged over many looped worms, the packets of the first <i>L</i> hops add up to the truncated adjoint <span class="worm-nw"><tex>\sum_{k\le L}(J^\top)^k\nabla_x Q</tex>.</span></p>
+          </div>
+          <div class="worm-controls" aria-label="Worm controls">
+            <div class="ctrl worm-ctrl worm-ctrl--len">
+              <label class="ctrl__label" for="worm-L"><span>Worm length <i class="worm-nt">L</i></span> <output data-worm-L-out>8</output></label>
+              <input type="range" id="worm-L" min="1" max="24" step="1" value="8" aria-describedby="worm-L-help">
+              <span id="worm-L-help" class="sr-only">Number of interlinks each finite worm crawls, from 1 to 24.</span>
+            </div>
+            <div class="ctrl worm-ctrl">
+              <span class="ctrl__label" id="worm-loop-l">Loops</span>
+              <div class="seg worm-seg" data-worm-loop role="group" aria-labelledby="worm-loop-l">
+                <button type="button" data-value="looped" aria-pressed="true">Looped</button>
+                <button type="button" data-value="loopless" aria-pressed="false">Loopless</button>
+              </div>
+            </div>
+            <div class="ctrl worm-ctrl">
+              <span class="ctrl__label" id="worm-fin-l">Length</span>
+              <div class="seg worm-seg" data-worm-fin role="group" aria-labelledby="worm-fin-l">
+                <button type="button" data-value="finite" aria-pressed="true">Finite</button>
+                <button type="button" data-value="infinite" aria-pressed="false" aria-label="Infinite">∞</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="worm-viewport">
+          <div class="stage worm-stage" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="Worm garden: a DLCosmos of nine nodes, a complete directed core A to F plus terminal points G, H and I. Glowing segmented worms leave the objective node and crawl against the interlinks, dropping gradient packets; rings around each node compare the worms' adjoint estimate with the exact value."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label worm-stage__label t-micro" aria-hidden="true"><b>DLCOSMOS</b> <span>9 nodes · 36 interlinks · <span class="worm-nt">x = Jx + b</span></span></div>
+            <p class="worm-stage__hint t-micro" aria-hidden="true" data-worm-hint>Click a node: move the objective <b>Q</b> there · hover: its adjoint</p>
+            <div class="worm-stage__key t-micro" aria-hidden="true"><span><i class="wk wk--ring"></i>worm estimate</span><span><i class="wk wk--ghost"></i>exact λ</span><span><i class="wk wk--neg"></i>λ &lt; 0</span></div>
+            <div class="stage__hud worm-hud" aria-hidden="true">
+              <span class="worm-hud__live">Live · illustrative</span>
+              <span class="worm-hud__o">Objective <b data-hud="obj">Q<sup>F</sup></b></span>
+              <span>Worms <b data-hud="worms">0</b></span>
+              <span class="worm-hud__x">Hops <b data-hud="hops">0</b></span>
+              <span class="worm-hud__x">‖J‖<sub>∞</sub> <b data-hud="q">–</b> · <span class="worm-nt">ρ</span> <b data-hud="rho">–</b></span>
+              <span>cos <b data-hud="cos">–</b> · rel. err <b data-hud="rel">–</b></span>
+            </div>
+          </div>
+
+          <aside class="worm-insp" aria-label="Implicit gradient versus worm estimate">
+            <div class="worm-insp__head">
+              <p class="t-micro">Implicit gradient vs worm estimate</p>
+              <ul class="worm-keys" role="list">
+                <li><i class="worm-key worm-key--live" aria-hidden="true"></i><span data-o="live-label">Worms, live</span></li>
+                <li><i class="worm-key worm-key--exp" aria-hidden="true"></i><span>Expectation · ∞ many worms</span></li>
+              </ul>
+            </div>
+            <div class="worm-chart" data-cursor="none">
+              <canvas class="worm-chart__canvas" role="img" aria-label="Two charts against worm length L from 0 to 24 and infinity: cosine similarity and relative error, on a log scale, between the worm estimate of the gradient and the exact implicit gradient."></canvas>
+            </div>
+            <div class="worm-read">
+              <div class="worm-read__stat"><span class="worm-read__v" data-o="cos">–</span><span class="worm-read__l">cos(∇̂, ∇) · <span data-o="at">L = 8</span></span></div>
+              <div class="worm-read__stat"><span class="worm-read__v" data-o="rel">–</span><span class="worm-read__l">Relative error</span></div>
+            </div>
+            <dl class="worm-rows">
+              <div><dt>Expectation at this length</dt><dd data-o="exp">–</dd></div>
+              <div><dt>Truncation ‖λ − λ<sub>L</sub>‖<sub>1</sub></dt><dd data-o="trunc">–</dd></div>
+              <div><dt>Cycle 24 bound q<sup>L+1</sup>‖∇<sub>x</sub>Q‖<sub>1</sub>/(1−q)</dt><dd data-o="cert">–</dd></div>
+              <div><dt>Exact λ: solve vs 400 Neumann terms</dt><dd data-o="check">–</dd></div>
+            </dl>
+          </aside>
+        </div>
+
+        <div class="worm-bar">
+          <div class="worm-bar__act">
+            <button type="button" class="btn worm-release" data-act="release" data-magnetic data-cursor="release"><span class="worm-dot" aria-hidden="true"></span>Release worms</button>
+            <div class="ctrl worm-ctrl worm-ctrl--multi">
+              <span class="ctrl__label" id="worm-multi-l">Multi-worm</span>
+              <div class="seg worm-seg" data-worm-multi role="group" aria-labelledby="worm-multi-l">
+                <button type="button" data-value="1" aria-pressed="false">1</button>
+                <button type="button" data-value="32" aria-pressed="false">32</button>
+                <button type="button" data-value="512" aria-pressed="true">512</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn--sm worm-auto" data-act="auto" aria-pressed="true">Auto-release</button>
+            <button type="button" class="btn btn--sm btn--ghost" data-act="reset">Reset</button>
+          </div>
+          <div class="worm-objs">
+            <span class="t-micro" id="worm-objs-l">Objective <i>Q</i> at</span>
+            <div class="worm-objs__list" role="group" aria-labelledby="worm-objs-l" data-worm-objs></div>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" data-worm-live></p>
+
+        <div class="worm-kinds" data-palette="Four kinds of worm|Finite or ∞, looped or loopless: the convergence claims of the CROSSDL file next to what the browser computes">
+          <blockquote class="pull worm-kinds__quote" data-reveal="up">Try all permutations of the worm, note that loops give circularity, ∞-length worm gives probable WormPropagation convergence and lengthy derivatives, but takes long to train, so consider worms of length &lt; ∞, don’t loop to not lose the cross-ness, still need convergence, hyperparametric trainer, or loop and have sure convergence.<cite>CROSSDL_DERIVATIVES · p. 1</cite></blockquote>
+          <div class="worm-kinds__grid" role="group" aria-label="Choose a kind of worm" data-stagger="0.08">
+            <button type="button" class="worm-kind" data-kind="0" aria-pressed="true">
+              <span class="worm-kind__name t-micro"><i aria-hidden="true">01</i>Finite · looped</span>
+              <span class="worm-kind__doc">“finite looped converges”</span>
+              <span class="worm-kind__calc">Worms of exactly <i>L</i> hops, loops allowed. Their average is the truncated series Σ<sub>k≤L</sub>(J<sup>⊤</sup>)<sup>k</sup>∇<sub>x</sub>Q, whose bias shrinks like ρ<sup>L</sup>.</span>
+              <span class="worm-kind__val"><span>Expected rel. err</span><b data-kv="0">–</b></span>
+            </button>
+            <button type="button" class="worm-kind" data-kind="2" aria-pressed="false">
+              <span class="worm-kind__name t-micro"><i aria-hidden="true">02</i>∞ · looped</span>
+              <span class="worm-kind__doc">“∞−length worm gives probable convergence and lengthy derivatives”</span>
+              <span class="worm-kind__calc">Each hop survives with probability 0.9 and is reweighted by 1/0.9: unbiased for the full adjoint λ, at the price of variance and very long worms.</span>
+              <span class="worm-kind__val"><span>Expected rel. err</span><b data-kv="2">–</b></span>
+            </button>
+            <button type="button" class="worm-kind" data-kind="1" aria-pressed="false">
+              <span class="worm-kind__name t-micro"><i aria-hidden="true">03</i>Finite · loopless</span>
+              <span class="worm-kind__doc">“finite loopless needs [HyperparametricDRL]”</span>
+              <span class="worm-kind__calc">Self-avoiding worms of at most <i>L</i> hops sample simple paths only: cut short and loop-free.</span>
+              <span class="worm-kind__val"><span>Expected rel. err</span><b data-kv="1">–</b></span>
+            </button>
+            <button type="button" class="worm-kind" data-kind="3" aria-pressed="false">
+              <span class="worm-kind__name t-micro"><i aria-hidden="true">04</i>∞ · loopless</span>
+              <span class="worm-kind__doc">“Inifnite loopless converges”</span>
+              <span class="worm-kind__calc">Self-avoiding worms crawl until they are stuck. They converge, to the sum over simple paths, which leaves out every looped walk of the exact adjoint.</span>
+              <span class="worm-kind__val"><span>Expected rel. err</span><b data-kv="3">–</b></span>
+            </button>
+          </div>
+          <p class="worm-kinds__src t-micro">Quoted claims: CROSSDL_DERIVATIVES · p. 1. Values: computed for the illustrative cosmos above, current objective and length.</p>
+        </div>
+
+        <p class="worm-garden__fine t-micro">Illustrative linear cosmos, computed in your browser: nine scalar nodes wired like the CROSSDL DLCOSMOS (complete core A–F, terminal points G, H, I on A, C, E), ⊕ read as +, σ as the identity, so x = Jx + b with ‖J‖<sub>∞</sub> &lt; 1. Objective Q = ½(x<sub>X</sub> − y<sub>X</sub>)², exact gradient ∂Q/∂M<sub>uv</sub> = λ<sub>v</sub>x<sub>u</sub>. Worms pick each interlink with probability ∝ |M<sub>uv</sub>| and carry the importance weight, as in the Cycle 24 walk sampler. No network is trained on this page.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee worm-marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item">The Worm is a Brownian particle</span>
+      <span class="marquee__item"><span class="t-outline">A→B→C→B→C→A</span></span>
+      <span class="marquee__item">Finite looped converges</span>
+      <span class="marquee__item"><span class="t-outline">The most elegent non-precise computational solution</span></span>
+      <span class="marquee__item">This works for all directed graphs!!!</span>
+      <span class="marquee__item"><span class="t-outline">Now iterate and deploy!</span></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="chapter__body worm-body2">
+      <!-- ===================================================== exact vs worm -->
+      <article class="panel panel--pad worm-math" data-reveal="up" data-palette="Walks of every length|From the DLCosmos equations to the implicit adjoint, its Neumann series and the truncation bound">
+        <header class="worm-card__head"><span class="t-micro">01 · exact and walked</span><span class="t-micro worm-card__sym"><tex>\lambda=\sum_k (J_F^\top)^k\nabla_x L</tex></span></header>
+        <h3 class="t-h2">One equation, <span class="worm-grad">every walk</span></h3>
+        <div class="eq worm-eq"><span class="eq__tag">WP · p. 1</span><tex display>\mathbf{x}_A=\mathbf{M}_{BA}\mathbf{x}_B\oplus\mathbf{M}_{CA}\mathbf{x}_C\oplus\mathbf{M}_{DA}\mathbf{x}_D\oplus\mathbf{M}_{EA}\mathbf{x}_E\oplus\mathbf{M}_{FA}\mathbf{x}_F\qquad(0.1)</tex></div>
+        <p class="worm-card__text">Every node is written through all the others, so every derivative is too. The CROSSDL file writes them out for all 36 matrices of its nine-state DLCOSMOS and turns the self-reference into <em>InnerConvergence</em>, a list of assignments repeated “until convergence in all ∂x/∂M reached” <span class="worm-ref">CD · p. 54</span>. Its first page keeps WormPropagation as the “constant back-up for when things go wrong” <span class="worm-ref">CD · p. 1</span>. Cycle 24 solves the coupled equilibrium once and differentiates it implicitly:</p>
+        <div class="eq worm-eq"><span class="eq__tag">C24 · README</span><tex display>(I-J_F^\top)\,\lambda=\nabla_x L,\qquad \nabla_\theta L=\partial_\theta L+(\partial_\theta F)^\top\lambda,\qquad \lambda=\sum_{k=0}^{\infty}(J_F^\top)^k\,\nabla_x L</tex></div>
+        <p class="worm-card__text">The Neumann series “separates directed derivative walks by length” <span class="worm-ref">C24 · p. 17</span>. A worm of length <i>L</i> samples the first <i>L</i> terms; what it leaves out is bounded whenever the graph contracts:</p>
+        <div class="eq worm-eq"><span class="eq__tag">C24 · p. 17</span><tex display>\Bigl\|\,\lambda-\sum_{k=0}^{K}(J^\top)^k\nabla_x L\,\Bigr\|_1\;\le\;\frac{q^{K+1}\,\|\nabla_x L\|_1}{1-q},\qquad \|J\|_\infty\le q&lt;1</tex></div>
+      </article>
+
+      <!-- ===================================================== StarPropagation -->
+      <article class="panel panel--pad worm-star" data-reveal="up" data-delay="0.1" data-palette="StarPropagation|Algorithm 2: Worm²Propagation from the corner nodes A, C, E, then SGD over every edge matrix">
+        <header class="worm-card__head"><span class="t-micro">02 · training</span><span class="t-micro worm-card__sym">Algorithm 2 · WP p. 6</span></header>
+        <h3 class="t-h2">Star<span class="worm-grad">Propagation</span></h3>
+        <p class="worm-card__text">After the derivatives of <tex>Q^F</tex>, the file declares “DLCosmos has now officially been solved” and adds: “Training occurs e.g. according to Starpropagation” <span class="worm-ref">WP · pp. 5–6</span>. Worms first fill in every state from the three corners; then SGD fits all 30 matrices.</p>
+        <ol class="worm-algo" aria-label="Algorithm 2: StarPropagation">
+          <li class="worm-algo__title"><b>Algorithm 2:</b> StarPropagation</li>
+          <li class="worm-algo__line" data-line="1"><tex>\mathbf{x}_A,\mathbf{x}_B,\mathbf{x}_c,\mathbf{x}_D,\mathbf{x}_E,\mathbf{x}_F=\mathrm{Worm}^2\mathrm{Propagation}(\mathbf{x}_A,\mathbf{x}_C,\mathbf{x}_E)</tex></li>
+          <li class="worm-algo__line" data-line="2"><tex>\mathbf{M}_{AB},\ldots,\mathbf{M}_{AF},\ldots,\mathbf{M}_{FA},\ldots,\mathbf{M}_{FE}=\mathrm{SGD}(\mathbf{x}_A,\mathbf{x}_B,\mathbf{x}_C,\mathbf{x}_D,\mathbf{x}_E,\mathbf{x}_F)</tex></li>
+        </ol>
+        <svg class="worm-sp" viewBox="0 0 320 254" role="img" aria-labelledby="worm-sp-t">
+          <title id="worm-sp-t">StarPropagation on the six-node DLCOSMOS: worms leave the corner states x_A, x_C and x_E and fill in x_B, x_D and x_F; then all 30 edge matrices are updated by SGD.</title>
+          <g class="sp-edges"><path class="sp-e sp-e--p1" style="--i:0" data-e="AB" pathLength="1" d="M164.9 46.2Q178.3 84.8 208.8 112"/><path class="sp-e" style="--i:1" data-e="AC" pathLength="1" d="M171.1 42Q243.7 107.4 275.2 199.8"/><path class="sp-e" style="--i:2" data-e="AD" pathLength="1" d="M156.2 46.5Q136.3 123 156.2 199.5"/><path class="sp-e" style="--i:3" data-e="AE" pathLength="1" d="M148.9 42Q76.3 107.4 44.8 199.8"/><path class="sp-e sp-e--p1" style="--i:4" data-e="AF" pathLength="1" d="M148.8 42Q118.3 69.2 104.9 107.8"/><path class="sp-e" style="--i:5" data-e="BA" pathLength="1" d="M215.1 107.8Q201.7 69.2 171.2 42"/><path class="sp-e" style="--i:6" data-e="BC" pathLength="1" d="M224.8 136.2Q238 175.8 268.9 203.9"/><path class="sp-e" style="--i:7" data-e="BD" pathLength="1" d="M208.9 132.1Q178 160.2 164.8 199.8"/><path class="sp-e" style="--i:8" data-e="BE" pathLength="1" d="M205.4 125.2Q118 144.6 51.2 204"/><path class="sp-e" style="--i:9" data-e="BF" pathLength="1" d="M205.5 118.2Q160 106.4 114.5 118.2"/><path class="sp-e" style="--i:10" data-e="CA" pathLength="1" d="M278 199.1Q263.7 94.2 172.9 39.7"/><path class="sp-e sp-e--p1" style="--i:11" data-e="CB" pathLength="1" d="M275.2 199.8Q262 160.2 231.1 132.1"/><path class="sp-e sp-e--p1" style="--i:12" data-e="CD" pathLength="1" d="M265.5 210.2Q220 198.4 174.5 210.2"/><path class="sp-e" style="--i:13" data-e="CE" pathLength="1" d="M265.5 217.8Q160 245.2 54.5 217.8"/><path class="sp-e" style="--i:14" data-e="CF" pathLength="1" d="M268.8 204Q202 144.6 114.6 125.2"/><path class="sp-e" style="--i:15" data-e="DA" pathLength="1" d="M163.8 199.5Q183.7 123 163.8 46.5"/><path class="sp-e" style="--i:16" data-e="DB" pathLength="1" d="M171.1 203.9Q202 175.8 215.2 136.2"/><path class="sp-e" style="--i:17" data-e="DC" pathLength="1" d="M174.5 217.8Q220 229.6 265.5 217.8"/><path class="sp-e" style="--i:18" data-e="DE" pathLength="1" d="M145.5 210.2Q100 198.4 54.5 210.2"/><path class="sp-e" style="--i:19" data-e="DF" pathLength="1" d="M155.2 199.8Q142 160.2 111.1 132.1"/><path class="sp-e" style="--i:20" data-e="EA" pathLength="1" d="M42 199.1Q56.3 94.2 147.1 39.7"/><path class="sp-e" style="--i:21" data-e="EB" pathLength="1" d="M54.6 210.8Q142 191.4 208.8 132"/><path class="sp-e" style="--i:22" data-e="EC" pathLength="1" d="M53.5 220.5Q160 271.6 266.5 220.5"/><path class="sp-e sp-e--p1" style="--i:23" data-e="ED" pathLength="1" d="M54.5 217.8Q100 229.6 145.5 217.8"/><path class="sp-e sp-e--p1" style="--i:24" data-e="EF" pathLength="1" d="M51.1 203.9Q82 175.8 95.2 136.2"/><path class="sp-e" style="--i:25" data-e="FA" pathLength="1" d="M111.2 112Q141.7 84.8 155.1 46.2"/><path class="sp-e" style="--i:26" data-e="FB" pathLength="1" d="M114.5 125.8Q160 137.6 205.5 125.8"/><path class="sp-e" style="--i:27" data-e="FC" pathLength="1" d="M111.2 132Q178 191.4 265.4 210.8"/><path class="sp-e" style="--i:28" data-e="FD" pathLength="1" d="M104.8 136.2Q118 175.8 148.9 203.9"/><path class="sp-e" style="--i:29" data-e="FE" pathLength="1" d="M88.9 132.1Q58 160.2 44.8 199.8"/></g>
+          <g class="sp-worms"><path class="sp-worm" pathLength="1" d="M164.9 46.2Q178.3 84.8 208.8 112"/><path class="sp-worm" pathLength="1" d="M148.8 42Q118.3 69.2 104.9 107.8"/><path class="sp-worm" pathLength="1" d="M275.2 199.8Q262 160.2 231.1 132.1"/><path class="sp-worm" pathLength="1" d="M265.5 210.2Q220 198.4 174.5 210.2"/><path class="sp-worm" pathLength="1" d="M54.5 217.8Q100 229.6 145.5 217.8"/><path class="sp-worm" pathLength="1" d="M51.1 203.9Q82 175.8 95.2 136.2"/></g>
+          <g class="sp-nodes"><g class="sp-n sp-n--in" data-n="A"><circle cx="160" cy="32" r="13"/><text x="160" y="36" text-anchor="middle">x<tspan dy="2.5" font-size="8">A</tspan></text></g><g class="sp-n sp-n--out" data-n="F"><circle cx="100" cy="122" r="13"/><text x="100" y="126" text-anchor="middle">x<tspan dy="2.5" font-size="8">F</tspan></text></g><g class="sp-n sp-n--out" data-n="B"><circle cx="220" cy="122" r="13"/><text x="220" y="126" text-anchor="middle">x<tspan dy="2.5" font-size="8">B</tspan></text></g><g class="sp-n sp-n--in" data-n="E"><circle cx="40" cy="214" r="13"/><text x="40" y="218" text-anchor="middle">x<tspan dy="2.5" font-size="8">E</tspan></text></g><g class="sp-n sp-n--out" data-n="D"><circle cx="160" cy="214" r="13"/><text x="160" y="218" text-anchor="middle">x<tspan dy="2.5" font-size="8">D</tspan></text></g><g class="sp-n sp-n--in" data-n="C"><circle cx="280" cy="214" r="13"/><text x="280" y="218" text-anchor="middle">x<tspan dy="2.5" font-size="8">C</tspan></text></g></g>
+        </svg>
+        <p class="worm-sp__cap t-micro"><span class="worm-sp__ph" data-sp-ph="1">1 · Worm²Propagation from x<sub>A</sub>, x<sub>C</sub>, x<sub>E</sub></span><span class="worm-sp__ph" data-sp-ph="2">2 · SGD over M<sub>AB</sub> … M<sub>FE</sub></span></p>
+        <blockquote class="pull worm-star__quote">This works for all directed graphs!!! Note that the above exhibit specifications for a 3-link-DLCOSMOS of the first interlink order. We require a general expression for an N-link-DLCOSMOS of the m’th interlink order. This is highly difficult.<cite>WORMPROPAGATION_PRIME · p. 6</cite></blockquote>
+        <p class="worm-card__foot t-micro">The superscript 2 of Worm² is not explained in the file. Both claims are the author’s.</p>
+      </article>
+
+      <!-- ===================================================== evidence -->
+      <aside class="worm-evid panel panel--pad" data-reveal="up" data-palette="Walk diagnostics · Cycle 24|Truncated and importance-sampled walk adjoints checked against the direct solve, from results/diagnostics">
+        <div class="worm-evid__text">
+          <p class="t-micro worm-eyebrow"><span class="worm-dot" aria-hidden="true"></span>Evidence · Cycle 24</p>
+          <h3 class="t-h3">Walks, truncated and sampled, against the direct solve</h3>
+          <p class="worm-evid__p">The Cycle 24 diagnostics take a trained equilibrium, sum its adjoint walk by walk up to a depth <i>K</i>, sample walks by importance, and compare both with a direct solve of <span class="worm-nw"><tex>(I-J^\top)\lambda=\nabla_x L</tex>.</span> By depth 16 the walk sum matches the solve to machine precision on the three small graphs.</p>
+          <div class="worm-evid__tw">
+            <table class="worm-evid__table">
+              <caption class="sr-only">L1 error of the truncated walk adjoint by depth K, and RMSE of the importance-sampled walk estimate, for four Cycle 24 graphs.</caption>
+              <thead><tr><th scope="col">Graph</th><th scope="col">dim <span class="nocase worm-nt">λ</span></th><th scope="col"><i>K</i> = 4</th><th scope="col"><i>K</i> = 8</th><th scope="col"><i>K</i> = 16</th><th scope="col">Sampled · RMSE</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">ring3</th><td>6</td><td>2.3e-4</td><td>1.8e-8</td><td>1.4e-15</td><td>0.0214</td></tr>
+                <tr class="is-hl"><th scope="row">complete5</th><td>10</td><td>1.2e-4</td><td>1.3e-8</td><td>1.0e-15</td><td>0.0194</td></tr>
+                <tr><th scope="row">mixed8</th><td>16</td><td>1.5e-6</td><td>1.3e-11</td><td>1.9e-15</td><td>0.0130</td></tr>
+                <tr><th scope="row">ring32</th><td>64</td><td>0.025</td><td>3.1e-5</td><td>5.8e-11</td><td>0.0176</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="worm-evid__note">Sampled walks use 5,000 draws per coordinate. Gradient checks: “Four checkpoints give maximum tested central-difference discrepancies of 3.51×10<sup>−11</sup> to 1.19×10<sup>−10</sup> in double precision.” <span class="worm-ref">report/REPORT.md</span></p>
+          <p class="worm-evid__src t-micro">Creation-CCycleI-24-PRIME · results/diagnostics/{ring3-23, complete5-7, mixed8-7, ring32-7}.json · src/creation_prime/diagnostics.py</p>
+        </div>
+        <figure class="worm-evid__fig">
+          <svg class="worm-ev" viewBox="0 0 360 214" role="img" aria-labelledby="worm-ev-t">
+            <title id="worm-ev-t">complete5: the L1 error of the truncated walk adjoint falls from 0.72 at depth 0 to 1.0e-15 at depth 16, far below the certified bound, which falls from 5.2 to 4.4e-11 at depth 32.</title>
+            <g class="ev-grid"><line x1="46" x2="344" y1="35.6" y2="35.6"/><line x1="46" x2="344" y1="70.7" y2="70.7"/><line x1="46" x2="344" y1="105.8" y2="105.8"/><line x1="46" x2="344" y1="140.9" y2="140.9"/><line x1="46" x2="344" y1="176" y2="176"/></g>
+            <g class="ev-yt"><text x="39" y="38.6" text-anchor="end">1</text><text x="39" y="73.7" text-anchor="end">1e-4</text><text x="39" y="108.8" text-anchor="end">1e-8</text><text x="39" y="143.9" text-anchor="end">1e-12</text><text x="39" y="179" text-anchor="end">1e-16</text></g>
+            <g class="ev-xt"><text x="46" y="192" text-anchor="middle">0</text><text x="105.1" y="192" text-anchor="middle">1</text><text x="139.6" y="192" text-anchor="middle">2</text><text x="183.2" y="192" text-anchor="middle">4</text><text x="233.3" y="192" text-anchor="middle">8</text><text x="287.5" y="192" text-anchor="middle">16</text><text x="344" y="192" text-anchor="middle">32</text></g>
+            <text class="ev-axis" x="195" y="209" text-anchor="middle">walk depth K (log scale)</text>
+            <path class="ev-line ev-line--bound" pathLength="1" d="M46 29.3L105.1 32.3L139.6 35.3L183.2 41.4L233.3 53.6L287.5 77.9L344 126.5"/>
+            <path class="ev-line ev-line--err" pathLength="1" d="M46 36.8L105.1 45L139.6 55L183.2 70L233.3 104.9L287.5 167.1L344 167.2"/>
+            <g class="ev-dots"><circle class="ev-dot" style="--i:0" cx="46" cy="36.8" r="3.2"><title>K = 0: measured 0.718</title></circle><circle class="ev-dot" style="--i:1" cx="105.1" cy="45" r="3.2"><title>K = 1: measured 0.084</title></circle><circle class="ev-dot" style="--i:2" cx="139.6" cy="55" r="3.2"><title>K = 2: measured 0.00613</title></circle><circle class="ev-dot" style="--i:3" cx="183.2" cy="70" r="3.2"><title>K = 4: measured 0.00012</title></circle><circle class="ev-dot" style="--i:4" cx="233.3" cy="104.9" r="3.2"><title>K = 8: measured 1.25e-08</title></circle><circle class="ev-dot" style="--i:5" cx="287.5" cy="167.1" r="3.2"><title>K = 16: measured 1.03e-15</title></circle><circle class="ev-dot" style="--i:6" cx="344" cy="167.2" r="3.2"><title>K = 32: measured 9.93e-16</title></circle></g>
+            <text class="ev-lab ev-lab--bound" x="250" y="47">certified bound</text>
+            <text class="ev-lab ev-lab--err" x="62" y="90">measured error</text>
+          </svg>
+          <figcaption class="t-micro">complete5 · ‖λ<sub>K</sub> − λ‖<sub>1</sub> by depth, log scale · results/diagnostics/complete5-7.json</figcaption>
+        </figure>
+      </aside>
+    </div>
+  </div>
+</section>

@@ -143,3 +143,24 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
   `<sup>`/`<sub>` or `<tex>`.
 * **Command palette**: add `data-palette="Label|One-line description"` to notable sub-sections or
   interactive panels so the ⌘K palette can jump to them.
+* **Tooltips (core)**: `tip.show` now keeps the tooltip inside the viewport (flips top↔bottom,
+  left↔right, clamps x/y) and hides it when the page scrolls — no per-chapter clamping needed.
+* **Touch and `'leave'`**: on touch screens the canvas fires `pointerleave` right after every tap.
+  If a tap should keep a tooltip or selection, ignore `'leave'` when `e.pointerType === 'touch'`.
+* **`'up'`** is reported for a pointer release anywhere in the window; track whether the press
+  started on your canvas yourself if it matters.
+* **`createStage` calls `onResize` synchronously** (before it returns), so the callback must not
+  use the returned stage object or `const`s declared after the call.
+* **Uppercase UI text** (`.t-micro`, `.ctrl__label`, `.stage__hud`, `.chip`, `.btn--sm`) turns ϕ
+  into Φ, λ into Λ: wrap symbols in `<span class="nocase">…</span>` (or use `<tex>`).
+* **`.sr-only` on a `<table>`** widens the page (tables ignore the 1 px width): wrap the table in a
+  `<div class="sr-only">` instead.
+* **No CSS `transition: transform`** on an element that also uses `data-reveal`/`data-stagger`:
+  it fights the reveal tween and leaves the element stuck part-way.
+* **`.marquee__item`** is `inline-flex` with a 3rem gap: wrap mixed content (e.g. `D<sub>1</sub>`)
+  in one `<span>` so it does not split apart.
+* **`data-cursor` on a canvas** turns the cursor into a large disc that hides canvas targets; use
+  `data-cursor="none"` there.
+* **`bindSeg(...).select(v)`** always fires the change handler; guard re-entrancy yourself.
+* **check.cjs** names `--reduced` screenshots `…-desktop-reduced-…` / `…-mobile-reduced-…`, and its
+  overflow list ignores content clipped by an ancestor (`node tools/overflow.cjs` finds the culprit).

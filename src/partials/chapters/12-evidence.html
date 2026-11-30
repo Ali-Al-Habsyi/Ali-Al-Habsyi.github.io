@@ -1,0 +1,229 @@
+<section class="chapter" id="evidence" data-module="evidence" data-accent="violet" data-title="Evidence board"
+         data-preview="Every held-out score against the 0.15 line, the Picard–Anderson–Newton race and an audit of 32,380 trained scalars: the whole Cycle 24 record on one board.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Evidence · held out · paired · audited</p>
+        <h2 class="t-display ev-title" data-split="lines">Below the <span class="t-grad">line</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Cycle 24 scores its fitted studies the same way: scenes the model never trained on, an error scaled by a predictor that knows only the training mean, one 0.15 target line, paired controls and an audit of every fitted scalar. Here is the whole record on one board, including the condition that fails.</p>
+    </header>
+
+    <div class="chapter__body ev-intro">
+      <div class="col-text prose ev-copy" data-stagger>
+        <p>Each score is a held-out <strong>NRMSE</strong>: the squared error over scenes a fit never saw, divided by the error of a predictor that always answers with the training mean, under a square root. A value of 1 is no better than that mean. The target is <strong>0.15</strong>, and Cycle 24 also asks the upper endpoint of each case’s 95% interval to stay at or below it. Wins over controls are paired comparisons on identical scenes, Holm-corrected separately for the inquiry and DLCOSMOS families.</p>
+        <p>Two new studies feed the board. The five-node DL-StarSystem inquiry predicts <tex>D_5</tex> from <tex>D_1</tex> and <tex>D_2</tex> along the proposal’s four named routes, joined by one ridge readout per observed-source subset; it then grows to 8 and 14 nodes and runs again under sensor stress. <strong>DLCOSMOS</strong> couples a complete directed core of <tex>c</tex> nodes with <tex>s</tex> bidirectional satellites, <tex>c(c-1)+2s</tex> links, and solves for its certified equilibrium with Picard, Anderson and safeguarded Newton steps.</p>
+        <p>The board keeps its failures in view. Every sensor-stress estimate lies above the line, both upper-endpoint misses come from one 14-node seed, equal averaging has the lower stress error in both eight-node fits, and Newton buys its fewer map calls with 2.40–5.11 times Picard’s CPU time. The experiments are synthetic.</p>
+      </div>
+
+      <aside class="col-side ev-rule panel panel--pad" data-reveal="up" data-delay="0.1"
+             data-palette="Scoring rule|NRMSE, the paired gain and the 0.15 criterion behind every number on the evidence board">
+        <p class="t-micro ev-eyebrow"><span class="ev-dot" aria-hidden="true"></span>How a number earns its place</p>
+        <div class="eq ev-eq"><span class="eq__tag">C24 · p. 7</span><tex display>\operatorname{NRMSE}_m=\sqrt{\frac{\sum_i e_m(i)}{\sum_i e_{\overline y_{\rm train}}(i)}}</tex></div>
+        <div class="eq ev-eq"><span class="eq__tag">paired gain</span><tex display>\widehat d=\frac{1}{N}\sum_{i=1}^{N}\{e_{\rm control}(i)-e_m(i)\}</tex></div>
+        <ol class="ev-rule__list" role="list">
+          <li><b>Point estimate</b><span>NRMSE ≤ 0.15</span></li>
+          <li><b>95% upper endpoint</b><span>≤ 0.15, case-level scenario bootstrap</span></li>
+          <li><b>Paired test</b><span>one-sided sign-flip, Holm per family: 36 inquiry · 18 DLCOSMOS</span></li>
+        </ol>
+        <p class="ev-rule__src t-micro">Creation-Construction-Cycle-24-PRIME §1.4 · README.md</p>
+      </aside>
+    </div>
+
+    <!-- ============================================================ the board -->
+    <div class="ev-board" id="ev-board" data-palette="Evidence board|The consolidated Cycle 24 dashboard: held-out NRMSE, solver race, parameter audit and counters">
+      <div class="ev-board__bar">
+        <p class="t-micro ev-board__title"><span class="ev-dot" aria-hidden="true"></span><b>Evidence board</b><span class="ev-board__sep" aria-hidden="true">/</span>Cycle 24</p>
+        <p class="t-micro ev-board__meta"><span>12 new fitted cases</span><span>7,680 held-out rows</span><span class="ev-board__live" data-ev-live>Live · τ 0.150 · 17/24 below</span></p>
+      </div>
+
+      <div class="ev-grid">
+        <!-- ======================================================== D · counters -->
+        <div class="ev-kpis" role="list" data-stagger="0.08" data-palette="The record in four numbers|18,152 source lines, 61 browser checkpoints, 36/36 and 18/18 corrected comparisons">
+          <article class="ev-kpi" role="listitem" data-kpi="lines">
+            <p class="ev-kpi__k t-micro"><span>D1</span>Source</p>
+            <p class="ev-kpi__v"><span data-kv>18,152</span></p>
+            <p class="ev-kpi__l">tracked source lines · 121 files in six languages</p>
+            <div class="ev-kpi__viz ev-lines" data-kviz="lines" aria-hidden="true"></div>
+            <p class="ev-kpi__src">results/cycle24-inventory.json</p>
+          </article>
+          <article class="ev-kpi" role="listitem" data-kpi="ckpt">
+            <p class="ev-kpi__k t-micro"><span>D2</span>Explorer</p>
+            <p class="ev-kpi__v"><span data-kv>61</span></p>
+            <p class="ev-kpi__l">browser-ready checkpoints · 25 inherited, 36 migrated</p>
+            <div class="ev-kpi__viz ev-cells ev-cells--ckpt" data-kviz="ckpt" aria-hidden="true"></div>
+            <p class="ev-kpi__src">website/data/checkpoints</p>
+          </article>
+          <article class="ev-kpi" role="listitem" data-kpi="inq">
+            <p class="ev-kpi__k t-micro"><span>D3</span>Inquiry</p>
+            <p class="ev-kpi__v"><span data-kv>36</span><span class="ev-kpi__of">/36</span></p>
+            <p class="ev-kpi__l">nominal comparisons won after Holm correction · p ≤ 0.0030</p>
+            <div class="ev-kpi__viz ev-cells ev-cells--inq" data-kviz="inq" aria-hidden="true"></div>
+            <p class="ev-kpi__src">results/proposal-fusion/summary.json</p>
+          </article>
+          <article class="ev-kpi" role="listitem" data-kpi="dl">
+            <p class="ev-kpi__k t-micro"><span>D4</span>DLCOSMOS</p>
+            <p class="ev-kpi__v"><span data-kv>18</span><span class="ev-kpi__of">/18</span></p>
+            <p class="ev-kpi__l">corrected comparisons won · local, ridge, dense · p ≤ 0.0015</p>
+            <div class="ev-kpi__viz ev-cells ev-cells--dl" data-kviz="dl" aria-hidden="true"></div>
+            <p class="ev-kpi__src">results/dlcosmos/verification.json</p>
+          </article>
+        </div>
+
+        <!-- ======================================================== A · NRMSE ranges -->
+        <section class="ev-panel ev-panel--chart" data-reveal="up" aria-labelledby="ev-chart-h" data-palette="Every study against 0.15|Held-out NRMSE ranges for every Cycle 24 study, the target line and a draggable probe threshold">
+          <div class="ev-panel__head">
+            <div>
+              <p class="ev-panel__k t-micro"><span>A</span>Held-out NRMSE · range per study</p>
+              <h3 class="t-h3 ev-panel__h" id="ev-chart-h">Every study against the line</h3>
+            </div>
+            <div class="ev-panel__ctrls">
+              <div class="seg ev-seg" role="group" aria-label="Studies shown" data-ev-scope>
+                <button type="button" data-value="c24" aria-pressed="true">Cycle 24</button>
+                <button type="button" data-value="all" aria-pressed="false">All cycles</button>
+              </div>
+              <button type="button" class="btn btn--sm ev-toggle" aria-pressed="false" data-ev-controls data-cursor="controls"><span class="ev-toggle__sw" aria-hidden="true"></span>Controls</button>
+            </div>
+          </div>
+          <div class="ev-chart" data-ev-chart data-cursor="none">
+            <p class="ev-chart__hint t-micro" aria-hidden="true" data-ev-hint>Drag across the chart to move the probe τ · hover a row or a fit</p>
+          </div>
+          <div class="ev-probe">
+            <div class="ctrl ev-probe__ctrl">
+              <label class="ctrl__label" for="ev-tau">Probe threshold τ <output data-ev-tau>0.150</output></label>
+              <input type="range" id="ev-tau" min="0.005" max="0.3" step="0.001" value="0.15" aria-describedby="ev-tau-help">
+              <span class="sr-only" id="ev-tau-help">Moves a probe line across the chart; the counters show how many fits fall at or below it.</span>
+            </div>
+            <dl class="ev-probe__hud">
+              <div><dt>Point estimate ≤ τ</dt><dd data-hud="pt">17 / 24</dd></div>
+              <div><dt>95% upper ≤ τ</dt><dd data-hud="up">16 / 24</dd></div>
+              <div><dt>Studies fully ≤ τ</dt><dd data-hud="rows">4 / 6</dd></div>
+            </dl>
+            <button type="button" class="btn btn--sm ev-probe__reset" data-ev-reset>Reset τ to 0.15</button>
+          </div>
+          <p class="ev-panel__fine t-micro">Bars span the point estimates of a study’s fits; dots are fits, whiskers their 95% scenario-bootstrap intervals (hover or focus a row; ↑ ↓ ← → step through). Controls: best single route, equal averaging, inverse-MSE weighting for the inquiry; node-local MLP, global ridge, dense MLP for graphs; from scratch and unchanged modules for Cycle 23. Every value is read from the result files named in the tooltips.</p>
+          <div class="sr-only"><table>
+            <caption>Held-out NRMSE ranges per study (point estimates over fits)</caption>
+            <thead><tr><th scope="col">Study</th><th scope="col">Graphs</th><th scope="col">Fits</th><th scope="col">NRMSE range</th><th scope="col">Source</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">D1 and D2 predict D5, both sources</th><td>5 nodes, 20 links</td><td>2</td><td>0.0639–0.0669</td><td>results/proposal-fusion/summary.json</td></tr>
+              <tr><th scope="row">D1 and D2 predict D5, sources withheld</th><td>5 nodes, 20 links</td><td>2</td><td>0.0794–0.0821</td><td>results/proposal-fusion/summary.json</td></tr>
+              <tr><th scope="row">Extended inquiry, all sources</th><td>8 or 14 nodes, 16 or 40 links</td><td>4</td><td>0.0953–0.1390</td><td>results/proposal-fusion/summary.json</td></tr>
+              <tr><th scope="row">Extended inquiry, missing sources</th><td>8 or 14 nodes, 16 or 40 links</td><td>4</td><td>0.1093–0.1508</td><td>results/proposal-fusion/summary.json</td></tr>
+              <tr><th scope="row">Inquiry under sensor stress</th><td>all three inquiry topologies</td><td>6</td><td>0.2007–0.2439</td><td>results/proposal-fusion/summary.json</td></tr>
+              <tr><th scope="row">DLCOSMOS</th><td>6, 9 or 12 nodes, 16, 36 or 64 links</td><td>6</td><td>0.0135–0.0357</td><td>results/dlcosmos/summary.json</td></tr>
+              <tr><th scope="row">Primary suite, Cycle 2</th><td>3 to 32 nodes</td><td>12</td><td>0.0121–0.0839</td><td>results/benchmark/summary.json</td></tr>
+              <tr><th scope="row">Topology matrix, Cycle 22</th><td>7, 13, 21 nodes</td><td>12</td><td>0.0101–0.0855</td><td>results/topology-matrix/summary.json</td></tr>
+              <tr><th scope="row">Edited graphs, aligned, Cycle 23</th><td>4 to 12 nodes</td><td>12</td><td>0.0033–0.0199</td><td>results/migration/summary.json</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <!-- ======================================================== B · solver race -->
+        <section class="ev-panel ev-panel--race" data-reveal="up" aria-labelledby="ev-race-h" data-palette="Solver race|Picard, Anderson and safeguarded Newton race to the 1e-10 certificate on DLCOSMOS: steps, map calls and CPU time">
+          <div class="ev-panel__head ev-panel__head--stack">
+            <div>
+              <p class="ev-panel__k t-micro"><span>B</span>DLCOSMOS · equilibrium solvers</p>
+              <h3 class="t-h3 ev-panel__h" id="ev-race-h">Fewer steps, <span class="t-grad">longer clock</span></h3>
+            </div>
+            <div class="ev-panel__ctrls ev-race__ctrls">
+              <div class="seg ev-seg" role="group" aria-label="Race in" data-ev-unit>
+                <button type="button" data-value="steps" aria-pressed="true">Steps</button>
+                <button type="button" data-value="calls" aria-pressed="false">Map calls</button>
+                <button type="button" data-value="ms" aria-pressed="false">CPU time</button>
+              </div>
+              <div class="seg ev-seg" role="group" aria-label="Graph size" data-ev-size>
+                <button type="button" data-value="0" aria-pressed="true">6 · 16</button>
+                <button type="button" data-value="1" aria-pressed="false">9 · 36</button>
+                <button type="button" data-value="2" aria-pressed="false">12 · 64</button>
+              </div>
+              <div class="seg ev-seg" role="group" aria-label="Seed" data-ev-seed>
+                <button type="button" data-value="113" aria-pressed="true">113</button>
+                <button type="button" data-value="227" aria-pressed="false">227</button>
+              </div>
+              <div class="seg ev-seg" role="group" aria-label="States" data-ev-cond>
+                <button type="button" data-value="free" aria-pressed="true">Free</button>
+                <button type="button" data-value="clamped" aria-pressed="false">Clamped</button>
+              </div>
+            </div>
+          </div>
+          <div class="stage ev-race" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="Solver race: Picard, Anderson and safeguarded Newton lanes advance from an initial error toward the 1e-10 certificate line, one footprint per iteration, timed in the chosen unit."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <button type="button" class="btn btn--sm ev-race__replay" data-ev-replay data-cursor="replay">Race again</button>
+          </div>
+          <div class="ev-split">
+          <div class="ev-score" role="list" aria-label="Solver scoreboard" data-ev-score></div>
+          <div class="ev-race__foot">
+            <div class="eq ev-eq ev-eq--race"><span class="eq__tag">C24 · p. 6</span><tex display>\begin{gathered}\lVert x-x^\star\rVert_\infty\le\frac{\lVert F(x)-x\rVert_\infty}{1-q}\\[2pt] (I-J_F(x))\,\Delta=F(x)-x\end{gathered}</tex></div>
+            <blockquote class="pull ev-quote">Newton cuts ordinary map calls by 44–50%. Its measured CPU time is 2.40–5.11 times Picard’s.<cite>Creation-Construction-Cycle-24-PRIME · p. 7</cite></blockquote>
+          </div>
+          </div>
+          <p class="ev-panel__fine t-micro">Recorded per batch of 64 held-out drives, certificate target 10<sup>−10</sup>, shared bound q = 0.8036: steps, map calls, median CPU time of three runs and the final certificate. The residual path between start and certificate is illustrative. Source: results/dlcosmos/summary.json.</p>
+        </section>
+
+        <!-- ======================================================== C · parameter audit -->
+        <section class="ev-panel ev-panel--audit" data-reveal="up" aria-labelledby="ev-audit-h" data-palette="Parameter audit|32,380 gradient-trained scalars and 1,806 closed-form coefficients, one dot each, with a movement threshold slider">
+          <div class="ev-panel__head ev-panel__head--stack">
+            <div>
+              <p class="ev-panel__k t-micro"><span>C</span>Parameter audit · one dot per scalar</p>
+              <h3 class="t-h3 ev-panel__h" id="ev-audit-h">Every scalar <span class="t-grad">moved</span></h3>
+            </div>
+            <div class="ev-panel__ctrls ev-audit__ctrls">
+              <button type="button" class="btn btn--sm" data-ev-find="move" data-cursor="find">Smallest move</button>
+              <button type="button" class="btn btn--sm" data-ev-find="coef" data-cursor="find">Smallest coefficient</button>
+            </div>
+          </div>
+          <div class="stage ev-audit" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="Parameter audit field: 32,380 dots for the gradient-trained scalars of twelve fitted cases, grouped by fit and tensor and coloured by each tensor's smallest move, followed by 1,806 amber dots for the closed-form calibration coefficients."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+          </div>
+          <p class="ev-audit__legend t-micro" aria-hidden="true" data-ev-legend></p>
+          <div class="ev-split">
+          <div class="ev-audit__bar">
+            <div class="ctrl ev-audit__ctrl">
+              <label class="ctrl__label" for="ev-thr">Threshold τ <output data-ev-thr>1.0 × 10<sup>−8</sup></output></label>
+              <input type="range" id="ev-thr" min="-9" max="-2" step="0.01" value="-8" aria-describedby="ev-thr-help">
+              <span class="sr-only" id="ev-thr-help">Logarithmic threshold for the smallest move of trained scalars and the magnitude of calibration coefficients.</span>
+              <div class="ev-audit__ticks t-micro" aria-hidden="true" data-ev-ticks></div>
+            </div>
+            <dl class="ev-audit__hud">
+              <div><dt>Trained scalars clear of τ</dt><dd><b data-hud="moved">32,380</b> / 32,380</dd></div>
+              <div><dt>Tensors clear of τ</dt><dd><b data-hud="tensors">1,288</b> / 1,288</dd></div>
+              <div><dt>Coefficients |b| &gt; τ</dt><dd><b data-hud="coefs">1,806</b> / 1,806</dd></div>
+            </dl>
+          </div>
+          <div class="ev-audit__foot">
+            <div class="ev-audit__eqs">
+              <div class="eq ev-eq"><span class="eq__tag">trained · p. 3</span><tex display>\lvert\theta_k-\theta_k^{(0)}\rvert&gt;10^{-8},\quad \lvert\theta_k\rvert&gt;10^{-8}</tex></div>
+              <div class="eq ev-eq"><span class="eq__tag">closed form · p. 5</span><tex display>\widehat B_S=(Z_S^\top Z_S+m\lambda I)^{-1}Z_S^\top Y_c</tex></div>
+            </div>
+            <blockquote class="pull ev-quote">These measurements establish displacement from initialization and numerical magnitude. Weight identifiability requires separate conditions and evidence.<cite>Creation-Construction-Cycle-24-PRIME · p. 3</cite></blockquote>
+          </div>
+          </div>
+          <p class="ev-panel__fine t-micro">Counts, tensor names, per-tensor smallest and mean moves and every coefficient value come from results/proposal-fusion/summary.json, results/dlcosmos/runs/*.json, the fits’ readouts.json and results/cycle24-verification.json. Dot positions are a layout, not data.</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============================================================ coda -->
+    <div class="chapter__body ev-coda">
+      <blockquote class="pull col-main ev-bigquote" data-reveal="up">Both upper-endpoint misses are from the same 14-node seed. All six stress point estimates exceed 0.15.<cite>Creation-Construction-Cycle-24-PRIME · p. 5</cite></blockquote>
+      <div class="col-main ev-coda__row" data-reveal="up">
+        <button type="button" class="btn btn--sm ev-coda__btn" data-ev-show-fail data-magnetic data-cursor="show">Show them on the board <span aria-hidden="true">↑</span></button>
+        <p class="ev-coda__note">The 0.15 goal is met in 11 of 12 nominal fit/visibility cases by point estimate and in 10 of 12 by the upper endpoint. Linear flows from the final proposal matched the float64 matrix exponential to within 1.07 × 10<sup>−14</sup>.</p>
+      </div>
+      <dl class="col-wide ev-manifest" data-stagger="0.05">
+        <div><dt>results/proposal-fusion/summary.json</dt><dd>inquiry scores, intervals, 36 paired tests, per-tensor moves, 1,806 coefficients</dd></div>
+        <div><dt>results/dlcosmos/summary.json · verification.json</dt><dd>DLCOSMOS scores, 18 tests, solver steps, map calls and timings</dd></div>
+        <div><dt>results/cycle24-verification.json</dt><dd>reconstructed audit: 29,520 + 2,860 scalars, smallest move 1.13 × 10<sup>−5</sup></dd></div>
+        <div><dt>results/cycle24-inventory.json</dt><dd>18,152 source lines, 121 files, pinned revisions</dd></div>
+        <div><dt>results/benchmark · topology-matrix · migration</dt><dd>inherited Cycle 2, 22 and 23 scores in the “All cycles” view</dd></div>
+        <div><dt>report/Creation-Construction-Cycle-24-PRIME.pdf</dt><dd>pp. 3–7 and figures 19–20 · README.md “Cycle 24 results”</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

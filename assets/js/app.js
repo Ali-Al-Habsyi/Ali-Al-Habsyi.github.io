@@ -1,7 +1,7 @@
 // Entry point. Boot order: grain → motion (Lenis/GSAP) → hero → preloader →
 // reveals, cursor, nav, lazy chapter modules → hero intro.
 
-import { initMotion, initReveals } from './core/motion.js';
+import { initMotion, initReveals, scrollToTarget } from './core/motion.js';
 import { initCursor } from './core/cursor.js';
 import { initNav } from './core/nav.js';
 import { runPreloader } from './core/preloader.js';
@@ -11,6 +11,8 @@ import { initSound } from './core/sound.js';
 import { prefersReducedMotion } from './core/utils.js';
 
 document.documentElement.classList.add('js');
+// lazily created pins make restored scroll positions unreliable: start at the top (or at the #hash)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 function makeGrain() {
   const node = document.querySelector('.grain');
@@ -94,9 +96,20 @@ async function boot() {
 
   // re-measure once everything (images, fonts) is in
   window.addEventListener('load', () => ScrollTrigger.refresh());
-  if (location.hash) {
-    const t = document.querySelector(location.hash);
-    if (t) setTimeout(() => window.__site?.lenis ? window.__site.lenis.scrollTo(t, { immediate: true }) : t.scrollIntoView(), 60);
+  // deep links (index.html#evidence): land on the section once every pinned chapter above it exists,
+  // then correct a couple of times for late layout shifts, unless the visitor has started scrolling
+  if (location.hash.length > 1) {
+    let t = null;
+    try { t = document.querySelector(location.hash); } catch { t = null; }
+    if (t) {
+      let touched = false;
+      const stop = () => { touched = true; };
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
+      const settle = (n) => scrollToTarget(t, { immediate: true }).then(() => setTimeout(() => {
+        if (!touched && n > 0 && Math.abs(t.getBoundingClientRect().top) > 4) settle(n - 1);
+      }, 650));
+      setTimeout(() => settle(3), 60);
+    }
   }
 }
 

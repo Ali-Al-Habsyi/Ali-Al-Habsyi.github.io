@@ -33,6 +33,12 @@ export function initChapters() {
   }, { rootMargin: '100% 0px' });
   sections.forEach((s) => io.observe(s));
 
+  // CSS animation loops of sections far from the viewport are paused (.is-far, see base.css)
+  const far = new IntersectionObserver((entries) => {
+    for (const e of entries) e.target.classList.toggle('is-far', !e.isIntersecting);
+  }, { rootMargin: '60% 0px' });
+  $$('main > section').forEach((s) => far.observe(s));
+
   // Load every remaining module in page order during idle time, so pinned chapters create their
   // pin-spacers early and menu / palette / hash jumps land where they should.
   const idle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 60));

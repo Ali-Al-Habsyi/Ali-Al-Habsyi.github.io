@@ -55,13 +55,18 @@ export function scrollToTarget(target, { offset = 0, immediate = false } = {}) {
   const site = window.__site || {};
   const go = () => {
     const { lenis } = site;
-    if (lenis) lenis.scrollTo(target, { offset, duration: immediate ? 0 : 1.6, easing: (t) => 1 - Math.pow(1 - t, 4), immediate });
+    if (lenis) lenis.scrollTo(target, { offset, duration: immediate ? 0 : 1.6, easing: (t) => 1 - Math.pow(1 - t, 4), immediate, force: true });
     else target.scrollIntoView({ behavior: immediate || prefersReducedMotion() ? 'auto' : 'smooth' });
   };
   // make sure every pinned chapter above the target exists first, otherwise the target moves after the jump
   if (!site.chaptersReady && site.loadAllChapters) {
-    site.loadAllChapters().then(() => { site.ScrollTrigger?.sort?.(); site.ScrollTrigger?.refresh(); requestAnimationFrame(go); });
-  } else go();
+    return site.loadAllChapters().then(() => new Promise((res) => {
+      site.ScrollTrigger?.sort?.(); site.ScrollTrigger?.refresh();
+      requestAnimationFrame(() => { go(); res(); });
+    }));
+  }
+  go();
+  return Promise.resolve();
 }
 
 /** Wire all declarative reveal hooks inside root (call again for injected content). */

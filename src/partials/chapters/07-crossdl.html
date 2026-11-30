@@ -1,0 +1,324 @@
+<section class="chapter" id="crossdl" data-module="crossdl" data-accent="violet" data-title="CrossDL derivatives"
+         data-preview="Differentiate all nine states of the DLCOSMOS by every parameter matrix, iterate the sensitivities with InnerConvergence, then train a Cross-DL ring: Clock, then StarShock.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>CrossDL Derivatives · WormPropagation for training the DLCosmos</p>
+        <h2 class="t-display cdl-title" data-split="lines">The derivative of <span class="t-grad">everything</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Nine coupled states, thirty-six parameter matrices, one rule. <em>CROSSDL DERIVATIVES</em> writes the derivative of every state with respect to every matrix — 333 equations on pages 2–54 — then turns them into an algorithm that repeats “until convergence in all ∂x/∂M reached”. The construction notes go one step further: a ring that is CrossDL-ed and cross-backpropagated.</p>
+    </header>
+
+    <div class="chapter__body cdl-intro">
+      <div class="col-text prose cdl-prose" data-stagger>
+        <p>Both CROSSDL files carry the running title <em>WormPropagation for training the DLCosmos</em>, yet what they hold is exact calculus; the worm stays “constant back-up for when things go wrong” <span class="cdl-ref">I · p. 1</span>. The object is fixed: six core nodes <i>A</i>–<i>F</i>, each fed by the other five, and three “terminal points” <i>G</i>, <i>H</i>, <i>I</i> hanging off <i>A</i>, <i>C</i> and <i>E</i>. Every state is σ of an ⊕-combination of its inputs, and every input arrives through its own matrix: <tex>\mathbf{M}_{XY}</tex> carries <tex>\mathbf{x}_X</tex> into node <i>Y</i>. The equations use 36 of them; the tuple printed in document I lists 31, the one in II all 36.</p>
+        <p>Then: “Now take the derivative w.r.t. all of <b>M</b>”. Pick one matrix <tex>\mathbf{M}_{UV}</tex>. Each of the nine derivatives is σ′ at the node’s own input times an ⊕-sum of matrix-weighted input derivatives; only node <i>V</i>, the one the matrix feeds, gains the bracketed direct term <tex>[\mathbf{x}_U(\mathbf{M})]</tex>. The graph is a web of loops, so every derivative refers to the others — one indirect term per directed link, 36 per block, 37 blocks — and every state depends on every matrix.</p>
+        <p>Pages 54–103 restate the tables with ← in place of = as the algorithm <strong>InnerConvergence(x, M)</strong>: 244 numbered steps, seven per matrix, swept again and again. The loss gradient <tex>\nabla_{\mathbf{M}}\mathbf{Q}^F</tex> follows in 32 items, OuterConvergence assigns “in a manner similar”, and a standard SGD box closes the method: “Now iterate and deploy!” <span class="cdl-ref">I · p. 110</span></p>
+        <p class="cdl-legend t-micro">I = CROSSDL_DERIVATIVES (114 pp.) · II = CROSSDL_DERIVATIVES_II (42 pp.) · counts made on the documents themselves</p>
+      </div>
+
+      <aside class="col-side cdl-sys panel panel--pad" data-reveal="up" data-palette="The nine-state DLCOSMOS|Nine states x_A … x_I, each σ of an ⊕-sum of matrix-weighted inputs; 36 parameter matrices M_XY">
+        <p class="cdl-sys__tag t-micro"><span>The system · I p. 2</span><span>9 states · 36 matrices</span></p>
+        <div class="eq cdl-sys__eq"><span class="eq__tag">compact form</span><tex display>\mathbf{x}_Y(\mathbf{M})=\sigma\Bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\,\mathbf{x}_X(\mathbf{M})\Bigr)</tex></div>
+        <table class="cdl-sys__tab">
+          <caption class="sr-only">Inputs of every node, in the order the full equations print them</caption>
+          <thead><tr><th scope="col">State</th><th scope="col">Fed by <span class="t-dim">(printed order)</span></th><th scope="col">#</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><i>x</i><sub>A</sub></th><td>B C D G E F</td><td>6</td></tr>
+            <tr><th scope="row"><i>x</i><sub>B</sub></th><td>A C D E F</td><td>5</td></tr>
+            <tr><th scope="row"><i>x</i><sub>C</sub></th><td>A B D H E F</td><td>6</td></tr>
+            <tr><th scope="row"><i>x</i><sub>D</sub></th><td>A B C E F</td><td>5</td></tr>
+            <tr><th scope="row"><i>x</i><sub>E</sub></th><td>A B C I D F</td><td>6</td></tr>
+            <tr><th scope="row"><i>x</i><sub>F</sub></th><td>A B C D E</td><td>5</td></tr>
+            <tr class="is-sat"><th scope="row"><i>x</i><sub>G</sub> <i>x</i><sub>H</sub> <i>x</i><sub>I</sub></th><td>A · C · E</td><td>1 · 1 · 1</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Σ</th><td>one matrix per directed link</td><td>36</td></tr></tfoot>
+        </table>
+        <div class="eq cdl-sys__eq cdl-sys__eq--verb"><span class="eq__tag">I p. 2</span><tex display>\begin{aligned}\mathbf{x}_A(M)=\sigma(&amp;\mathbf{M}_{BA}\mathbf{x}_B(\mathbf{M})\oplus\mathbf{M}_{CA}\mathbf{x}_C(\mathbf{M})\oplus\mathbf{M}_{DA}\mathbf{x}_D(\mathbf{M})\\&amp;\oplus\mathbf{M}_{GA}\mathbf{x}_G(\mathbf{M})\oplus\mathbf{M}_{EA}\mathbf{x}_E(\mathbf{M})\oplus\mathbf{M}_{FA}\mathbf{x}_F(\mathbf{M}))\end{aligned}</tex></div>
+        <blockquote class="cdl-sys__quote">“Now abbreviate e.g. x<sub>A</sub>(x<sub>B</sub>, x<sub>C</sub>, x<sub>D</sub>, x<sub>E</sub>, x<sub>F</sub>, x<sub>G</sub>, M) by x<sub>A</sub>(M), since only derivates w.r.t. to parameters are needed.”<cite>CROSSDL_DERIVATIVES · p. 2</cite></blockquote>
+        <p class="cdl-sys__note">σ and ⊕ are never defined. Where the printed full equations slip (x<sub>B</sub> reads M<sub>AB</sub> x<sub>B</sub>, x<sub>E</sub> and x<sub>F</sub> read M<sub>C·</sub> x<sub>D</sub>), this page follows the inputs the derivative sections use.</p>
+      </aside>
+    </div>
+
+    <!-- ===================================================== centrepiece: derivative cascade -->
+    <div class="chapter__body cdl-casc-row">
+      <div class="col-wide cdl-casc" id="crossdl-cascade" data-palette="Derivative cascade|Pick a parameter matrix M_UV: its derivative terms cascade through the nine states, then InnerConvergence sweeps them to convergence">
+        <div class="cdl-casc__head">
+          <div class="cdl-casc__title">
+            <p class="t-micro cdl-eyebrow"><span class="cdl-dot" aria-hidden="true"></span>Derivative cascade · illustrative numbers</p>
+            <h3 class="t-h2">One matrix, <span class="t-grad">nine states</span></h3>
+          </div>
+          <div class="cdl-controls" aria-label="Derivative cascade controls">
+            <div class="ctrl cdl-ctrl">
+              <span class="ctrl__label" id="cdl-order-l">Substitution</span>
+              <div class="seg cdl-seg" data-cdl-order role="group" aria-labelledby="cdl-order-l">
+                <button type="button" data-value="I" aria-pressed="true">I · first order</button>
+                <button type="button" data-value="II" aria-pressed="false">II · nested x<sub>F</sub></button>
+              </div>
+            </div>
+            <div class="cdl-btns">
+              <button type="button" class="btn btn--sm cdl-auto" data-act="auto" aria-pressed="true" data-cursor="tables"><span class="cdl-auto__i" aria-hidden="true"></span><span data-o="auto-l">Playing the tables</span></button>
+              <button type="button" class="btn btn--sm" data-act="replay" data-cursor="replay">Replay ↺</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cdl-viewport">
+          <div class="stage cdl-stage" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="The DLCOSMOS as a graph: six core nodes A to F on a hexagon, every ordered pair joined by a directed link, and terminal points G, H and I beside A, C and E. Selecting a link M_UV sends the derivative terms outward from node V along every link, then InnerConvergence sweeps the nine sensitivities until they settle."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label cdl-stage__label t-micro" aria-hidden="true"><b>DLCOSMOS</b> <span>9 states · 36 links</span> <span class="cdl-hide-s">· M<sub>XY</sub> carries x<sub>X</sub> into Y</span></div>
+            <p class="cdl-stage__hint t-micro" aria-hidden="true" data-cdl-hint>Click a link: differentiate by its matrix · click a node: read its equation</p>
+            <div class="cdl-count" aria-hidden="true">
+              <b data-hud="big">0</b>
+              <span data-hud="big-l">terms written</span>
+            </div>
+            <p class="cdl-refrain" aria-hidden="true" data-cdl-refrain></p>
+            <div class="stage__hud cdl-hud" aria-hidden="true">
+              <span class="cdl-hud__live">Live · illustrative</span>
+              <span>Matrix <b data-hud="mat">M<sub>BA</sub></b></span>
+              <span data-hud-k="terms">Terms <b data-hud="terms">0 / 37</b></span>
+              <span data-hud-k="sig">σ′ <b data-hud="sig">0 / 9</b></span>
+              <span data-hud-k="depth">Depth <b data-hud="depth">–</b></span>
+              <span data-hud-k="sweep">Sweep <b data-hud="sweep">–</b></span>
+              <span data-hud-k="res">‖Δ‖<sub>∞</sub> <b data-hud="res">–</b></span>
+            </div>
+          </div>
+
+          <aside class="cdl-insp" aria-label="Derivative inspector">
+            <div class="cdl-insp__head">
+              <span class="t-micro">Differentiate w.r.t.</span>
+              <div class="cdl-insp__mat"><b data-o="mat">M<sub>BA</sub></b><span data-o="mat-sub">carries x<sub>B</sub> into x<sub>A</sub></span></div>
+              <p class="cdl-insp__src t-micro" data-o="src">I p. 2 · block 1 of 37</p>
+              <p class="cdl-insp__flag" data-o="flag" hidden></p>
+            </div>
+            <div class="cdl-insp__sec">
+              <div class="cdl-insp__k"><span class="t-micro" data-o="eq-title">Equation</span><div class="cdl-tabs" data-o="tabs" role="group" aria-label="Choose the state whose derivative is shown"></div></div>
+              <div class="cdl-eq" data-o="eq"></div>
+              <p class="cdl-insp__note" data-o="eq-note"></p>
+            </div>
+            <div class="cdl-insp__sec" data-o="inner-sec">
+              <p class="cdl-insp__k"><span class="t-micro">InnerConvergence(x, M)</span><b data-o="steps">steps 1–7 of 244</b></p>
+              <ol class="cdl-steps" data-o="steps-list" role="list"></ol>
+              <div class="cdl-spark">
+                <svg viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true"><path class="cdl-spark__grid" d="M0 12H240M0 24H240M0 36H240M0 48H240"/><path class="cdl-spark__tol" d="M0 54H240"/><path class="cdl-spark__line" data-o="spark" d=""/></svg>
+                <span class="t-micro" data-o="spark-cap">‖Δ‖<sub>∞</sub> per sweep · log scale · tolerance 10<sup>−6</sup></span>
+              </div>
+            </div>
+            <div class="cdl-insp__sec" data-o="nest-sec" hidden>
+              <p class="cdl-insp__k"><span class="t-micro">Second-order substitution</span><b data-o="nest-page">II p. 5</b></p>
+              <dl class="cdl-nest">
+                <div><dt>outer σ′</dt><dd>1</dd></div>
+                <div><dt>branch σ′</dt><dd>5</dd></div>
+                <div><dt>inner ∂x/∂M</dt><dd>28</dd></div>
+              </dl>
+              <p class="cdl-insp__note" data-o="nest-note"></p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="cdl-picker">
+          <div class="cdl-picker__grid">
+            <p class="t-micro cdl-picker__cap"><span>from x<sub>X</sub> ↓</span><span>into node Y →</span></p>
+            <div class="cdl-grid" data-cdl-grid role="group" aria-label="Choose the parameter matrix M_XY to differentiate by"></div>
+          </div>
+          <div class="cdl-picker__text">
+            <p class="cdl-picker__k t-micro">Thirty-six matrices <tex>\mathbf{M}_{XY}</tex></p>
+            <p>Row <i>X</i>, column <i>Y</i>: the matrix that carries <tex>\mathbf{x}_X</tex> into node <i>Y</i>. The 6 × 6 core block is full but for its diagonal — 30 matrices — and six cells tie the terminal points to <i>A</i>, <i>C</i> and <i>E</i> in both directions. The documents work through them in a fixed order, starting with <tex>\mathbf{M}_{BA}</tex>; <b>Playing the tables</b> follows that order.</p>
+            <ul class="cdl-picker__legend" role="list">
+              <li><i class="lg lg--core" aria-hidden="true"></i>core link</li>
+              <li><i class="lg lg--sat" aria-hidden="true"></i>terminal point</li>
+              <li><i class="lg lg--f" aria-hidden="true"></i>missing from I’s printed tuple, listed in II p. 2</li>
+              <li><i class="lg lg--seen" aria-hidden="true"></i>differentiated this visit</li>
+            </ul>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" data-cdl-live></p>
+      </div>
+    </div>
+
+    <!-- ===================================================== the pattern, InnerConvergence, the loss -->
+    <div class="chapter__body cdl-nota">
+      <div class="col-text cdl-nota__eqs" data-stagger="0.1">
+        <div class="cdl-nota__item">
+          <p class="cdl-nota__k t-micro"><span>01 · the pattern</span><span>distilled from I pp. 2–54 · not printed in this form</span></p>
+          <div class="eq"><tex display>\begin{aligned}\frac{\partial\mathbf{x}_Y(\mathbf{M})}{\partial\mathbf{M}_{UV}}&amp;=\sigma'\Bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\mathbf{x}_X(\mathbf{M})\Bigr)\\&amp;\quad\cdot\Bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\frac{\partial\mathbf{x}_X(\mathbf{M})}{\partial\mathbf{M}_{UV}}\Bigr)\end{aligned}</tex></div>
+          <p class="cdl-nota__t">In node <i>V</i>’s own equation the slot <i>X</i> = <i>U</i> reads <tex>\bigl([\mathbf{x}_U(\mathbf{M})]+\mathbf{M}_{UV}\tfrac{\partial\mathbf{x}_U(\mathbf{M})}{\partial\mathbf{M}_{UV}}\bigr)</tex>: the product rule’s direct term, in brackets as printed.</p>
+        </div>
+        <div class="cdl-nota__item">
+          <p class="cdl-nota__k t-micro"><span>02 · step 1 of InnerConvergence</span><span>I p. 54 · abridged with ⋯</span></p>
+          <div class="eq"><tex display>\begin{aligned}\frac{\partial\mathbf{x}_A(\mathbf{M})}{\partial\mathbf{M}_{BA}}\leftarrow\sigma'(&amp;\mathbf{M}_{BA}\mathbf{x}_B(\mathbf{M})\oplus\cdots\oplus\mathbf{M}_{FA}\mathbf{x}_F(\mathbf{M}))\\&amp;\cdot\Bigl(\bigl([\mathbf{x}_B(\mathbf{M})]+\mathbf{M}_{BA}\frac{\partial\mathbf{x}_B(\mathbf{M})}{\partial\mathbf{M}_{BA}}\bigr)\\&amp;\qquad\oplus\mathbf{M}_{CA}\frac{\partial\mathbf{x}_C(\mathbf{M})}{\partial\mathbf{M}_{BA}}\oplus\cdots\Bigr)\end{aligned}</tex></div>
+          <p class="cdl-nota__t">The same formula with an arrow: assign, then move on. Step 2 assigns <tex>\partial\mathbf{x}_B/\partial\mathbf{M}_{BA}</tex>, which reads the value just written for <tex>\partial\mathbf{x}_A/\partial\mathbf{M}_{BA}</tex>.</p>
+        </div>
+        <div class="cdl-nota__item">
+          <p class="cdl-nota__k t-micro"><span>03 · the loss</span><span>I p. 103 · item 1 of 32 · σ(·) is node F’s input</span></p>
+          <div class="eq"><tex display>\begin{aligned}\frac{\partial\mathbf{Q}^F}{\partial\mathbf{M}_{ED}}=2\sum_{i=1}^{n}&amp;\|\sigma(\cdot)-\mathbf{x}_F\|\cdot\|\sigma(\cdot)-\mathbf{x}_F\|'\,\sigma'(\cdot)\\&amp;\cdot\Bigl(\mathbf{M}_{AF}\frac{\partial\mathbf{x}^i_A(\mathbf{M})}{\partial\mathbf{M}_{ED}}\oplus\cdots\\&amp;\qquad\oplus\mathbf{M}_{EF}\frac{\partial\mathbf{x}^i_E(\mathbf{M})}{\partial\mathbf{M}_{ED}}\Bigr)\end{aligned}</tex></div>
+          <p class="cdl-nota__t">“Note that this derivative is now easily calculated”: once InnerConvergence has settled <tex>\partial\mathbf{x}^i/\partial\mathbf{M}</tex>, the gradient of the objective at node F only reads them. The same holds “in a similar way” for <tex>\mathbf{Q}^A,\dots,\mathbf{Q}^I</tex>.</p>
+        </div>
+      </div>
+      <aside class="col-side cdl-nota__side">
+        <blockquote class="pull cdl-pull" data-reveal="up">The following enumeration defines the algorithm InnerConvergence(x, M). Repeat the iterating over the below enumeration until convergence in all ∂x/∂M reached.<cite>CROSSDL_DERIVATIVES · p. 54</cite></blockquote>
+        <p class="cdl-nota__aside" data-reveal="up" data-delay="0.1">The sweeps in the cascade are real computations on an illustrative toy: scalar states, σ = tanh, ⊕ = +, fixed random matrices, assigned in the documented order <i>x</i><sub>A</sub> … <i>x</i><sub>F</sub>, then the terminal triple. The documents fix none of these choices; the numbers only show what “until convergence” looks like.</p>
+      </aside>
+    </div>
+
+    <!-- ===================================================== anatomy of the two documents -->
+    <div class="chapter__body">
+      <div class="col-wide cdl-anat" data-palette="Anatomy of the CROSSDL files|114 + 42 pages: derivative tables, InnerConvergence, the loss, SGD, and the nested derivatives of document II">
+        <div class="cdl-anat__doc" data-anat="I">
+          <p class="cdl-anat__name"><b>I · CROSSDL DERIVATIVES</b><span class="t-micro">114 pages · header CONSTRUCTION-CYCLE 2 PRIME PRIME PRIME PRIME</span></p>
+          <div class="cdl-anat__bar" aria-hidden="true">
+            <span class="cdl-pg" style="--g:1"><i></i><em>1</em></span>
+            <span class="cdl-pg" style="--g:53"><i></i><em>2</em></span>
+            <span class="cdl-pg" style="--g:50"><i></i><em>3</em></span>
+            <span class="cdl-pg" style="--g:8"><i></i><em>4</em></span>
+            <span class="cdl-pg" style="--g:4"><i></i><em>5</em></span>
+          </div>
+          <ol class="cdl-anat__list" role="list">
+            <li><b>1</b><span class="cdl-anat__p">p. 1</span><span>WormPropagation “in key words”, then the system</span></li>
+            <li><b>2</b><span class="cdl-anat__p">pp. 2–54</span><span>derivative tables · <span data-count="37">37</span> blocks · <span data-count="333">333</span> equations</span></li>
+            <li><b>3</b><span class="cdl-anat__p">pp. 54–103</span><span>InnerConvergence · <span data-count="244">244</span> steps · <span data-count="315">315</span> assignments ←</span></li>
+            <li><b>4</b><span class="cdl-anat__p">pp. 103–110</span><span>∇<sub>M</sub>Q<sup>F</sup> in <span data-count="32">32</span> items · OuterConvergence · SGD</span></li>
+            <li><b>5</b><span class="cdl-anat__p">pp. 111–114</span><span><span data-count="47">47</span> references, AlphaFold to Ricci flow</span></li>
+          </ol>
+        </div>
+        <div class="cdl-anat__doc" data-anat="II">
+          <p class="cdl-anat__name"><b>II · CROSSDL DERIVATIVES II</b><span class="t-micro">42 pages · header CONSTRUCTION-CYCLE 2 PRIME PRIME</span></p>
+          <div class="cdl-anat__bar cdl-anat__bar--ii" aria-hidden="true">
+            <span class="cdl-pg" style="--g:4"><i></i><em>1</em></span>
+            <span class="cdl-pg" style="--g:37"><i></i><em>2</em></span>
+            <span class="cdl-pg" style="--g:1"><i></i><em>3</em></span>
+          </div>
+          <ol class="cdl-anat__list" role="list">
+            <li><b>1</b><span class="cdl-anat__p">pp. 1–4</span><span>LOOM, the “Large Omni-Observance Model” · substitute (A)–(E) → (F)</span></li>
+            <li><b>2</b><span class="cdl-anat__p">pp. 5–41</span><span><span data-count="37">37</span> pages, one derivative of the nested x<sub>F</sub> each · <span data-count="28">28</span> inner factors per page</span></li>
+            <li><b>3</b><span class="cdl-anat__p">p. 42</span><span>Newton-Raphson “with guaranteed iteration convergence” · 3-interTRIANGLElink</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee cdl-marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item">Use the structure in the equations</span>
+      <span class="marquee__item"><span class="t-outline">for ease in taking derivatives</span></span>
+      <span class="marquee__item">× 68 in document I</span>
+      <span class="marquee__item"><span class="t-outline">Until convergence in all ∂x/∂M</span></span>
+      <span class="marquee__item">Now iterate and deploy!</span>
+      <span class="marquee__item"><span class="t-outline">Clock, then StarShock</span></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- ===================================================== document II -->
+    <div class="chapter__body cdl-two">
+      <div class="col-text cdl-two__text" data-reveal="up">
+        <p class="t-micro cdl-eyebrow cdl-eyebrow--plain">What document II adds · “DLCOSMOS, CBG, OF THE 3RD ORDER”</p>
+        <h3 class="t-h2">σ of σ’s</h3>
+        <div class="prose">
+          <p>“Note the substitutional structures latent in the above equations. Now substitute (A), (B), (C), (D), (E) → (F).” Each of F’s five inputs is replaced by its own equation, and <i>x</i><sub>F</sub> becomes an activation of activations — with <i>x</i><sub>F</sub> itself back among the leaves <span class="cdl-ref">II · pp. 2–4</span>.</p>
+          <p>Pages 5–41 then differentiate this nested <i>x</i><sub>F</sub>, one matrix per page: 37 pages for 35 matrices (<tex>\mathbf{M}_{HC}</tex> and <tex>\mathbf{M}_{EI}</tex> appear twice, <tex>\mathbf{M}_{DE}</tex> has no page). Every page carries one outer σ′, five branch σ′ and 28 inner factors <tex>\partial\mathbf{x}_X/\partial\mathbf{M}</tex>. <tex>\mathbf{M}_{BA}</tex> is “an internal parameter-matrix”, <tex>\mathbf{M}_{FA}</tex> “an external” one, and the five matrices into F gain an extra <tex>+\,\sigma(\cdots)</tex>. Switch the cascade to <b>II · nested x<sub>F</sub></b> to see each page’s shape.</p>
+        </div>
+        <div class="eq cdl-two__eq"><span class="eq__tag">II p. 4 · compact</span><tex display>\mathbf{x}_F(\mathbf{M})=\sigma\Bigl(\bigoplus_{Y\in\{A,\dots,E\}}\mathbf{M}_{YF}\,\sigma\bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\,\mathbf{x}_X(\mathbf{M})\bigr)\Bigr)</tex></div>
+      </div>
+      <aside class="col-side cdl-two__side">
+        <blockquote class="pull cdl-pull" data-reveal="up">This is a grand leap. The above is also but for a 3-interTRIANGLElink. An alistar is much more difficult.<cite>CROSSDL_DERIVATIVES_II · p. 42</cite></blockquote>
+        <p class="cdl-two__note" data-reveal="up" data-delay="0.1">The closing page asks for the same work on <i>x</i><sub>A</sub> … <i>x</i><sub>E</sub>: “For but one objective does one already need the derivative w.r.t. of all x’s w.r.t. all parameters.” Neither derivative file defines the triangle-link or the alistar; the construction notes draw a triangle △(A, B, C) and call their ring the Ali-Star.</p>
+      </aside>
+    </div>
+
+    <!-- ===================================================== ring + triangle -->
+    <div class="chapter__body cdl-rt">
+      <header class="col-wide cdl-rt__head">
+        <p class="t-micro cdl-eyebrow"><span class="cdl-dot" aria-hidden="true"></span>CREATION: CONSTRUCTION-CYCLE 2 PRIME · pp. 12–14</p>
+        <h3 class="t-h1 cdl-rt__title" data-split="lines">The ring and <span class="t-grad">the triangle</span></h3>
+        <p class="cdl-rt__lede t-lede" data-reveal="up">The derivative files keep one system fixed; the construction notes ask how a cross-linked system should be backpropagated at all. They answer twice. A triangle △(A, B, C), with its solutions written out. And a ring of data nodes of order −1 around a centre where “the cross-parameters of cross-DL are in the center, amplifying cross-interlinking” — trained by two phases with names of their own.</p>
+      </header>
+
+      <div class="cdl-ringbox" id="crossdl-ring" data-palette="Cross-DL ring|Eight data nodes of order −1 around the cross-parameters: Clock loops the links M times, then StarShock fires them all">
+        <div class="stage cdl-rstage" data-cursor="none">
+          <canvas class="stage__canvas" role="img" aria-label="The Cross-DL ring: eight data nodes D1 to D8 of order minus one on an octagon, circulating links, and eight numbered links into the cross-parameters at the centre. In Clock a hand trains the numbered links one by one, loop after loop; StarShock fires all of them at once."></canvas>
+          <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+          <div class="stage__label t-micro cdl-rstage__label" aria-hidden="true"><b>Cross-DL RING</b> <span data-o="ring-phase">Clock</span></div>
+          <div class="stage__hud cdl-rhud" aria-hidden="true">
+            <span>Link <b data-r="link">1 / 8</b></span>
+            <span>Loop <b data-r="loop">0 / 4</b></span>
+            <span>Residual <b data-r="res">1.000</b></span>
+            <span>Re-tunes <b data-r="tunes">0</b></span>
+          </div>
+        </div>
+        <div class="cdl-ringside">
+          <div class="cdl-rctrl">
+            <div class="ctrl cdl-ctrl">
+              <span class="ctrl__label" id="cdl-phase-l">Phase</span>
+              <div class="seg cdl-seg" data-cdl-phase role="group" aria-labelledby="cdl-phase-l">
+                <button type="button" data-value="clock" aria-pressed="true">Clock</button>
+                <button type="button" data-value="shock" aria-pressed="false">StarShock</button>
+              </div>
+            </div>
+            <div class="ctrl cdl-ctrl cdl-ctrl--m">
+              <label class="ctrl__label" for="cdl-m">Loopcount M <output data-o="m-out">4</output></label>
+              <input type="range" id="cdl-m" min="1" max="8" step="1" value="4">
+            </div>
+            <button type="button" class="btn btn--sm" data-act="ring-restart" data-cursor="restart">Restart ↺</button>
+          </div>
+          <ol class="cdl-drl" role="list" aria-label="Three stacked hyperparametric DRLs, as drawn beside the ring">
+            <li data-drl="0"><span aria-hidden="true">⇄</span> HyperParametric DRL</li>
+            <li data-drl="1"><span aria-hidden="true">⇄</span> HyperParametric DRL</li>
+            <li data-drl="2"><span aria-hidden="true">⇄</span> Hyperparametric DRL</li>
+          </ol>
+          <p class="cdl-ringside__state" data-o="ring-state" aria-live="polite">Clock: hoping for inner convergence after M loops.</p>
+          <blockquote class="pull cdl-pull cdl-pull--ring">Clock, then StarShock, sure inner convergence, this is creation.<cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 13</cite></blockquote>
+          <p class="cdl-ringside__t">The passage goes on: “(Clock, hope for inner convergence after M loops through clock, else hyperparametrization, convergence degree is interlink-NN dependent.) StarShock by sampling in itseslf, omni-obsersance is activated.” The hyperparameters are named on pp. 13–14: interlink-parameter convergence and <b>loopcount M</b>; an outer DRL governs “in specifying proper interlink neural networks”. Numbering after the drawing on p. 12; residuals are illustrative, and StarShock is drawn as every link at once.</p>
+        </div>
+        <figure class="cdl-fig">
+          <div class="cdl-fig__img"><img src="assets/img/crossdl/ring-hand-p13.webp" width="1000" height="412" loading="lazy" decoding="async" alt="Hand drawing: an octagon of data nodes D1 to D8 of order minus one with circulating arrows and curved arrows spiralling into a central loop; a squiggle labelled Grok? points at D1; to the right three stacked HyperParametric DRL labels joined by double arrows."></div>
+          <figcaption>The original sketch: the ring of D<sub>i</sub><sup>−1</sup>, the centre loop, three stacked governors — and “Grok?”, after “Even Grok can be part of it!” <span>CONSTRUCTION-CYCLE 2 PRIME · p. 13 · inverted</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="cdl-tribox" id="crossdl-triangle" data-palette="Cross-backpropagation △(A,B,C)|A ↦ [B : C], B ↔ C, its rotations, the cycle for full StarSymmetry, mean-pooling and sequential backpropagation">
+        <div class="cdl-tri__head">
+          <p class="t-micro">So, how to cross-backpropagate? · p. 12</p>
+          <div class="cdl-tri__sol" role="group" aria-label="Cross-backpropagation solution" data-cdl-sol>
+            <button type="button" class="chip cdl-chip" data-sol="A" aria-pressed="true">A ↦ [B : C]</button>
+            <button type="button" class="chip cdl-chip" data-sol="B" aria-pressed="false">B ↦ [A : C]</button>
+            <button type="button" class="chip cdl-chip" data-sol="C" aria-pressed="false">C ↦ [A : B]</button>
+            <button type="button" class="chip cdl-chip" data-sol="cycle" aria-pressed="false">Cycle</button>
+            <button type="button" class="chip cdl-chip" data-sol="pool" aria-pressed="false">Mean-pool</button>
+            <button type="button" class="chip cdl-chip" data-sol="seq" aria-pressed="false">Sequential</button>
+          </div>
+        </div>
+        <div class="stage cdl-tstage" data-cursor="none">
+          <canvas class="stage__canvas" role="img" aria-label="Triangle A, B, C. Forward passes in cyan, exchanges between two nodes in violet, cross-backpropagation in magenta, for the chosen solution."></canvas>
+          <div class="cdl-tri__legend t-micro" aria-hidden="true"><span class="f">forward ↦</span><span class="x">exchange ↔</span><span class="b">backward</span></div>
+        </div>
+        <div class="cdl-tri__cap" aria-live="polite">
+          <div class="cdl-tri__tex">
+            <span data-tt="A"><tex>A\mapsto[B:C],\ B\leftrightarrow C</tex></span>
+            <span data-tt="B" hidden><tex>B\mapsto[A:C],\ A\leftrightarrow C</tex></span>
+            <span data-tt="C" hidden><tex>C\mapsto[A:B],\ A\leftrightarrow B</tex></span>
+            <span data-tt="cycle" hidden><tex>(A\leftrightarrow B)\to(B\leftrightarrow C)\to(C\leftrightarrow A)</tex></span>
+            <span data-tt="pool" hidden><tex>\operatorname{mean}\bigl\{A\mapsto[B:C],\ B\mapsto[A:C],\ C\mapsto[A:B]\bigr\}</tex></span>
+            <span data-tt="seq" hidden><tex>A\mapsto[B:C]\ \to\ B\mapsto[A:C]\ \to\ C\mapsto[A:B]</tex></span>
+          </div>
+          <p class="cdl-tri__quote">
+            <span data-tq="A">“One solution is given by A ↦ [B : C], B ↔ C. How to complete cross backpropagation?”</span>
+            <span data-tq="B" hidden>“Three more solutions are A ↦ [B : C], B ↔ C · B ↦ [A : C], A ↔ C · C ↦ [A : B], A ↔ B”</span>
+            <span data-tq="C" hidden>“Three more solutions are A ↦ [B : C], B ↔ C · B ↦ [A : C], A ↔ C · C ↦ [A : B], A ↔ B”</span>
+            <span data-tq="cycle" hidden>“One solution is (A ↔ B) → (B ↔ C) → (C ↔ A) for full StarSymmetry.”</span>
+            <span data-tq="pool" hidden>“The <i>pn</i><sup>2</sup>+<i>n</i> solutions for an n-star problem can be mean-pooled”</span>
+            <span data-tq="seq" hidden>“This is how to cross-backpropagate. This is one way. Is there a bettwe way? A better to cross-backpropagate is sequential backpropagation.”</span>
+          </p>
+          <p class="cdl-tri__note t-micro">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 12 · [B : C] is not defined further; drawn as B and C taken together</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

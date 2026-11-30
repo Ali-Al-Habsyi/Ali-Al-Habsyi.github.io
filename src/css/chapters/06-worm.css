@@ -1,0 +1,323 @@
+/* ==========================================================================
+   Chapter 06 — WormPropagation (#worm, accent amber)
+   Intro + worm-directive figure, the worm garden (canvas + chart inspector +
+   controls + four kinds of worm), marquee, exact-vs-walked maths,
+   StarPropagation (Algorithm 2) and the Cycle 24 walk diagnostics.
+   ========================================================================== */
+
+#worm { --insp-w: 372px; --w-a: var(--amber); --w-a-rgb: var(--amber-rgb); --w-hot: #ff7a59; }
+
+#worm .worm-grad {
+  background: linear-gradient(100deg, #ffd27a 0%, #ffb547 32%, #ff7a59 68%, #ff4fd8 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em;
+}
+#worm .worm-title .worm-grad { filter: drop-shadow(0 0 28px rgba(255, 140, 70, .28)); }
+#worm .worm-ref {
+  display: inline-block; margin-left: .15em; padding: .2rem .4rem .18rem; border-radius: 6px;
+  font: 500 .64rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); white-space: nowrap;
+  border: 1px solid var(--line); vertical-align: .14em; transition: color .3s, border-color .3s;
+}
+#worm .worm-ref:hover { color: var(--ink); border-color: rgba(var(--w-a-rgb), .6); }
+#worm .worm-nw { white-space: nowrap; }
+#worm .worm-nt { text-transform: none; }
+#worm .worm-intro { align-items: start; }
+#worm .worm-prose { align-self: start; }
+#worm .worm-prose .katex { font-size: 1.02em; }
+#worm .prose .worm-legend { margin-top: 1.8rem; color: var(--ink-4); line-height: 1.6; }
+#worm .worm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); animation: pulse 1.6s infinite; flex: none; }
+#worm .worm-eyebrow { display: inline-flex; align-items: center; gap: .6rem; margin-bottom: .8rem; }
+
+/* ------------------------------------------------------------ worm-directive figure */
+#worm .worm-dir { display: grid; gap: 1rem; align-self: start; }
+#worm .worm-dir__tag { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+#worm .worm-dir__tag span:last-child { color: var(--ink-4); }
+#worm .worm-dir__svg { width: 100%; height: auto; overflow: visible; }
+#worm .wd-hop { fill: none; stroke: rgba(160, 180, 255, .2); stroke-width: 1.3; }
+#worm .wd-head { fill: none; stroke: rgba(160, 180, 255, .32); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: stroke .35s; }
+#worm .wd-head.is-on { stroke: var(--amber); }
+#worm .wd-head.is-back { stroke: var(--magenta); }
+#worm .wd-route { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#worm .wd-route--trail { stroke: rgba(var(--w-a-rgb), .55); stroke-width: 1.6; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+#worm .wd-route--worm {
+  stroke: #ffe1ad; stroke-width: 6; opacity: 0;
+  stroke-dasharray: .011 .008 .012 .008 .013 .008 .013 .008 .016 2;
+  filter: drop-shadow(0 0 4px rgba(255, 170, 60, .95));
+}
+#worm .wd-route--back { stroke: #ff8ae0; stroke-width: 3.2; opacity: 0; stroke-dasharray: .05 2; filter: drop-shadow(0 0 5px rgba(255, 79, 216, .95)); }
+#worm .wd-n circle { fill: #0b0e1c; stroke: rgba(var(--w-a-rgb), .6); stroke-width: 1.4; }
+#worm .wd-n text { font: 600 13px var(--f-mono); fill: var(--ink); }
+#worm .wd-n.is-hit circle { fill: rgba(var(--w-a-rgb), .2); stroke: var(--amber); }
+#worm .wd-n.is-hit-b circle { fill: rgba(var(--magenta-rgb), .18); stroke: var(--magenta); }
+#worm .wd-lab circle { fill: #0b0e1c; stroke: rgba(160, 180, 255, .25); transition: fill .35s, stroke .35s; }
+#worm .wd-lab text { font: 600 9px var(--f-mono); fill: var(--ink-3); transition: fill .35s; }
+#worm .wd-lab.is-on circle { stroke: var(--amber); fill: rgba(var(--w-a-rgb), .2); }
+#worm .wd-lab.is-back circle { stroke: var(--magenta); fill: rgba(var(--magenta-rgb), .18); }
+#worm .wd-lab.is-on text, #worm .wd-lab.is-back text { fill: var(--ink); }
+#worm .worm-dir__ctrl { display: flex; flex-wrap: wrap; gap: .5rem; }
+#worm .worm-dir__read { display: grid; gap: .35rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+#worm .worm-dir__row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; opacity: .42; transition: opacity .4s; }
+#worm .worm-dir__row b { font: 500 .86rem/1.3 var(--f-mono); letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
+#worm .worm-dir__row.is-on { opacity: 1; }
+#worm .worm-dir__row[data-chain="fwd"].is-on b { color: #ffd38a; text-shadow: 0 0 14px rgba(var(--w-a-rgb), .6); }
+#worm .worm-dir__row[data-chain="bwd"].is-on b { color: #ff9be6; text-shadow: 0 0 14px rgba(var(--magenta-rgb), .55); }
+#worm .worm-dir__quote { font-size: clamp(1rem, 1.25vw, 1.15rem); }
+
+/* ------------------------------------------------------------ garden: head + controls */
+#worm .worm-body-garden { margin-top: clamp(4rem, 11vh, 8rem); }
+#worm .worm-garden__head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.4rem 2.4rem;
+  margin-bottom: 1.4rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--line);
+}
+#worm .worm-garden__title h3 { font-size: clamp(1.7rem, 3vw, 2.9rem); }
+#worm .worm-garden__sub { margin-top: .9rem; max-width: 62ch; color: var(--ink-2); font-size: .98rem; line-height: 1.6; }
+#worm .worm-controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-end; gap: 1rem 1.6rem; }
+#worm .worm-ctrl { min-width: 0; }
+#worm .worm-ctrl--len { width: 230px; }
+#worm .worm-ctrl--len output { font: 600 .95rem/1 var(--f-display); letter-spacing: -.02em; color: var(--amber); }
+#worm .worm-seg button { padding: .55rem .85rem; }
+#worm .worm-seg button[data-value="infinite"] { font-size: .95rem; padding-block: .42rem; }
+#worm .worm-seg button:not([aria-pressed="true"]):hover { color: var(--ink); }
+#worm .worm-seg .seg__thumb { background: linear-gradient(100deg, #ffd27a, #ffb547 45%, #ff7a59); }
+@media (max-width: 1180px) {
+  #worm .worm-garden__head { grid-template-columns: 1fr; }
+  #worm .worm-controls { justify-content: flex-start; }
+}
+
+/* ------------------------------------------------------------ garden: stage */
+#worm .worm-viewport { display: grid; grid-template-columns: minmax(0, 1fr) var(--insp-w); gap: 1rem; align-items: stretch; }
+#worm .worm-stage {
+  height: clamp(540px, 74vh, 760px); min-height: 0;
+  background:
+    radial-gradient(55% 60% at 42% 58%, rgba(var(--w-a-rgb), .09), transparent 70%),
+    radial-gradient(40% 40% at 100% 0%, rgba(var(--magenta-rgb), .05), transparent 60%),
+    #05060d;
+}
+#worm .worm-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(rgba(255, 200, 140, .12) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(65% 65% at 45% 55%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(65% 65% at 45% 55%, #000 10%, transparent 75%);
+}
+#worm .worm-stage__label { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; max-width: calc(100% - 3rem); }
+#worm .worm-stage__label b { color: var(--ink); font-weight: 500; }
+#worm .worm-stage__hint { position: absolute; z-index: 2; left: 1.4rem; top: 2.5rem; margin: 0; color: var(--ink-4); max-width: calc(100% - 3rem); }
+#worm .worm-stage__hint b { color: var(--ink-2); font-weight: 500; }
+#worm .worm-stage__key { position: absolute; z-index: 2; right: 1.4rem; top: 1rem; display: flex; gap: 1rem; color: var(--ink-3); text-transform: none; letter-spacing: .06em; }
+#worm .worm-stage__key span { display: inline-flex; align-items: center; gap: .45rem; }
+#worm .wk { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+#worm .wk--ring { border: 2px solid var(--amber); box-shadow: 0 0 8px rgba(var(--w-a-rgb), .7); }
+#worm .wk--ghost { border: 1px dashed rgba(238, 241, 250, .55); }
+#worm .wk--neg { border: 2px solid var(--cyan); box-shadow: 0 0 8px rgba(var(--cyan-rgb), .6); }
+#worm .worm-hud { padding-right: 1.4rem; gap: .5rem 1.2rem; justify-content: flex-start; z-index: 2; letter-spacing: .1em; }
+#worm .worm-hud b { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+#worm .worm-hud sup, #worm .worm-hud sub { font-size: .7em; }
+#worm .worm-hud__live { color: var(--ink-2); }
+#worm .worm-hud__live::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .5rem; border-radius: 50%; vertical-align: middle;
+  background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulse 1.6s infinite;
+}
+
+/* ------------------------------------------------------------ garden: inspector + chart */
+#worm .worm-insp {
+  display: flex; flex-direction: column; gap: .9rem; min-width: 0; padding: 1.1rem 1.15rem 1.15rem;
+  border-radius: var(--radius); border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 50% at 100% 0%, rgba(var(--w-a-rgb), .09), transparent 60%),
+    linear-gradient(180deg, rgba(20, 24, 46, .9), rgba(8, 10, 22, .94));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 30px 60px -30px rgba(0, 0, 0, .8);
+}
+#worm .worm-insp__head { display: grid; gap: .55rem; }
+#worm .worm-keys { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0; padding: 0; list-style: none; font: 500 .7rem/1.3 var(--f-mono); letter-spacing: .06em; color: var(--ink-2); }
+#worm .worm-keys li { display: inline-flex; align-items: center; gap: .5rem; }
+#worm .worm-key { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--amber); }
+#worm .worm-key--exp { border-top: 1.5px dashed rgba(185, 192, 214, .8); }
+#worm .worm-chart { position: relative; height: clamp(250px, 34vh, 320px); margin-inline: -.25rem; }
+#worm .worm-chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+#worm .worm-read { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+#worm .worm-read__stat { display: grid; gap: .35rem; min-width: 0; }
+#worm .worm-read__v { font: 600 clamp(1.45rem, 2vw, 1.85rem)/1 var(--f-display); letter-spacing: -.04em; color: var(--ink); }
+#worm .worm-read__stat:first-child .worm-read__v { color: #ffd38a; text-shadow: 0 0 22px rgba(var(--w-a-rgb), .45); }
+#worm .worm-read__l { font: 500 .66rem/1.35 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+#worm .worm-rows { display: grid; gap: .4rem; margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+#worm .worm-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; }
+#worm .worm-rows dt { font: 500 .66rem/1.35 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); min-width: 0; }
+#worm .worm-rows dd { margin: 0; font: 500 .74rem/1.3 var(--f-mono); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#worm .worm-rows sub, #worm .worm-rows sup { font-size: .72em; }
+
+/* ------------------------------------------------------------ garden: action bar + objective chips */
+#worm .worm-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-top: 1.1rem; }
+#worm .worm-bar__act { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1.1rem; }
+#worm .worm-release {
+  --b: rgba(var(--w-a-rgb), .7); padding: .85rem 1.3rem; font-size: .95rem;
+  background: rgba(var(--w-a-rgb), .1); box-shadow: 0 0 34px -10px rgba(var(--w-a-rgb), .8);
+}
+#worm .worm-release::before { background: linear-gradient(100deg, #ffd27a, #ffb547 45%, #ff7a59); }
+#worm .worm-release.is-pulse { animation: worm-kick .6s var(--ease-out); }
+@keyframes worm-kick { 0% { transform: scale(1); } 30% { transform: scale(.95); } 100% { transform: scale(1); } }
+#worm .worm-auto[aria-pressed="true"] { border-color: rgba(var(--w-a-rgb), .8); background: rgba(var(--w-a-rgb), .12); box-shadow: 0 0 24px -6px rgba(var(--w-a-rgb), .6); }
+#worm .worm-objs { display: grid; gap: .5rem; justify-items: start; }
+#worm .worm-objs__list { display: flex; flex-wrap: wrap; gap: .35rem; }
+#worm .worm-obj {
+  width: 2.35rem; height: 2.35rem; border-radius: 50%; border: 1px solid var(--line-strong);
+  font: 600 .78rem/1 var(--f-mono); color: var(--ink-2); background: rgba(255, 255, 255, .02);
+  transition: border-color .3s, color .3s, background .3s, box-shadow .3s, transform .35s var(--ease-spring);
+}
+#worm .worm-obj:hover { color: var(--ink); border-color: rgba(var(--magenta-rgb), .6); transform: translateY(-2px); }
+#worm .worm-obj[aria-pressed="true"] { color: #fff; border-color: var(--magenta); background: rgba(var(--magenta-rgb), .16); box-shadow: 0 0 22px -4px rgba(var(--magenta-rgb), .75); }
+#worm .worm-obj--moon { width: 2rem; height: 2rem; margin-top: .175rem; font-size: .7rem; }
+
+/* ------------------------------------------------------------ garden: four kinds of worm */
+#worm .worm-kinds { margin-top: clamp(2.4rem, 6vh, 4rem); display: grid; gap: 1.8rem; }
+#worm .worm-kinds__quote { max-width: 74ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); }
+#worm .worm-kinds__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+#worm .worm-kind {
+  position: relative; display: grid; grid-template-rows: auto auto 1fr auto; align-content: start; gap: .75rem;
+  padding: 1.25rem 1.2rem 1.2rem; background: var(--bg-2); text-align: left; transition: background .45s, box-shadow .45s;
+}
+#worm .worm-kind::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, #ffd27a, #ff7a59); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease-out); }
+#worm .worm-kind:hover { background: #0a0d1a; }
+#worm .worm-kind[aria-pressed="true"] { background: linear-gradient(180deg, rgba(var(--w-a-rgb), .11), rgba(var(--w-a-rgb), .015) 70%), var(--bg-2); }
+#worm .worm-kind[aria-pressed="true"]::before { transform: scaleX(1); }
+#worm .worm-kind__name { display: block; color: var(--ink-3); }
+#worm .worm-kind__name i { font-style: normal; color: var(--ink-4); margin-right: .7rem; }
+#worm .worm-kind[aria-pressed="true"] .worm-kind__name { color: var(--amber); }
+#worm .worm-kind__doc { font: 500 clamp(1rem, 1.2vw, 1.12rem)/1.35 var(--f-head); color: var(--ink); }
+#worm .worm-kind__calc { font-size: .86rem; line-height: 1.55; color: var(--ink-3); }
+#worm .worm-kind__calc sub, #worm .worm-kind__calc sup { font-size: .72em; }
+#worm .worm-kind__val { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding-top: .7rem; border-top: 1px solid var(--line); font: 500 .64rem/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); }
+#worm .worm-kind__val b { font: 600 1rem/1 var(--f-mono); letter-spacing: .02em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#worm .worm-kind[aria-pressed="true"] .worm-kind__val b { color: #ffd38a; }
+#worm .worm-kinds__src { color: var(--ink-4); }
+#worm .worm-garden__fine { margin-top: 1.6rem; color: var(--ink-4); line-height: 1.7; max-width: 118ch; }
+#worm .worm-garden__fine sub, #worm .worm-garden__fine sup { font-size: .75em; }
+
+/* ------------------------------------------------------------ marquee */
+#worm .worm-marquee { margin-top: clamp(4rem, 10vh, 7rem); }
+
+/* ------------------------------------------------------------ exact + StarPropagation cards */
+#worm .worm-body2 { margin-top: clamp(3rem, 9vh, 6rem); align-items: start; }
+#worm .worm-math { grid-column: 1 / span 7; display: grid; gap: 1.1rem; }
+#worm .worm-star { grid-column: 8 / span 5; display: grid; gap: 1.1rem; }
+#worm .worm-card__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+#worm .worm-card__sym { color: var(--ink-4); text-transform: none; letter-spacing: .04em; }
+#worm .worm-card__sym .katex { font-size: .98em; color: var(--ink-3); }
+#worm .worm-card__text { color: var(--ink-2); font-size: .97rem; line-height: 1.65; }
+#worm .worm-card__foot { color: var(--ink-4); line-height: 1.6; }
+#worm .worm-eq { padding: 1.15rem 1.2rem .95rem; }
+#worm .worm-eq .katex-display { margin: .35rem 0 .1rem; }
+#worm .worm-eq .katex { font-size: 1.02em; }
+
+#worm .worm-algo {
+  margin: 0; padding: .9rem 1rem; list-style: none; border-radius: var(--radius-s); border: 1px solid var(--line);
+  background: rgba(8, 10, 22, .7); display: grid; gap: .45rem; overflow-x: auto; overflow-y: hidden; counter-reset: alg;
+}
+#worm .worm-algo__title { font: 500 .78rem/1.4 var(--f-mono); letter-spacing: .04em; color: var(--ink-2); padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+#worm .worm-algo__title b { color: var(--ink); }
+#worm .worm-algo__line {
+  position: relative; padding: .35rem .5rem .35rem 2rem; border-radius: 6px; white-space: nowrap; counter-increment: alg;
+  transition: background .45s, box-shadow .45s;
+}
+#worm .worm-algo__line::before { content: counter(alg); position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font: 500 .66rem/1 var(--f-mono); color: var(--ink-4); }
+#worm .worm-algo__line .katex { font-size: .86em; }
+#worm .worm-algo__line.is-on { background: rgba(var(--w-a-rgb), .1); box-shadow: inset 2px 0 0 var(--amber); }
+#worm .worm-algo__line.is-on::before { color: var(--amber); }
+
+#worm .worm-sp { width: 100%; max-width: 420px; height: auto; justify-self: center; overflow: visible; }
+#worm .sp-e { fill: none; stroke: rgba(160, 180, 255, .17); stroke-width: 1; }
+#worm .sp-e.is-sgd { stroke: rgba(255, 196, 120, .62); }
+#worm .sp-e--p1.is-lit { stroke: rgba(var(--w-a-rgb), .75); stroke-width: 1.5; }
+#worm .sp-worm { fill: none; stroke: #ffe1ad; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .26 2; stroke-dashoffset: .26; opacity: 0; filter: drop-shadow(0 0 4px rgba(255, 170, 60, .9)); }
+#worm .sp-n circle { fill: #0b0e1c; stroke: rgba(160, 180, 255, .35); stroke-width: 1.2; transition: fill .45s, stroke .45s; }
+#worm .sp-n text { font: 600 11px var(--f-mono); fill: var(--ink-2); }
+#worm .sp-n--in circle { stroke: var(--amber); fill: rgba(var(--w-a-rgb), .16); }
+#worm .sp-n--in text { fill: var(--ink); }
+#worm .sp-n.is-filled circle { stroke: #ffd38a; fill: rgba(var(--w-a-rgb), .3); }
+#worm .sp-n.is-filled text { fill: var(--ink); }
+#worm .worm-sp__cap { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.2rem; color: var(--ink-4); }
+#worm .worm-sp__ph { transition: color .4s; }
+#worm .worm-sp__ph.is-on { color: var(--amber); }
+#worm .worm-sp__cap sub { font-size: .75em; }
+#worm .worm-star__quote { font-size: clamp(1rem, 1.3vw, 1.18rem); }
+
+/* ------------------------------------------------------------ evidence */
+#worm .worm-evid { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 1.6rem 2.6rem; align-items: center; margin-top: clamp(1rem, 3vh, 2rem); }
+#worm .worm-evid__text { display: grid; gap: 1rem; min-width: 0; }
+#worm .worm-evid__text h3 { max-width: 30ch; }
+#worm .worm-evid__p, #worm .worm-evid__note { color: var(--ink-2); font-size: .95rem; line-height: 1.65; }
+#worm .worm-evid__note sup { font-size: .72em; }
+#worm .worm-evid__tw { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-s); }
+#worm .worm-evid__table { width: 100%; border-collapse: collapse; font: 500 .76rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+#worm .worm-evid__table th, #worm .worm-evid__table td { padding: .55rem .7rem; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+#worm .worm-evid__table th:first-child { text-align: left; }
+#worm .worm-evid__table thead th { font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); font-weight: 500; }
+#worm .worm-evid__table tbody th { color: var(--ink); font-weight: 500; }
+#worm .worm-evid__table tbody tr:last-child > * { border-bottom: 0; }
+#worm .worm-evid__table tr.is-hl > * { background: rgba(var(--w-a-rgb), .06); }
+#worm .worm-evid__table tr.is-hl th { color: #ffd38a; }
+#worm .worm-evid__src { color: var(--ink-4); line-height: 1.6; overflow-wrap: anywhere; }
+#worm .worm-evid__fig { display: grid; gap: .6rem; min-width: 0; }
+#worm .worm-evid__fig figcaption { color: var(--ink-4); line-height: 1.5; }
+#worm .worm-evid__fig figcaption sub { font-size: .75em; }
+#worm .worm-ev { width: 100%; height: auto; overflow: visible; }
+#worm .ev-grid line { stroke: rgba(160, 180, 255, .1); stroke-width: 1; }
+#worm .ev-yt text, #worm .ev-xt text, #worm .ev-axis { font: 500 9px var(--f-mono); fill: var(--ink-4); letter-spacing: .04em; }
+#worm .ev-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#worm .ev-line--err { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s var(--ease-out) .25s; filter: drop-shadow(0 0 6px rgba(var(--w-a-rgb), .55)); }
+#worm .ev-line--bound { stroke: rgba(185, 192, 214, .7); stroke-width: 1.4; stroke-dasharray: .012 .01; opacity: 0; transition: opacity 1.2s .2s; }
+#worm .ev-dot { fill: #05060d; stroke: var(--amber); stroke-width: 1.6; opacity: 0; transition: opacity .5s calc(.35s + var(--i) * .16s); }
+#worm .ev-lab { font: 500 9.5px var(--f-mono); letter-spacing: .06em; opacity: 0; transition: opacity .8s 1.2s; }
+#worm .ev-lab--bound { fill: var(--ink-3); }
+#worm .ev-lab--err { fill: #ffd38a; }
+#worm .worm-evid.is-in .ev-line--err { stroke-dashoffset: 0; }
+#worm .worm-evid.is-in .ev-line--bound, #worm .worm-evid.is-in .ev-dot, #worm .worm-evid.is-in .ev-lab { opacity: 1; }
+
+/* ------------------------------------------------------------ responsive */
+@media (max-width: 1240px) {
+  #worm { --insp-w: 336px; }
+}
+@media (max-width: 1100px) {
+  #worm .worm-viewport { grid-template-columns: 1fr; }
+  #worm .worm-insp { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem 1.6rem; align-items: start; }
+  #worm .worm-insp__head, #worm .worm-chart { grid-column: 1; }
+  #worm .worm-chart { grid-row: 2 / span 3; }
+  #worm .worm-read, #worm .worm-rows { grid-column: 2; }
+  #worm .worm-kinds__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #worm .worm-math, #worm .worm-star { grid-column: 1 / -1; }
+  #worm .worm-evid { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  #worm .worm-stage { height: clamp(440px, 58vh, 500px); }
+  #worm .worm-insp { display: flex; align-items: stretch; }
+  #worm .worm-stage__hint { top: 2.4rem; }
+  #worm .worm-stage__key { top: auto; bottom: 4.5rem; right: auto; left: 1.4rem; }
+  #worm .worm-hud > .worm-hud__x { display: none; }
+  #worm .worm-ctrl--len { width: 100%; }
+  #worm .worm-controls { gap: 1rem; }
+  #worm .worm-controls .ctrl { width: 100%; }
+  #worm .worm-seg { width: 100%; }
+  #worm .worm-seg button { flex: 1 1 0; padding: .55rem .3rem; }
+  #worm .worm-bar__act { width: 100%; }
+  #worm .worm-ctrl--multi { flex: 1 1 200px; }
+}
+@media (max-width: 560px) {
+  #worm .worm-stage__label > span { display: none; }
+  #worm .worm-hud > .worm-hud__o { display: none; }
+  #worm .worm-stage__hint { top: 2.3rem; }
+  #worm .worm-kinds__grid { grid-template-columns: 1fr; }
+  #worm .worm-kind { grid-template-rows: none; padding: 1.1rem 1rem; }
+  #worm .worm-stage__key { gap: .7rem; font-size: .6rem; }
+  #worm .worm-release { flex: 1 1 100%; }
+  #worm .worm-read__v { font-size: 1.45rem; }
+  #worm .worm-rows dt { font-size: .62rem; }
+  #worm .worm-evid__table th, #worm .worm-evid__table td { padding: .5rem .5rem; }
+  #worm .worm-algo__line .katex { font-size: .8em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #worm .ev-line--err { stroke-dashoffset: 0; }
+  #worm .ev-line--bound, #worm .ev-dot, #worm .ev-lab { opacity: 1; }
+  #worm .wd-route--trail { stroke-dashoffset: 0; }
+}
+#worm .worm-ctrl.is-off { opacity: .45; transition: opacity .4s; }
+/* micro labels that carry notation keep their case (λ, x, M_uv must not become Λ, X, M_UV) */
+#worm .worm-garden__fine, #worm .worm-sp__cap, #worm .worm-evid__fig figcaption { text-transform: none; letter-spacing: .05em; }

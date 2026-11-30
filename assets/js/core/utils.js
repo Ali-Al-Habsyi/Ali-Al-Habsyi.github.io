@@ -89,14 +89,31 @@ export function choose(n, k) {
 export const tip = (() => {
   let node = null;
   const ensure = () => {
-    if (!node) { node = el('div', { class: 'tip', role: 'status', 'aria-live': 'polite' }); document.body.append(node); }
+    if (!node) {
+      node = el('div', { class: 'tip', role: 'status', 'aria-live': 'polite' });
+      document.body.append(node);
+      // a tooltip belongs to the point it was shown for: hide it once the page scrolls away
+      addEventListener('scroll', () => { if (node.classList.contains('is-on')) node.classList.remove('is-on'); }, { passive: true });
+    }
     return node;
   };
+  const M = 8; // viewport margin
   return {
-    /** placement: 'top' (default, above the point), 'bottom', 'left' or 'right' */
+    /** placement: 'top' (default, above the point), 'bottom', 'left' or 'right'; kept inside the viewport */
     show(x, y, html, placement = 'top') {
-      const n = ensure(); n.innerHTML = html; n.style.left = `${x}px`; n.style.top = `${y}px`;
-      n.dataset.place = placement; n.classList.add('is-on');
+      const n = ensure();
+      if (n.innerHTML !== html) n.innerHTML = html;
+      n.style.left = '0px'; n.style.top = '0px'; // measure with the whole viewport available
+      const w = n.offsetWidth, h = n.offsetHeight, W = document.documentElement.clientWidth, H = innerHeight;
+      let place = placement;
+      if (place === 'top' && y - h - 14 < M) place = 'bottom';
+      else if (place === 'bottom' && y + h + 16 > H - M && y - h - 14 >= M) place = 'top';
+      else if (place === 'right' && x + w + 16 > W - M) place = 'left';
+      else if (place === 'left' && x - w - 16 < M) place = 'right';
+      if (place === 'top' || place === 'bottom') x = clamp(x, M + w / 2, Math.max(M + w / 2, W - M - w / 2));
+      else y = clamp(y, M + h / 2, Math.max(M + h / 2, H - M - h / 2));
+      n.style.left = `${x}px`; n.style.top = `${y}px`;
+      n.dataset.place = place; n.classList.add('is-on');
     },
     hide() { if (node) node.classList.remove('is-on'); },
   };

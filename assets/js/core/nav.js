@@ -45,22 +45,45 @@ export function initNav() {
       railLinks.set(c, a);
     });
   }
-  const setCurrent = (c, i) => {
-    if (chapterLabel) chapterLabel.textContent = c ? c.dataset.title || c.id : 'Creation';
-    if (chapterNum) chapterNum.textContent = c ? `${String(i + 1).padStart(2, '0')} / ${String(chapters.length).padStart(2, '0')}` : `00 / ${String(chapters.length).padStart(2, '0')}`;
+  // The current section is the last one (hero, act interlude or chapter) whose top has passed 55 % of
+  // the viewport. Positions are measured on every ScrollTrigger refresh, so jumps (menu, palette,
+  // deep links) and lazily created pins always resolve to the right label.
+  const total = String(chapters.length).padStart(2, '0');
+  const marks = $$('main > section').map((s) => ({
+    s, chapter: s.classList.contains('chapter') && s.id ? chapters.indexOf(s) : -1,
+    act: s.classList.contains('interlude') ? (s.getAttribute('aria-label') || '').split(':') : null,
+  }));
+  let tops = [];
+  let current = null;
+  const measure = () => { tops = marks.map((m) => m.s.getBoundingClientRect().top + window.scrollY); };
+  const setCurrent = (m) => {
+    if (m === current) return;
+    current = m;
+    const i = m ? m.chapter : -1;
+    const c = i >= 0 ? chapters[i] : null;
+    let num = `00 / ${total}`, label = 'Creation';
+    if (c) { num = `${String(i + 1).padStart(2, '0')} / ${total}`; label = c.dataset.title || c.id; }
+    else if (m?.act) { num = (m.act[0] || '').trim(); label = (m.act[1] || '').trim() || 'Creation'; }
+    if (chapterNum) chapterNum.textContent = num;
+    if (chapterLabel) chapterLabel.textContent = label;
     railLinks.forEach((a, sec) => a.classList.toggle('is-active', sec === c));
-    if (c?.dataset.accent) document.documentElement.style.setProperty('--accent', `var(--${c.dataset.accent})`);
-    if (c?.dataset.accent) document.documentElement.style.setProperty('--accent-rgb', `var(--${c.dataset.accent}-rgb)`);
+    const accent = (c || m?.s)?.dataset.accent;
+    if (accent) {
+      document.documentElement.style.setProperty('--accent', `var(--${accent})`);
+      document.documentElement.style.setProperty('--accent-rgb', `var(--${accent}-rgb)`);
+    }
   };
-  chapters.forEach((c, i) => {
-    ScrollTrigger.create({
-      trigger: c, start: 'top 55%', end: 'bottom 55%',
-      onToggle: (self) => { if (self.isActive) setCurrent(c, i); },
-    });
-  });
-  if (document.querySelector('.hero')) {
-    ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom 55%', onToggle: (self) => { if (self.isActive) setCurrent(null, -1); } });
-  }
+  const update = (y = window.scrollY) => {
+    if (!tops.length) return;
+    const probe = y + window.innerHeight * 0.55;
+    let k = -1;
+    for (let j = 0; j < tops.length; j++) { if (tops[j] <= probe) k = j; else break; }
+    setCurrent(k >= 0 ? marks[k] : null);
+  };
+  ScrollTrigger.addEventListener('refresh', () => { measure(); update(); });
+  measure();
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => update(self.scroll()) });
+  update();
 
   // fullscreen menu
   if (menu && btn) {

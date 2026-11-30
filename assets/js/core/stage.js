@@ -39,7 +39,9 @@ export function createStage(container, opts = {}) {
   }
 
   function render(now) {
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    // the first rAF timestamp after play() can precede performance.now(): never hand out dt <= 0
+    const raw = (now - last) / 1000;
+    const dt = raw > 0 ? Math.min(0.05, raw) : 0.016;
     last = now;
     s.t = (now - start) / 1000;
     s.frame++;
