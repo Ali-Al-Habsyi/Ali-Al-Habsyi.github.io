@@ -347,3 +347,6 @@
 }
 /* file names such as CREATION_CONSTRUCTION_CYCLE_2_PRIME have no break opportunity: let them wrap on the narrowest phones */
 #cluster cite, #cluster figcaption, #cluster .t-micro, #cluster [title$=".pdf"] { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#cluster .cl-r1row--intro { margin-top: clamp(2.4rem, 6vh, 4rem); }

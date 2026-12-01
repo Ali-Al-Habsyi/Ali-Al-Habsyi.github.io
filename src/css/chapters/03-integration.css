@@ -449,3 +449,7 @@
   #integration .ig-hint-m { order: 1; margin: -.3rem 0 .8rem; }
   #integration .ig-lab__grid { order: 2; }
 }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#integration .ig-r1--lattice { max-width: 58rem; margin: clamp(2.2rem, 6vh, 3.6rem) 0 0 auto; }
+@media (max-width: 860px) { #integration .ig-r1--lattice { max-width: none; margin-left: 0; } }

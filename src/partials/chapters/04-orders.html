@@ -184,6 +184,10 @@
         </article>
       </div>
 
+      <div class="r1-cards od-r1 od-r1--swap" data-reveal="up">
+        <a class="r1-card" href="#experiments" data-exp="E06" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E06"><span class="r1-card__id">E06</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Counted exactly, one edge per pair: only K<sub>3</sub> is its own dual, K<sub>2</sub> dies out, and from K<sub>4</sub> on the orders grow super-exponentially.</span><span class="r1-card__num"><b>22,950</b>vertices at order 5 from K<sub>5</sub> · 5 → 10 → 30 → 150 → 1,350</span></a>
+      </div>
+
       <div class="od-math" data-stagger="0.08">
         <div class="eq"><span class="eq__tag">One edge per pair · line graph, then from K<sub>n</sub> with degree d<sub>s</sub></span><div class="od-eq__row"><tex display>|V(L(G))| = |E(G)|,</tex><tex display>|E(L(G))| = \sum_{v\in V(G)} \binom{\deg v}{2}</tex></div><div class="od-eq__row"><tex display>d_s = 2 + 2^{s}(n-3),</tex><tex display>|V_{s+1}| = \tfrac{1}{2}\,|V_s|\,d_s</tex></div></div>
         <div class="eq"><span class="eq__tag">Two interlinks per pair · line digraph, then from K<sub>n</sub></span><div class="od-eq__row"><tex display>|V(L(D))| = |A(D)|,</tex><tex display>|A(L(D))| = \sum_{v\in V(D)} \deg^{-}(v)\,\deg^{+}(v)</tex></div><div class="od-eq__row"><tex display>|V_s| = n\,(n-1)^{s},</tex><tex display>|A_s| = n\,(n-1)^{s+1}</tex></div></div>
@@ -234,6 +238,10 @@
           </div>
           <figcaption class="t-micro">Rung names after <span title="WORMPROPAGATION_PRIME.pdf">WORMPROPAGATION_PRIME · p. 26</span>: “intralink and interlink, interinterlink inter3link etc.” Link every pair of observations, then every two links that meet, instead of neighbours only, and the rungs hold the machine’s counts: 5 → 10 → 30 → 150.</figcaption>
         </figure>
+      </div>
+
+      <div class="r1-cards col-main od-r1 od-r1--ladder" data-reveal="up">
+        <a class="r1-card" href="#experiments" data-exp="E06" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E06"><span class="r1-card__id">E06</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Label-free interlink nodes of higher order help few-shot inference of D1: with 1,000 labels, complete pairing to order 3 beats order-0 codes alone.</span><span class="r1-card__num"><b>0.3605</b>NMSE · order-0 codes only 0.4051</span></a>
       </div>
 
       <div class="stats od-stats col-wide" data-stagger="0.08">

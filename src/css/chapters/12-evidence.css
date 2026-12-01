@@ -276,3 +276,6 @@
 @media (prefers-reduced-motion: reduce) {
   #evidence .ev-dot, #evidence .ev-board__live::before { animation: none; }
 }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#evidence .ev-r1--audit { margin-top: .4rem; }

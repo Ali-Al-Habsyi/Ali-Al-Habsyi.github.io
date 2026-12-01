@@ -387,3 +387,6 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #cycles .cy-lb figcaption b { color: var(--ink); }
 #cycles .cy-lb figcaption span { display: block; color: var(--ink-4); letter-spacing: .08em; text-transform: uppercase; font-size: .6875rem; margin-top: .2rem; }
 #cycles .cy-lb__close { position: absolute; right: clamp(.8rem, 2vw, 1.4rem); bottom: clamp(.8rem, 2vw, 1.4rem); background: rgba(4, 5, 10, .8); }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#cycles .cy-r1__k { display: inline-flex; align-items: center; gap: .6rem; margin-bottom: .9rem; }

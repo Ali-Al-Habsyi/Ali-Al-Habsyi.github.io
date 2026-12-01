@@ -415,3 +415,6 @@
   #orders .od-v__lead { display: inline; }
   #orders .od-v__ell { display: none; }
 }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#orders .od-r1--swap { margin-top: 1rem; }

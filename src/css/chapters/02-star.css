@@ -384,3 +384,8 @@
 @media (prefers-reduced-motion: reduce) {
   #star .star-evid:not(.is-in) .star-evid__bar i { transform: scaleX(var(--v)); }
 }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#star .star-r1--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin-top: calc(-1 * clamp(2rem, 6vh, 4.2rem)); }
+#star .star-r1--builder { margin-top: clamp(2rem, 5vh, 3rem); }
+@media (max-width: 1280px) { #star .star-r1--duo { grid-template-columns: minmax(0, 1fr); } }

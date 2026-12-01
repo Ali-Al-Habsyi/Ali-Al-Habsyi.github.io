@@ -150,6 +150,9 @@
           </div>
         </div>
       </div>
+      <div class="r1-cards col-main cos-r1 cos-r1--engine" data-reveal="up">
+        <a class="r1-card" href="#experiments" data-exp="E07b" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07b"><span class="r1-card__id">E07b</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">⊕ as concatenation lets each source write only its own block of a node; summing infers better at equal size. The split, not the size, costs accuracy.</span><span class="r1-card__num"><b>0.6269</b>mean LOO code NMSE, sum · concat 0.6829 at the same size</span></a>
+      </div>
     </div>
   </div>
 
@@ -258,6 +261,9 @@
           <p>The documents aim Newton at the <em>parameters</em>: isolate a matrix, then iterate on it. Cycle 24 points it at the <em>state</em> instead, and earns its guarantee from the safeguard rather than from the method — a Newton candidate counts only when its residual is no larger than the damped Picard step’s, which a contraction bounds by <span class="cos-nw"><tex>[1-\beta(1-q)]\,\lVert F(x)-x\rVert_\infty</tex>.</span></p>
           <p>Training needs the same matrix the other way round. The implicit adjoint solves <span class="cos-nw"><tex>(I - J_F^\top)\lambda = \nabla_x L</tex>,</span> and its series <tex>\lambda = \sum_k (J_F^\top)^k \nabla_x L</tex> “describes accumulation along interlink walks in the finite graph” <span class="cos-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 6</span> — which is where <a href="#worm">the worm</a> comes in.</p>
         </div>
+      </div>
+      <div class="r1-cards col-main cos-r1 cos-r1--close" data-reveal="up">
+        <a class="r1-card" href="#experiments" data-exp="E07" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Newton–Raphson on isolated matrices fits the consistency loss but breaks inference: the error rises and the fixed point stops converging.</span><span class="r1-card__num"><b>4.0752</b>LOO code NMSE after six iterations · from 1.0608</span></a>
       </div>
     </div>
   </div>

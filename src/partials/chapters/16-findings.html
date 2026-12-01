@@ -1,0 +1,516 @@
+<section class="chapter" id="findings" data-module="findings" data-accent="lime" data-title="What the experiments found"
+         data-preview="Sixteen verdicts from twenty-two experiments: what the numbers confirm in the documents, what they correct and what fails as prescribed, each panel replaying its own evidence as you scroll.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Verdicts · Claude-CCycleI-2-Result1 · 22 experiments</p>
+        <h2 class="t-display fd-title" data-split="lines"><span class="fd-tw fd-tw--ok">Confirmed.</span> <span class="fd-tw fd-tw--fix">Corrected.</span> <span class="fd-tw fd-tw--fail">Failed.</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Twenty-two experiments put every mechanism of the five documents to a reality whose answers are known. Read together they return sixteen verdicts: claims the numbers confirm, statements they correct, and prescriptions that fail when carried out as written.</p>
+    </header>
+
+    <div class="chapter__body fd-intro">
+      <div class="col-text prose fd-copy" data-stagger>
+        <p>Claude-CCycleI-2-Result1 rebuilds the documents from first principles: an automatic-differentiation engine written on numpy, 13,215 lines of Python, and a synthetic reality whose irreducible error is computed from its own generative process. Every error is a normalised mean squared error, <strong>NMSE</strong>: 0 is perfect, 1 is predicting the mean. The <strong>Bayes floor</strong> of an inference is the share of the target that no source observes, plus observation noise, and <q>no estimator can beat it</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Reading guide">R1 · REPORT</span>.</p>
+        <p>The verdicts are read from the README’s eleven key findings, the report’s conclusions and limitations, and the errata of experiment E18. The report’s own summary of the third kind is blunt: <q>Some prescriptions of the documents fail in measurable ways.</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Conclusions">R1 · Conclusions</span></p>
+        <p>Each panel below replays its experiment from the result files as it scrolls past and stamps its verdict when the evidence is complete. Hover or tap a mark for the exact value; every panel opens its experiment in <a class="link" href="#experiments">chapter 15</a>.</p>
+      </div>
+
+      <aside class="col-side fd-key panel panel--pad" data-reveal="up" data-delay="0.1"
+             data-palette="How a verdict is read|The three verdicts of chapter 16, the NMSE metric and the Bayes floor">
+        <p class="t-micro fd-key__eyebrow"><span class="fd-dot" aria-hidden="true"></span>How a verdict is read</p>
+        <ul class="fd-key__list" role="list">
+          <li data-verdict="ok"><span class="fd-stamp fd-stamp--static" data-verdict="ok"><span>Confirmed</span></span><p>The documents’ claim holds on the reality, within the limits the panel states.</p></li>
+          <li data-verdict="fix"><span class="fd-stamp fd-stamp--static" data-verdict="fix"><span>Corrected</span></span><p>A mathematical statement is wrong as printed. The corrected form passes the numerical checks.</p></li>
+          <li data-verdict="fail"><span class="fd-stamp fd-stamp--static" data-verdict="fail"><span>Failed as prescribed</span></span><p>Carried out as written, the prescription measurably loses to an alternative.</p></li>
+        </ul>
+        <div class="eq fd-eq"><span class="eq__tag" title="Claude-CCycleI-2-Result1 · REPORT.md · Reading guide">R1 · REPORT</span><tex display>\mathrm{NMSE}=\frac{\sum\lVert\hat x-x\rVert^2}{\sum\lVert x-\bar x\rVert^2}</tex></div>
+        <p class="fd-key__fine t-micro">Held-out test data unless a panel says otherwise · FP = FINAL_PROPOSAL__PRIME_FILE_ · C2 = CREATION__CONSTRUCTION_CYCLE_2 · C2P = CREATION_CONSTRUCTION_CYCLE_2_PRIME · WP = WORMPROPAGATION_PRIME · CD = CROSSDL_DERIVATIVES · PDF page numbers</p>
+      </aside>
+    </div>
+
+    <!-- ============================================================ the verdict board -->
+    <div class="fd-board" id="fd-board" data-palette="Verdict board|Sixteen findings of Claude-CCycleI-2-Result1 as small multiples: confirmed, corrected and failed as prescribed">
+      <div class="fd-board__bar">
+        <p class="t-micro fd-board__title"><span class="fd-dot" aria-hidden="true"></span><b>Verdict board</b><span class="fd-board__sep" aria-hidden="true">/</span>Claude-CCycleI-2-Result1</p>
+        <p class="t-micro fd-board__meta"><span>16 verdicts</span><span>11 experiments</span><span>results/*.json</span><span class="fd-board__live"><b data-fd-stamped>0</b>/16 stamped</span></p>
+      </div>
+
+      <div class="fd-score" role="list" aria-label="Verdicts by kind" data-stagger="0.08">
+        <button type="button" class="fd-score__tile" role="listitem" data-jump="fd-ok" data-verdict="ok" data-cursor="jump">
+          <span class="fd-score__k t-micro"><span>I</span>Confirmed</span>
+          <span class="fd-score__v"><b data-fd-count="ok">0</b><i>/8</i></span>
+          <span class="fd-score__cells" aria-hidden="true" data-fd-cells="ok"></span>
+          <span class="fd-score__l">claims that hold on the reality</span>
+        </button>
+        <button type="button" class="fd-score__tile" role="listitem" data-jump="fd-fix" data-verdict="fix" data-cursor="jump">
+          <span class="fd-score__k t-micro"><span>II</span>Corrected</span>
+          <span class="fd-score__v"><b data-fd-count="fix">0</b><i>/5</i></span>
+          <span class="fd-score__cells" aria-hidden="true" data-fd-cells="fix"></span>
+          <span class="fd-score__l">statements wrong as printed, fixed in E18</span>
+        </button>
+        <button type="button" class="fd-score__tile" role="listitem" data-jump="fd-fail" data-verdict="fail" data-cursor="jump">
+          <span class="fd-score__k t-micro"><span>III</span>Failed as prescribed</span>
+          <span class="fd-score__v"><b data-fd-count="fail">0</b><i>/3</i></span>
+          <span class="fd-score__cells" aria-hidden="true" data-fd-cells="fail"></span>
+          <span class="fd-score__l">prescriptions that lose when carried out</span>
+        </button>
+      </div>
+
+      <!-- ======================================================== I · confirmed -->
+      <div class="fd-group" id="fd-ok" data-group="ok" data-palette="Confirmed|Eight claims of the documents that the experiments of Claude-CCycleI-2-Result1 confirm">
+        <aside class="fd-gside">
+          <p class="fd-gside__k t-micro"><span>I</span>Verdict</p>
+          <h3 class="fd-gside__title">Confirmed</h3>
+          <p class="fd-gside__count t-micro"><b data-fd-count="ok">0</b> / 8 stamped</p>
+          <p class="fd-gside__def">The claim holds on the synthetic reality, within the limits the panel states.</p>
+          <ol class="fd-gside__list" role="list" data-fd-list="ok"></ol>
+        </aside>
+        <div class="fd-grid">
+
+          <article class="fd-card fd-card--wide" id="fd-01" data-short="Integration reaches the floor" data-verdict="ok" data-viz="integrate" aria-labelledby="fd-01-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">01</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E04" data-cursor="open" aria-label="Open experiment E04 in the explorer">E04</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-01-h">A held-out node is inferred near its floor</h4>
+            <blockquote class="fd-claim">Having access to all that surely knows currently, infer the rest as good as possible.<cite><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 16</cite></blockquote>
+            <div class="fd-vizrow">
+              <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Scatter plot of all 75 combinatoric integrations: test NMSE against the Bayes floor on logarithmic axes. Points sit just above the diagonal where error equals the floor; the five full integrations reach 0.0030 to 0.0316."></div>
+              <div class="fd-viz" data-v="b" tabindex="0" data-cursor="none" role="img" aria-label="For each of the five target nodes: best single-source NMSE, full-integration NMSE with its 95% interval, and the Bayes floor, on a logarithmic axis."></div>
+            </div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">Integrating the other four nodes reaches test NMSE 0.0030–0.0316 for every target, within a factor 1.16–1.52 of its floor, while the best single source leaves NMSE ≥ 0.36. Across all 75 integrations the achieved error follows the floor (Spearman ρ = 0.985): the networks find the informative combinations by themselves.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e04_combinatorics.json" target="_blank" rel="noopener">results/e04_combinatorics.json</a><span class="fd-card__src">README · Key findings 1–2</span><a class="fd-card__open" href="#experiments" data-exp="E04" data-cursor="open">Open E04 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-02" data-short="Every interlink has a direction" data-verdict="ok" data-viz="directed" aria-labelledby="fd-02-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">02</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E03" data-cursor="open" aria-label="Open experiment E03 in the explorer">E03</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-02-h">Every interlink has a direction</h4>
+            <blockquote class="fd-claim">The above graph is bidirectional in every edge.<cite><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 16</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the five-by-five matrix of data-space test NMSE of the twenty directed links of the best family, cnnrnn. Right: for the ten node pairs, the asymmetry of the learned errors against the asymmetry of the Bayes floors, close to the diagonal."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">All 20 directed links were trained with six interlink families. Predicting <i>D<sub>j</sub></i> from <i>D<sub>i</sub></i> is not the reverse task: the asymmetry of the learned errors follows the asymmetry of the Bayes floors (ρ = 0.988), set by which latent factors each node sees. Architecture matters too: the best family is cnnrnn.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e03_interlinks.json" target="_blank" rel="noopener">results/e03_interlinks.json</a><a class="fd-card__open" href="#experiments" data-exp="E03" data-cursor="open">Open E03 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-03" data-short="Looped worms reach the exact gradient" data-verdict="ok" data-viz="worm" aria-labelledby="fd-03-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">03</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span><small>looped</small></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E07" data-cursor="open" aria-label="Open experiment E07 in the explorer">E07</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-03-h">Looped worms converge to the exact gradient</h4>
+            <blockquote class="fd-claim">Inifnite loopless converges, finite loopless needs [HyperparametricDRL], finite looped converges.<cite><abbr title="CROSSDL_DERIVATIVES.pdf">CD</abbr> · p. 1</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Cosine between the WormPropagation gradient and the exact implicit gradient against worm length from 2 to 256: looped worms rise to 1.0000, loopless worms stall at 0.9492."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">At length 256 the looped worm’s gradient has cosine 1.0000 to the implicit (adjoint) gradient, which itself matches finite differences to 6.43e-11. A loopless worm visits each node once, so it truncates the chain of dependencies and stalls at 0.9492. Only the looped half of the sentence holds.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e07_cosmos.json" target="_blank" rel="noopener">results/e07_cosmos.json</a><a class="fd-card__open" href="#experiments" data-exp="E07" data-cursor="open">Open E07 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-04" data-short="The DAG restriction is necessary" data-verdict="ok" data-viz="dag" aria-labelledby="fd-04-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">04</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E11" data-cursor="open" aria-label="Open experiment E11 in the explorer">E11</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-04-h">The DAG restriction (***) is necessary</h4>
+            <blockquote class="fd-claim">One restriction is to let X<sub>j</sub> depend on X<sub>i1</sub>, X<sub>i2</sub>, X<sub>i3</sub> with j &gt; i1, i2, i3. Then, OLS, e.g. brings no problem.<cite><abbr title="WORMPROPAGATION_PRIME.pdf">WP</abbr> · p. 8</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Mean absolute error of the estimated coefficients against the number of samples, 200 to 20,000: OLS on the cyclic system stays near 0.047, OLS on the DAG falls to 0.0049, full-information maximum likelihood on the cyclic system reaches 0.0055."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">On the cyclic system of the WormPropagation file, OLS stays biased and barely improves with data (0.0489 at 5,000 samples, 0.0472 at 20,000). Under the restriction <tex>j&gt;i</tex> it is consistent (0.0049). Full-information maximum likelihood with <tex>\log\lvert\det(I-A)\rvert</tex> repairs the cyclic case (0.0055).</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e11_functional.json" target="_blank" rel="noopener">results/e11_functional.json</a><a class="fd-card__open" href="#experiments" data-exp="E11" data-cursor="open">Open E11 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-05" data-short="The cluster system finds the hierarchy" data-verdict="ok" data-viz="cluster" aria-labelledby="fd-05-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">05</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E10" data-cursor="open" aria-label="Open experiment E10 in the explorer">E10</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-05-h">The cluster system finds the hidden hierarchy</h4>
+            <blockquote class="fd-claim">Data-node-count is 32, data-environment for learning learning learning learning learning learning, learning to the 6th order<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 4</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Heat map of the learned dataspace distance between 32 nodes, ordered by their hidden clusters, showing block structure; beside it the adjusted Rand index of the recovered hierarchy: 0.49 for eight clusters, 1.00 for pairs and quads."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">Thirty-two nodes in eight clusters with a hidden hierarchy of clusters, pairs and quads. The distance learned from mutual predictability recovers it: adjusted Rand index 1.00 for pairs and quads, 0.49 for the eight clusters. Three cluster-mates predict a node far better than three distant nodes (mean R² 0.798 against 0.203).</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e10_cluster.json" target="_blank" rel="noopener">results/e10_cluster.json</a><a class="fd-card__open" href="#experiments" data-exp="E10" data-cursor="open">Open E10 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-06" data-short="Sampled brains are one brain" data-verdict="ok" data-viz="brains" aria-labelledby="fd-06-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">06</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E12" data-cursor="open" aria-label="Open experiment E12 in the explorer">E12</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-06-h">Sampled brains are one brain</h4>
+            <blockquote class="fd-claim">To vary Intralink is to ’sample brains’, therefore vary hyperparameters, as required.<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 5</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Ten-by-ten matrix of CKA similarity between ten intralinks of D4 trained with different optimisers, all between 0.97 and 1, and each brain's test NMSE on a logarithmic scale."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">Ten intralinks of D4, trained with adam, adamw, rmsprop, momentum, nesterov, adagrad, lion and sgd at their own learning rates and seeds: mean CKA 0.984, minimum 0.970. Their affine inter-brain maps compose with holonomy 0.0036. Even the sgd brain, at 37× the best test NMSE, has learned the same representation.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e12_starsystemization.json" target="_blank" rel="noopener">results/e12_starsystemization.json</a><a class="fd-card__open" href="#experiments" data-exp="E12" data-cursor="open">Open E12 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-07" data-short="Navigation needs look-ahead" data-verdict="ok" data-viz="navigate" aria-labelledby="fd-07-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">07</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E13" data-cursor="open" aria-label="Open experiment E13 in the explorer">E13</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-07-h">Navigation needs look-ahead</h4>
+            <blockquote class="fd-claim">One such a first lower-order learner by reinforcement is [NavigatorDRL].<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 17</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Six navigation agents against the four synergy tasks: greedy solves none, PPO, REINFORCE and SARSA lambda two, Q-learning and Monte-Carlo exploring starts all four; beside each agent its optimal fraction over all 25 tasks."></div>
+            <div class="seg fd-seg" role="group" aria-label="Tasks shown" data-fd-seg="tasks">
+              <button type="button" data-value="hard" aria-pressed="true">4 synergy tasks</button>
+              <button type="button" data-value="all" aria-pressed="false">All 25 tasks</button>
+            </div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">On 4 of the 25 tasks a pair of nodes is only useful together, so the first step towards it costs reward. Greedy solves none of them; PPO, REINFORCE and SARSA(λ) solve half; Q-learning and Monte-Carlo exploring starts solve all four. Reinforcement learning is useful exactly where the documents place it.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e13_walker.json" target="_blank" rel="noopener">results/e13_walker.json</a><a class="fd-card__open" href="#experiments" data-exp="E13" data-cursor="open">Open E13 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card fd-card--wide fd-card--split" id="fd-08" data-short="Star symmetry, where the problem has it" data-verdict="ok" data-viz="symmetry" aria-labelledby="fd-08-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">08</span>
+              <span class="fd-stamp" data-verdict="ok" aria-hidden="true"><span>Confirmed</span><small>where the problem allows</small></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E19" data-cursor="open" aria-label="Open experiment E19 in the explorer">E19</a>
+            </header>
+            <div class="fd-split">
+              <div class="fd-split__top">
+                <h4 class="fd-card__h" id="fd-08-h">Star symmetry is exact where the problem has it</h4>
+                <blockquote class="fd-claim">So have we some kind of Star-Group-Invariant backpropagation if not absense of invariance.<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 11</cite></blockquote>
+              </div>
+              <div class="fd-split__main">
+                <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="The 120 relabellings of five nodes, grouped by where they send D1. With identical node data all 120 leave the loss invariant; with a designated target the 24 that fix D1 remain; with the real star data only the identity."></div>
+                <div class="seg fd-seg fd-seg--4" role="group" aria-label="Data and objective" data-fd-seg="sym">
+              <button type="button" data-value="sym_cons" aria-pressed="true">Same data</button>
+              <button type="button" data-value="sym_target" aria-pressed="false">Target D1</button>
+              <button type="button" data-value="real_cons" aria-pressed="false">Star data</button>
+              <button type="button" data-value="real_target" aria-pressed="false">Star · D1</button>
+            </div>
+                <div class="fd-read" data-fd-read></div>
+              </div>
+              <div class="fd-split__bottom">
+                <p class="fd-card__text">S<sub>5</sub> relabels a five-node DLCosmos. With identical node data and a symmetric objective all 120 relabellings leave the loss invariant, and the gradients are equivariant to 2.78e-17 over 144 checks. Designating a target keeps the 24 that fix it; the real star data keep only the identity. <q>Symmetry is a property of the data and the objective, not of the star architecture.</q></p>
+              </div>
+            </div>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e19_symmetry.json" target="_blank" rel="noopener">results/e19_symmetry.json</a><a class="fd-card__open" href="#experiments" data-exp="E19" data-cursor="open">Open E19 <span aria-hidden="true">→</span></a></footer>
+          </article>
+        </div>
+      </div>
+
+      <!-- ======================================================== II · corrected -->
+      <div class="fd-group" id="fd-fix" data-group="fix" data-palette="Corrected|Five mathematical statements of the documents corrected and verified in experiment E18">
+        <aside class="fd-gside">
+          <p class="fd-gside__k t-micro"><span>II</span>Verdict</p>
+          <h3 class="fd-gside__title">Corrected</h3>
+          <p class="fd-gside__count t-micro"><b data-fd-count="fix">0</b> / 5 stamped</p>
+          <p class="fd-gside__def">Wrong as printed. <q>The numerical checks pass to machine precision once the corrections in the errata table are applied.</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md § E18">R1 · E18</span></p>
+          <ol class="fd-gside__list" role="list" data-fd-list="fix"></ol>
+        </aside>
+        <div class="fd-grid">
+
+          <article class="fd-card" id="fd-09" data-short="Fibonacci eigenvalues φ and −1/φ" data-verdict="fix" data-viz="fib" aria-labelledby="fd-09-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">09</span>
+              <span class="fd-stamp" data-verdict="fix" aria-hidden="true"><span>Corrected</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E18" data-cursor="open" aria-label="Open experiment E18 in the explorer">E18</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-09-h">The Fibonacci matrix has eigenvalues <span class="nocase">φ</span> and −1/<span class="nocase">φ</span></h4>
+            <blockquote class="fd-claim fd-claim--doc">Eigenvectors v1, v2 of A are v1 = [+ϕ 1]<sup>⊤</sup>, v1 = [−ϕ 1]<sup>⊤</sup> with respective eigenvalues λ1 = ϕ and λ2 = ϕ.<cite><abbr title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FP</abbr> · p. 10</cite></blockquote>
+            <div class="eq fd-fixeq"><span class="eq__tag">verified · R1 · E18</span><tex display>\begin{gathered}\lambda_{1}=\varphi,\quad\lambda_{2}=-\tfrac{1}{\varphi}\\ x(t)=\tfrac{1}{\sqrt5}\Bigl(e^{\varphi t}\!\begin{bmatrix}\varphi\\1\end{bmatrix}-e^{-t/\varphi}\!\begin{bmatrix}-1/\varphi\\1\end{bmatrix}\Bigr)\end{gathered}</tex></div>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the eigenvalues of the Fibonacci matrix on a number line; the printed second eigenvalue phi moves to minus one over phi. Right: the eigenvector plane; the printed second eigenvector turns into the verified one, perpendicular to the first. Below: the numerical checks of experiment E18 on a logarithmic error ruler."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">The second eigenvalue is <tex>-1/\varphi\approx-0.618</tex> with eigenvector <tex>[-1/\varphi,\,1]</tex>, so the second mode of <tex>x(t)</tex> decays as <tex>e^{-t/\varphi}</tex>, not <tex>e^{-\varphi t}</tex>. With <tex>x(0)=[1,0]</tex> the solution above is verified to 2.22e-16; powers of the matrix reproduce the Fibonacci numbers exactly.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e18_math.json" target="_blank" rel="noopener">results/e18_math.json</a><a class="fd-card__open" href="#experiments" data-exp="E18" data-cursor="open">Open E18 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-10" data-short="Jordan powers and exponentials" data-verdict="fix" data-viz="jordan" aria-labelledby="fd-10-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">10</span>
+              <span class="fd-stamp" data-verdict="fix" aria-hidden="true"><span>Corrected</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E18" data-cursor="open" aria-label="Open experiment E18 in the explorer">E18</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-10-h">Jordan powers and exponentials</h4>
+            <div class="fd-diff">
+              <div class="eq fd-fixeq fd-fixeq--doc"><span class="eq__tag" title="FINAL_PROPOSAL__PRIME_FILE_.pdf">printed · FP · pp. 10–12</span><tex display>A^{n}=\begin{bmatrix}\lambda^{n}&amp;(n-1)\lambda^{n-1}\\0&amp;\lambda^{n}\end{bmatrix}</tex></div>
+              <div class="eq fd-fixeq"><span class="eq__tag">verified · R1 · E18</span><tex display>\begin{gathered}A^{k}=\begin{bmatrix}\lambda^{k}&amp;k\lambda^{k-1}\\0&amp;\lambda^{k}\end{bmatrix}\\ e^{t(\lambda I+N)}=e^{\lambda t}\begin{bmatrix}1&amp;t\\0&amp;1\end{bmatrix}\end{gathered}</tex></div>
+            </div>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="The superdiagonal coefficient of the k-th power of a two-by-two Jordan block for k from 1 to 9: verified k, printed k minus 1; below, the nine Jordan checks of experiment E18 on a logarithmic error ruler, all at machine precision."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">The superdiagonal of <tex>A^k</tex> carries <tex>k\lambda^{k-1}</tex>: already <tex>A^1=A</tex> has a 1 there, which <tex>(k-1)\lambda^{k-1}</tex> misses. The exponential of a block is <tex>e^{\lambda t}\sum_j t^jN^j/j!</tex>, not a matrix with entries <tex>e^\lambda</tex> and <tex>\tfrac{\lambda-1}{\lambda}e^\lambda</tex>. Powers, closed forms and binomial forms pass to 3.55e-15 or better.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e18_math.json" target="_blank" rel="noopener">results/e18_math.json</a><a class="fd-card__open" href="#experiments" data-exp="E18" data-cursor="open">Open E18 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-11" data-short="Only K3 is its own dual" data-verdict="fix" data-viz="dual" aria-labelledby="fd-11-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">11</span>
+              <span class="fd-stamp" data-verdict="fix" aria-hidden="true"><span>Corrected</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E18" data-cursor="open" aria-label="Open experiment E18 in the explorer">E18</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-11-h">Only <tex>K_3</tex> is its own dual</h4>
+            <blockquote class="fd-claim fd-claim--doc">infinitely hyperinterlinking is only possible for CBG’s of order ≥ 3, since the vertex-edge-swap brings rise to dual CBG’s of higher orders only if the original CBG is of order ≥ 3.<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 2</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Number of vertices of the k-th vertex-edge swap of the complete graphs K2 to K7 for k from 0 to 5 on a logarithmic axis: K2 dies out, K3 stays at 3, K4 to K7 grow super-exponentially to 1,620 to 530,145."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">The vertex–edge swap of <tex>K_3</tex> is <tex>K_3</tex> again: infinite interlinking without growth. For <tex>n\ge4</tex>, <tex>L(K_n)</tex> is the triangular graph <tex>T(n)</tex>, <tex>(2n-4)</tex>-regular on <tex>n(n-1)/2</tex> vertices and not complete, and the orders grow super-exponentially. For <tex>n=2</tex> interlinking dies out after one order.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e18_math.json" target="_blank" rel="noopener">results/e18_math.json</a><span class="fd-card__src">REPORT.md § E06</span><a class="fd-card__open" href="#experiments" data-exp="E18" data-cursor="open">Open E18 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-12" data-short="▽ is a monoid, not a group" data-verdict="fix" data-viz="nabla" aria-labelledby="fd-12-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">12</span>
+              <span class="fd-stamp" data-verdict="fix" aria-hidden="true"><span>Corrected</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E11" data-cursor="open" aria-label="Open experiment E11 in the explorer">E11</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-12-h">(G, ▽) is a commutative monoid, not a group</h4>
+            <blockquote class="fd-claim fd-claim--doc">The ▽-algebra is peculiar. Associative, commutative, transiitive. This is a proper algebra. Now consider the Group (G, ▽).<cite><abbr title="WORMPROPAGATION_PRIME.pdf">WP</abbr> · p. 7</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: systems joined by the nabla operation stack as diagonal blocks, so the dimension only grows and no system can be undone. Right: the measured deviation from the nabla solution when the joined systems are coupled, from 0 at coupling 0 to 1.547 at coupling 0.4."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">▽ is associative, commutative up to permutation similarity and has an identity, the empty 0×0 system, but no inverses: <tex>\dim(A\,\triangledown\,B)=\dim A+\dim B\ge\dim A</tex>, so no <tex>B</tex> can return a non-empty <tex>A</tex> to the identity. Solving <tex>A_1\triangledown A_2</tex> equals solving each part, to 1.78e-15, as long as the systems are not coupled.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e11_functional.json" target="_blank" rel="noopener">results/e11_functional.json</a><span class="fd-card__src">REPORT.md § E18 errata</span><a class="fd-card__open" href="#experiments" data-exp="E11" data-cursor="open">Open E11 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card fd-card--wide" id="fd-13" data-short="36 matrices, not 31" data-verdict="fix" data-viz="matrices" aria-labelledby="fd-13-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">13</span>
+              <span class="fd-stamp" data-verdict="fix" aria-hidden="true"><span>Corrected</span></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E07" data-cursor="open" aria-label="Open experiment E07 in the explorer">E07</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-13-h">The derivatives use 36 matrices, not 31</h4>
+            <div class="eq fd-fixeq fd-fixeq--doc fd-fixeq--wide"><span class="eq__tag" title="CROSSDL_DERIVATIVES.pdf">printed · CD · p. 2</span><tex display>M=(M_{AB},M_{AC},M_{AD},M_{AE},M_{AF},M_{AG},\;M_{BA},\dots,M_{BF},\;M_{CA},\dots,M_{CH},\;M_{DA},\dots,M_{DF},\;M_{EA},\dots,M_{EI},\;M_{GA},M_{HC},M_{IE})</tex></div>
+            <div class="fd-vizrow fd-vizrow--matrix">
+              <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Nine-by-nine grid of link matrices from node to node, A to I: the 31 matrices of the printed list fill in order, then the five matrices from F to A, B, C, D and E that the equations use but the list omits."></div>
+              <div class="fd-mxside" data-v="b" aria-hidden="true">
+                <div class="fd-mxside__n"><b data-mx="listed">0</b><span>named in the printed list <i>M</i></span></div>
+                <div class="fd-mxside__n fd-mxside__n--used"><b data-mx="used">0</b><span>used by the nine equations</span></div>
+                <p class="fd-mxside__k t-micro">Missing from the list</p>
+                <p class="fd-mxside__miss"><i data-mx-miss>M<sub>FA</sub></i><i data-mx-miss>M<sub>FB</sub></i><i data-mx-miss>M<sub>FC</sub></i><i data-mx-miss>M<sub>FD</sub></i><i data-mx-miss>M<sub>FE</sub></i></p>
+              </div>
+            </div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">The nine-node system of the derivatives document has data nodes A, C, E (codes of D1, D2, D5), latent first-order interlink nodes B, D, F and terminal views G, H, I. Its equations use 36 link matrices; the list names 31. Missing: <tex>M_{FA},M_{FB},M_{FC},M_{FD},M_{FE}</tex>, the links from latent node F back into A–E. Written out exactly, the system has 324 sensitivity equations with 1,296 terms.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e07_cosmos.json" target="_blank" rel="noopener">results/e07_cosmos.json</a><span class="fd-card__src">REPORT.md § E07, § E18 errata</span><a class="fd-card__open" href="#experiments" data-exp="E07" data-cursor="open">Open E07 <span aria-hidden="true">→</span></a></footer>
+          </article>
+        </div>
+      </div>
+
+      <!-- ======================================================== III · failed as prescribed -->
+      <div class="fd-group" id="fd-fail" data-group="fail" data-palette="Failed as prescribed|Three prescriptions of the documents that measurably fail: consistency training and Newton–Raphson, circular back-propagation, naive Optimal Online Exploration">
+        <aside class="fd-gside">
+          <p class="fd-gside__k t-micro"><span>III</span>Verdict</p>
+          <h3 class="fd-gside__title">Failed as prescribed</h3>
+          <p class="fd-gside__count t-micro"><b data-fd-count="fail">0</b> / 3 stamped</p>
+          <p class="fd-gside__def">Carried out as written, the prescription loses to an alternative the same experiment measures.</p>
+          <ol class="fd-gside__list" role="list" data-fd-list="fail"></ol>
+        </aside>
+        <div class="fd-grid">
+
+          <article class="fd-card fd-card--wide" id="fd-14" data-short="Consistency is not inference" data-verdict="fail" data-viz="consistency" aria-labelledby="fd-14-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">14</span>
+              <span class="fd-stamp" data-verdict="fail" aria-hidden="true"><span>Failed</span><small>as prescribed</small></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E07" data-cursor="open" aria-label="Open experiment E07 in the explorer">E07</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-14-h">Consistency is not inference</h4>
+            <div class="fd-claims">
+              <blockquote class="fd-claim fd-claim--doc">For an all-towards-one elimination, substitute towards<cite><abbr title="WORMPROPAGATION_PRIME.pdf">WP</abbr> · p. 4</cite></blockquote>
+              <blockquote class="fd-claim fd-claim--doc">5. Newton Raphson on isolated matrix<cite><abbr title="WORMPROPAGATION_PRIME.pdf">WP</abbr> · p. 2</cite></blockquote>
+            </div>
+            <div class="fd-vizrow">
+              <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Gauss-Newton iterations 0 to 6 on the consistency objective: the consistency loss falls from 0.6230 to 0.5397 while the leave-one-out inference error rises from 1.0608 to 4.0752 and the share of converged fixed points drops from 1.00 to 0.00."></div>
+              <div class="fd-viz" data-v="b" tabindex="0" data-cursor="none" role="img" aria-label="Mean leave-one-out code NMSE of nine training methods: methods that fit the consistency objective score 1.0755 to 1.4576, methods that differentiate through the fixed point 0.6052 to 0.7299."></div>
+            </div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">All-towards-one consistency training gives the links into the latent interlink nodes a gradient of exactly 4.57e-14 at the fixed point; only relaxing the latent states (0 → 30 steps: 0.0482) lets them learn. Even then, methods that fit the consistency objective infer worse than methods that differentiate through the fixed point. Newton–Raphson lowers the consistency loss from 0.6230 to 0.5397 while the leave-one-out inference error rises from 1.0608 to 4.0752 and the fixed point stops converging. <q>The consistency optimum is not the inference optimum</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md § E07">R1 · E07</span></p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e07_cosmos.json" target="_blank" rel="noopener">results/e07_cosmos.json</a><span class="fd-card__src">README · Key finding 8</span><a class="fd-card__open" href="#experiments" data-exp="E07" data-cursor="open">Open E07 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-15" data-short="Circular back-propagation loses" data-verdict="fail" data-viz="ring" aria-labelledby="fd-15-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">15</span>
+              <span class="fd-stamp" data-verdict="fail" aria-hidden="true"><span>Failed</span><small>as prescribed</small></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E09" data-cursor="open" aria-label="Open experiment E09 in the explorer">E09</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-15-h">Circular back-propagation loses to per-link training</h4>
+            <blockquote class="fd-claim fd-claim--doc">Circular Cross-DL backpropagation is just as effective as ordinary backpropagation.<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 13</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the Cross-DL ring D1 to D5 and back, with a training signal travelling the whole loop. Right: the test NMSE of each of the ten directed ring links under joint per-link training and under circular back-propagation; every link is worse under circular training."></div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">On the ring <tex>D_1\to\dots\to D_5\to D_1</tex>, training every link through the whole loop gives mean link NMSE 0.7403 against 0.6650 for joint per-link training; clock (0.6652) and StarShock (0.6651) match joint. On the triangle <tex>\triangle(D_1,D_2,D_5)</tex> circular gives 0.7449 against 0.6703 for the best split. Composing a link with the rest of the ring adds the error of every other link to its training signal.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e09_crossdl.json" target="_blank" rel="noopener">results/e09_crossdl.json</a><a class="fd-card__open" href="#experiments" data-exp="E09" data-cursor="open">Open E09 <span aria-hidden="true">→</span></a></footer>
+          </article>
+
+          <article class="fd-card" id="fd-16" data-short="Naive exploration picks redundant nodes" data-verdict="fail" data-viz="ooe" aria-labelledby="fd-16-h">
+            <header class="fd-card__head">
+              <span class="fd-card__n t-micro">16</span>
+              <span class="fd-stamp" data-verdict="fail" aria-hidden="true"><span>Failed</span><small>as prescribed</small></span>
+              <a class="fd-card__exp" href="#experiments" data-exp="E15" data-cursor="open" aria-label="Open experiment E15 in the explorer">E15</a>
+            </header>
+            <h4 class="fd-card__h" id="fd-16-h">Naive Optimal Online Exploration picks redundant nodes</h4>
+            <blockquote class="fd-claim fd-claim--doc">found through Optimal Online Exploration with Losses L<sub>i</sub> = loss(D<sub>T</sub>, D<sub>i</sub>)<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 7</cite></blockquote>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Thirty-two tiles, one per target node of the 32-node reality: naive Optimal Online Exploration is optimal for 18 targets with budget 2 and 9 with budget 3; greedy expansion is optimal for all 32. Dots show how many of the target's three latent groups each selection covers."></div>
+            <div class="seg fd-seg" role="group" aria-label="Budget of candidate nodes" data-fd-seg="k">
+              <button type="button" data-value="k2" aria-pressed="false">Budget k = 2</button>
+              <button type="button" data-value="k3" aria-pressed="true">Budget k = 3</button>
+            </div>
+            <div class="fd-read" data-fd-read></div>
+            <p class="fd-card__text">Every node of the 32-node reality is the target once. Ranking candidates by their single-node loss <tex>L_i</tex> is optimal for 56% of targets with budget 2 and 28% with budget 3 (mean regret 0.1985, worst 0.6138 for D3). All 23 failures at <tex>k=3</tex> are redundant picks that see the same latent groups (coverage 0.71 against 1.00). Greedy expansion by marginal improvement is optimal for 100%.</p>
+            <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e15_ooe.json" target="_blank" rel="noopener">results/e15_ooe.json</a><a class="fd-card__open" href="#experiments" data-exp="E15" data-cursor="open">Open E15 <span aria-hidden="true">→</span></a></footer>
+          </article>
+        </div>
+      </div>
+
+      <div class="fd-tally" aria-hidden="true">
+        <span class="fd-tally__item" data-verdict="ok"><i></i><b data-fd-count="ok">0</b>/8</span>
+        <span class="fd-tally__item" data-verdict="fix"><i></i><b data-fd-count="fix">0</b>/5</span>
+        <span class="fd-tally__item" data-verdict="fail"><i></i><b data-fd-count="fail">0</b>/3</span>
+      </div>
+      <p class="sr-only" aria-live="polite" data-fd-live></p>
+    </div>
+
+    <!-- ============================================================ two implementations -->
+    <div class="fd-twin" id="fd-twin" data-palette="Two implementations|Claude-CCycleI-2-Result1 and Creation-CCycleI-24-PRIME on the claims both test: NMSE against NRMSE, synthetic reality against teacher graphs">
+      <div class="chapter__body fd-twin__head">
+        <div class="col-main">
+          <p class="t-micro fd-twin__eyebrow"><span class="fd-dot" aria-hidden="true"></span>Two implementations · one set of documents</p>
+          <h3 class="t-h1 fd-twin__title" data-split="lines">Two machines, <span class="t-grad">one claim at a time</span></h3>
+        </div>
+        <p class="col-text fd-twin__lede t-lede" data-reveal="up">Creation-CCycleI-24-PRIME reaches several of the same claims from another direction. Only claims that both repositories test are set side by side. Where the metric or the setting differs, the row says so, and no number is converted into the other’s scale.</p>
+      </div>
+
+      <div class="fd-spec" data-reveal="up" role="table" aria-label="The two implementations compared">
+        <div class="fd-spec__row fd-spec__row--head" role="row">
+          <span role="columnheader" class="fd-spec__k"><span class="sr-only">Aspect</span></span>
+          <span role="columnheader" class="fd-spec__r1"><b>Claude-CCycleI-2-Result1</b><i>R1 · this act</i></span>
+          <span role="columnheader" class="fd-spec__c24"><b>Creation-CCycleI-24-PRIME</b><i>C24 · chapters 11–13</i></span>
+        </div>
+        <div class="fd-spec__row" role="row">
+          <span role="rowheader" class="fd-spec__k t-micro">Code</span>
+          <span role="cell">numpy, with automatic differentiation written from scratch · 13,215 lines of Python <em>README</em></span>
+          <span role="cell">PyTorch · 18,152 tracked source lines across Python, JavaScript, CSS, HTML, shell and TeX <em>README</em></span>
+        </div>
+        <div class="fd-spec__row" role="row">
+          <span role="rowheader" class="fd-spec__k t-micro">Data</span>
+          <span role="cell">a synthetic reality: latent factors seen through high-dimensional lenses, with Bayes floors computed from the generative process <em>README</em></span>
+          <span role="cell">teacher graphs: for each graph and seed a teacher generates the data; validation and test labels come from the clean equilibrium <em>C24 · p. 18</em></span>
+        </div>
+        <div class="fd-spec__row" role="row">
+          <span role="rowheader" class="fd-spec__k t-micro">Error</span>
+          <span role="cell"><b>NMSE</b>, a ratio of summed squared errors: 0 is perfect, 1 is predicting the mean; set against the Bayes floor <em>REPORT · Reading guide</em></span>
+          <span role="cell"><b>NRMSE</b>, the square root of such a ratio against the training-mean predictor; target 0.15 <em>C24 · p. 18</em></span>
+        </div>
+        <div class="fd-spec__row" role="row">
+          <span role="rowheader" class="fd-spec__k t-micro">Formula</span>
+          <span role="cell" class="fd-spec__eq"><tex>\dfrac{\sum\lVert\hat x-x\rVert^2}{\sum\lVert x-\bar x\rVert^2}</tex></span>
+          <span role="cell" class="fd-spec__eq"><tex>\sqrt{\dfrac{\sum_i e_m(i)}{\sum_i e_{\bar y_{\rm train}}(i)}}</tex></span>
+        </div>
+        <div class="fd-spec__row" role="row">
+          <span role="rowheader" class="fd-spec__k t-micro">Equilibrium</span>
+          <span role="cell">DLCosmos fixed point by OuterConvergence; spectral radius 0.400 at the fixed point <em>E07</em></span>
+          <span role="cell">certified contraction: shared bound <tex>q=0.8036</tex> and a residual-based error certificate <em>C24 · p. 6</em></span>
+        </div>
+        <div class="fd-spec__row" role="row">
+          <span role="rowheader" class="fd-spec__k t-micro">Statistics</span>
+          <span role="cell">95% confidence intervals on the headline errors <em>E04</em></span>
+          <span role="cell">95% scenario-bootstrap intervals; one-sided paired sign-flip tests, Holm-corrected <em>C24 · pp. 5, 18</em></span>
+        </div>
+      </div>
+
+      <div class="fd-ladder__bar">
+        <p class="t-micro fd-ladder__k">Claims both repositories test · <b data-fd-twin-n>9</b> shown</p>
+        <div class="seg fd-seg" role="group" aria-label="Filter the comparison" data-fd-seg="twin">
+          <button type="button" data-value="all" aria-pressed="true">All</button>
+          <button type="button" data-value="agree" aria-pressed="false">Agree</button>
+          <button type="button" data-value="partly" aria-pressed="false">Partly</button>
+          <button type="button" data-value="differ" aria-pressed="false">Different claims</button>
+        </div>
+      </div>
+
+      <ol class="fd-ladder" role="list">
+        <li class="fd-rung" data-agree="agree" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">A</span><h4>Integrating sources beats every single source</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E04" class="fd-rung__exp">E04</a></span><p>Full integration from the four other nodes: test NMSE <b>0.0030–0.0316</b> for all five targets; the best single source leaves <b>≥ 0.36</b>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 5 · proposal-fusion/summary.json</span><p>Calibrated readout over the four routes into D5: NRMSE <b>0.0669</b> and <b>0.0639</b> against <b>0.0991</b> and <b>0.0996</b> for the best single route; it won all 36 nominal paired comparisons after Holm correction.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> R1 infers each target in data space from all other nodes, against a Bayes floor; C24 infers D5 from D1 and D2 on a 20-link teacher graph. NMSE is a ratio of squared errors, NRMSE its square root.</p>
+        </li>
+        <li class="fd-rung" data-agree="agree" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">B</span><h4>Relaying through a node adds error</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E04" class="fd-rung__exp">E04</a></span><p>Multi-hop chains <tex>D_a\to D_b\to D_T</tex> beat the direct single link in <b>0%</b> of the 60 cases, while fusing <tex>(D_a,D_b)</tex> is at least as good as both in <b>88%</b>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · proposal-fusion/summary.json · complete-5-131</span><p>Held-out route MSE: D1 → D5 <b>0.00515</b>, D2 → D5 <b>0.00617</b>; the two-hop D1 → D2 → D5 <b>0.01102</b> and D2 → D1 → D5 <b>0.01097</b>.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> R1 counts wins over 60 chains in data-space NMSE; C24 reports route MSE for one five-node fit, and its readout still draws on the two-hop routes.</p>
+        </li>
+        <li class="fd-rung" data-agree="partly" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">C</span><h4>Equal averaging is the wrong way to combine</h4><span class="fd-badge" data-agree="partly">Partly</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E14" class="fd-rung__exp">E14</a> · <a href="#experiments" data-exp="E09" class="fd-rung__exp">E09</a></span><p>Uniform mixing of the inference avenues is <b>6.2×</b> worse than the best single avenue; averaging the two arcs of a ring is worse than the better arc by <b>0.0201</b> NMSE.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 5 · proposal-fusion/summary.json</span><p>The calibrated readout beats equal averaging in every nominal case (<b>0.0669</b> against <b>0.0886</b> in complete-5-131), yet equal averaging has the lower stress error in both eight-node fits.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> C24 finds an exception under sensor stress that R1 has no counterpart for; R1’s avenues and arcs are not C24’s routes.</p>
+        </li>
+        <li class="fd-rung fd-rung--viz" data-agree="agree" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">D</span><h4>The implicit gradient is exact</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E07" class="fd-rung__exp">E07</a></span><p>Adjoint implicit gradient against finite differences: max abs error <b>6.43e-11</b>; forward-mode InnerConvergence against the adjoint: <b>9.04e-13</b>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 17 · diagnostics/*.json</span><p>Maximum tested central-difference discrepancies of <b>3.51 × 10<sup>−11</sup></b> to <b>1.19 × 10<sup>−10</sup></b> at four checkpoints, in double precision.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> Different systems and coordinates. Both numbers are maximum absolute discrepancies in float64, so they share the ruler below.</p>
+          <div class="fd-rung__viz" data-fd-twin="precision" tabindex="0" data-cursor="none" role="img" aria-label="Logarithmic error ruler: R1's adjoint check at 6.43e-11 and InnerConvergence check at 9.04e-13 next to C24's four central-difference checks between 3.51e-11 and 1.19e-10; below them the matrix-function checks of both repositories, R1 between 2.22e-16 and 3.55e-15 and C24 at 1.07e-14."></div>
+        </li>
+        <li class="fd-rung fd-rung--viz" data-agree="agree" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">E</span><h4>Derivative walks converge to the implicit gradient</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E07" class="fd-rung__exp">E07</a></span><p>Looped worm: relative error <b>0.4024</b> at length 2, <b>0.0002</b> at 256 (cosine 1.0000). The loopless worm stalls at <b>0.2927</b>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 17 · diagnostics/*.json</span><p>Deterministic walk expansion of the adjoint, ℓ<sub>1</sub> error <b>0.7184</b> at depth 0 and <b>1.03e-15</b> at depth 16 on the five-node graph; bound <tex>q^{K+1}\lVert\nabla_xL\rVert_1/(1-q)</tex>.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> R1 measures the relative error of the whole gradient on its nine-node cosmos; C24 the ℓ<sub>1</sub> error of the adjoint vector on four certified graphs. Compare the shapes, not the levels. Only R1 tests loopless worms.</p>
+          <div class="fd-rung__viz" data-fd-twin="walks" tabindex="0" data-cursor="none" role="img" aria-label="Error against walk length on logarithmic axes: R1's looped worm falls from 0.4024 to 0.0002, the loopless worm levels off at 0.2927; C24's walk expansions on four graphs fall to about 1e-15 by depth 16 or 32."></div>
+        </li>
+        <li class="fd-rung" data-agree="differ" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">F</span><h4>“Newton” names two different methods</h4><span class="fd-badge" data-agree="differ">Different claims</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E07" class="fd-rung__exp">E07</a></span><p>Newton–Raphson on isolated link matrices fits <em>parameters</em> to the consistency objective: consistency <b>0.6230 → 0.5397</b>, leave-one-out inference <b>1.0608 → 4.0752</b>, converged fixed points <b>0.00</b>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 7 · README</span><p>Safeguarded Newton solves for the equilibrium <em>state</em> of a fitted graph: <b>4</b> steps and <b>9</b> map calls against <b>15–17</b> steps and <b>16–18</b> calls for Picard, at <b>2.40–5.11×</b> Picard’s CPU time.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> One Newton trains, the other solves. R1’s failure and C24’s speed-up are about different objects and do not contradict each other.</p>
+        </li>
+        <li class="fd-rung" data-agree="agree" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">G</span><h4>The Jordan and Fibonacci statements need correcting</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E18" class="fd-rung__exp">E18</a></span><p>Errata: <tex>\lambda_2=-1/\varphi</tex>, superdiagonal <tex>k\lambda^{k-1}</tex>, <tex>e^{t(\lambda I+N)}=e^{\lambda t}[[1,t],[0,1]]</tex>; every check passes, the largest error <b>3.55e-15</b> (the Binet formula aside, 4.66e-10).</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · pp. 4, 8</span><p>The coverage table lists corrected Jordan, Fibonacci and second-order ODE flows for the final proposal’s pp. 10–12; the negative eigenvalue is <tex>(1-\sqrt5)/2</tex>; finite propagators agree with the float64 matrix exponential to <b>1.07 × 10<sup>−14</sup></b> (11 matrices, 81 times each).</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> Nothing of substance: <tex>(1-\sqrt5)/2=-1/\varphi</tex>. R1 compares with closed forms and RK4, C24 with PyTorch’s matrix exponential.</p>
+        </li>
+        <li class="fd-rung" data-agree="agree" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">H</span><h4>Every trained parameter moved</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E20" class="fd-rung__exp">E20</a></span><p><b>0</b> of 4,657 tensors unchanged; <b>99.983%</b> of 73,804,046 entries moved; smallest relative change <b>0.0014</b>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 3 · README</span><p>All <b>32,380</b> gradient-trained scalars moved by more than <tex>10^{-8}</tex>, the smallest by <b>1.13 × 10<sup>−5</sup></b>; all 1,806 closed-form coefficients at least <b>1.73 × 10<sup>−4</sup></b> in magnitude.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> R1 audits tensors by relative change and the share of entries that moved, so single entries can stay put (98.344% for E15); C24 audits every scalar by absolute displacement.</p>
+        </li>
+        <li class="fd-rung" data-agree="agree" data-reveal="up">
+          <div class="fd-rung__claim"><span class="fd-rung__n">I</span><h4>Node and link counts are hyperparameters</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E05" class="fd-rung__exp">E05</a></span><p>One masked-fusion network infers targets in realities of <b>3 to 32</b> nodes and replaces up to <b>2,147,483,647</b> subset-specific models.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · README</span><p>Inquiry graphs of <b>5, 8 and 14</b> nodes with <b>20, 16 and 40</b> links; DLCOSMOS with <b>6, 9 or 12</b> nodes and <b>16, 36 or 64</b> directed links.</p></div>
+          <p class="fd-rung__diff"><b>What differs</b> R1 grows one reality node by node; C24 fits separate graphs of each size. Their errors are not on a common scale.</p>
+        </li>
+      </ol>
+    </div>
+
+    <!-- ============================================================ coda -->
+    <div class="chapter__body fd-coda">
+      <blockquote class="pull col-main fd-bigquote" data-reveal="up">The DL-StarSystem works as an inference machine: integrating several data nodes infers a held-out node with errors close to the Bayes floor, while no single node suffices.<cite>R1 · Conclusions</cite></blockquote>
+      <div class="col-main fd-limits" data-reveal="up" data-palette="Limitations|The four limitations Claude-CCycleI-2-Result1 states for its experiments">
+        <p class="t-micro fd-limits__k"><span class="fd-dot" aria-hidden="true"></span>Limitations, as the report states them</p>
+        <ol class="fd-limits__list" role="list" data-stagger="0.06">
+          <li><span>01</span><q>The reality is synthetic. It was calibrated to be learnable (E00); with entangled, exchangeable objects and three-dimensional groups the same pipeline was data-limited.</q></li>
+          <li><span>02</span><q>All training ran on CPU; budgets per model are modest and some comparisons (E06, E16) are single-seed.</q></li>
+          <li><span>03</span><q>The DLCosmos uses single-matrix links as specified, which limits its capacity compared with MLP fusion (E07b quantifies the gap as a function of interlink width).</q></li>
+          <li><span>04</span><q>Cross-ring inference in the cluster reality is bounded by high Bayes floors (little information is shared across clusters), so E09-C compares merge topologies in a low-signal regime.</q></li>
+        </ol>
+        <p class="fd-limits__src t-micro">Claude-CCycleI-2-Result1 · REPORT.md · Limitations</p>
+      </div>
+      <dl class="col-wide fd-manifest" data-stagger="0.04">
+        <div><dt>README.md · REPORT.md</dt><dd>Key findings 1–11, Conclusions 1–7, Limitations, the errata table of E18</dd></div>
+        <div><dt>results/e03 · e04 · e10 · e12 · e13 · e19</dt><dd>directed links, 75 integrations, the cluster hierarchy, sampled brains, navigation, star symmetry</dd></div>
+        <div><dt>results/e07_cosmos.json · e11_functional.json</dt><dd>worm gradients, consistency training, Gauss–Newton, the 36 matrices, OLS against FIML, the ▽-algebra</dd></div>
+        <div><dt>results/e09 · e15 · e18 · e20</dt><dd>ring schedules, Optimal Online Exploration, technicality checks and line graphs, the parameter audit</dd></div>
+        <div><dt>Creation-CCycleI-24-PRIME</dt><dd>README · report pp. 3–8, 17–18 · results/proposal-fusion/summary.json · results/diagnostics/*.json</dd></div>
+        <div><dt>Source PDFs</dt><dd>quotations from FP p. 10, C2 p. 16, C2P pp. 2–17, WP pp. 2–8, CD pp. 1–2, checked verbatim</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

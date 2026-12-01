@@ -172,6 +172,9 @@
             </button>
           </div>
           <p class="worm-kinds__src t-micro">Quoted claims: CROSSDL_DERIVATIVES · p. 1. Values: computed for the illustrative cosmos above, current objective and length.</p>
+          <div class="r1-cards worm-r1 worm-r1--kinds" data-reveal="up">
+            <a class="r1-card" href="#experiments" data-exp="E07" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Looped worms converge on the exact implicit gradient; loopless ones stall, because visiting each node once truncates the chain.</span><span class="r1-card__num"><b>1.0000</b>cosine at length 256 · loopless 0.9492</span></a>
+          </div>
         </div>
 
         <p class="worm-garden__fine t-micro">Illustrative linear cosmos, computed in your browser: nine scalar nodes wired like the DLCosmos of the CrossDL Derivatives (complete core A–F, terminal points G, H, I on A, C, E), ⊕ read as +, σ as the identity, so x = Jx + b with ‖J‖<sub>∞</sub> &lt; 1. Objective Q = ½(x<sub>X</sub> − y<sub>X</sub>)<sup>2</sup>, exact gradient ∂Q/∂M<sub>uv</sub> = λ<sub>v</sub>x<sub>u</sub>. Worms pick each interlink with probability ∝ |M<sub>uv</sub>| and carry the importance weight, as in the Cycle 24 walk sampler. No network is trained on this page.</p>
@@ -223,6 +226,11 @@
         <blockquote class="pull worm-star__quote">This works for all directed graphs!!! Note that the above exhibit specifications for a 3-link-DLCOSMOS of the first interlink order. We require a general expression for an N-link-DLCOSMOS of the m’th interlink order. This is highly difficult.<cite>WORMPROPAGATION_PRIME · p. 6</cite></blockquote>
         <p class="worm-card__foot t-micro">Both claims, “officially been solved” and “works for all directed graphs”, are the author’s own. The file does not explain the superscript 2 of Worm<sup>2</sup>.</p>
       </article>
+
+      <div class="r1-cards col-main worm-r1 worm-r1--star" data-reveal="up">
+        <a class="r1-card" href="#experiments" data-exp="E07" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">StarPropagation fits each node to its neighbours and infers worse than training through the fixed point.</span><span class="r1-card__num"><b>1.0779</b>mean LOO code NMSE · WormPropagation 0.6836</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E08" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E08"><span class="r1-card__id">E08</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">The general N-link DLCosmos of the m-th interlink order works without hand-derived algebra; first-order interlink nodes lower the error for every N.</span><span class="r1-card__num"><b>24,300</b>sensitivity equations at <i>N</i> = 5, <i>m</i> = 2 · from 18</span></a>
+      </div>
 
       <!-- ===================================================== evidence -->
       <aside class="worm-evid panel panel--pad" data-reveal="up" data-palette="Walk diagnostics · Cycle 24|Truncated and importance-sampled walk adjoints checked against the direct solve, from results/diagnostics">

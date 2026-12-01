@@ -512,3 +512,6 @@
 }
 /* file names such as CREATION_CONSTRUCTION_CYCLE_2_PRIME have no break opportunity: let them wrap on the narrowest phones */
 #crossdl cite, #crossdl figcaption, #crossdl .t-micro, #crossdl [title$=".pdf"] { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#crossdl .cdl-r1row { margin-top: clamp(1.8rem, 4.5vh, 2.8rem); }

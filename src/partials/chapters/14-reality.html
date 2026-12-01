@@ -1,0 +1,292 @@
+<section class="chapter" id="reality" data-module="reality" data-accent="cyan" data-title="The synthetic reality"
+         data-preview="Turn six hidden factors and watch five lenses re-render 3,584 dimensions in a port of the repository’s generator, then see why no data node can be inferred from any single other one.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Act V · E00 · E01 · a test bench with known answers</p>
+        <h2 class="t-display rl-title" data-split="lines">A reality with <span class="t-grad">known answers</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">To test whether a data node can be inferred from the others, Claude-CCycleI-2-Result1 first builds what the documents can only assume: the reality <tex>\mathcal{D}_f</tex> itself. It is synthetic on purpose. Six hidden factors drive five lenses and 3,584 observed dimensions, and because the generator is known, the irreducible error of every inference is known before a single network is trained.</p>
+    </header>
+
+    <div class="chapter__body rl-intro">
+      <div class="col-text prose rl-copy" data-stagger>
+        <p>In the documents, <tex>\mathcal{D}_f</tex> is the world: the hidden reality that every lens observes and every data node records (<a class="link" href="#vision">chapter 01</a>). Real data cannot tell how much of one node is knowable from the others: a poor inference may be a weak network, or a node holding information that no other node has. The third repository removes the doubt by writing the reality as a program. The documents allow exactly this: <q>The sense of ’lens’ is highly general: for a start can lenses be virtual data-collectors over some virtual DataSpace</q> <span class="rl-ref"><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 5</span>.</p>
+        <p>The program has <strong>six scalar latent factor groups</strong> <tex>g_0,\dots,g_5</tex>. Each of five data nodes observes three of them through a nonlinear, high-dimensional lens. Every group drives one object of each sensor that sees it (a blob, a chirp, an oscillator, a graph source, a sub-network) and leaks into the other objects with entanglement <tex>\varepsilon = 0.25</tex>. Two private factors per node carry what only that node sees, and observation noise adds 2% of the node’s signal standard deviation (<code>creation/world</code>).</p>
+        <p>Because the generative process is known, every inference has an exact <strong>Bayes floor</strong>: <q>the Sobol total-effect share of the latent factors of D_T that no node in S observes, plus the observation-noise share — no estimator can beat it</q> <span class="rl-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Reading guide">R1 · REPORT</span>. E01 computes it for all 75 combinatoric integrations of the five nodes; E04 trains those integrations and lands within a factor 1.16–1.52 of the floor for every full integration.</p>
+        <p class="rl-legend t-micro">C2 = CREATION__CONSTRUCTION_CYCLE_2 · PDF page numbers · R1 = Claude-CCycleI-2-Result1 (REPORT.md, results/*.json)</p>
+      </div>
+
+      <aside class="col-side rl-bench panel panel--pad" data-reveal="up" data-delay="0.1" data-palette="The test bench in numbers|E01: six latent factor groups, five data nodes, 3,584 observed dimensions, entanglement 0.25, 20,000 + 80,000 training samples">
+        <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>The bench · E01</p>
+        <dl class="rl-bench__list">
+          <div><dt>Latent factor groups</dt><dd><b data-count="6">6</b><span>scalar, uniform on [−1, 1]</span></dd></div>
+          <div><dt>Data nodes</dt><dd><b data-count="5">5</b><span>image · spectrogram · time series · vector · graph</span></dd></div>
+          <div><dt>Observed dimensions</dt><dd><b data-count="3584">3,584</b><span>1,024 + 1,024 + 512 + 512 + 512</span></dd></div>
+          <div><dt>Entanglement <span class="nocase">ε</span></dt><dd><b>0.25</b><span>leak of the other visible groups</span></dd></div>
+          <div><dt>Training samples</dt><dd><b data-count="20000">20,000</b><span>raw, + 80,000 simulated kept only as codes</span></dd></div>
+          <div><dt>Validation · test</dt><dd><b>2,000 · 2,000</b><span>achieved errors here are test errors</span></dd></div>
+        </dl>
+        <blockquote class="pull rl-bench__quote">In simulated space, all data-structure is enforcable by built-in programming.<cite><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 8</cite></blockquote>
+        <p class="rl-src t-micro">R1 · REPORT.md § E01 · results/e01_world.json</p>
+      </aside>
+    </div>
+
+    <!-- ===================================================== the lab: turn the hidden factors -->
+    <div class="rl-lab" id="reality-lab" data-palette="Turn the hidden factors|A port of the repository’s world generator: six factor faders re-render the five data nodes live while the wiring lights the nodes that see the moved factor.">
+      <div class="rl-lab__head">
+        <div class="rl-lab__title">
+          <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>Port of <span class="nocase">creation/world</span> · running in your browser</p>
+          <h3 class="t-h2">Turn the <span class="t-grad">hidden factors</span></h3>
+        </div>
+        <p class="rl-lab__how">Six faders set the factors <tex>g_0,\dots,g_5</tex> of one realisation. Every data node re-renders in its own modality, and the wiring lights the nodes that can see the factor you move; a wire’s weight is that factor’s Sobol total-effect share in the node (E01). Drag a factor’s orb or its fader. <b>Sample</b> draws the repository’s <code>world.sample(1, seed)</code> for the next seed.</p>
+      </div>
+
+      <div class="rl-stage stage" data-cursor="none">
+        <canvas class="stage__canvas rl-stage__wires" aria-label="Wiring diagram of the synthetic reality: six latent factor orbs g0 to g5 around the hidden reality D_f, joined by fifteen coverage wires to the five data nodes that observe them. Wires light up and carry pulses when their factor changes."></canvas>
+        <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+        <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+        <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+        <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+        <div class="rl-core" aria-hidden="true">
+          <p class="rl-core__tag t-micro"><b>D<sub>f</sub></b> hidden reality</p>
+        </div>
+
+        <figure class="rl-node" data-node="D1">
+          <figcaption class="rl-node__head"><b>D1</b><span>Image · 32×32</span><em>1,024</em></figcaption>
+          <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D1, image lens: a 32 by 32 picture of three Gaussian blobs, each in its own horizontal band, over an oriented grating."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D1 · waiting for seed 7</p></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 blobs + grating</span><span class="rl-node__chips" data-chips></span></div>
+        </figure>
+        <figure class="rl-node" data-node="D2">
+          <figcaption class="rl-node__head"><b>D2</b><span>Spectrogram · 32×32</span><em>1,024</em></figcaption>
+          <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D2, spectrogram lens: three chirping partials with vibrato and onset envelopes, one per frequency band, on a 32 by 32 frequency–time plane."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D2 · waiting for seed 7</p></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 chirping partials</span><span class="rl-node__chips" data-chips></span></div>
+        </figure>
+        <figure class="rl-node" data-node="D3">
+          <figcaption class="rl-node__head"><b>D3</b><span>Time series · 64×8</span><em>512</em></figcaption>
+          <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D3, time-series lens: eight saturating channels over 64 time steps, each a mixture of three damped oscillators."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D3 · waiting for seed 7</p></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 oscillators · 8 channels</span><span class="rl-node__chips" data-chips></span></div>
+        </figure>
+        <figure class="rl-node" data-node="D4">
+          <figcaption class="rl-node__head"><b>D4</b><span>Vector · 512</span><em>512</em></figcaption>
+          <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D4, vector lens: 512 numbers drawn as a ring of spikes, the sum of three deep random tanh sub-networks and a weak interaction network."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D4 · waiting for seed 7</p></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 sub-networks + 1</span><span class="rl-node__chips" data-chips></span></div>
+        </figure>
+        <figure class="rl-node" data-node="D5">
+          <figcaption class="rl-node__head"><b>D5</b><span>Graph · 512 vertices</span><em>512</em></figcaption>
+          <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D5, graph lens: a signal on a random geometric graph of 512 vertices, three heat-diffused sources, one per vertical strip, plus a trend."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D5 · waiting for seed 7</p></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 heat sources + trend</span><span class="rl-node__chips" data-chips></span></div>
+        </figure>
+      </div>
+
+      <div class="rl-deck" role="group" aria-label="Latent factors and sampling">
+        <div class="rl-faders" data-rl-faders></div>
+        <div class="rl-actions">
+          <button type="button" class="btn btn--sm rl-btn rl-btn--sample" data-rl="sample" data-magnetic data-cursor="sample"><span class="rl-btn__ic" aria-hidden="true">⟳</span>Sample</button>
+          <button type="button" class="btn btn--sm rl-btn" data-rl="drift" aria-pressed="false"><span class="rl-btn__sw" aria-hidden="true"></span>Drift</button>
+          <button type="button" class="btn btn--sm rl-btn" data-rl="noise" aria-pressed="true"><span class="rl-btn__sw" aria-hidden="true"></span>Noise</button>
+          <button type="button" class="btn btn--sm rl-btn" data-rl="objects" aria-pressed="false"><span class="rl-btn__sw" aria-hidden="true"></span>Objects</button>
+          <button type="button" class="btn btn--sm rl-btn" data-rl="xi" title="Redraw the private factors ξ of every node"><span class="nocase">ξ</span>&nbsp;Redraw private</button>
+        </div>
+      </div>
+
+      <div class="rl-hud t-micro">
+        <span class="rl-hud__live" data-hud="status" role="status" aria-live="polite">Port · building world 7</span>
+        <span>Sample <b data-hud="sample">seed 99 · 1 / 8</b></span>
+        <span><span class="nocase">z</span> <b class="rl-hud__z" data-hud="z">—</b></span>
+        <span>Rendered <b data-hud="dims">3,584</b> values in <b data-hud="ms">—</b></span>
+        <span>Port check <b data-hud="check">pending</b></span>
+      </div>
+      <p class="rl-lab__cap">A port of the repository’s generator running in your browser: <code>creation/world/lenses.py</code> and <code>world.py</code> rewritten in JavaScript together with numpy’s SeedSequence, PCG64 stream and ziggurat sampler, so <code>World(WorldSpec.default5(seed=7))</code> is rebuilt weight for weight (331,786 lens weights and 1,024 vertex positions) and every <code>sample(n, seed)</code> returns Python’s numbers. One numerical difference: the graph lens applies its heat kernel <tex>e^{-\tau kL/d_{\max}}</tex> by a Chebyshev series instead of scipy’s <code>expm</code>. The first state is realisation 1 of <code>world.sample(8, seed=99)</code>, the first column of the repository’s figure E01.</p>
+    </div>
+
+    <!-- ===================================================== lens sheet -->
+    <div class="rl-sheet" data-palette="Five lenses, five formulas|The objects and formulas of the five lenses of creation/world/lenses.py, with the Sobol total-effect share of every factor (E01).">
+      <div class="rl-sheet__head">
+        <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span><span class="nocase">creation/world/lenses.py</span> · E01 Sobol shares</p>
+        <h3 class="t-h2">Five lenses, <span class="t-grad">one recipe</span></h3>
+        <div class="rl-sheet__recipe">
+          <p>Every lens reads <tex>u=(z_{g_1},z_{g_2},z_{g_3},\,0.03\,\xi_1,\,0.03\,\xi_2)</tex>: its three groups and its two private factors. Each object takes its parameters from a fixed random net, and the observation adds noise:</p>
+          <div class="eq rl-eq"><span class="eq__tag">ParameterNet · observe</span><tex display>\theta(u)=\tanh\!\big(A\,(s\odot u)+b\big),\qquad X=\operatorname{render}\big(\theta(u)\big)+0.02\,\sigma_{\rm signal}\,\eta,\ \ \eta\sim\mathcal N(0,I)</tex></div>
+          <p class="rl-sheet__note"><tex>s_i=1</tex> for the object’s driving group and the private factors, <tex>s_i=\varepsilon=0.25</tex> for the other visible groups. D1’s grating, D4’s interaction net and D5’s trend are global objects that see every group at full strength. Every blob, partial, oscillator and source owns its own band, strip or frequency range: the identifiability that E00 had to add.</p>
+        </div>
+      </div>
+      <ol class="rl-sheet__list" role="list" data-stagger="0.07">
+        <li class="rl-lens" data-node="D1">
+          <p class="rl-lens__k"><b>D1</b><span>Image · 32×32 · 1,024</span></p>
+          <p class="rl-lens__obj">Three Gaussian blobs, blob <i>k</i> in horizontal band <i>k</i>, over an oriented grating.</p>
+          <div class="rl-lens__eq"><tex display>x(p)=\sum_{k}a_k\,e^{-\frac{\lVert p-c_k\rVert^2}{2\sigma_k^2}}+a_g\cos\!\big(2\pi f\,\langle p,e_\theta\rangle+\phi\big)</tex></div>
+          <ul class="rl-lens__sobol" role="list" data-sobol="D1"><li style="--g: var(--cyan); --v: .4682"><span>g0</span><i></i><b>0.468</b></li><li style="--g: var(--violet); --v: .5381"><span>g1</span><i></i><b>0.538</b></li><li style="--g: var(--magenta); --v: .671"><span>g2</span><i></i><b>0.671</b></li><li class="is-priv" style="--g: var(--ink-3); --v: .0229"><span class="nocase">ξ</span><i></i><b>0.023</b></li></ul>
+          <p class="rl-lens__spec t-micro">private 2 · noise 0.02 · cost 1.0</p>
+        </li>
+        <li class="rl-lens" data-node="D2">
+          <p class="rl-lens__k"><b>D2</b><span>Spectrogram · 32×32 · 1,024</span></p>
+          <p class="rl-lens__obj">Three chirping partials, partial <i>k</i> in frequency band <i>k</i>, with vibrato and an onset envelope.</p>
+          <div class="rl-lens__eq"><tex display>\begin{aligned}S(f,t)&amp;=\sum_k a_k\,e^{-2\left(\frac{t-t_k}{w_k}\right)^2}e^{-\frac{(f-f_k(t))^2}{2b_k^2}}\\ f_k(t)&amp;=f_{0k}+s_k\big(t-\tfrac12\big)+v_k\sin 2\pi r_k t\end{aligned}</tex></div>
+          <ul class="rl-lens__sobol" role="list" data-sobol="D2"><li style="--g: var(--violet); --v: .2383"><span>g1</span><i></i><b>0.238</b></li><li style="--g: var(--lime); --v: .4091"><span>g3</span><i></i><b>0.409</b></li><li style="--g: var(--amber); --v: .4903"><span>g4</span><i></i><b>0.490</b></li><li class="is-priv" style="--g: var(--ink-3); --v: .0057"><span class="nocase">ξ</span><i></i><b>0.006</b></li></ul>
+          <p class="rl-lens__spec t-micro">private 2 · noise 0.02 · cost 1.5</p>
+        </li>
+        <li class="rl-lens" data-node="D3">
+          <p class="rl-lens__k"><b>D3</b><span>Time series · 64×8 · 512</span></p>
+          <p class="rl-lens__obj">Three damped oscillators, each in its own frequency band, mixed into eight saturating channels.</p>
+          <div class="rl-lens__eq"><tex display>x_c(t)=\tanh\Big(\sum_k m_{ck}\,\sin(2\pi\nu_k t+\phi_k)\,e^{-d_k t}\Big)</tex></div>
+          <ul class="rl-lens__sobol" role="list" data-sobol="D3"><li style="--g: var(--cyan); --v: .5864"><span>g0</span><i></i><b>0.586</b></li><li style="--g: var(--lime); --v: .3399"><span>g3</span><i></i><b>0.340</b></li><li style="--g: var(--red); --v: .5833"><span>g5</span><i></i><b>0.583</b></li><li class="is-priv" style="--g: var(--ink-3); --v: .0138"><span class="nocase">ξ</span><i></i><b>0.014</b></li></ul>
+          <p class="rl-lens__spec t-micro">private 2 · noise 0.02 · cost 1.0</p>
+        </li>
+        <li class="rl-lens" data-node="D4">
+          <p class="rl-lens__k"><b>D4</b><span>Vector · 512</span></p>
+          <p class="rl-lens__obj">The sum of three deep random tanh sub-networks, one per group, and a weak interaction net (gain 0.3).</p>
+          <div class="rl-lens__eq"><tex display>x=\sum_{j=0}^{3}W_3^{(j)}\tanh\!\Big(W_2^{(j)}\tanh\big(W_1^{(j)}(s_j\odot u)+b_1^{(j)}\big)+b_2^{(j)}\Big)</tex></div>
+          <ul class="rl-lens__sobol" role="list" data-sobol="D4"><li style="--g: var(--magenta); --v: .2805"><span>g2</span><i></i><b>0.280</b></li><li style="--g: var(--amber); --v: .3732"><span>g4</span><i></i><b>0.373</b></li><li style="--g: var(--red); --v: .338"><span>g5</span><i></i><b>0.338</b></li><li class="is-priv" style="--g: var(--ink-3); --v: .002"><span class="nocase">ξ</span><i></i><b>0.002</b></li></ul>
+          <p class="rl-lens__spec t-micro">private 2 · noise 0.02 · cost 0.5</p>
+        </li>
+        <li class="rl-lens" data-node="D5">
+          <p class="rl-lens__k"><b>D5</b><span>Graph · 512 vertices</span></p>
+          <p class="rl-lens__obj">Three sources, source <i>k</i> in vertical strip <i>k</i>, plus a trend, heat-diffused over an 8-nearest-neighbour graph.</p>
+          <div class="rl-lens__eq"><tex display>\begin{aligned}x&amp;=e^{-\tau kL/d_{\max}}\,y\\ y_v&amp;=\sum_k a_k\,e^{-\frac{\lVert p_v-c_k\rVert^2}{2r_k^2}}+\beta\,\langle p_v,e_\delta\rangle\end{aligned}</tex></div>
+          <ul class="rl-lens__sobol" role="list" data-sobol="D5"><li style="--g: var(--cyan); --v: .3558"><span>g0</span><i></i><b>0.356</b></li><li style="--g: var(--magenta); --v: .3647"><span>g2</span><i></i><b>0.365</b></li><li style="--g: var(--amber); --v: .7771"><span>g4</span><i></i><b>0.777</b></li><li class="is-priv" style="--g: var(--ink-3); --v: .0016"><span class="nocase">ξ</span><i></i><b>0.002</b></li></ul>
+          <p class="rl-lens__spec t-micro">private 2 · noise 0.02 · cost 2.5 · <span class="nocase">τ</span> = 1.5, <i class="nocase">k</i> = 8</p>
+        </li>
+      </ol>
+      <p class="rl-sheet__fine">Bars: Sobol total-effect share of each latent group in the node’s variance, and of its private factors <tex>\xi</tex> (results/e01_world.json · sobol). The shares of one node sum to more than 1 because objects interact. Formulas transcribe <code>ImageLens</code>, <code>SpectrogramLens</code>, <code>TimeSeriesLens</code>, <code>VectorLens</code> and <code>GraphSignalLens</code>.</p>
+    </div>
+
+    <!-- ===================================================== floors: why one node is never enough -->
+    <div class="rl-floor" id="reality-floors" data-palette="Why one node is never enough|Bayes-floor explorer: pick a target and any set of sources; the floor from E01 stacks hidden groups, private factors and noise, beside E04’s achieved test NMSE.">
+      <div class="rl-floor__head">
+        <div>
+          <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>E01 · Bayes floors of 75 integrations · E04 · achieved test NMSE</p>
+          <h3 class="t-h2">Why one node is <span class="t-grad">never enough</span></h3>
+        </div>
+        <p class="rl-floor__intro">Make one node the target <tex>D_T</tex> and give it any set of sources <tex>S</tex>. Its variance splits into what <tex>S</tex> can explain and the floor that no estimator can beat: the share driven by groups that no source sees, by the target’s private factors, and by noise. E04 trained every one of the 75 integrations, and its achieved test NMSE sits on the same bar.</p>
+      </div>
+
+      <div class="rl-floor__grid">
+        <div class="rl-floor__ctrl">
+          <div class="ctrl rl-floor__field">
+            <span class="ctrl__label" id="rl-fl-t"><span>Target <i class="nocase">D<sub>T</sub></i></span></span>
+            <div class="seg rl-seg" role="group" aria-labelledby="rl-fl-t" data-fl-target>
+              <button type="button" data-value="D1" aria-pressed="true">D1</button>
+              <button type="button" data-value="D2" aria-pressed="false">D2</button>
+              <button type="button" data-value="D3" aria-pressed="false">D3</button>
+              <button type="button" data-value="D4" aria-pressed="false">D4</button>
+              <button type="button" data-value="D5" aria-pressed="false">D5</button>
+            </div>
+          </div>
+          <div class="ctrl rl-floor__field">
+            <span class="ctrl__label" id="rl-fl-s"><span>Sources <i class="nocase">S</i></span></span>
+            <div class="rl-src" role="group" aria-labelledby="rl-fl-s" data-fl-src></div>
+          </div>
+          <div class="rl-floor__quick">
+            <button type="button" class="btn btn--sm btn--ghost" data-fl="single">Best single source</button>
+            <button type="button" class="btn btn--sm btn--ghost" data-fl="all">All four</button>
+            <button type="button" class="btn btn--sm btn--ghost" data-fl="clear">Clear</button>
+          </div>
+          <div class="rl-cover" data-fl-cover aria-live="polite"></div>
+        </div>
+
+        <div class="rl-floor__viz">
+          <p class="rl-floor__expr" data-fl-expr>D1 ← (D5)</p>
+          <div class="rl-budget" data-cursor="none">
+            <canvas class="rl-budget__cv" role="img" aria-label="Variance budget of the target node: a bar of length 1 split into observation noise, private factors, hidden groups, the learning gap up to the achieved test NMSE, and the explained part; a second bar zooms into the floor."></canvas>
+          </div>
+          <dl class="rl-floor__read">
+            <div><dt>Bayes floor</dt><dd data-fl-o="floor">0.5425</dd></div>
+            <div><dt>Achieved · E04 test</dt><dd data-fl-o="test">0.5709</dd></div>
+            <div><dt>Ratio to floor</dt><dd data-fl-o="ratio">1.05</dd></div>
+            <div><dt>Groups unseen</dt><dd data-fl-o="hidden">g1</dd></div>
+          </dl>
+          <p class="rl-floor__note" data-fl-o="note">E04 trained this integration as a fusion interlink on 100k training codes; values are test NMSE in data space.</p>
+        </div>
+      </div>
+
+      <div class="rl-ladder">
+        <p class="rl-ladder__k t-micro"><span data-fl-o="ladder-title">All 15 source sets for D1</span><span class="rl-ladder__legend"><i class="is-floor"></i>Bayes floor <i class="is-test"></i>E04 test NMSE · log scale</span></p>
+        <ol class="rl-ladder__list" role="list" data-fl-ladder></ol>
+        <div class="rl-ladder__axis" aria-hidden="true"><span style="--x: 0">0.001</span><span style="--x: .3333">0.01</span><span style="--x: .6667">0.1</span><span style="--x: 1">1</span></div>
+      </div>
+
+      <div class="rl-argue" data-reveal="up">
+        <p class="rl-argue__k t-micro">Best single source → all four sources · Bayes floor, E01</p>
+        <ol class="rl-argue__list" role="list" data-stagger="0.06">
+          <li style="--a: 0.9113; --b: 0.4582"><b>D1</b><span class="rl-argue__from">0.542</span><span class="rl-argue__bar" aria-hidden="true"><i></i></span><span class="rl-argue__to">0.0237</span><em>E04 0.0316</em></li>
+          <li style="--a: 0.9214; --b: 0.2775"><b>D2</b><span class="rl-argue__from">0.581</span><span class="rl-argue__bar" aria-hidden="true"><i></i></span><span class="rl-argue__to">0.0068</span><em>E04 0.0081</em></li>
+          <li style="--a: 0.9655; --b: 0.3851"><b>D3</b><span class="rl-argue__from">0.788</span><span class="rl-argue__bar" aria-hidden="true"><i></i></span><span class="rl-argue__to">0.0143</span><em>E04 0.0171</em></li>
+          <li style="--a: 0.8501; --b: 0.1383"><b>D4</b><span class="rl-argue__from">0.355</span><span class="rl-argue__bar" aria-hidden="true"><i></i></span><span class="rl-argue__to">0.0026</span><em>E04 0.0030</em></li>
+          <li style="--a: 0.8484; --b: 0.1074"><b>D5</b><span class="rl-argue__from">0.351</span><span class="rl-argue__bar" aria-hidden="true"><i></i></span><span class="rl-argue__to">0.0021</span><em>E04 0.0032</em></li>
+        </ol>
+        <blockquote class="pull rl-argue__quote">No single node can be inferred well from any other single node … Inference therefore requires combinatoric integration — the documents' D1 ← (D2, D3, …).<cite title="Claude-CCycleI-2-Result1 · REPORT.md § E01">R1 · E01</cite></blockquote>
+        <p class="rl-argue__fine">E04 values are the end-to-end tuned full integrations on the test split (README headline table). Across all 75 integrations the achieved errors follow the floors with Spearman <tex>\rho = 0.985</tex> (results/e04_combinatorics.json).</p>
+      </div>
+    </div>
+
+    <!-- ===================================================== E00 calibration -->
+    <div class="rl-cal" id="reality-calibration" data-palette="Learnable, not trivial|E00: nine design iterations of the synthetic reality, probed with D1 ← (D2, D5), test NMSE against the Bayes floor.">
+      <div class="rl-cal__head">
+        <div>
+          <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>E00 · learnability calibration · probe D1 ← (D2, D5)</p>
+          <h3 class="t-h2">Learnable, <span class="t-grad">not trivial</span></h3>
+        </div>
+        <div class="rl-cal__intro">
+          <blockquote class="pull rl-cal__quote">Before any experiment, the synthetic reality had to be made learnable without becoming trivial.<cite title="Claude-CCycleI-2-Result1 · REPORT.md § E00">R1 · E00</cite></blockquote>
+          <p>A floor is only useful if networks can approach it. The probe, vision from sound and graph, ran through nine designs of the world; each is scored by its test NMSE against its own Bayes floor. Step through them: the last one is the generator in the lab above.</p>
+        </div>
+      </div>
+      <ol class="rl-cal__track" role="list" data-rl-cal></ol>
+      <div class="rl-cal__detail" data-rl-cal-detail aria-live="polite">
+        <p class="rl-cal__dk t-micro"><span data-cal="n">Design 9 / 9</span><span data-cal="codes">MLP AE (100k)</span></p>
+        <h4 class="rl-cal__dh" data-cal="label">final: 1-d groups, private scale 0.03</h4>
+        <p class="rl-cal__dn"><span>test NMSE <b data-cal="nmse">0.0450</b></span><span>floor <b data-cal="floor">0.0245</b></span><span>ratio <b data-cal="ratio">1.84</b></span></p>
+        <p class="rl-cal__dt" data-cal="note">4k-step link in 16 s; other targets: D2 0.0086/0.0066, D3 0.018/0.014, D4 0.0032/0.0026</p>
+        <p class="rl-cal__dw" data-cal="why"></p>
+        <button type="button" class="btn btn--sm rl-cal__show" data-cal-show hidden><span aria-hidden="true">↑</span><span data-cal-show-t>Show it in the lab</span></button>
+      </div>
+      <p class="rl-cal__fine">Bars on a log scale: achieved test NMSE (bright) and Bayes floor (outline) of each design (results/e00_calibration.json). Findings: R1 · REPORT.md § E00.</p>
+    </div>
+
+    <!-- ===================================================== proof: same seed, same numbers -->
+    <div class="rl-proof" id="reality-proof" data-palette="Same seed, same numbers|The repository’s figure E01 (world.sample(8, seed=99)) next to the browser port’s rendering of the same call, with a live bit-level comparison.">
+      <div class="rl-proof__head">
+        <div>
+          <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>Port check · <span class="nocase">world.sample(8, seed=99)</span> · figure E01</p>
+          <h3 class="t-h2">Same seed, <span class="t-grad">same numbers</span></h3>
+        </div>
+        <p class="rl-proof__intro">The repository draws its figure E01 from <code>world.sample(8, seed=99)</code>. The port makes the same call in this browser and compares it with the Python output shipped beside this page: sampled lens weights, the latents of all eight realisations, the float32 observations of realisations 1 and 8, and their float64 renders before noise. Click a column to load that realisation into the lab.</p>
+      </div>
+      <div class="rl-proof__grid">
+        <figure class="figure rl-proof__fig">
+          <img src="assets/img/reality/e01-samples.webp" width="1400" height="888" loading="lazy" decoding="async" alt="Figure E01 of the repository: eight realisations of reality D_f seen through the five lenses, rows D1 image, D2 spectrogram, D3 time series, D4 vector, D5 graph.">
+          <figcaption>Repository · figures/e01_samples.png · Python, matplotlib</figcaption>
+        </figure>
+        <figure class="rl-proof__port">
+          <div class="rl-proof__cvwrap" data-cursor="none"><canvas class="rl-proof__cv" tabindex="0" aria-label="The browser port's rendering of the same eight realisations, in the same five-by-eight layout as the repository figure. Use the left and right arrow keys to choose a realisation and Enter to load it into the lab."></canvas></div>
+          <figcaption class="t-micro">Port · the same call computed in this browser · click a column</figcaption>
+        </figure>
+      </div>
+      <div class="rl-proof__check">
+        <table class="rl-proof__table">
+          <caption class="sr-only">Port check against the Python reference</caption>
+          <thead><tr><th scope="col">Node</th><th scope="col">Lens weights, sampled</th><th scope="col">Latents <span class="nocase">z, ξ</span></th><th scope="col">Observation <span class="nocase">X</span>, float32</th><th scope="col">Render, float64 · max |Δ|</th></tr></thead>
+          <tbody data-proof-rows>
+            <tr><th scope="row">D1</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">D2</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">D3</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">D4</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">D5</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <p class="rl-proof__verdict" data-proof-verdict>The check runs once the world is built.</p>
+      </div>
+    </div>
+
+    <div class="rl-next">
+      <p class="t-micro rl-next__k">Where the bench is used</p>
+      <div class="r1-cards rl-cards">
+        <a class="r1-card" href="#experiments" data-exp="E00"><span class="r1-card__id">E00</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Nine designs of the world until vision from sound + graph became learnable</span><span class="r1-card__num"><b>0.876 → 0.045</b>test NMSE, floor 0.0245</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E01"><span class="r1-card__id">E01</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Coverage, Sobol shares and the Bayes floors of all 75 combinatoric integrations</span><span class="r1-card__num"><b>0.542 → 0.0237</b>D1 floor: best single source → all four</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E04"><span class="r1-card__id">E04</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">The achieved errors of all 75 integrations follow the floors</span><span class="r1-card__num"><b>ρ = 0.985</b>Spearman, test NMSE vs floor</span></a>
+      </div>
+    </div>
+  </div>
+</section>

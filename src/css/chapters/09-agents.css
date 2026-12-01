@@ -319,3 +319,6 @@
   #agents .ag-tw__box text { font-size: 14px; letter-spacing: -.02em; }
   #agents .ag-tower__etc { right: .8rem; bottom: .7rem; }
 }
+
+/* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
+#agents .ag-r1 { margin-top: calc(-1 * clamp(2.4rem, 6.5vh, 5.2rem)); }
