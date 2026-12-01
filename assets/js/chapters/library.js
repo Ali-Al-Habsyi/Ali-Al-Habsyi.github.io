@@ -39,7 +39,7 @@ const CUSP_V = Math.sqrt(RA * RA - CUSP_U * CUSP_U);
 
 // One star per PDF edition. wide / tall: [u, v, label side] (u = null: middle of the lens).
 const STARS = [
-  { id: 'fp', doc: 'fp', repo: 'A', label: 'Final Proposal', note: 'newer edition', img: 'fp', wide: [0.08, -0.56, 't'], tall: [0.06, -0.6, 't'] },
+  { id: 'fp', doc: 'fp', repo: 'A', label: 'Final Proposal', note: 'newer edition', img: 'fp', wide: [0.08, -0.56, 't'], tall: [0.06, -0.6, 'b'] },
   { id: 'fp0', doc: 'fp', repo: 'B', label: 'Final Proposal', note: 'earlier edition', img: 'fp-earlier', wide: [0.72, -0.56, 't'], tall: [0.74, -0.6, 'b'] },
   { id: 'cc2', doc: 'cc2', repo: 'AB', label: 'Cycle 2', img: 'cc2', wide: [null, -0.31, 'r'], tall: [0.22, -0.18, 'b'] },
   { id: 'cc2p', doc: 'cc2p', repo: 'AB', label: 'Cycle 2 PRIME', img: 'cc2-prime', wide: [null, -0.02, 'r'], tall: [0.22, 0.38, 'b'] },
@@ -48,8 +48,8 @@ const STARS = [
   { id: 'notes', doc: 'notes', repo: 'B', label: 'Notes', img: 'notes', wide: [1.13, -0.22, 'b'], tall: [1.13, -0.45, 'b'] },
   { id: 'cdl2', doc: 'cdl2', repo: 'B', label: 'CrossDL II', img: 'crossdl-2', wide: [1.13, 0.46, 'b'], tall: [1.13, 0.45, 'b'] },
   { id: 'cp', doc: 'cp', repo: 'B', label: 'Report PRIME', img: 'cycle-prime', wide: [1.56, -0.56, 'r'], tall: [1.5, -0.55, 'b'] },
-  { id: 'c22', doc: 'c22', repo: 'B', label: 'Report 22', img: 'cycle-22', wide: [1.8, -0.19, 'r'], tall: [1.82, -0.25, 'b'] },
-  { id: 'c23', doc: 'c23', repo: 'B', label: 'Report 23', img: 'cycle-23', wide: [1.8, 0.21, 'r'], tall: [1.82, 0.25, 'b'] },
+  { id: 'c22', doc: 'c22', repo: 'B', label: 'Report 22', img: 'cycle-22', wide: [1.8, -0.19, 'r'], tall: [1.86, -0.25, 'b'] },
+  { id: 'c23', doc: 'c23', repo: 'B', label: 'Report 23', img: 'cycle-23', wide: [1.8, 0.21, 'r'], tall: [1.86, 0.25, 'b'] },
   { id: 'c24', doc: 'c24', repo: 'B', label: 'Report 24', img: 'cycle-24', wide: [1.56, 0.58, 'r'], tall: [1.5, 0.55, 'b'] },
 ];
 const SI = Object.fromEntries(STARS.map((s, i) => [s.id, i]));
@@ -109,65 +109,46 @@ export default function init(section, site = {}) {
   const imgBase = (cards[0].querySelector('.lib-card__img')?.getAttribute('src') || 'assets/img/library/x.webp').replace(/[^/]*$/, '');
 
   // ---------------------------------------------------------------- state
-  // The map renders on demand (continuous: false). Frames run only while something moves —
-  // the intro, an eased focus or filter transition, a tour step's relay pulse, the flow along
-  // a document the visitor points at — and stop as soon as the frame is static again. The
-  // backdrop (starfield, orbits, region labels) is cached once the intro is over, and the idle
-  // tour runs on a timer, so a resting map costs nothing.
-  const INTRO = { orbit: 0.9, lab0: 0.45, lab: 0.6, star0: 0.25, starStep: 0.05, star: 0.7, edge0: 0.95, edgeStep: 0.04, edge: 0.7, end: 2.25 };
-  const DIM = 0.42, RELAY_S = 1.35;
   const S = {
-    filter: 'all', hover: -1, tapSel: -1, cardDoc: null, focusDoc: null, tourDoc: null, tourSlot: -1, userAt: -1e9,
-    introT: reduced ? 99 : 0, introDoneAt: 0, started: reduced, relayT: 1, lens: 0, frames: 0,
+    filter: 'all', hover: -1, tapSel: -1, cardDoc: null, focusDoc: null, tourDoc: null, tourT: 0, tourSlot: -1, userAt: -1e9,
+    introT: reduced ? 99 : 0, started: reduced, par: 0, parT: 0,
     tall: false, s: 100, k: 1, w: 1, h: 1, map: (u, v) => [u, v],
     oa: { x: 0, y: 0, rx: 1, ry: 1 }, ob: { x: 0, y: 0, rx: 1, ry: 1 },
-    labA: [0, 0], labB: [0, 0], lensLab: null, lensHot: false, regions: [],
+    labA: [0, 0, 'center'], labB: [0, 0, 'center'], labL: null, gradA: null, gradB: null, lensHot: false,
   };
-  let needsDraw = true, animating = false, lastT = -1, loopRaf = 0, labelsStale = true;
-  let field = null, back = null, backOk = false, lensCv = null, lensBox = null;
-  const twinkles = [];
   const STAR = STARS.map((def, i) => {
     const info = DOC[def.doc] || { pages: 20, family: 'core', key: def.doc, title: '', repos: [] };
     const img = new Image();
     img.decoding = 'async';
     const st = {
       ...def, i, info, img, bmp: null, x: 0, y: 0, hx: 0, hy: 0, cw: 20, ch: 28, layers: 1, side: 'b',
-      hov: 0, dim: 1, fa: 1, rel: 1, ox: 0, oy: 0, tw: 0, nw: 0, lensStar: def.repo === 'AB',
+      hov: 0, dim: 1, fa: 1, rel: 1, phase: i * 1.71, ox: 0, oy: 0,
     };
-    img.onload = () => { st.bmp = null; prepBitmap(st); poke(); };
+    img.onload = () => { st.bmp = null; prepBitmap(st); stage?.invalidate(); };
     img.src = `${imgBase}${def.img}.webp`;
     return st;
   });
   const GLOW = { A: sprite(A_RGB), B: sprite(B_RGB), AB: sprite(M_RGB), M: sprite(M_RGB, 32), C: sprite(B_RGB, 32), W: sprite(W_RGB, 32) };
+  let field = null;
+  const twinkles = [];
 
   // ---------------------------------------------------------------- DOM refs
   const chips = $$('.lib-chip', section);
   const liveEl = q('[data-lib-live]');
   const hintEl = q('[data-lib-hint]');
-  const capEl = q('[data-lib-cap]');
   const totDocs = q('[data-lib-docs]');
   const totPages = q('[data-lib-pages]');
   const hud = (k) => q(`[data-hud="${k}"]`);
   if (hintEl && touch) hintEl.textContent = 'Tap a document · tap again to open its card';
 
   // ---------------------------------------------------------------- stage
-  const stage = createStage(stageEl, { canvas, draw, onResize: layout, onPointer, continuous: false });
-  function poke() { needsDraw = true; stage.invalidate(); }
-  // one frame per display frame while something moves, then nothing; the stage's own
-  // invalidations (resize, pointer moves, coming back on screen) arrive through draw()
-  function requestFrame() { if (!loopRaf) loopRaf = requestAnimationFrame(loopFrame); }
-  function loopFrame(now) {
-    loopRaf = 0;
-    if (!stage.visible || document.hidden) return; // resumed by the stage's play() → draw()
-    stage.ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
-    frame(stage.ctx, now / 1000, stage);
-  }
+  const stage = createStage(stageEl, { canvas, draw, onResize: layout, onPointer });
 
   function layout(s) {
     const w = s.w, h = s.h;
     S.w = w; S.h = h;
     S.tall = w < 640 || w / h < 1.05;
-    let sc, k, lens;
+    let sc, k;
     if (!S.tall) {
       const padT = 58, padB = 66, padX = 36;
       sc = Math.min((h - padT - padB) / 2, (w - 2 * padX) / (U1 - U0));
@@ -176,9 +157,9 @@ export default function init(section, site = {}) {
       S.map = (u, v) => [ox + u * sc * k, oy + v * sc];
       S.oa = { x: ox, y: oy, rx: RA * sc * k, ry: RA * sc };
       S.ob = { x: ox + D * sc * k, y: oy, rx: RB * sc * k, ry: RB * sc };
-      S.labA = S.map(-0.42, 0.14);
-      S.labB = S.map(D, 0.84);
-      lens = S.map(CUSP_U, CUSP_V + 0.1);
+      S.labA = [...S.map(-0.42, 0.14), 'center'];
+      S.labB = [...S.map(D, 0.84), 'center'];
+      S.labL = [...S.map(CUSP_U, CUSP_V + 0.1), 'center'];
     } else {
       const padT = 56, padB = 104, padX = 12;
       sc = Math.min((w - 2 * padX) / 2, (h - padT - padB) / (U1 - U0));
@@ -187,14 +168,12 @@ export default function init(section, site = {}) {
       S.map = (u, v) => [cx + v * sc * k, top + (u - U0) * sc];
       S.oa = { x: cx, y: top - U0 * sc, rx: RA * sc * k, ry: RA * sc };
       S.ob = { x: cx, y: top + (D - U0) * sc, rx: RB * sc * k, ry: RB * sc };
-      S.labA = S.map(-0.5, 0);
-      S.labB = S.map(U1 + 0.09, 0);
-      // the lens caption sits just above the overlap, where the phone layout has room for it
-      lens = S.map(-0.1, 0.2);
+      S.labA = [...S.map(-0.5, 0), 'center'];
+      S.labB = [...S.map(U1 + 0.09, 0), 'center'];
+      S.labL = null;
     }
     S.s = sc; S.k = k;
     const base = clamp(sc * (S.tall ? 0.2 : 0.21), 24, 58);
-    const g = s.ctx, fs = w < 420 ? 10 : 11;
     STAR.forEach((st) => {
       const [u0, v, side] = S.tall ? st.tall : st.wide;
       const u = u0 == null ? lensMid(v) : u0;
@@ -205,9 +184,6 @@ export default function init(section, site = {}) {
       st.layers = clamp(Math.round(st.info.pages / 18), 1, 6);
       st.ox = st.repo === 'A' ? S.oa.x : st.repo === 'B' ? S.ob.x : (S.oa.x + S.ob.x) / 2;
       st.oy = st.repo === 'A' ? S.oa.y : st.repo === 'B' ? S.ob.y : (S.oa.y + S.ob.y) / 2;
-      if (S.started && S.introT >= INTRO.end) { st.x = x; st.y = y; }
-      setFont(g, fs, 600); st.tw = g.measureText(st.label.toUpperCase()).width;
-      setFont(g, fs - 1); st.nw = st.note ? g.measureText(st.note.toUpperCase()).width : 0;
       st.bmp = null; prepBitmap(st);
     });
     EDGES.forEach((e) => {
@@ -221,27 +197,14 @@ export default function init(section, site = {}) {
       e.cx = (a.hx + b.hx) / 2 - dy * bend;
       e.cy = (a.hy + b.hy) / 2 + dx * bend;
     });
-    // region labels and their boxes (the edge labels keep clear of them)
-    const small = w < 420;
-    setFont(g, small ? 10.5 : 11.5, 600);
-    const wA = g.measureText('CLAUDE-CCYCLEI-2').width, wB = g.measureText('CREATION-CCYCLEI-24-PRIME').width;
-    S.subB = small ? '11 DOCUMENTS + CODE' : '11 DOCUMENTS · 405 PP. · CODE';
-    setFont(g, small ? 10 : 11, 600);
-    const lensTxt = '≡ 4 BYTE-IDENTICAL', wL = g.measureText(lensTxt).width;
-    // wide stages: the lens label sits on the B label's line — slide it left so the two never touch
-    const lx = S.tall ? lens[0] : Math.min(lens[0], S.labB[0] - wB / 2 - 16 - wL / 2);
-    S.lensLab = { x: clamp(lx, wL / 2 + 8, w - wL / 2 - 8), y: lens[1], txt: lensTxt };
-    const box = (x, y, bw, up, down) => [x - bw / 2 - 4, y - up, x + bw / 2 + 4, y + down];
-    S.regions = [
-      box(S.labA[0], S.labA[1], Math.max(wA, 150), 13, 20), box(S.labB[0], S.labB[1], Math.max(wB, 200), 13, 20),
-      box(S.lensLab.x, S.lensLab.y, wL, 13, 5),
-    ];
-    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    const grad = (o, c, a) => {
+      const grd = s.ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, Math.max(o.rx, o.ry));
+      grd.addColorStop(0, rgb(c, a * 1.4)); grd.addColorStop(0.75, rgb(c, a * 0.5)); grd.addColorStop(1, rgb(c, a * 0.15));
+      return grd;
+    };
+    S.gradA = grad(S.oa, A_RGB, 0.07);
+    S.gradB = grad(S.ob, B_RGB, 0.05);
     buildField(s);
-    buildLens(s);
-    backOk = false;
-    labelsStale = true; // placed at the next frame (the helpers are not set up yet on the first, synchronous call)
-    needsDraw = true;
   }
 
   function prepBitmap(st) {
@@ -258,49 +221,26 @@ export default function init(section, site = {}) {
   }
 
   function buildField(s) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     field = field || document.createElement('canvas');
-    field.width = Math.max(1, Math.round(s.w * s.dpr)); field.height = Math.max(1, Math.round(s.h * s.dpr));
+    field.width = Math.round(s.w * dpr); field.height = Math.round((s.h + 80) * dpr);
     const g = field.getContext('2d');
-    g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-    g.clearRect(0, 0, s.w, s.h);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, s.w, s.h + 80);
     const r = rng(1405);
-    const n = Math.round((s.w * s.h) / 4200);
+    const n = Math.round((s.w * (s.h + 80)) / 4200);
     for (let i = 0; i < n; i++) {
-      const x = r() * s.w, y = r() * s.h, big = r() > 0.94;
+      const x = r() * s.w, y = r() * (s.h + 80), big = r() > 0.94;
       g.fillStyle = rgb(r() > 0.7 ? (r() > 0.5 ? A_RGB : B_RGB) : W_RGB, big ? 0.55 : 0.12 + r() * 0.3);
       g.beginPath(); g.arc(x, y, big ? 1.1 : 0.55 + r() * 0.35, 0, TAU); g.fill();
     }
     twinkles.length = 0;
-    for (let i = 0; i < 26; i++) twinkles.push({ x: r() * s.w, y: r() * s.h, a: 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(r() * TAU)) ** 3, c: r() > 0.5 ? 'W' : r() > 0.5 ? 'M' : 'C' });
-  }
-
-  // the lens (both repositories) as a small mask: drawn once into the backdrop, and again,
-  // fading, while a document that lives in both is in focus
-  function buildLens(s) {
-    const { oa, ob } = S;
-    const x0 = Math.max(oa.x - oa.rx, ob.x - ob.rx), x1 = Math.min(oa.x + oa.rx, ob.x + ob.rx);
-    const y0 = Math.max(oa.y - oa.ry, ob.y - ob.ry), y1 = Math.min(oa.y + oa.ry, ob.y + ob.ry);
-    if (x1 - x0 < 2 || y1 - y0 < 2) { lensBox = null; return; }
-    lensCv = lensCv || document.createElement('canvas');
-    lensCv.width = Math.ceil((x1 - x0) * s.dpr); lensCv.height = Math.ceil((y1 - y0) * s.dpr);
-    const g = lensCv.getContext('2d');
-    g.setTransform(s.dpr, 0, 0, s.dpr, -x0 * s.dpr, -y0 * s.dpr);
-    g.clearRect(x0, y0, x1 - x0, y1 - y0);
-    g.save();
-    g.beginPath(); g.ellipse(oa.x, oa.y, oa.rx, oa.ry, 0, 0, TAU); g.clip();
-    g.fillStyle = rgb(M_RGB, 1);
-    g.beginPath(); g.ellipse(ob.x, ob.y, ob.rx, ob.ry, 0, 0, TAU); g.fill();
-    g.restore();
-    lensBox = [x0, y0, x1 - x0, y1 - y0];
+    for (let i = 0; i < 26; i++) twinkles.push({ x: r() * s.w, y: r() * s.h, ph: r() * TAU, sp: 0.6 + r() * 1.4, c: r() > 0.5 ? 'W' : r() > 0.5 ? 'M' : 'C' });
   }
 
   // ---------------------------------------------------------------- focus, filter, hover
-  const userFocus = () => S.hover >= 0 || S.tapSel >= 0 || !!S.cardDoc;
-  const zoom = () => (S.tall ? 0.3 : 0.45); // a document in focus grows by this share
   function refocus() {
     const doc = S.hover >= 0 ? STAR[S.hover].doc : S.cardDoc || S.tourDoc;
-    // a newly focused document sends one relay of light along its relations
-    if (doc && doc !== S.focusDoc && S.introT >= INTRO.end) S.relayT = 0;
     S.focusDoc = doc || null;
     S.lensHot = !!doc && (doc === 'fp' || STAR.some((st) => st.doc === doc && st.repo === 'AB'));
     STAR.forEach((st) => { st.rel = doc ? (st.doc === doc ? 2 : 0) : 1; });
@@ -309,9 +249,8 @@ export default function init(section, site = {}) {
       e.inc = !!doc && (a.doc === doc || b.doc === doc);
       if (e.inc) { if (!a.rel) a.rel = 1; if (!b.rel) b.rel = 1; }
     });
-    placeEdgeLabels(stage.ctx);
     updateHud();
-    poke();
+    stage.invalidate();
   }
 
   const matches = (doc) => S.filter === 'all' || DOC[doc]?.family === S.filter;
@@ -319,7 +258,7 @@ export default function init(section, site = {}) {
   function hit(x, y) {
     for (let n = STAR.length - 1; n >= 0; n--) {
       const st = STAR[n];
-      const sc = 1 + st.hov * zoom();
+      const sc = 1 + st.hov * 0.45;
       if (st.fa < 0.4) continue;
       if (Math.abs(x - st.x) <= (st.cw * sc) / 2 + 7 && Math.abs(y - st.y) <= (st.ch * sc) / 2 + 7) return n;
     }
@@ -342,7 +281,7 @@ export default function init(section, site = {}) {
     const st = STAR[i];
     const r = canvas.getBoundingClientRect();
     const fx = r.width / (S.w || 1), fy = r.height / (S.h || 1);
-    const half = (st.ch * (1 + st.hov * zoom())) / 2 + 10;
+    const half = (st.ch * (1 + st.hov * 0.45)) / 2 + 10;
     const below = st.y < S.h * 0.42;
     tip.show(r.left + st.x * fx, r.top + (below ? st.y + half : st.y - half) * fy, tipHtml(st), below ? 'bottom' : 'top');
   }
@@ -358,19 +297,18 @@ export default function init(section, site = {}) {
   }
 
   function onPointer(type, p, e) {
-    const pt = e?.pointerType;
+    S.userAt = performance.now();
     // a lifted finger also "leaves": touch selections stay until the next tap or a scroll
-    if (type === 'leave') { if (pt !== 'touch') { userActive(); S.tapSel = -1; setHover(-1); } return; }
-    if (type !== 'move' && type !== 'down') return;
+    if (type === 'leave') { if (e?.pointerType !== 'touch') { setHover(-1); S.tapSel = -1; } return; }
     const i = hit(p.x, p.y);
+    const pt = e?.pointerType;
     if (type === 'move') {
-      if (pt === 'mouse') { userActive(); setHover(i); }
-      return;
+      if (pt === 'mouse') setHover(i);
+    } else if (type === 'down') {
+      if (pt === 'mouse') { if (i >= 0) goToCard(STAR[i].doc); return; }
+      if (i >= 0 && i === S.tapSel) { S.tapSel = -1; setHover(-1); goToCard(STAR[i].doc); }
+      else { S.tapSel = i; setHover(i); }
     }
-    userActive();
-    if (pt === 'mouse') { if (i >= 0) goToCard(STAR[i].doc); return; }
-    if (i >= 0 && i === S.tapSel) { S.tapSel = -1; setHover(-1); goToCard(STAR[i].doc); }
-    else { S.tapSel = i; setHover(i); }
   }
 
   function goToCard(doc) {
@@ -396,69 +334,6 @@ export default function init(section, site = {}) {
     set('focus', d ? `${d.key} · ${d.pages} pp.${st?.note ? ` · ${st.note}` : ''}` : '—');
   }
 
-  // ---------------------------------------------------------------- edge labels: placed once per focus, clear of covers and labels
-  const edgeText = (e) => (e.kind === 'impl' ? `implemented in ${STAR[e.b].label}` : e.kind === 'reprint' ? `reprinted in ${STAR[e.b].label}` : e.k.label).toUpperCase();
-  const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-  const T_CANDS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73, 0.2, 0.8];
-  const labelFs = () => (S.w < 420 ? 10 : 11);
-  function labelPos(st, x, y, w, h, fs) {
-    if (st.side === 'r') return { lx: x + w / 2 + 9, ly: y + (st.note ? -1 : 3.5), align: 'left' };
-    if (st.side === 't') return { lx: x, ly: y - h / 2 - (st.note ? fs + 9 : 8), align: 'center' };
-    return { lx: x, ly: y + h / 2 + fs + 5, align: 'center' };
-  }
-  // on phones the four byte-identical covers share a small lens: their names appear only in focus
-  const quietLabel = (st) => S.tall && st.lensStar;
-  function labelRect(st, sc) {
-    if (quietLabel(st) && st.rel !== 2) return null;
-    const fs = labelFs(), w = st.cw * sc, h = st.ch * sc;
-    const { lx, ly, align } = labelPos(st, st.hx, st.hy, w, h, fs);
-    const tw = Math.max(st.tw, st.nw), bottom = ly + (st.note ? fs + 3 : 0) + 4;
-    return align === 'left' ? [lx - 3, ly - fs - 1, lx + tw + 3, bottom] : [lx - tw / 2 - 3, ly - fs - 1, lx + tw / 2 + 3, bottom];
-  }
-  function placeEdgeLabels(g) {
-    labelsStale = false;
-    const obst = S.regions.map((r) => [...r, 1]);
-    STAR.forEach((st) => {
-      if (!matches(st.doc)) return;
-      // covering a dimmed, unrelated document is cheap; covering the one in focus is not
-      const sc = st.rel === 2 ? 1 + zoom() : 1, w = st.cw * sc + 10, h = st.ch * sc + 10;
-      const wt = !S.focusDoc ? 1 : st.rel === 2 ? 3 : st.rel === 1 ? 1 : 0.35;
-      obst.push([st.hx - w / 2, st.hy - h / 2, st.hx + w / 2, st.hy + h / 2, wt]);
-      const lr = labelRect(st, sc);
-      if (lr) obst.push([...lr, wt]);
-    });
-    setFont(g, S.w < 420 ? 10 : 10.5, 500);
-    const seen = new Set(), placed = [];
-    for (const e of EDGES) {
-      if (!e.inc) continue; // a label that is fading out keeps its place
-      const text = edgeText(e);
-      e.lt = null;
-      if (seen.has(text) || !matches(STAR[e.a].doc) || !matches(STAR[e.b].doc)) continue;
-      seen.add(text);
-      const bw = g.measureText(text).width + 14, bh = 20;
-      let best = null, bestCost = Infinity;
-      for (const t of T_CANDS) {
-        const [qx, qy] = qp(e, t);
-        // on the curve, or just beside it when the curve itself is crowded (short links)
-        const tx = 2 * (1 - t) * (e.cx - e.x0) + 2 * t * (e.x1 - e.cx), ty = 2 * (1 - t) * (e.cy - e.y0) + 2 * t * (e.y1 - e.cy);
-        const tl = Math.hypot(tx, ty) || 1, nx = -ty / tl, ny = tx / tl, off = Math.abs(nx) * (bw / 2) + Math.abs(ny) * (bh / 2) + 6;
-        for (const side of [0, 1, -1]) {
-          const x = clamp(qx + nx * off * side, bw / 2 + 6, S.w - bw / 2 - 6), y = clamp(qy + ny * off * side, bh / 2 + 6, S.h - bh / 2 - 6);
-          const r = [x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2];
-          let cost = Math.abs(t - 0.5) * 60 + (side ? 40 : 0);
-          for (const o of obst) cost += overlap(r, o) * o[4];
-          for (const o of placed) cost += overlap(r, o) * 3;
-          if (cost < bestCost) { bestCost = cost; best = [x, y, r]; }
-        }
-      }
-      // a label that cannot find a clear place is left out: the caption and the line say it
-      if (bestCost > 18 + 40 + 0.14 * bw * bh) continue;
-      e.lt = text; e.lx = best[0]; e.ly = best[1]; e.lw = bw;
-      placed.push(best[2]);
-    }
-    if ('letterSpacing' in g) g.letterSpacing = '0px';
-  }
-
   // ---------------------------------------------------------------- filter + totals
   const tot = { d: cards.length, p: cards.reduce((t, c) => t + (+c.dataset.pages || 0), 0) };
   const renderTotals = () => {
@@ -475,7 +350,6 @@ export default function init(section, site = {}) {
   function setFilter(f) {
     if (!FAMILY_LABEL[f] || f === S.filter) return;
     S.filter = f;
-    userActive();
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
     revealAll();
     const animate = !reduced && gsap && Flip;
@@ -496,11 +370,9 @@ export default function init(section, site = {}) {
     animateTotals(vis.length, pages);
     if (liveEl) liveEl.textContent = `Showing ${vis.length} document${vis.length === 1 ? '' : 's'}, ${pages} pages: ${FAMILY_LABEL[f]}.`;
     if (S.hover >= 0 && !matches(STAR[S.hover].doc)) setHover(-1);
-    if (S.tapSel >= 0 && !matches(STAR[S.tapSel].doc)) S.tapSel = -1;
-    refocus();
+    updateHud();
+    stage.invalidate();
   }
-  const onWinResize = () => { if (flipTween?.isActive()) { flipTween.progress(1); flipTween.kill(); flipTween = null; } };
-  window.addEventListener('resize', onWinResize);
   function scheduleRefresh() {
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(() => { ST?.refresh(); }, 160);
@@ -515,168 +387,93 @@ export default function init(section, site = {}) {
   };
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // ---------------------------------------------------------------- idle tour
-  // While nobody points at the map it explains itself, one relation at a time: byte-identical
-  // copies, the two proposal editions, the shared running title, the reprint chain. A timer
-  // drives it — between steps no frame is drawn — and a caption names what each step shows.
-  const TOUR = ['cc2p', 'fp', 'cdl1', 'c23'], TOUR_MS = 3800, IDLE_MS = 6000;
-  const CAPS = {
-    cc2p: '<b>≡ Byte-identical</b> · one file, the same md5 in both repositories',
-    fp: '<b>≠ Two editions</b> · the Final Proposal differs between them',
-    cdl1: '<b>One running title</b> · WormPropagation for training the DLCOSMOS',
-    c23: '<b>Reprinted</b> · each report carries the one before it',
-  };
-  let tourTimer = 0, stageOn = false, armedAt = 0;
-  function scheduleTour(ms) { clearTimeout(tourTimer); tourTimer = reduced ? 0 : setTimeout(tourTick, ms); }
-  function caption(doc) {
-    const html = doc ? CAPS[doc] : '';
-    hintEl?.classList.toggle('is-hid', !!html);
-    if (!capEl) return;
-    if (html) {
-      capEl.innerHTML = html;
-      capEl.classList.remove('is-on'); void capEl.offsetWidth; // restart the entrance
-      capEl.classList.add('is-on');
-    } else capEl.classList.remove('is-on');
-  }
-  function stopTour() {
-    const was = S.tourDoc || S.tourSlot >= 0;
-    S.tourDoc = null; S.tourSlot = -1;
-    if (was) caption(null);
-    return was;
-  }
-  // any pointer, tap, card focus or filter hands the map to the visitor; the tour waits for quiet
-  function userActive() {
-    const now = performance.now();
-    S.userAt = now;
-    if (stopTour()) refocus();
-    if (stageOn && now - armedAt > 300) { armedAt = now; scheduleTour(IDLE_MS + 60); }
-  }
-  function tourTick() {
-    tourTimer = 0;
-    if (reduced || !stageOn || document.hidden || !S.started) return; // resumed by the observers below
-    if (userFocus()) { if (stopTour()) refocus(); return; } // re-armed when the visitor lets go
-    const now = performance.now();
-    const intro = S.introT < INTRO.end ? (INTRO.end - S.introT) * 1000 + 1400 : S.introDoneAt + 1400 - now;
-    const wait = Math.max(intro, IDLE_MS - (now - S.userAt));
-    if (wait > 0) { scheduleTour(Math.max(250, wait)); return; }
-    const docs = TOUR.filter((d) => matches(d));
-    S.tourSlot = (S.tourSlot + 1) % (docs.length + 1);
-    // every fifth beat the map rests with nothing in focus
-    S.tourDoc = S.tourSlot < docs.length ? docs[S.tourSlot] : null;
-    caption(S.tourDoc);
-    refocus();
-    scheduleTour(S.tourDoc ? TOUR_MS : TOUR_MS * 0.7);
-  }
-  const onVisTour = () => { if (!document.hidden && stageOn && S.started && !tourTimer) scheduleTour(TOUR_MS); };
-  document.addEventListener('visibilitychange', onVisTour);
-
   // ---------------------------------------------------------------- draw
-  function draw(g, _t, _dt, s) {
-    if (loopRaf) { needsDraw = true; return; } // the running loop paints this frame
-    frame(g, performance.now() / 1000, s);
-  }
-  function frame(g, t, s) {
-    const dt = lastT < 0 ? 1 / 60 : clamp(t - lastT, 0, 0.05);
-    lastT = t;
-    // the core also invalidates on every pointer move: nothing changed, nothing to draw
-    if (!needsDraw && !animating) { lastT = -1; return; }
-    needsDraw = false;
-    S.frames++;
-    if (labelsStale) placeEdgeLabels(g);
-    if (S.started && S.introT < INTRO.end) {
-      S.introT = Math.min(INTRO.end, S.introT + dt);
-      if (S.introT >= INTRO.end) S.introDoneAt = performance.now();
-    }
-    let moving = S.started && S.introT < INTRO.end;
+  function draw(g, t, dt, s) {
+    if (S.started && !reduced) S.introT += dt;
+    const time = reduced ? 2.4 : t;
     const kk = (l) => (reduced ? 1 : 1 - Math.exp(-l * dt));
-    const ease = (v, to, l) => {
-      const n = v + (to - v) * kk(l);
-      if (Math.abs(to - n) < 0.004) return to;
-      moving = true;
-      return n;
-    };
-    for (const st of STAR) {
-      st.hov = ease(st.hov, st.rel === 2 ? 1 : 0, 11);
-      st.dim = ease(st.dim, S.focusDoc && st.rel === 0 ? DIM : 1, 9);
-      st.fa = ease(st.fa, matches(st.doc) ? 1 : 0.1, 8);
-    }
-    for (const e of EDGES) e.hi = ease(e.hi, e.inc ? 1 : 0, 9);
-    S.lens = ease(S.lens, S.lensHot ? 1 : 0, 8);
-    if (S.relayT < 1) { S.relayT = reduced ? 1 : Math.min(1, S.relayT + dt / RELAY_S); moving = true; }
-    // a document under the mouse keeps its relations flowing while it is pointed at; a tap,
-    // a card or a tour step sends a single relay, so a selection left alone stops drawing
-    const flow = !reduced && S.hover >= 0 && S.tapSel < 0 && S.introT >= INTRO.end && EDGES.some((e) => e.inc && e.k.flow);
-    if (flow) moving = true;
+    S.par += (S.parT - S.par) * kk(5);
+    STAR.forEach((st) => {
+      st.hov += ((st.rel === 2 ? 1 : 0) - st.hov) * kk(11);
+      st.dim += ((S.focusDoc && st.rel === 0 ? 0.3 : 1) - st.dim) * kk(9);
+      st.fa += ((matches(st.doc) ? 1 : 0.1) - st.fa) * kk(8);
+    });
+    EDGES.forEach((e) => { e.hi += ((e.inc ? 1 : 0) - e.hi) * kk(9); });
+    if (!reduced) tourStep(dt);
 
-    paintBack(g, s);
-    if (lensBox && S.lens > 0.005) { g.globalAlpha = 0.065 * S.lens; g.drawImage(lensCv, lensBox[0], lensBox[1], lensBox[2], lensBox[3]); g.globalAlpha = 1; }
+    g.clearRect(0, 0, s.w, s.h);
+    if (field) g.drawImage(field, 0, -40 + S.par, s.w, s.h + 80);
+    drawTwinkles(g, time);
+    drawOrbits(g, time);
+    drawRegionLabels(g);
     drawEdges(g);
-    if (!reduced) drawPulses(g, t, flow);
-    drawStars(g);
-    drawEdgeLabels(g);
-    animating = moving;
-    if (moving) requestFrame(); else lastT = -1;
+    if (!reduced) drawPulses(g, time);
+    drawStars(g, time);
+    drawnLabels.length = 0;
+    for (let n = 0; n < EDGES.length; n++) if (EDGES[n].lab > 0.02) edgeLabel(g, EDGES[n], EDGES[n].lab);
+  }
+  const drawnLabels = [];
+
+  // idle tour: while nobody points at the map, it explains itself one relation at a time
+  // (byte-identical copies, the two proposal editions, the shared running title, the reprint chain)
+  const TOUR = ['cc2p', 'fp', 'cdl1', 'c23'], TOUR_DWELL = 3.6;
+  function tourStep(dt) {
+    const idle = S.introT > 3.6 && S.hover < 0 && S.tapSel < 0 && !S.cardDoc && performance.now() - S.userAt > 6000;
+    if (!idle) {
+      S.tourT = 0;
+      if (S.tourDoc) { S.tourDoc = null; S.tourSlot = -1; refocus(); }
+      return;
+    }
+    S.tourT += dt;
+    const docs = TOUR.filter((d) => matches(d));
+    if (!docs.length) return;
+    const slot = Math.floor(S.tourT / TOUR_DWELL);
+    if (slot === S.tourSlot) return;
+    S.tourSlot = slot;
+    // every fourth beat the map rests with nothing in focus
+    const pick = slot % (docs.length + 1);
+    S.tourDoc = pick < docs.length ? docs[pick] : null;
+    refocus();
   }
 
-  // backdrop: starfield, orbit fills and rims, region labels — straight to the canvas during
-  // the intro, then rendered once into a cache and copied
-  function backdrop(g, s) {
-    const p = easeInOut(clamp(S.introT / INTRO.orbit)), la = clamp((S.introT - INTRO.lab0) / INTRO.lab), ta = clamp(S.introT / 0.9);
-    if (field) g.drawImage(field, 0, 0, s.w, s.h);
-    if (ta > 0) {
-      for (const tw of twinkles) {
-        const sz = 7 + 5 * tw.a;
-        g.globalAlpha = ta * tw.a;
-        g.drawImage(GLOW[tw.c], tw.x - sz / 2, tw.y - sz / 2, sz, sz);
-      }
-      g.globalAlpha = 1;
+  function drawTwinkles(g, time) {
+    const a0 = clamp(S.introT / 1.2);
+    for (let i = 0; i < twinkles.length; i++) {
+      const tw = twinkles[i];
+      const a = a0 * (0.25 + 0.6 * (0.5 + 0.5 * Math.sin(time * tw.sp + tw.ph)) ** 3);
+      const sz = 7 + 5 * a;
+      g.globalAlpha = a;
+      g.drawImage(GLOW[tw.c], tw.x - sz / 2, tw.y + S.par * 0.5 - sz / 2, sz, sz);
     }
-    drawOrbits(g, p);
-    drawRegionLabels(g, la);
-  }
-  const BACK_STILL = Math.max(INTRO.orbit, INTRO.lab0 + INTRO.lab, 0.9);
-  function paintBack(g, s) {
-    if (S.introT < BACK_STILL) { g.clearRect(0, 0, s.w, s.h); backdrop(g, s); return; }
-    if (!backOk) {
-      back = back || document.createElement('canvas');
-      back.width = canvas.width; back.height = canvas.height;
-      const b = back.getContext('2d');
-      b.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-      b.clearRect(0, 0, s.w, s.h);
-      backdrop(b, s);
-      backOk = true;
-    }
-    g.save();
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalCompositeOperation = 'copy';
-    g.drawImage(back, 0, 0);
-    g.restore();
+    g.globalAlpha = 1;
   }
 
   function ellipsePath(g, o, p) {
     g.beginPath();
     g.ellipse(o.x, o.y, o.rx, o.ry, 0, -Math.PI / 2, -Math.PI / 2 + TAU * p);
   }
-  function orbitFill(g, o, c, a) {
-    const grd = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, Math.max(o.rx, o.ry));
-    grd.addColorStop(0, rgb(c, a * 1.4)); grd.addColorStop(0.75, rgb(c, a * 0.5)); grd.addColorStop(1, rgb(c, a * 0.15));
-    g.fillStyle = grd;
-    g.beginPath(); g.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, TAU); g.fill();
-  }
 
-  function drawOrbits(g, p) {
+  function drawOrbits(g, time) {
+    const p = easeInOut(clamp(S.introT / 1.3));
     if (p <= 0) return;
     const { oa, ob } = S;
+    const lensHot = S.lensHot;
+    // fills
     g.globalAlpha = p;
-    orbitFill(g, oa, A_RGB, 0.07);
-    orbitFill(g, ob, B_RGB, 0.05);
+    g.fillStyle = S.gradA; g.beginPath(); g.ellipse(oa.x, oa.y, oa.rx, oa.ry, 0, 0, TAU); g.fill();
+    g.fillStyle = S.gradB; g.beginPath(); g.ellipse(ob.x, ob.y, ob.rx, ob.ry, 0, 0, TAU); g.fill();
     // the lens: both repositories
-    if (lensBox) { g.globalAlpha = p * 0.075; g.drawImage(lensCv, lensBox[0], lensBox[1], lensBox[2], lensBox[3]); g.globalAlpha = p; }
-    // dashed rims that close as the intro runs
+    g.save();
+    g.beginPath(); g.ellipse(oa.x, oa.y, oa.rx, oa.ry, 0, 0, TAU); g.clip();
+    g.fillStyle = rgb(M_RGB, lensHot ? 0.13 : 0.075);
+    g.beginPath(); g.ellipse(ob.x, ob.y, ob.rx, ob.ry, 0, 0, TAU); g.fill();
+    g.restore();
+    // dashed rims, slowly turning
     g.lineWidth = 1.2;
     g.setLineDash([3, 7]);
+    g.lineDashOffset = -time * 6;
     g.strokeStyle = rgb(A_RGB, 0.6); ellipsePath(g, oa, p); g.stroke();
-    g.lineDashOffset = 4;
+    g.lineDashOffset = time * 5;
     g.strokeStyle = rgb(B_RGB, 0.5); ellipsePath(g, ob, p); g.stroke();
     g.setLineDash([]);
     g.lineDashOffset = 0;
@@ -691,7 +488,8 @@ export default function init(section, site = {}) {
     if ('letterSpacing' in g) g.letterSpacing = `${(px * 0.12).toFixed(1)}px`;
   }
 
-  function drawRegionLabels(g, a) {
+  function drawRegionLabels(g) {
+    const a = clamp((S.introT - 0.7) / 0.9);
     if (a <= 0) return;
     const small = S.w < 420;
     g.textAlign = 'center';
@@ -706,18 +504,16 @@ export default function init(section, site = {}) {
       g.fillText(sub, x, y + 15);
     };
     block(S.labA, 'CLAUDE-CCYCLEI-2', '5 PDF FILES · 246 PP.', A_RGB);
-    block(S.labB, 'CREATION-CCYCLEI-24-PRIME', S.subB, B_RGB);
-    const L = S.lensLab;
-    if (L) {
-      setFont(g, small ? 10 : 11, 600);
+    block(S.labB, 'CREATION-CCYCLEI-24-PRIME', small ? '11 DOCUMENTS + CODE' : '11 DOCUMENTS · 405 PP. · CODE', B_RGB);
+    if (S.labL) {
+      // the lens label sits on the B label's line: on narrower stages slide it left so the two never touch
+      setFont(g, small ? 10.5 : 11.5, 600);
+      const wB = g.measureText('CREATION-CCYCLEI-24-PRIME').width;
+      setFont(g, 11, 600);
+      const txt = '≡ 4 BYTE-IDENTICAL', wL = g.measureText(txt).width;
+      const x = Math.min(S.labL[0], S.labB[0] - wB / 2 - 16 - wL / 2);
       g.fillStyle = rgb(M_RGB, 0.9 * a);
-      g.fillText(L.txt, L.x, L.y);
-      if (S.tall) {
-        // a short tick from the caption down into the overlap it names
-        g.strokeStyle = rgb(M_RGB, 0.5 * a);
-        g.lineWidth = 1;
-        g.beginPath(); g.moveTo(L.x, L.y + 5); g.lineTo(L.x, L.y + 14); g.stroke();
-      }
+      g.fillText(txt, x, S.labL[1]);
     }
     if ('letterSpacing' in g) g.letterSpacing = '0px';
   }
@@ -733,8 +529,7 @@ export default function init(section, site = {}) {
   function drawEdges(g) {
     for (let n = 0; n < EDGES.length; n++) {
       const e = EDGES[n];
-      const p = easeOut(clamp((S.introT - INTRO.edge0 - n * INTRO.edgeStep) / INTRO.edge));
-      e.lab = 0;
+      const p = easeOut(clamp((S.introT - 1.45 - n * 0.06) / 0.9));
       if (p <= 0) continue;
       const a = STAR[e.a], b = STAR[e.b];
       const vis = Math.min(a.fa, b.fa) * Math.max(Math.min(a.dim, b.dim), e.hi);
@@ -773,77 +568,71 @@ export default function init(section, site = {}) {
     g.stroke();
   }
 
-  function drawEdgeLabels(g) {
-    const fs = S.w < 420 ? 10 : 10.5;
-    let set = false;
-    for (const e of EDGES) {
-      if (!e.lt || e.lab <= 0.02) continue;
-      if (!set) { setFont(g, fs, 500); g.textAlign = 'center'; g.textBaseline = 'middle'; set = true; }
-      g.globalAlpha = e.lab;
-      g.fillStyle = 'rgba(6,7,16,0.88)';
-      g.strokeStyle = rgb(e.k.col, 0.6);
-      g.lineWidth = 1;
-      g.beginPath();
-      const x0 = e.lx - e.lw / 2, y0 = e.ly - 10;
-      if (g.roundRect) g.roundRect(x0, y0, e.lw, 20, 10); else g.rect(x0, y0, e.lw, 20);
-      g.fill(); g.stroke();
-      g.fillStyle = rgb(W_RGB, 0.94);
-      g.fillText(e.lt, e.lx, e.ly + 0.5);
-    }
-    if (set) {
-      g.textBaseline = 'alphabetic';
-      g.globalAlpha = 1;
-      if ('letterSpacing' in g) g.letterSpacing = '0px';
-    }
+  function edgeLabel(g, e, a) {
+    const [x, y] = qp(e, 0.5);
+    const text = e.kind === 'impl' ? `implemented in ${STAR[e.b].label}` : e.kind === 'reprint' ? `reprinted in ${STAR[e.b].label}` : e.k.label;
+    if (drawnLabels.includes(text)) return;
+    drawnLabels.push(text);
+    setFont(g, 10.5, 500);
+    const tw = g.measureText(text.toUpperCase()).width;
+    const px = clamp(x, tw / 2 + 8, S.w - tw / 2 - 8);
+    g.globalAlpha = a;
+    g.fillStyle = 'rgba(6,7,16,0.86)';
+    g.strokeStyle = rgb(e.k.col, 0.55);
+    g.lineWidth = 1;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(px - tw / 2 - 7, y - 10, tw + 14, 20, 10); else g.rect(px - tw / 2 - 7, y - 10, tw + 14, 20);
+    g.fill(); g.stroke();
+    g.fillStyle = rgb(W_RGB, 0.92);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text.toUpperCase(), px, y + 0.5);
+    g.textBaseline = 'alphabetic';
+    g.globalAlpha = 1;
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
   }
 
-  // light travelling along the relations of the document in focus: one relay per tour step,
-  // a steady flow while the visitor holds the focus
-  function drawPulses(g, time, flow) {
-    const relay = S.relayT < 1;
-    if (!relay && !flow) return;
-    const tr = easeInOut(S.relayT);
+  function drawPulses(g, time) {
+    const a0 = clamp((S.introT - 2.4) / 0.8);
+    if (a0 <= 0) return;
     for (let n = 0; n < EDGES.length; n++) {
       const e = EDGES[n];
-      if (!e.k.flow || e.hi < 0.05) continue;
-      const vis = Math.min(STAR[e.a].fa, STAR[e.b].fa) * e.hi;
+      if (!e.k.flow) continue;
+      const a = STAR[e.a], b = STAR[e.b];
+      const vis = Math.min(a.fa, b.fa) * Math.max(Math.min(a.dim, b.dim), e.hi) * a0;
       if (vis < 0.05) continue;
       const spr = e.kind === 'impl' ? GLOW.M : GLOW.C;
-      if (flow) {
-        const speed = e.kind === 'impl' ? 0.3 : 0.38;
-        for (let m = 0; m < 2; m++) {
-          const tt = (time * speed + n * 0.37 + m * 0.5) % 1;
-          pulseDot(g, e, tt, spr, vis * Math.sin(Math.PI * tt), 13);
-        }
-      } else pulseDot(g, e, tr, spr, vis * Math.sin(Math.PI * tr), 16);
+      const speed = e.kind === 'impl' ? 0.16 : 0.22;
+      for (let m = 0; m < 2; m++) {
+        const t = (time * speed + n * 0.37 + m * 0.5) % 1;
+        const [x, y] = qp(e, t);
+        const fade = Math.sin(Math.PI * t);
+        const sz = 9 + e.hi * 5;
+        g.globalAlpha = vis * fade * (0.75 + e.hi * 0.25);
+        g.drawImage(spr, x - sz / 2, y - sz / 2, sz, sz);
+        g.drawImage(GLOW.W, x - 2, y - 2, 4, 4);
+      }
     }
     g.globalAlpha = 1;
   }
-  function pulseDot(g, e, t, spr, a, sz) {
-    if (a < 0.02) return;
-    const [x, y] = qp(e, t);
-    g.globalAlpha = Math.min(1, a);
-    g.drawImage(spr, x - sz / 2, y - sz / 2, sz, sz);
-    g.drawImage(GLOW.W, x - 2.2, y - 2.2, 4.4, 4.4);
-  }
 
-  function drawStars(g) {
+  function drawStars(g, time) {
     // non-focused first, then focused on top
     for (let pass = 0; pass < 2; pass++) {
       for (let n = 0; n < STAR.length; n++) {
         const st = STAR[n];
         if ((st.hov > 0.5) !== (pass === 1)) continue;
-        drawStar(g, st, n);
+        drawStar(g, st, n, time);
       }
     }
   }
 
-  function drawStar(g, st, n) {
-    const p = easeOut(clamp((S.introT - INTRO.star0 - n * INTRO.starStep) / INTRO.star));
+  function drawStar(g, st, n, time) {
+    const p = easeOut(clamp((S.introT - 0.5 - n * 0.075) / 0.85));
     if (p <= 0) return;
+    const bob = reduced ? 0 : Math.sin(time * 0.7 + st.phase) * 2.2 * (1 - st.hov);
     st.x = lerp(st.ox, st.hx, p);
-    st.y = lerp(st.oy, st.hy, p);
-    const sc = (0.35 + 0.65 * p) * (1 + st.hov * zoom());
+    st.y = lerp(st.oy, st.hy, p) + bob;
+    const sc = (0.35 + 0.65 * p) * (1 + st.hov * 0.45);
     const alpha = p * st.fa * st.dim;
     if (alpha < 0.01) return;
     const w = st.cw * sc, h = st.ch * sc;
@@ -877,8 +666,9 @@ export default function init(section, site = {}) {
     g.strokeRect(x - w / 2 + 0.5, y - h / 2 + 0.5, w - 1, h - 1);
     if (st.repo === 'AB') badge(g, x + w / 2, y - h / 2, '≡', alpha);
     else if (st.doc === 'fp') badge(g, x + w / 2, y - h / 2, '≠', alpha);
-    g.globalAlpha = 1;
+    // label
     label(g, st, x, y, w, h, alpha);
+    g.globalAlpha = 1;
   }
 
   function badge(g, x, y, ch, alpha) {
@@ -895,27 +685,19 @@ export default function init(section, site = {}) {
   }
 
   function label(g, st, x, y, w, h, alpha) {
-    // (alpha is applied once, through the fill colour: globalAlpha is 1 here)
-    const la = quietLabel(st) ? alpha * st.hov : alpha;
-    if (la < 0.02) return;
-    const fs = labelFs();
-    const { lx, ly, align } = labelPos(st, x, y, w, h, fs);
-    if (S.tall && st.hov > 0.05) {
-      // phones: a focused name gets a dark plate so it reads over its crowded neighbours
-      const bw = Math.max(st.tw, st.nw) + 12, top = ly - fs - 3, bh = (st.note ? fs + 3 : 0) + fs + 8;
-      g.fillStyle = `rgba(6,7,16,${(0.8 * st.hov * Math.min(1, la)).toFixed(3)})`;
-      g.beginPath();
-      const bx = align === 'left' ? lx - 6 : lx - bw / 2;
-      if (g.roundRect) g.roundRect(bx, top, bw, bh, 6); else g.rect(bx, top, bw, bh);
-      g.fill();
-    }
+    const small = S.w < 420;
+    const fs = small ? 10 : 11;
     setFont(g, fs, st.hov > 0.5 ? 600 : 500);
-    g.textAlign = align;
-    g.fillStyle = rgb(st.hov > 0.5 ? W_RGB : [185, 192, 214], la * (0.75 + st.hov * 0.25));
-    g.fillText(st.label.toUpperCase(), lx, ly);
+    g.fillStyle = rgb(st.hov > 0.5 ? W_RGB : [185, 192, 214], alpha * (0.75 + st.hov * 0.25));
+    const txt = st.label.toUpperCase();
+    let lx = x, ly;
+    if (st.side === 'r') { g.textAlign = 'left'; lx = x + w / 2 + 9; ly = y + (st.note ? -1 : 3.5); }
+    else if (st.side === 't') { g.textAlign = 'center'; ly = y - h / 2 - (st.note ? 20 : 8); }
+    else { g.textAlign = 'center'; ly = y + h / 2 + fs + 5; }
+    g.fillText(txt, lx, ly);
     if (st.note) {
       setFont(g, fs - 1);
-      g.fillStyle = rgb(st.repo === 'A' ? A_RGB : B_RGB, la * 0.95);
+      g.fillStyle = rgb(st.repo === 'A' ? A_RGB : B_RGB, alpha * 0.95);
       g.fillText(st.note.toUpperCase(), lx, ly + fs + 3);
     }
     if ('letterSpacing' in g) g.letterSpacing = '0px';
@@ -924,8 +706,8 @@ export default function init(section, site = {}) {
   // ---------------------------------------------------------------- deck: links, tilt, reveal
   cards.forEach((c) => {
     const doc = c.dataset.doc;
-    const on = () => { if (S.cardDoc !== doc) { S.cardDoc = doc; userActive(); if (S.hover < 0) refocus(); } };
-    const off = () => { if (S.cardDoc === doc) { S.cardDoc = null; userActive(); if (S.hover < 0) refocus(); } };
+    const on = () => { if (S.cardDoc !== doc) { S.cardDoc = doc; if (S.hover < 0) refocus(); } };
+    const off = () => { if (S.cardDoc === doc) { S.cardDoc = null; if (S.hover < 0) refocus(); } };
     c.addEventListener('pointerenter', on);
     c.addEventListener('pointerleave', off);
     c.addEventListener('focusin', on);
@@ -968,14 +750,17 @@ export default function init(section, site = {}) {
     gsap.set(list, { clearProps: 'transform,opacity' });
   }
 
-  // ---------------------------------------------------------------- stage on screen: intro, then the tour
+  // ---------------------------------------------------------------- scroll choreography (stage)
+  if (!reduced && ST) {
+    triggers.push(ST.create({
+      trigger: stageEl, start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => { S.parT = (0.5 - self.progress) * 36; },
+    }));
+  }
   const ioStage = new IntersectionObserver((entries) => {
-    const en = entries[entries.length - 1];
-    stageOn = en.isIntersecting;
-    if (!S.started && en.intersectionRatio >= 0.3) { S.started = true; poke(); }
-    if (stageOn && S.started) { if (!tourTimer) scheduleTour(600); } else { clearTimeout(tourTimer); tourTimer = 0; }
-  }, { threshold: [0, 0.3] });
-  ioStage.observe(stageEl);
+    if (entries.some((e) => e.isIntersecting)) { S.started = true; stage.invalidate(); ioStage.disconnect(); }
+  }, { threshold: 0.3 });
+  if (!reduced) ioStage.observe(stageEl);
   ios.push(ioStage);
 
   // totals count up when the head comes into view
@@ -1109,15 +894,14 @@ export default function init(section, site = {}) {
   }));
 
   updateHud();
-  poke();
+  if (reduced) stage.invalidate();
 
   // read-only probe for automated checks (star positions in canvas pixels, interaction state)
   Object.defineProperty(section, '__library', {
     configurable: true,
     value: {
       stars: () => STAR.map((st) => ({ id: st.id, doc: st.doc, x: st.x, y: st.y, w: st.cw, h: st.ch, fa: st.fa })),
-      state: () => ({ filter: S.filter, hover: S.hover, focus: S.focusDoc, started: S.started, intro: S.introT, tall: S.tall, tour: S.tourDoc, frames: S.frames, animating, stageOn, tourTimer: !!tourTimer, slot: S.tourSlot, userAt: S.userAt }),
-      labels: () => EDGES.filter((e) => e.lt && e.inc).map((e) => ({ text: e.lt, x: e.lx, y: e.ly, w: e.lw })),
+      state: () => ({ filter: S.filter, hover: S.hover, focus: S.focusDoc, started: S.started, intro: S.introT, tall: S.tall }),
     },
   });
 
@@ -1126,14 +910,10 @@ export default function init(section, site = {}) {
       stage.destroy();
       tip.hide();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onWinResize);
       triggers.forEach((t) => t?.kill?.());
       ios.forEach((o) => o.disconnect());
       timers.forEach((t) => clearTimeout(t));
       clearTimeout(refreshTimer);
-      clearTimeout(tourTimer);
-      cancelAnimationFrame(loopRaf);
-      document.removeEventListener('visibilitychange', onVisTour);
       flipTween?.kill();
     },
   };

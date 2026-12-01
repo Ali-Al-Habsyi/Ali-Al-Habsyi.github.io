@@ -358,7 +358,6 @@ export default function init(section, site = {}) {
     S.cx = s.w / 2; S.cy = top + availH / 2 + 0.07 * S.sc;
     S.k = clamp(S.sc / 230, 0.62, 1.18);
     positions(S.simT);
-    for (const wm of worms) if (wm.on) retrail(wm);
   }
   function positions(t) {
     const ca = Math.cos(S.tilt), sa = Math.sin(S.tilt);
@@ -428,13 +427,6 @@ export default function init(section, site = {}) {
     for (let s = 0; s <= wm.len; s += 0.125) { const p = headAt(wm, s); pushTrail(wm, p.x, p.y, true); }
     wm.arrived = wm.len;
   }
-  /** Redraw a worm's trail on the current geometry: the whole route for a static worm, the last two hops otherwise. */
-  function retrail(wm) {
-    wm.tn = 0; wm.th = -1;
-    if (wm.state === 2) { staticTrail(wm); return; }
-    const end = Math.min(wm.sp, wm.len);
-    for (let s = Math.max(0, end - 2); s <= end + 1e-9; s += 0.125) { const p = headAt(wm, s); pushTrail(wm, p.x, p.y, true); }
-  }
   function flash(node, sgn, mag, stuck = false) {
     if (reduced) return;
     const f = flashes.find((x) => !x.on) || flashes[0];
@@ -444,9 +436,8 @@ export default function init(section, site = {}) {
   function step(dt, t) {
     S.simT += dt;
     if (!S.introGo) return;
-    S.intro = Math.min(1, S.intro + dt / 1.3);
-    // the first worms set off while the interlinks are still being drawn: they carve the routes
-    if (S.intro >= 0.5 && !S.started) { S.started = true; release(); }
+    S.intro = Math.min(1, S.intro + dt / 1.6);
+    if (S.intro >= 1 && !S.started) { S.started = true; release(); }
     S.tilt = lerp(S.tilt, S.tiltT, 1 - Math.exp(-dt * 3));
     positions(S.simT);
     commitDue();
@@ -841,9 +832,8 @@ export default function init(section, site = {}) {
     if (reduced || !gsap) { finalState(); $$('[data-dir]', dir).forEach((b) => b.addEventListener('click', finalState)); return null; }
     const st = { p: 0, b: 1 };
     let tl = null;
-    const clearRun = () => { worm.style.opacity = '0'; back.style.opacity = '0'; nodes.forEach((g) => g.classList.remove('is-hit', 'is-hit-b')); };
     const fwd = () => {
-      tl?.kill(); st.p = 0; clearRun();
+      tl?.kill(); st.p = 0;
       labs.forEach((l) => l.classList.remove('is-on', 'is-back')); heads.forEach((h) => h.classList.remove('is-on', 'is-back'));
       rows.fwd?.classList.remove('is-on'); rows.bwd?.classList.remove('is-on'); rows.f?.classList.remove('is-on');
       worm.style.opacity = '1';
@@ -862,7 +852,7 @@ export default function init(section, site = {}) {
       return tl;
     };
     const bwd = () => {
-      tl?.kill(); st.b = 1; clearRun();
+      tl?.kill(); st.b = 1;
       trail.style.strokeDashoffset = '0';
       back.style.opacity = '1';
       tl = gsap.timeline();
@@ -918,7 +908,7 @@ export default function init(section, site = {}) {
   const ios = [];
   const ioStage = new IntersectionObserver((entries) => {
     if (entries.some((e) => e.isIntersecting)) { S.introGo = true; ioStage.disconnect(); }
-  }, { threshold: 0.15 });
+  }, { threshold: 0.3 });
   if (!reduced) ioStage.observe(stageEl);
   ios.push(ioStage);
   // the kind glyphs only crawl while the cards are on screen

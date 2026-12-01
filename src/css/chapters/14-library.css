@@ -76,19 +76,7 @@
 #library .lib-stage__label { color: var(--ink-3); pointer-events: none; }
 #library .lib-stage__label b { color: var(--ink); font-weight: 500; }
 #library .lib-stage__hint { position: absolute; top: 1rem; right: 1.4rem; z-index: 2; margin: 0; color: var(--ink-3); pointer-events: none; transition: opacity .5s; }
-#library .lib-stage__hint.is-off, #library .lib-stage__hint.is-hid { opacity: 0; }
-/* the idle tour's caption: what the relation in focus shows */
-#library .lib-stage__cap {
-  position: absolute; top: 1rem; right: 1.4rem; z-index: 2; margin: 0; max-width: min(52ch, calc(100% - 2.8rem)); text-align: right;
-  color: var(--ink-2); pointer-events: none; opacity: 0; transition: opacity .45s;
-}
-#library .lib-stage__cap b { color: var(--lib-m); font-weight: 600; }
-#library .lib-stage__cap.is-on { opacity: 1; animation: lib-cap-in .7s var(--ease-out); }
-@keyframes lib-cap-in { from { opacity: 0; transform: translateY(6px); } }
-/* tablets: hint and caption drop under the stage label so the two lines never run into each other */
-@media (max-width: 1080px) {
-  #library .lib-stage__hint, #library .lib-stage__cap { top: 2.5rem; left: 1.4rem; right: auto; text-align: left; }
-}
+#library .lib-stage__hint.is-off { opacity: 0; }
 #library .lib-hud { align-items: center; }
 #library .lib-hud__live { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink-2); }
 #library .lib-hud__live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lib-m); box-shadow: 0 0 10px var(--lib-m); animation: pulse 1.6s infinite; }
@@ -395,8 +383,6 @@
 @media (max-width: 760px) {
   #library .lib-stage { height: 660px; }
   #library .lib-stage__hint { display: none; }
-  #library .lib-stage__label span { display: none; }
-  #library .lib-stage__cap { top: 2.3rem; left: 1rem; right: 1rem; max-width: none; line-height: 1.5; }
   #library .lib-hud { gap: .25rem .9rem; padding: .7rem .9rem; font-size: .7rem; }
   #library .lib-hud__live { display: none; }
   #library .lib-legend { gap: .45rem 1rem; font-size: .7rem; }

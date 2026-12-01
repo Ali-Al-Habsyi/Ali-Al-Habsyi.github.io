@@ -7,12 +7,12 @@
         <p class="chapter__kicker t-micro" data-scramble>Combinatoric integration · the Cycle 24 inquiry</p>
         <h2 class="t-display ig-title" data-split="lines">Fifteen avenues <span class="t-grad">into one node</span></h2>
       </div>
-      <p class="chapter__lede t-lede" data-reveal="up">Make one data node the target <tex>D_T</tex> and every non-empty set of the others becomes an avenue of inference: four singles, six pairs, four triples and the full set. The core file asks for the combinatorics to be automated; Cycle 24 fits one calibrated readout per subset and reports how well they infer.</p>
+      <p class="chapter__lede t-lede" data-reveal="up">Make one data node the target <tex>D_T</tex> and every non-empty set of the others becomes an avenue of inference: four singles, six pairs, four triples and the full set. The core file writes most of them out by hand, then asks for the combinatorics to be automated; Cycle 24 fits one calibrated readout per subset and reports how well they infer.</p>
     </header>
 
     <div class="chapter__body ig-row1">
       <div class="col-text prose ig-intro" data-stagger>
-        <p>Page 4 of the core file turns from its 32-node drawing — “learning to the 6th order” — to the plainest use of interlinks: inferring one target, <tex>D_T := D_1</tex>, from a choice of the others, written out by hand from single sources to the whole star and closed by an instruction to automate it <span class="ig-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 4</span>.</p>
+        <p>Page 4 of the core file turns from its 32-node drawing — “learning to the 6th order” — to the plainest use of interlinks: inferring one target, <tex>D_T := D_1</tex>, from a choice of the others. The list climbs from single sources, <span class="ig-nw">D<sub>1</sub> ← D<sub>5</sub></span>, through pairs and triples to the whole star, <span class="ig-nw">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, and closes with an instruction to automate it <span class="ig-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 4</span>.</p>
         <p>Ordered by size, the avenues form a lattice: each one sits above every smaller avenue it contains, one edge for every source it adds. A target in a star of <tex>n</tex> nodes has <tex>2^{n-1}-1</tex> of them — <strong>15</strong> at <tex>n=5</tex>, and <strong>2,147,483,647</strong> for the 32 data-nodes drawn on the same page. Hence the instruction: no hand-written list reaches that far.</p>
         <p class="ig-legend t-micro">C2P = CREATION_CONSTRUCTION_CYCLE_2_PRIME · <span class="nocase">Claude-CCycleI-2</span> · counts derived</p>
       </div>
@@ -65,7 +65,6 @@
           <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
           <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
           <div class="stage__label ig-stage__label t-micro" aria-hidden="true"><b>Hasse lattice</b> <span data-ig-sig>4 sources · 15 avenues</span></div>
-          <p class="ig-now" aria-hidden="true"><span class="ig-now__nota" data-ig-now></span><span class="ig-now__st t-micro" data-ig-now-st></span></p>
           <p class="ig-hint t-micro" aria-hidden="true"><span class="ig-hint--fine">Hover an avenue<br>click a source to cut it</span><span class="ig-hint--touch">Tap an avenue<br>tap a source to cut it</span></p>
           <p id="ig-stage-help" class="sr-only">Arrow keys step through the fifteen avenues in the order of the automated loop; the selected avenue is announced below.</p>
           <div class="stage__hud ig-hud" aria-hidden="true">
@@ -134,17 +133,17 @@
     <div class="chapter__body ig-body2">
       <div class="col-text prose ig-c24" data-stagger>
         <p class="t-micro ig-eyebrow ig-eyebrow--prose"><span class="ig-dot" aria-hidden="true"></span>Cycle 24 · the D1/D2-to-D5 inquiry</p>
-        <p>Cycle 24 builds the final proposal’s five-node example — an inquiry towards D5 with access to D1 and D2 — as a complete graph with <tex>n(n-1) = 20</tex> directed interlinks. Four routes carry the sources to the target: two direct, <tex>T_{1\to5}(z_1)</tex> and <tex>T_{2\to5}(z_2)</tex>, and two composed, each applying two fitted translators to the original source. “Measured D2 values never enter the route that starts at D1 and passes through D2.” <span class="ig-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 5</span></p>
+        <p>Cycle 24 builds the final proposal’s five-node example — an inquiry towards D5 with access to D1 and D2 — as a complete graph with 20 directed interlinks. Four routes carry the sources to the target: two direct, <tex>T_{1\to5}(z_1)</tex> and <tex>T_{2\to5}(z_2)</tex>, and two composed, each applying two fitted translators to the original source. “Measured D2 values never enter the route that starts at D1 and passes through D2.” <span class="ig-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 5</span></p>
         <p>The integration happens in the readout. On a separate 920-row calibration partition the fusion code runs the lattice literally — every width, every combination — and solves one ridge readout <tex>\widehat B_S</tex> per observed-source subset <tex>S</tex>: 3 for two sources, 7 for three, 15 for four. Whichever sources a scene withholds, the readout of the remaining subset answers; an absent source contributes no features.</p>
       </div>
 
       <aside class="col-side ig-side">
         <blockquote class="pull ig-side__quote" data-reveal="up">Start rudimentarily with 5 nodes. Implement and report performance.<cite title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FINAL_PROPOSAL (PRIME FILE) · p. 16</cite></blockquote>
         <dl class="ig-spec panel panel--pad" data-reveal="up" data-delay="0.1">
-          <div class="ig-spec__dup"><dt>Target</dt><dd>D<sub>5</sub></dd></div>
-          <div class="ig-spec__dup"><dt>Access</dt><dd>D<sub>1</sub>, D<sub>2</sub></dd></div>
-          <div class="ig-spec__dup"><dt>Interlinks</dt><dd>20 <span>n(n − 1) at n = 5</span></dd></div>
-          <div class="ig-spec__dup"><dt>Routes</dt><dd>4 <span>2 direct · 2 composed</span></dd></div>
+          <div><dt>Target</dt><dd>D<sub>5</sub></dd></div>
+          <div><dt>Access</dt><dd>D<sub>1</sub>, D<sub>2</sub></dd></div>
+          <div><dt>Interlinks</dt><dd>20 <span>n(n − 1) at n = 5</span></dd></div>
+          <div><dt>Routes</dt><dd>4 <span>2 direct · 2 composed</span></dd></div>
           <div><dt>Translators fit on</dt><dd>1,520 <span>synchronized rows</span></dd></div>
           <div><dt>Validation</dt><dd>360 <span>rows rank the routes</span></dd></div>
           <div><dt>Calibration</dt><dd>920 <span>rows fit each <tex>\widehat B_S</tex></span></dd></div>

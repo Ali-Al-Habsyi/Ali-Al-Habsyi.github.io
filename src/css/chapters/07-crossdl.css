@@ -157,7 +157,7 @@
   font: 500 .74rem/1.6 var(--f-mono); color: var(--ink-2);
 }
 #crossdl .cdl-eq .katex-display > .katex { font-size: .84rem; }
-#crossdl .cdl-eq.is-nested .katex-display > .katex { font-size: .8rem; }
+#crossdl .cdl-eq.is-nested .katex-display > .katex { font-size: .74rem; }
 #crossdl .cdl-eq .katex-display { margin: 0; }
 #crossdl .cdl-eq .katex { text-align: left; }
 #crossdl .cdl-eq.is-swap { animation: cdl-in .5s var(--ease-out); }
@@ -392,7 +392,7 @@
   #crossdl .cdl-nota__item .eq .katex, #crossdl .cdl-two__eq .katex, #crossdl .cdl-sys__eq .katex { font-size: .76em; }
   #crossdl .cdl-nota__item .eq, #crossdl .cdl-two__eq { padding-inline: .8rem; }
   #crossdl .cdl-sys__eq--verb .katex { font-size: .66em; }
-  #crossdl .cdl-eq.is-nested .katex-display > .katex { font-size: .84rem; } /* stacked by crossdl.js: never under 13 px */
+  #crossdl .cdl-eq.is-nested .katex-display > .katex { font-size: .7rem; }
   #crossdl .cdl-hud > [data-hud-k="terms"] { display: none; }
   #crossdl .cdl-insp { padding: .95rem .9rem 1rem; }
   #crossdl .cdl-insp__mat b { font-size: 1.9rem; }
@@ -457,54 +457,4 @@
 }
 @media (max-width: 560px) {
   #crossdl .cdl-nota__eqs.is-reading::before, #crossdl .cdl-nota__eqs.is-reading::after { left: -.62rem; }
-}
-
-/* ------------------------------------------------------------ final pass: phones */
-#crossdl .cdl-hint-s { display: none; }
-@media (max-width: 560px) {
-  /* the in-canvas hint has no room on a phone: say what to do right under the stage */
-  #crossdl .cdl-hint-s { display: flex; align-items: center; gap: .55rem; margin: .75rem 0 0; color: var(--ink-3); line-height: 1.5; }
-  #crossdl .cdl-hint-s .cdl-dot { width: 6px; height: 6px; }
-  #crossdl .cdl-insp { margin-top: .7rem; }
-  #crossdl .cdl-eq { padding: .65rem .55rem; }
-  /* tighter rhythm: the vh-based gaps of the desktop layout are 75–110 px on a phone */
-  #crossdl .cdl-casc-row, #crossdl .cdl-nota, #crossdl .cdl-two, #crossdl .cdl-marquee { margin-top: 3.5rem; }
-  #crossdl .cdl-anat { margin-top: 2.8rem; padding-top: 1.3rem; gap: 2rem; }
-  #crossdl .cdl-rt { margin-top: 4.5rem; row-gap: 1.8rem; }
-  #crossdl .cdl-nota__eqs { gap: 1.5rem; }
-  /* the printed x_A equation repeats the table above it in a size too small to read */
-  #crossdl .cdl-sys__eq--verb { display: none; }
-  /* anatomy: pages and contents on one row */
-  #crossdl .cdl-anat__list li { grid-template-columns: 1rem 4.4rem minmax(0, 1fr); gap: .5rem; padding: .5rem .7rem; }
-  #crossdl .cdl-anat__list li > span:last-child { grid-column: auto; }
-  #crossdl .cdl-anat__p { font-size: .69rem; letter-spacing: .02em; }
-  /* ring controls: phase and restart share a row, the loop count slider takes the next */
-  #crossdl .cdl-rctrl { gap: .9rem .8rem; }
-  #crossdl .cdl-rctrl > .ctrl:first-child { flex: 1 1 0; width: auto; }
-  #crossdl .cdl-rctrl > .btn { order: 1; }
-  #crossdl .cdl-rctrl > .cdl-ctrl--m { order: 2; width: 100%; }
-  #crossdl .cdl-drl { gap: .3rem; }
-  #crossdl .cdl-drl li { padding: .45rem .7rem; }
-  #crossdl .cdl-ringside { gap: 1rem; }
-}
-@media (max-width: 560px) and (prefers-reduced-motion: reduce) {
-  #crossdl .cdl-hint-s .cdl-dot { animation: none; }
-}
-@media (max-width: 560px) {
-  /* the lede already quotes this sentence and step 1 cites the page: on a phone the pull quote only repeats them */
-  #crossdl .cdl-nota__side .cdl-pull { display: none; }
-}
-/* anatomy on phones: the page bars stay, the contents (counted again in the prose) open on demand */
-#crossdl .cdl-anat__more { display: none; }
-@media (max-width: 560px) {
-  #crossdl .cdl-anat__more {
-    display: inline-flex; align-items: center; gap: .6rem; justify-self: start; min-height: 40px;
-    padding: .55rem 1rem; border-radius: 999px; border: 1px solid var(--line-strong);
-    color: var(--ink-2); background: rgba(10, 12, 26, .6); transition: color .3s, border-color .3s, background .3s;
-  }
-  #crossdl .cdl-anat__more::after { content: "+"; font: 500 1rem/1 var(--f-mono); color: var(--violet); transition: transform .4s var(--ease-out); }
-  #crossdl .cdl-anat__more[aria-expanded="true"] { color: var(--ink); border-color: rgba(var(--violet-rgb), .6); }
-  #crossdl .cdl-anat__more[aria-expanded="true"]::after { transform: rotate(45deg); }
-  #crossdl .cdl-anat__doc:not(.is-open) .cdl-anat__list { display: none; }
-  #crossdl .cdl-anat__doc { gap: .75rem; }
 }

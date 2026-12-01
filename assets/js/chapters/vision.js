@@ -11,7 +11,7 @@
 //    recent histories (the diagonal holds the intralinks). Illustrative only.
 // 3. obs-CNN tree: every application splits each data node into k new ones.
 
-import { createStage } from '../core/stage.js';
+import { createStage, qPoint } from '../core/stage.js';
 import { clamp, rng, bindRange, bindSeg, tip, $, $$, TAU, debounce } from '../core/utils.js';
 
 const NODE_RGB = [[77, 243, 255], [140, 107, 255], [255, 79, 216], [195, 255, 74]];
@@ -80,14 +80,6 @@ function lut(stops) {
 const LUT_VISION = lut([[0, [3, 5, 12]], [0.3, [8, 30, 66]], [0.56, [22, 128, 182]], [0.78, [77, 243, 255]], [1, [240, 253, 255]]]);
 const LUT_WF = lut([[0, [5, 5, 16]], [0.35, [40, 24, 104]], [0.66, [140, 107, 255]], [0.88, [255, 112, 226]], [1, [255, 236, 250]]]);
 const LUT_FIELD = lut([[0, [4, 5, 12]], [0.28, [16, 34, 84]], [0.5, [40, 170, 220]], [0.66, [120, 120, 255]], [0.84, [255, 79, 216]], [1, [255, 232, 248]]]);
-// stream-line colours of the hidden field, by brightness band
-const STREAM = ['rgba(80,100,180,0.5)', 'rgba(100,165,255,0.62)', 'rgba(150,140,255,0.78)', 'rgba(215,160,255,0.95)'];
-// static gradients, rendered once and stretched (no per-frame gradient objects)
-function gradSprite(w, h, paint) {
-  const c = makeCanvas(w, h);
-  paint(c.getContext('2d'), w, h);
-  return c;
-}
 function sunflower(n, jitter = 0) {
   const x = new Float32Array(n), y = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -292,18 +284,6 @@ function initLab(section, { gsap, ST, reduced }) {
     g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
     return c;
   })();
-  // vision lens: the scan line's glow (transparent above, cyan at the line)
-  const scanSprite = gradSprite(1, 36, (g, w, h) => {
-    const grd = g.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, 'rgba(77,243,255,0)'); grd.addColorStop(1, 'rgba(77,243,255,0.32)');
-    g.fillStyle = grd; g.fillRect(0, 0, w, h);
-  });
-  // graph lens: its dark magenta backdrop
-  const graphBg = gradSprite(128, 128, (g, w, h) => {
-    const grd = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    grd.addColorStop(0, 'rgba(60,14,52,0.9)'); grd.addColorStop(1, 'rgba(8,5,14,0.95)');
-    g.fillStyle = grd; g.fillRect(0, 0, w, h);
-  });
 
   let s = null;
   let W = 1, H = 1, R = 80;
@@ -314,15 +294,12 @@ function initLab(section, { gsap, ST, reduced }) {
   let focusNode = -1, focusEdge = -1;
   const fw = new Float32Array([1, 1, 1, 1]);
   let edgeAmt = 0;
-  // "Stack D4 on D1": the trace lens glides onto the vision lens; both then read the same patch
-  const STACK_A = 0, STACK_B = 3;
-  let stackOn = false, stackAmt = 0;
   let touched = false, histDirty = true, histTimer = 0, uiTimer = 0, introStarted = reduced, visibleFor = 0;
   const intro = { field: reduced ? 1 : 0, link: reduced ? 1 : 0 };
   const order = [0, 1, 2, 3];
 
   const lenses = LENS_INFO.map((d, i) => ({
-    ...d, i, rgbS: NODE_RGB[i].join(','), rgbF: `rgb(${NODE_RGB[i].join(',')})`, btn: btns[i] || null,
+    ...d, i, rgbS: NODE_RGB[i].join(','), btn: btns[i] || null,
     u: 0, v: 0, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, placed: false,
     appear: reduced ? 1 : 0, nodeOn: reduced ? 1 : 0,
     hover: 0, hoverT: 0, press: 0, drag: false, pid: -1, offX: 0, offY: 0,
@@ -379,24 +356,27 @@ function initLab(section, { gsap, ST, reduced }) {
   rebuild();
 
   // ---- particles of the hidden field + reveal grid
-  // Every particle keeps its last TK positions (one every TDT seconds) and is drawn as a short stream
-  // line straight into the stage: no full-size trail buffer to fade, snapshot and blend every frame.
-  const TK = 8, TDT = 0.05;
-  let NP = 0, px = null, py = null, pl = null, pb = null, hx = null, hy = null, hn = null, hHead = 0, hAcc = 0;
+  let NP = 0, px = null, py = null, pl = null, pb = null, pvx = null, pvy = null;
   let revC = null, revX = null, revImg = null, revCols = 0, revRows = 0, revCell = 9;
   let flowCache = null; // reduced motion: static stream lines
+  let trailC = null, trailX = null, trailDpr = 1;
   function spawn(i) {
-    px[i] = Math.random() * W; py[i] = Math.random() * H; pl[i] = 1.5 + Math.random() * 4.5; hn[i] = 0;
+    px[i] = Math.random() * W; py[i] = Math.random() * H; pl[i] = 1.5 + Math.random() * 4.5;
   }
-  function allocField() {
+  function allocField(dpr) {
     NP = W < 640 ? 230 : 620;
-    px = new Float32Array(NP); py = new Float32Array(NP); pl = new Float32Array(NP); pb = new Uint8Array(NP);
-    hx = new Float32Array(NP * TK); hy = new Float32Array(NP * TK); hn = new Uint8Array(NP);
+    px = new Float32Array(NP); py = new Float32Array(NP); pl = new Float32Array(NP);
+    pb = new Uint8Array(NP); pvx = new Float32Array(NP); pvy = new Float32Array(NP);
     for (let i = 0; i < NP; i++) spawn(i);
     revCell = W < 640 ? 9 : 12;
     revCols = Math.ceil(W / revCell); revRows = Math.ceil(H / revCell);
     revC = makeCanvas(revCols, revRows); revX = revC.getContext('2d'); revImg = revX.createImageData(revCols, revRows);
     flowCache = null;
+    trailDpr = Math.min(1, dpr || 1);
+    trailC = makeCanvas(Math.round(W * trailDpr), Math.round(H * trailDpr));
+    trailX = trailC.getContext('2d');
+    trailX.setTransform(trailDpr, 0, 0, trailDpr, 0, 0);
+    trailX.lineCap = 'round';
   }
 
   // ---- lens scalars (one number per data node per instant)
@@ -494,7 +474,9 @@ function initLab(section, { gsap, ST, reduced }) {
     if (cnt) { L.mu = s1 / cnt; L.sd = Math.sqrt(Math.max(0, s2 / cnt - L.mu * L.mu)); }
     // scan line + reticle
     const sy = y0 + ((simT * 0.38 + 0.2) % 1) * 2 * r;
-    ctx.drawImage(scanSprite, x0, sy - 16, 2 * r, 18);
+    const g = ctx.createLinearGradient(0, sy - 16, 0, sy + 2);
+    g.addColorStop(0, 'rgba(77,243,255,0)'); g.addColorStop(1, 'rgba(77,243,255,0.32)');
+    ctx.fillStyle = g; ctx.fillRect(x0, sy - 16, 2 * r, 18);
     ctx.strokeStyle = 'rgba(238,241,250,0.5)'; ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(L.x - 9, L.y); ctx.lineTo(L.x - 3, L.y); ctx.moveTo(L.x + 3, L.y); ctx.lineTo(L.x + 9, L.y);
@@ -588,7 +570,9 @@ function initLab(section, { gsap, ST, reduced }) {
   function drawGraph(ctx, L, r) {
     const n = gN, rr = r * 0.88;
     const nz = SHARP.noise[sharp - 1] * 0.08, tIdx = Math.floor(simT * 8);
-    ctx.drawImage(graphBg, L.x - r, L.y - r, 2 * r, 2 * r);
+    const bg = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, r);
+    bg.addColorStop(0, 'rgba(60,14,52,0.9)'); bg.addColorStop(1, 'rgba(8,5,14,0.95)');
+    ctx.fillStyle = bg; ctx.fillRect(L.x - r, L.y - r, 2 * r, 2 * r);
     let V = 0;
     for (let i = 0; i < n; i++) {
       const v = clamp01(field.f(L.x + gpts.x[i] * rr, L.y + gpts.y[i] * rr) + nz * gauss(i * 613 + tIdx * 37));
@@ -620,7 +604,6 @@ function initLab(section, { gsap, ST, reduced }) {
     L.gV = V; L.gE = E; L.gC = comps;
   }
 
-  let trFill = null, trFillKey = '';
   function drawTrace(ctx, L, r) {
     const n = trN, step = TRACE_T / (n - 1);
     const base = Math.floor(simT / step);
@@ -647,17 +630,13 @@ function initLab(section, { gsap, ST, reduced }) {
       ctx.moveTo(x, top - 6); ctx.lineTo(x, top + hgt + 6);
     }
     ctx.stroke();
-    const gk = `${Math.round(top)}|${Math.round(hgt)}`;
-    if (gk !== trFillKey) {
-      trFill = ctx.createLinearGradient(0, Math.round(top), 0, Math.round(top) + Math.round(hgt));
-      trFill.addColorStop(0, 'rgba(195,255,74,0.3)'); trFill.addColorStop(1, 'rgba(195,255,74,0)');
-      trFillKey = gk;
-    }
+    const grd = ctx.createLinearGradient(0, top, 0, top + hgt);
+    grd.addColorStop(0, 'rgba(195,255,74,0.3)'); grd.addColorStop(1, 'rgba(195,255,74,0)');
     ctx.beginPath();
     ctx.moveTo(X(0), Y(trv[0]));
     for (let k = 1; k < n; k++) ctx.lineTo(X(k), Y(trv[k]));
     ctx.lineTo(left + wid, top + hgt); ctx.lineTo(X(0), top + hgt); ctx.closePath();
-    ctx.fillStyle = trFill; ctx.fill();
+    ctx.fillStyle = grd; ctx.fill();
     ctx.beginPath();
     ctx.moveTo(X(0), Y(trv[0]));
     for (let k = 1; k < n; k++) ctx.lineTo(X(k), Y(trv[k]));
@@ -701,11 +680,12 @@ function initLab(section, { gsap, ST, reduced }) {
       ctx.globalAlpha = 1;
       return;
     }
-    if (playing) {
-      // advance every particle one step along the iso-lines of D_f; every TDT s, record where it was
-      hAcc += dt;
-      const sample = hAcc >= TDT;
-      if (sample) { hAcc %= TDT; hHead = (hHead + 1) % TK; }
+    if (playing && trailX) {
+      // fade the trail layer, then extend every stream line by one step along the iso-lines of D_f
+      trailX.globalCompositeOperation = 'destination-out';
+      trailX.fillStyle = 'rgba(0,0,0,0.06)';
+      trailX.fillRect(0, 0, W, H);
+      trailX.globalCompositeOperation = 'source-over';
       for (let i = 0; i < NP; i++) {
         const x = px[i], y = py[i];
         const f0 = field.g(x, y), gx = field.g(x + 3, y) - f0, gy = field.g(x, y + 3) - f0;
@@ -715,35 +695,28 @@ function initLab(section, { gsap, ST, reduced }) {
         const speed = 22 + 90 * f0;
         const nx = x + vx * speed * dt, ny = y + vy * speed * dt;
         pl[i] -= dt;
-        if (pl[i] <= 0 || nx < -4 || ny < -4 || nx > W + 4 || ny > H + 4) { spawn(i); continue; }
-        if (sample) { const o = i * TK + hHead; hx[o] = x; hy[o] = y; if (hn[i] < TK) hn[i]++; }
+        pvx[i] = x; pvy[i] = y;
+        if (pl[i] <= 0 || nx < -4 || ny < -4 || nx > W + 4 || ny > H + 4) { spawn(i); pb[i] = 255; continue; }
         px[i] = nx; py[i] = ny;
         pb[i] = f0 < 0.25 ? 0 : f0 < 0.45 ? 1 : f0 < 0.65 ? 2 : 3;
       }
-    }
-    // stream lines, batched per brightness band: a faint tail, then a brighter head
-    const a0 = Math.min(1, alpha * 1.5);
-    const PFx = window.__vprof || {};
-    ctx.lineWidth = PFx.sw || 1.15; ctx.lineCap = PFx.butt ? 'butt' : 'round'; ctx.lineJoin = PFx.butt ? 'miter' : 'round';
-    for (let b = 0; b < 4; b++) {
-      for (let pass = PFx.one ? 1 : 0; pass < 2; pass++) {
-        const maxK = pass ? 2 : TK;
-        let any = false;
-        ctx.beginPath();
+      const cols = ['rgba(80,100,180,0.5)', 'rgba(100,165,255,0.62)', 'rgba(150,140,255,0.78)', 'rgba(215,160,255,0.95)'];
+      trailX.lineWidth = 1.15;
+      for (let b = 0; b < 4; b++) {
+        trailX.beginPath();
         for (let i = 0; i < NP; i++) {
-          if (pb[i] !== b || !hn[i]) continue;
-          const n = hn[i] < maxK ? hn[i] : maxK;
-          ctx.moveTo(px[i], py[i]);
-          for (let k = 0; k < n; k++) { const o = i * TK + ((hHead - k + TK) % TK); ctx.lineTo(hx[o], hy[o]); }
-          any = true;
+          if (pb[i] !== b) continue;
+          trailX.moveTo(pvx[i], pvy[i]); trailX.lineTo(px[i], py[i]);
         }
-        if (!any) continue;
-        ctx.strokeStyle = STREAM[b];
-        ctx.globalAlpha = a0 * (pass ? 0.78 : 0.34);
-        ctx.stroke();
+        trailX.strokeStyle = cols[b];
+        trailX.stroke();
       }
     }
-    ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    if (trailC) {
+      ctx.globalAlpha = Math.min(1, alpha * 1.5);
+      ctx.drawImage(trailC, 0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
   }
   let revTick = 0;
   function drawReveal(ctx) {
@@ -763,19 +736,18 @@ function initLab(section, { gsap, ST, reduced }) {
     ctx.globalAlpha = 1;
   }
 
-  // ---- lenses, nodes and links (colours are fixed strings; alpha goes through globalAlpha)
+  // ---- lenses, nodes and links
   function drawLens(ctx, L, t) {
     const a = L.appear;
     if (a <= 0.01) return;
     const r = R * (0.55 + 0.45 * a) * (1 + 0.045 * L.hover - 0.035 * L.press);
     const wL = Math.min(1, hw.lens * fw[L.i]);
+    const c = L.rgbS;
     // motion ghosts
     const speed = Math.hypot(L.vx, L.vy);
-    ctx.strokeStyle = L.rgbF;
     if (speed > 90 && !reduced) {
-      ctx.lineWidth = 1;
       for (let g = 1; g <= 2; g++) {
-        ctx.globalAlpha = 0.18 / g;
+        ctx.strokeStyle = `rgba(${c},${0.18 / g})`; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(L.x - L.vx * 0.03 * g, L.y - L.vy * 0.03 * g, r, 0, TAU); ctx.stroke();
       }
     }
@@ -789,12 +761,11 @@ function initLab(section, { gsap, ST, reduced }) {
     ctx.restore();
     // bezel
     const al = Math.min(1, a * 1.2) * (0.25 + 0.75 * wL);
-    ctx.strokeStyle = L.rgbF;
-    ctx.lineWidth = 8; ctx.globalAlpha = (0.07 + 0.12 * L.hover + 0.18 * L.press) * al;
+    ctx.lineWidth = 8; ctx.strokeStyle = `rgba(${c},${(0.07 + 0.12 * L.hover + 0.18 * L.press) * al})`;
     ctx.beginPath(); ctx.arc(L.x, L.y, r + 2, 0, TAU); ctx.stroke();
-    ctx.lineWidth = 1.5; ctx.globalAlpha = 0.9 * al;
+    ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(${c},${0.9 * al})`;
     ctx.beginPath(); ctx.arc(L.x, L.y, r, 0, TAU); ctx.stroke();
-    ctx.lineWidth = 1; ctx.globalAlpha = 0.45 * al;
+    ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${c},${0.45 * al})`;
     ctx.beginPath();
     const rot = L.spin + t * 0.06 + L.i;
     for (let k = 0; k < 60; k++) {
@@ -803,33 +774,15 @@ function initLab(section, { gsap, ST, reduced }) {
       ctx.moveTo(L.x + ca * (r + 4), L.y + sa * (r + 4)); ctx.lineTo(L.x + ca * r2, L.y + sa * r2);
     }
     ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.16 * al;
+    ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,255,255,${0.16 * al})`;
     ctx.beginPath(); ctx.arc(L.x, L.y, r - 6, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
-    ctx.globalAlpha = 1;
   }
 
   function edgeW(i, j) {
-    let w = 1;
-    if (focusEdge >= 0) w = (i * 4 + j === focusEdge ? 1 : 0.12) * edgeAmt + (1 - edgeAmt);
-    if (stackAmt > 0.002) {
-      const pair = (i === STACK_A && j === STACK_B) || (i === STACK_B && j === STACK_A);
-      w *= pair ? 1 + 0.3 * stackAmt : 1 - 0.55 * stackAmt;
-    }
-    return w;
+    if (focusEdge < 0) return 1;
+    return (i * 4 + j === focusEdge ? 1 : 0.12) * edgeAmt + (1 - edgeAmt);
   }
-  // link gradients are cached per edge until its end points move (full-alpha stops)
-  const linkGrad = new Array(16).fill(null);
-  const linkKey = new Float32Array(64);
-  function edgeGrad(ctx, e, A, B, x1, y1, x2, y2) {
-    const o = e * 4;
-    if (!linkGrad[e] || Math.abs(linkKey[o] - x1) > 0.5 || Math.abs(linkKey[o + 1] - y1) > 0.5 || Math.abs(linkKey[o + 2] - x2) > 0.5 || Math.abs(linkKey[o + 3] - y2) > 0.5) {
-      const g = ctx.createLinearGradient(x1, y1, x2, y2);
-      g.addColorStop(0, A.rgbF); g.addColorStop(1, B.rgbF);
-      linkGrad[e] = g; linkKey[o] = x1; linkKey[o + 1] = y1; linkKey[o + 2] = x2; linkKey[o + 3] = y2;
-    }
-    return linkGrad[e];
-  }
-  let callA = 0, callE = -1, callG = null, callGk = '';
+  let callA = 0, callE = -1;
   function drawLinks(ctx) {
     const p = intro.link;
     if (p <= 0.01) return;
@@ -847,105 +800,98 @@ function initLab(section, { gsap, ST, reduced }) {
         const cx = (x1 + x2) / 2 - dy * 0.17, cy = (y1 + y2) / 2 + dx * 0.17;
         const pr = clamp(p * 1.6 - e * 0.03, 0, 1);
         if (pr <= 0) continue;
-        const ur = 1 - pr;
-        const ex = ur * ur * x1 + 2 * ur * pr * cx + pr * pr * x2, ey = ur * ur * y1 + 2 * ur * pr * cy + pr * pr * y2;
+        const [ex, ey] = qPoint(x1, y1, cx, cy, x2, y2, pr);
         const qx = x1 + (cx - x1) * pr, qy = y1 + (cy - y1) * pr;
         const al = Math.min(1, (0.07 + 0.75 * sgt) * w);
-        ctx.globalAlpha = al;
-        ctx.strokeStyle = edgeGrad(ctx, e, A, B, x1, y1, x2, y2); ctx.lineWidth = 0.6 + 2.5 * sgt * Math.min(1.3, w);
+        const g = ctx.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, `rgba(${A.rgbS},${al})`); g.addColorStop(1, `rgba(${B.rgbS},${al})`);
+        ctx.strokeStyle = g; ctx.lineWidth = 0.6 + 2.5 * sgt * Math.min(1.3, w);
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(qx, qy, ex, ey); ctx.stroke();
-        mid[e * 2] = 0.25 * x1 + 0.5 * cx + 0.25 * x2; mid[e * 2 + 1] = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+        const [mx, my] = qPoint(x1, y1, cx, cy, x2, y2, 0.5);
+        mid[e * 2] = mx; mid[e * 2 + 1] = my;
         if (pr < 1) continue;
         if (w > 0.5 && Ld[e] < bestL) { bestL = Ld[e]; bestE = e; }
-        // arrow head at t = 0.8
-        const ax = 0.04 * x1 + 0.32 * cx + 0.64 * x2, ay = 0.04 * y1 + 0.32 * cy + 0.64 * y2;
-        const an = Math.atan2(0.4 * (cy - y1) + 1.6 * (y2 - cy), 0.4 * (cx - x1) + 1.6 * (x2 - cx)), hs = 4 + 3 * sgt;
-        ctx.strokeStyle = B.rgbF; ctx.lineWidth = 1.2;
+        // arrow head
+        const ta = 0.8, [ax, ay] = qPoint(x1, y1, cx, cy, x2, y2, ta);
+        const tx = 2 * (1 - ta) * (cx - x1) + 2 * ta * (x2 - cx), ty = 2 * (1 - ta) * (cy - y1) + 2 * ta * (y2 - cy);
+        const an = Math.atan2(ty, tx), hs = 4 + 3 * sgt;
+        ctx.strokeStyle = `rgba(${B.rgbS},${al})`; ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(ax - hs * Math.cos(an - 0.5), ay - hs * Math.sin(an - 0.5)); ctx.lineTo(ax, ay);
         ctx.lineTo(ax - hs * Math.cos(an + 0.5), ay - hs * Math.sin(an + 0.5));
         ctx.stroke();
         // data pulses travelling along the interlink
         if (sgt < 0.04 || al < 0.05) continue;
-        const spd = 0.14 + 0.5 * sgt, ph = hash01(e * 71), sz = 7 + 13 * sgt;
-        ctx.globalAlpha = Math.min(1, (0.25 + 0.75 * sgt) * w);
+        const spd = 0.14 + 0.5 * sgt, ph = hash01(e * 71) ;
         for (let k = 0; k < 2; k++) {
-          const u = (simT * spd + ph + k * 0.5) % 1, v = 1 - u;
-          const qx2 = v * v * x1 + 2 * v * u * cx + u * u * x2, qy2 = v * v * y1 + 2 * v * u * cy + u * u * y2;
+          const u = (simT * spd + ph + k * 0.5) % 1;
+          const [qx2, qy2] = qPoint(x1, y1, cx, cy, x2, y2, u);
+          const sz = 7 + 13 * sgt;
+          ctx.globalAlpha = Math.min(1, (0.25 + 0.75 * sgt) * w);
           ctx.drawImage(u < 0.5 ? glow[i] : glow[j], qx2 - sz / 2, qy2 - sz / 2, sz, sz);
         }
+        ctx.globalAlpha = 1;
       }
     }
-    ctx.globalAlpha = 1;
-    // the strongest interlink carries its loss on the canvas; while D4 sits on D1, their pair takes the label
-    if (stackOn && intro.link > 0.9) {
-      const e1 = STACK_A * 4 + STACK_B, e2 = STACK_B * 4 + STACK_A;
-      bestE = Ld[e1] <= Ld[e2] ? e1 : e2;
-    }
+    // the strongest interlink carries its loss on the canvas: stack two lenses and watch it fall
     if (bestE !== callE) { callE = bestE; callA = reduced ? 1 : 0; }
     if (callE < 0 || focusEdge >= 0) return;
     callA = Math.min(1, callA + 0.06);
     const A = lenses[callE >> 2], B = lenses[callE & 3];
     const txt = `${A.id}→${B.id}  L ${Ld[callE].toFixed(2)}`;
     ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
-    const tw = Math.round(ctx.measureText(txt).width + 18), th = 22;
+    const tw = ctx.measureText(txt).width + 18, th = 22;
     const bx = clamp(mid[callE * 2], tw / 2 + 8, W - tw / 2 - 8), by = clamp(mid[callE * 2 + 1] - 16, th + 30, H - th - 50);
     const sc = 0.85 + 0.15 * easeOut3(callA);
-    const gk = `${callE}|${tw}`;
-    if (gk !== callGk) {
-      callG = ctx.createLinearGradient(-tw / 2, 0, tw / 2, 0);
-      callG.addColorStop(0, A.rgbF); callG.addColorStop(1, B.rgbF);
-      callGk = gk;
-    }
     ctx.save();
+    ctx.globalAlpha = callA;
     ctx.translate(bx, by); ctx.scale(sc, sc);
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(-tw / 2, -th / 2, tw, th, th / 2); else ctx.rect(-tw / 2, -th / 2, tw, th);
-    ctx.globalAlpha = callA;
     ctx.fillStyle = 'rgba(4,5,10,0.86)'; ctx.fill();
-    ctx.globalAlpha = callA * 0.95;
-    ctx.strokeStyle = callG; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.globalAlpha = callA;
+    const gs = ctx.createLinearGradient(-tw / 2, 0, tw / 2, 0);
+    gs.addColorStop(0, `rgba(${A.rgbS},0.95)`); gs.addColorStop(1, `rgba(${B.rgbS},0.95)`);
+    ctx.strokeStyle = gs; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = '#eef1fa'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, 0, 0.5);
     ctx.restore();
     ctx.textBaseline = 'alphabetic';
   }
 
-  const DASH_TETHER = [3, 5], NO_DASH = [];
   function drawNodes(ctx, t, dt) {
     ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
     for (const L of lenses) {
       const on = L.nodeOn;
       if (on <= 0.01) continue;
-      const i = L.i;
+      const i = L.i, c = L.rgbS;
       const wN = Math.min(1.25, hw.node * fw[i]);
       const nx = L.nx, ny = L.ny;
       const ca = Math.cos(L.ang), sa = Math.sin(L.ang);
       const rimX = L.x + ca * R * L.appear, rimY = L.y + sa * R * L.appear;
       // tether: observation flowing out of the lens into its data node
-      ctx.setLineDash(DASH_TETHER); ctx.lineDashOffset = -simT * 24;
-      ctx.strokeStyle = L.rgbF; ctx.lineWidth = 1.2; ctx.globalAlpha = Math.min(1, 0.6 * on * wN);
+      ctx.setLineDash([3, 5]); ctx.lineDashOffset = -simT * 24;
+      ctx.strokeStyle = `rgba(${c},${Math.min(1, 0.6 * on * wN)})`; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(rimX, rimY); ctx.lineTo(nx, ny); ctx.stroke();
-      ctx.setLineDash(NO_DASH);
+      ctx.setLineDash([]);
       for (let k = 0; k < 2; k++) {
         const u = (simT * 0.9 + k * 0.5 + i * 0.13) % 1;
         const ex = rimX + (nx - rimX) * u, ey = rimY + (ny - rimY) * u;
         ctx.globalAlpha = Math.min(1, on * wN * (1 - u));
         ctx.drawImage(glow[i], ex - 5, ey - 5, 10, 10);
       }
+      ctx.globalAlpha = 1;
       // halo
       const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.7);
       const hs = (38 + 16 * pulse) * on * (0.8 + 0.2 * wN);
       ctx.globalAlpha = Math.min(1, 0.7 * wN);
       ctx.drawImage(glow[i], nx - hs / 2, ny - hs / 2, hs, hs);
+      ctx.globalAlpha = 1;
       // intralink: the node's self-loop (amber), turning faster as it predicts itself better
       const sI = 1 - Ld[i * 5];
       const wI = Math.min(1.3, hw.intra * fw[i]);
       if (!reduced) L.intraRot += dt * (0.5 + 2.6 * sI);
       const ir = 14 * on, a0 = L.intraRot, a1 = a0 + TAU * 0.74;
-      ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 1.2 + 1.2 * sI; ctx.globalAlpha = Math.min(1, (0.25 + 0.6 * sI) * on * wI);
+      ctx.strokeStyle = `rgba(255,181,71,${Math.min(1, (0.25 + 0.6 * sI) * on * wI)})`; ctx.lineWidth = 1.2 + 1.2 * sI;
       ctx.beginPath(); ctx.arc(nx, ny, ir, a0, a1); ctx.stroke();
       const tx = nx + Math.cos(a1) * ir, ty = ny + Math.sin(a1) * ir, tg = a1 + Math.PI / 2;
       ctx.beginPath();
@@ -953,22 +899,22 @@ function initLab(section, { gsap, ST, reduced }) {
       ctx.lineTo(tx - 5 * Math.cos(tg + 0.55), ty - 5 * Math.sin(tg + 0.55));
       ctx.stroke();
       // core
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = L.rgbF;
+      ctx.fillStyle = `rgba(${c},1)`;
       ctx.beginPath(); ctx.arc(nx, ny, 6.2 * on, 0, TAU); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.arc(nx, ny, 2.6 * on, 0, TAU); ctx.fill();
       // label: id + live reading, set to the side of the node
       const side = ca >= 0 ? 1 : -1;
       const lx = nx + -sa * 24 * side, ly = ny + ca * 24 * side;
+      const txt = L.id, val = hist[i][K_HIST - 1];
+      ctx.textAlign = 'center';
       ctx.font = '700 11px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillStyle = L.rgbF; ctx.globalAlpha = Math.min(1, on * (0.4 + 0.6 * wN));
-      ctx.fillText(L.id, lx, ly - 6);
+      ctx.fillStyle = `rgba(${c},${Math.min(1, on * (0.4 + 0.6 * wN))})`;
+      ctx.fillText(txt, lx, ly - 6);
       ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillStyle = '#eef1fa'; ctx.globalAlpha = Math.min(0.85, on * (0.3 + 0.55 * wN));
-      ctx.fillText(hist[i][K_HIST - 1].toFixed(3), lx, ly + 7);
+      ctx.fillStyle = `rgba(238,241,250,${Math.min(0.85, on * (0.3 + 0.55 * wN))})`;
+      ctx.fillText(val.toFixed(3), lx, ly + 7);
     }
-    ctx.globalAlpha = 1;
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -982,11 +928,6 @@ function initLab(section, { gsap, ST, reduced }) {
     if (op !== L.lastOp) { L.btn.style.opacity = op; L.lastOp = op; }
   }
   function frame(ctx, t, dt) {
-    const PF0 = window.__vprof;
-    if (PF0 && PF0.flush) { const t0 = performance.now(); frame2(ctx, t, dt); ctx.getImageData(0, 0, 1, 1); (PF0.ms ||= []).push(performance.now() - t0); return; }
-    frame2(ctx, t, dt);
-  }
-  function frame2(ctx, t, dt) {
     if (!introStarted && s?.visible) { visibleFor += dt; if (visibleFor > 2.5) playIntro(); }
     if (playing) simT += dt;
     field.setTime(simT);
@@ -1042,7 +983,6 @@ function initLab(section, { gsap, ST, reduced }) {
     }
     for (let i = 0; i < 4; i++) fw[i] += ((focusNode < 0 ? 1 : i === focusNode ? 1.2 : 0.22) - fw[i]) * kh;
     edgeAmt += ((focusEdge < 0 ? 0 : 1) - edgeAmt) * kh;
-    stackAmt += ((stackOn ? 1 : 0) - stackAmt) * kh;
     // reveal
     reveal += ((revealOn ? 1 : 0) - reveal) * (reduced ? 1 : 1 - Math.exp(-dt * 7));
     // node histories and link losses
@@ -1052,12 +992,11 @@ function initLab(section, { gsap, ST, reduced }) {
     for (let e = 0; e < 16; e++) Ld[e] += (Lt[e] - Ld[e]) * kl;
 
     ctx.clearRect(0, 0, W, H);
-    const PF = window.__vprof || {};
-    if (!PF.noReveal) drawReveal(ctx);
-    if (!PF.noTrail) drawParticles(ctx, dt);
-    if (!PF.noLens) for (const idx of order) drawLens(ctx, lenses[idx], t);
-    if (!PF.noLinks) drawLinks(ctx);
-    if (!PF.noNodes) drawNodes(ctx, t, dt);
+    drawReveal(ctx);
+    drawParticles(ctx, dt);
+    for (const idx of order) drawLens(ctx, lenses[idx], t);
+    drawLinks(ctx);
+    drawNodes(ctx, t, dt);
 
     uiTimer -= dt;
     if (reduced || uiTimer <= 0) { updateUI(); uiTimer = 0.125; }
@@ -1144,72 +1083,31 @@ function initLab(section, { gsap, ST, reduced }) {
     kick();
   }
   let rect = null;
-  let liveTimer = 0, hintTimer = 0;
+  let liveTimer = 0;
   const announce = (L) => {
     clearTimeout(liveTimer);
     liveTimer = setTimeout(() => setText(out.live, `${L.id} ${L.name} lens at ${Math.round(L.u * 100)}% across and ${Math.round(L.v * 100)}% down.`), 250);
   };
-  // Touch: a press on a lens becomes a drag only after a short hold or a clearly horizontal move,
-  // so a vertical swipe that starts on a lens still scrolls the page (the lenses are touch-action: pan-y).
-  const HOLD_MS = 180, SLOP = 8;
-  let pend = null;
-  const cancelPend = () => {
-    if (!pend) return;
-    clearTimeout(pend.timer);
-    if (!pend.L.drag) pend.L.hoverT = 0;
-    pend = null;
-    kick();
-  };
-  function startDrag(L, id, cx, cy) {
-    const b = L.btn;
-    if (pend && pend.L === L) { clearTimeout(pend.timer); pend = null; }
-    try { b.setPointerCapture(id); } catch { /* capture is optional */ }
-    rect = canvas.getBoundingClientRect();
-    L.drag = true; L.pid = id;
-    L.offX = cx - rect.left - L.tx; L.offY = cy - rect.top - L.ty;
-    b.classList.add('is-drag');
-    if (L.i === STACK_A || L.i === STACK_B) setStack(false, true);
-    touch(); raise(L); tip.hide();
-    b.focus({ preventScroll: true });
-    kick();
-  }
   lenses.forEach((L) => {
     const b = L.btn;
     if (!b) return;
     b.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (e.pointerType === 'touch') {
-        cancelPend();
-        const id = e.pointerId, x = e.clientX, y = e.clientY;
-        pend = { L, id, x, y, t: performance.now(), timer: setTimeout(() => { if (pend && pend.L === L && !L.drag) startDrag(L, id, x, y); }, HOLD_MS) };
-        L.hoverT = 1; kick();
-        return;
-      }
       e.preventDefault();
-      startDrag(L, e.pointerId, e.clientX, e.clientY);
+      try { b.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+      rect = canvas.getBoundingClientRect();
+      L.drag = true; L.pid = e.pointerId;
+      L.offX = e.clientX - rect.left - L.tx; L.offY = e.clientY - rect.top - L.ty;
+      b.classList.add('is-drag');
+      touch(); raise(L); tip.hide();
+      b.focus({ preventScroll: true });
+      kick();
     });
     b.addEventListener('pointermove', (e) => {
-      if (pend && pend.L === L && e.pointerId === pend.id && !L.drag) {
-        const dx = e.clientX - pend.x, dy = e.clientY - pend.y;
-        if (Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy) * 1.3) startDrag(L, pend.id, pend.x, pend.y);
-        else { if (Math.abs(dy) > SLOP) cancelPend(); return; }
-      }
       if (!L.drag || e.pointerId !== L.pid || !rect) return;
       moveTo(L, e.clientX - rect.left - L.offX, e.clientY - rect.top - L.offY);
     });
-    // once a touch drag has started, the page must not scroll under it
-    b.addEventListener('touchmove', (e) => { if (L.drag && e.cancelable) e.preventDefault(); }, { passive: false });
-    const end = (e) => {
-      if (pend && pend.L === L) {
-        // a quick tap: say how to pick the lens up
-        if (e?.type === 'pointerup' && performance.now() - pend.t < HOLD_MS) {
-          const r = b.getBoundingClientRect();
-          tip.show(r.left + r.width / 2, r.top + 8, `<b>${L.id} · ${L.name} lens</b><br>hold it a moment, then drag`, 'top');
-          clearTimeout(hintTimer);
-          hintTimer = setTimeout(() => tip.hide(), 1800);
-        }
-        cancelPend();
-      }
+    const end = () => {
       if (!L.drag) return;
       L.drag = false; L.pid = -1;
       b.classList.remove('is-drag');
@@ -1219,8 +1117,8 @@ function initLab(section, { gsap, ST, reduced }) {
     b.addEventListener('pointerup', end);
     b.addEventListener('pointercancel', end);
     b.addEventListener('lostpointercapture', end);
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { L.hoverT = 1; kick(); } });
-    b.addEventListener('pointerleave', () => { if (!L.drag) { L.hoverT = 0; kick(); } });
+    b.addEventListener('pointerenter', () => { L.hoverT = 1; kick(); });
+    b.addEventListener('pointerleave', () => { L.hoverT = 0; kick(); });
     b.addEventListener('focus', () => { L.hoverT = 1; kick(); });
     b.addEventListener('blur', () => { L.hoverT = 0; kick(); });
     b.addEventListener('keydown', (e) => {
@@ -1232,7 +1130,6 @@ function initLab(section, { gsap, ST, reduced }) {
       else if (e.key === 'ArrowDown') dy = st;
       else return;
       e.preventDefault();
-      if (L.i === STACK_A || L.i === STACK_B) setStack(false, true);
       touch(); raise(L);
       moveTo(L, L.tx + dx, L.ty + dy);
       histDirty = true;
@@ -1240,39 +1137,6 @@ function initLab(section, { gsap, ST, reduced }) {
     });
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   });
-
-  // "Stack D4 on D1": the trace lens glides onto the vision lens, so both read (nearly) the same patch;
-  // their pair of interlinks is emphasised on the stage and in the matrix. A second press puts it back.
-  const stackBtn = $('.vlab__stack', root);
-  let stackHome = null, stackTw = null;
-  function glide(L, x, y) {
-    stackTw?.kill(); stackTw = null;
-    if (!gsap || reduced) { moveTo(L, x, y); histDirty = true; return; }
-    const o = { x: L.tx, y: L.ty };
-    stackTw = gsap.to(o, { x, y, duration: 1.1, ease: 'power3.inOut', onUpdate: () => moveTo(L, o.x, o.y), onComplete: () => { stackTw = null; histDirty = true; } });
-  }
-  function setStack(on, silent = false) {
-    if (on === stackOn) return;
-    stackOn = on;
-    stackBtn?.setAttribute('aria-pressed', String(on));
-    cells.forEach((c) => { const e = +c.dataset.e; c.classList.toggle('is-pair', on && (e === STACK_A * 4 + STACK_B || e === STACK_B * 4 + STACK_A)); });
-    if (silent) { stackTw?.kill(); stackTw = null; stackHome = null; kick(); return; }
-    const A = lenses[STACK_A], B = lenses[STACK_B];
-    touch();
-    if (on) {
-      stackHome = [B.tx / W, B.ty / H];
-      raise(B);
-      glide(B, A.tx + R * 0.3, A.ty + R * 0.22);
-      setText(out.live, `${B.id} ${B.name} lens stacked on ${A.id} ${A.name} lens: both now read the same patch of the field.`);
-    } else {
-      const [u, v] = stackHome || home(STACK_B);
-      stackHome = null;
-      glide(B, u * W, v * H);
-      setText(out.live, `${B.id} ${B.name} lens back in place.`);
-    }
-    kick();
-  }
-  stackBtn?.addEventListener('click', () => setStack(!stackOn));
 
   // hold (or tap to latch) to reveal D_f
   const revealBtn = $('.vlab__reveal', root);
@@ -1312,7 +1176,6 @@ function initLab(section, { gsap, ST, reduced }) {
   }
   $('.vlab__reset', root)?.addEventListener('click', () => {
     touch();
-    setStack(false, true);
     lenses.forEach((L) => { const [u, v] = home(L.i); moveTo(L, u * W, v * H); });
     histDirty = true;
   });
@@ -1394,12 +1257,11 @@ function initLab(section, { gsap, ST, reduced }) {
       L.btn?.style.setProperty('--d', `${Math.round(2 * R)}px`);
       L.lastTf = '';
     });
-    allocField();
+    allocField(st.dpr);
     hPos.fill(NaN); wfPos.fill(NaN); trPos.fill(NaN);
     histDirty = true;
   }
-  // maxDpr 1.5: on 2x screens this busy, soft-edged stage costs 44 % fewer pixels per frame
-  s = createStage(stageEl, { canvas, draw: frame, onResize, onPointer, continuous: true, maxDpr: 1.5 });
+  s = createStage(stageEl, { canvas, draw: frame, onResize, onPointer, continuous: true });
 
   // ---- intro choreography
   let introTl = null, introST = null;
@@ -1427,16 +1289,13 @@ function initLab(section, { gsap, ST, reduced }) {
       iris = gsap.fromTo(stageEl, { clipPath: 'circle(16% at 50% 50%)' }, {
         clipPath: 'circle(82% at 50% 50%)', ease: 'none',
         scrollTrigger: { trigger: stageEl, start: 'top 100%', end: 'top 30%', scrub: 0.5 },
-        // fully open: drop the clip, so the live canvas is not composited through a mask every frame
-        onUpdate() { if (this.progress() > 0.999) stageEl.style.clipPath = 'none'; },
       });
     }
   }
 
   return {
     destroy() {
-      s?.destroy(); introST?.kill(); introTl?.kill(); iris?.scrollTrigger?.kill(); iris?.kill(); stackTw?.kill();
-      clearTimeout(liveTimer); clearTimeout(hintTimer); cancelPend(); tip.hide();
+      s?.destroy(); introST?.kill(); introTl?.kill(); iris?.scrollTrigger?.kill(); iris?.kill(); clearTimeout(liveTimer); tip.hide();
       document.removeEventListener('pointerdown', onDocDown);
     },
   };

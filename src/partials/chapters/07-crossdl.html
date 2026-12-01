@@ -14,7 +14,7 @@
       <div class="col-text prose cdl-prose" data-stagger>
         <p>Both CROSSDL files carry the running title <em>WormPropagation for training the DLCosmos</em>, yet what they hold is exact calculus; the <a href="#worm">worm</a> stays “constant back-up for when things go wrong” <span class="cdl-ref" title="CROSSDL_DERIVATIVES.pdf">CD · p. 1</span>. The object is fixed: six core nodes <i>A</i>–<i>F</i>, each fed by the other five, and three “terminal points” <i>G</i>, <i>H</i>, <i>I</i> hanging off <i>A</i>, <i>C</i> and <i>E</i>. Every state is σ of an ⊕-combination of its inputs, and every input arrives through its own matrix: <tex>\mathbf{M}_{XY}</tex> carries <tex>\mathbf{x}_X</tex> into node <i>Y</i>. The equations use 36 of them; the tuple printed in document I lists 31, the one in II all 36.</p>
         <p>Then: “Now take the derivative w.r.t. all of <b>M</b>”. Pick one matrix <tex>\mathbf{M}_{UV}</tex>. Each of the nine derivatives is σ′ at the node’s own input times an ⊕-sum of matrix-weighted input derivatives; only node <i>V</i>, the one the matrix feeds, gains the bracketed direct term <tex>[\mathbf{x}_U(\mathbf{M})]</tex>. The graph is a web of loops, so every derivative refers to the others — one indirect term per directed link, 36 per block, 37 blocks — and every state depends on every matrix.</p>
-        <p>Pages 54–103 restate the tables with ← in place of = as the algorithm <strong>InnerConvergence(x, M)</strong>, seven steps per matrix, swept again and again. The loss gradient <tex>\nabla_{\mathbf{M}}\mathbf{Q}^F</tex>, OuterConvergence “in a manner similar” and a standard SGD box close the method: “Now iterate and deploy!” <span class="cdl-ref" title="CROSSDL_DERIVATIVES.pdf">CD · p. 110</span></p>
+        <p>Pages 54–103 restate the tables with ← in place of = as the algorithm <strong>InnerConvergence(x, M)</strong>: 244 numbered steps, seven per matrix, swept again and again. The loss gradient <tex>\nabla_{\mathbf{M}}\mathbf{Q}^F</tex> follows in 32 items, OuterConvergence assigns “in a manner similar”, and a standard SGD box closes the method: “Now iterate and deploy!” <span class="cdl-ref" title="CROSSDL_DERIVATIVES.pdf">CD · p. 110</span></p>
         <p class="cdl-legend t-micro"><span>Document I · CD = CROSSDL_DERIVATIVES, 114 pp.</span> <span>Document II · CD2 = CROSSDL_DERIVATIVES_II, 42 pp.</span> <span>Counts made on the documents themselves</span></p>
       </div>
 
@@ -88,7 +88,6 @@
               <span data-hud-k="res">‖Δ‖<sub>∞</sub> <b data-hud="res">–</b></span>
             </div>
           </div>
-          <p class="cdl-hint-s t-micro" aria-hidden="true"><span class="cdl-dot" aria-hidden="true"></span>Tap a link to differentiate by its matrix · tap a node to read its equation</p>
 
           <aside class="cdl-insp" aria-label="Derivative inspector">
             <div class="cdl-insp__head">
@@ -129,7 +128,7 @@
           </div>
           <div class="cdl-picker__text">
             <p class="cdl-picker__k t-micro">Thirty-six matrices <tex>\mathbf{M}_{XY}</tex></p>
-            <p>Row <i>X</i>, column <i>Y</i>: the matrix that carries <tex>\mathbf{x}_X</tex> into node <i>Y</i>. Thirty fill the 6 × 6 core but for its diagonal; six tie the terminal points to <i>A</i>, <i>C</i> and <i>E</i>, both ways. The documents take them in a fixed order from <tex>\mathbf{M}_{BA}</tex>, and <b>Playing the tables</b> follows it.</p>
+            <p>Row <i>X</i>, column <i>Y</i>: the matrix that carries <tex>\mathbf{x}_X</tex> into node <i>Y</i>. The 6 × 6 core block is full but for its diagonal — 30 matrices — and six cells tie the terminal points to <i>A</i>, <i>C</i> and <i>E</i> in both directions. The documents work through them in a fixed order, starting with <tex>\mathbf{M}_{BA}</tex>; <b>Playing the tables</b> follows that order.</p>
             <ul class="cdl-picker__legend" role="list">
               <li><i class="lg lg--core" aria-hidden="true"></i>core link</li>
               <li><i class="lg lg--sat" aria-hidden="true"></i>terminal point</li>
@@ -179,8 +178,7 @@
             <span class="cdl-pg" style="--g:8"><i></i><em>4</em></span>
             <span class="cdl-pg" style="--g:4"><i></i><em>5</em></span>
           </div>
-          <button type="button" class="cdl-anat__more t-micro" aria-expanded="false" aria-controls="cdl-anat-i">Contents · 5 parts</button>
-          <ol class="cdl-anat__list" id="cdl-anat-i" role="list">
+          <ol class="cdl-anat__list" role="list">
             <li><b>1</b><span class="cdl-anat__p">p. 1</span><span>WormPropagation “in key words”, then the system</span></li>
             <li><b>2</b><span class="cdl-anat__p">pp. 2–54</span><span>derivative tables · <span data-count="37">37</span> blocks · <span data-count="333">333</span> equations</span></li>
             <li><b>3</b><span class="cdl-anat__p">pp. 54–103</span><span>InnerConvergence · <span data-count="244">244</span> steps · <span data-count="315">315</span> assignments ←</span></li>
@@ -195,8 +193,7 @@
             <span class="cdl-pg" style="--g:37"><i></i><em>2</em></span>
             <span class="cdl-pg" style="--g:1"><i></i><em>3</em></span>
           </div>
-          <button type="button" class="cdl-anat__more t-micro" aria-expanded="false" aria-controls="cdl-anat-ii">Contents · 3 parts</button>
-          <ol class="cdl-anat__list" id="cdl-anat-ii" role="list">
+          <ol class="cdl-anat__list" role="list">
             <li><b>1</b><span class="cdl-anat__p">pp. 1–4</span><span>LOOM, the “Large Omni-Observance Model” · substitute (A)–(E) → (F)</span></li>
             <li><b>2</b><span class="cdl-anat__p">pp. 5–41</span><span><span data-count="37">37</span> pages, one derivative of the nested x<sub>F</sub> each · <span data-count="28">28</span> inner factors per page</span></li>
             <li><b>3</b><span class="cdl-anat__p">p. 42</span><span>Newton-Raphson “with guaranteed iteration convergence” · 3-interTRIANGLElink</span></li>
@@ -240,7 +237,7 @@
       <header class="col-wide cdl-rt__head">
         <p class="t-micro cdl-eyebrow"><span class="cdl-dot" aria-hidden="true"></span><span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · pp. 12–14</span></p>
         <h3 class="t-h1 cdl-rt__title" data-split="lines">The ring and <span class="t-grad">the triangle</span></h3>
-        <p class="cdl-rt__lede t-lede" data-reveal="up">The derivative files keep one system fixed; the construction notes ask how a cross-linked system should be backpropagated at all. They answer twice: with a triangle △(A, B, C), its solutions written out, and with a ring of data nodes of order −1, trained in two named phases. At the centre: “The cross-parameters of cross-DL are in the center, amplifying cross-interlinking.”</p>
+        <p class="cdl-rt__lede t-lede" data-reveal="up">The derivative files keep one system fixed; the construction notes ask how a cross-linked system should be backpropagated at all. They answer twice: with a triangle △(A, B, C), its solutions written out, and with a ring of data nodes of order −1, trained in two phases with names of their own. At the centre: “The cross-parameters of cross-DL are in the center, amplifying cross-interlinking.”</p>
       </header>
 
       <div class="cdl-ringbox" id="crossdl-ring" data-palette="CrossDL ring|Eight data nodes of order −1 around the cross-parameters: Clock loops the links M times, then StarShock fires them all">

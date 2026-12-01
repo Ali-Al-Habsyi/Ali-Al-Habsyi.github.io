@@ -94,7 +94,7 @@ export default function init(section, site = {}) {
     const stageEl = q('.ig-stage'), canvas = q('.ig-stage canvas'), insp = q('.ig-insp');
     if (!stageEl || !canvas || !insp) return null;
     const out = (k) => $(`[data-ig-o="${k}"]`, insp);
-    const liveEl = q('[data-ig-live]'), sigEl = q('[data-ig-sig]'), nowEl = q('[data-ig-now]'), nowSt = q('[data-ig-now-st]');
+    const liveEl = q('[data-ig-live]'), sigEl = q('[data-ig-sig]');
     const hudVisited = q('[data-hud="visited"]'), hudUsable = q('[data-hud="usable"]');
     const targetBtns = $$('[data-ig-targets] .ig-chip', section);
     const accessWrap = q('[data-ig-access]');
@@ -139,11 +139,10 @@ export default function init(section, site = {}) {
     }
     function layout(s) {
       L.w = s.w; L.h = s.h; L.small = s.w < 560;
-      stageEl.classList.toggle('is-small', L.small);
       L.RT = L.small ? 19 : 25; L.R = L.small ? 10.5 : 13.5; L.RS = L.small ? 12.5 : 15.5;
       L.speed = L.small ? 135 : 175;
       const hud = L.small ? 74 : 54;
-      const yT = L.small ? 116 : 84;
+      const yT = L.small ? 72 : 84;
       const y4 = yT + L.RT + (L.small ? 52 : 66);
       const yS = s.h - hud - L.RS - (L.small ? 24 : 30);
       const st = (yS - y4) / 4;
@@ -481,7 +480,7 @@ export default function init(section, site = {}) {
     }
     function edgeAlpha(lo, hi) {
       // lo ⊂ hi (masks), lo may be 0 for a source edge with hi a single
-      let a = 0.2;
+      let a = 0.13;
       const A = L.act;
       if (A && (hi & A) === hi) a = 0.42;
       if (L.hsrc >= 0 && ((hi >> L.hsrc) & 1) && (lo === 0 || ((lo >> L.hsrc) & 1))) a = Math.max(a, 0.5);
@@ -498,7 +497,7 @@ export default function init(section, site = {}) {
           const up = AV[m | (1 << b)];
           const al = edgeAlpha(m, up.m) * Math.min(rankA(a.k), rankA(up.k));
           if (al < 0.01) continue;
-          g.globalAlpha = al; g.strokeStyle = al > 0.3 ? '#f7a6ea' : 'rgba(176,190,255,1)';
+          g.globalAlpha = al; g.strokeStyle = al > 0.3 ? '#f7a6ea' : 'rgba(170,185,255,1)';
           g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(up.x, up.y); g.stroke();
         }
       }
@@ -563,8 +562,8 @@ export default function init(section, site = {}) {
       const f = clamp(a.flipT), flip = 1 - Math.sin(f * Math.PI) * 0.6;
       const sc = ra * flip * (1 + 0.16 * Math.min(1, a.glow) + (isAct ? 0.14 : 0));
       const r = L.R * sc;
-      let al = 0.62;
-      if (inDown || inUp || hov) al = 0.92;
+      let al = 0.5;
+      if (inDown || inUp || hov) al = 0.9;
       if (isAct) al = 1;
       al *= lerp(0.25, 1, a.use) * ra;
       const x = a.x, y = a.y;
@@ -703,16 +702,17 @@ export default function init(section, site = {}) {
         L.lastK = a.k;
       }
       const st = out('state');
-      let cls = 'is-p4', txt, short;
-      if (m & L.cut) { const need = a.members.filter((b) => (L.cut >> b) & 1).map((b) => nm(L.src[b])).join(', '); cls = 'is-cut'; txt = `Needs ${need} — cut`; short = `needs ${need} · cut`; }
-      else if (L.cut && m === readoutMask()) { cls = 'is-readout'; txt = 'Readout in use for the remaining sources'; short = 'readout in use'; }
-      else if (L.T !== 0) { cls = 'is-na'; txt = 'The p. 4 list is written for D1 as target'; short = 'p. 4 lists D1 only'; }
-      else if (P4C[m] === 2) { cls = 'is-dup'; txt = 'Printed twice on p. 4 · entries 11 and 12'; short = 'p. 4 · printed twice'; }
-      else if (P4C[m] === 1) { txt = `Printed on p. 4 · entry ${P4I[m] + 1} of 13`; short = `p. 4 · entry ${P4I[m] + 1} of 13`; }
-      else { cls = 'is-add'; txt = 'Not written on p. 4 · the automation adds it'; short = 'not on p. 4 · added'; }
-      if (st) { st.className = `ig-state t-micro ${cls}`; st.lastElementChild.textContent = txt; }
-      if (nowEl) nowEl.innerHTML = notaHTML(m);
-      if (nowSt) { nowSt.className = `ig-now__st t-micro ${cls}`; nowSt.textContent = short; }
+      if (st) {
+        let cls = 'is-p4', txt;
+        if (m & L.cut) { cls = 'is-cut'; txt = `Needs ${a.members.filter((b) => (L.cut >> b) & 1).map((b) => nm(L.src[b])).join(', ')} — cut`; }
+        else if (L.cut && m === readoutMask()) { cls = 'is-readout'; txt = 'Readout in use for the remaining sources'; }
+        else if (L.T !== 0) { cls = 'is-na'; txt = 'The p. 4 list is written for D1 as target'; }
+        else if (P4C[m] === 2) { cls = 'is-dup'; txt = 'Printed twice on p. 4 · entries 11 and 12'; }
+        else if (P4C[m] === 1) txt = `Printed on p. 4 · entry ${P4I[m] + 1} of 13`;
+        else { cls = 'is-add'; txt = 'Not written on p. 4 · the automation adds it'; }
+        st.className = `ig-state t-micro ${cls}`;
+        st.lastElementChild.textContent = txt;
+      }
       lis.forEach((li, k) => li.classList.toggle('is-hit', L.T === 0 && P4M[k] === m));
       renderStrip();
     }

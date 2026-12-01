@@ -410,12 +410,11 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
 
   // ---------------------------------------------------------------- layout of the free area (measured on resize only)
   let area = { x: 0, y: 0, w: 1, h: 1 }, ports = [[0, 0], [0, 0]], small = false;
-  const stackMQ = window.matchMedia ? window.matchMedia('(max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 5/6)') : null;
   function measure() {
     measureDigits();
     const r = stageEl.getBoundingClientRect();
     const W = r.width, Hh = r.height;
-    small = stackMQ ? stackMQ.matches : W < 760;   // the CSS query that stacks type, tree and controls
+    small = W < 760;
     const tb = typeEl?.getBoundingClientRect();
     const ub = uiEl?.getBoundingClientRect();
     if (small) {
@@ -553,7 +552,7 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
       g.beginPath(); for (const f of fibres) if (rel[f.leaf]) fpath(f); g.stroke();
     }
     // ports, labelled as in the drawing
-    g.font = `500 10px "JetBrains Mono", monospace`;
+    g.font = `500 ${small ? 8 : 10}px "JetBrains Mono", monospace`;
     g.textAlign = 'right';
     for (const P of ports) {
       g.fillStyle = '#04050b'; g.beginPath(); g.arc(P[0], P[1], 4, 0, TAU); g.fill();
@@ -718,7 +717,7 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
       g.strokeStyle = rgbStr(colors[levels], 0.35);
       g.beginPath(); g.arc(PX[0], PY[0], r * 3.4, 0, TAU); g.stroke();
       g.setLineDash([]);
-      g.font = '600 10px "JetBrains Mono", monospace';
+      g.font = `600 ${small ? 9 : 10}px "JetBrains Mono", monospace`;
       g.fillStyle = 'rgba(255,200,240,0.85)'; g.textAlign = 'left';
       g.fillText(`ROOT · ORDER ${levels}`, PX[0] + r * 3.6 + 6, PY[0] + 3);
     }
@@ -833,9 +832,7 @@ function initNabla(section, { reduced }) {
   // interlinks laid between the rings after the merge
   const BRIDGES = [[0, K1 + 6, 0.18], [K1 + 2, 1, 0.22], [5, K1 + 0, -0.2], [K1 + 5, 3, 0.2]];
   for (const [i, j, v] of BRIDGES) BR[i * N + j] = v;
-  // eqs. (0.11)–(0.16), set with <sub> (subscript digits fall back to system fonts)
-  const EQ = [[1, '54'], [2, '15'], [3, '123'], [4, '23'], [5, '4'], [6, '45']]
-    .map(([i, args]) => `X<sub>${i}</sub> = f<sub>${i}</sub>(${[...args].map((a) => `X<sub>${a}</sub>`).join(', ')}, ε<sub>${i}</sub>)`);
+  const EQ = ['X₁ = f₁(X₅, X₄, ε₁)', 'X₂ = f₂(X₁, X₅, ε₂)', 'X₃ = f₃(X₁, X₂, X₃, ε₃)', 'X₄ = f₄(X₂, X₃, ε₄)', 'X₅ = f₅(X₄, ε₅)', 'X₆ = f₆(X₄, X₅, ε₆)'];
   const NAME = (i) => (i < K1 ? `X${i + 1}` : `D${i - K1 + 1}`);
 
   // ---- state
@@ -932,8 +929,7 @@ function initNabla(section, { reduced }) {
       ? { x0: W * 0.06, y0: Hh - hudH - 44, w: W * 0.88, h: 32 }
       : { x0: W * 0.07, y0: Hh - hudH - 66, w: W * 0.42, h: 46 };
     const matBottom = narrow ? spark.y0 - 34 : Hh - hudH - 34;
-    // narrow: leave a 22 px margin on the left of the matrix for the row labels X1 … D8
-    const mat = narrow ? { x0: W * 0.05 + 22, y0: matTop, w: W * 0.9 - 22, h: matBottom - matTop } : { x0: W * 0.585, y0: matTop, w: W * 0.39, h: matBottom - matTop };
+    const mat = narrow ? { x0: W * 0.05, y0: matTop, w: W * 0.9, h: matBottom - matTop } : { x0: W * 0.585, y0: matTop, w: W * 0.39, h: matBottom - matTop };
     // the exploded layout needs (N + 1.7) rows; the x̂ column needs ~4.5 more columns
     const cs = Math.max(7, Math.min(mat.w / (N + 1.7 + 4.6), mat.h / (N + 1.7), 26));
     const r1 = Math.min(ring.w * (narrow ? 0.155 : 0.14), ring.h * (narrow ? 0.33 : 0.3));
@@ -950,7 +946,7 @@ function initNabla(section, { reduced }) {
   // node positions on the rings (A1: X6 top, X1 upper right … X5 upper left, as on p. 7)
   const A1ANG = [-30, 30, 90, 150, 210, -90].map((d) => (d * Math.PI) / 180);
   const A2ANG = Array.from({ length: K2 }, (_, i) => -Math.PI / 2 - Math.PI / 8 + (i * TAU) / K2);
-  const NX = new Float32Array(N), NY = new Float32Array(N), RLX = new Float32Array(N), RLY = new Float32Array(N);
+  const NX = new Float32Array(N), NY = new Float32Array(N);
 
   // ---- render
   let hoverN = -1, hoverCell = -1;
@@ -980,8 +976,6 @@ function initNabla(section, { reduced }) {
     ordP = reduced ? +order21 : damp(ordP, +order21, 4, dt);
     lk = reduced ? +links : damp(lk, +links, 4, dt);
     const me = easeOut(m);
-    // a hovered matrix cell (row i, column j) lights its two nodes: X_j feeds X_i
-    const hotRow = hoverCell >= 0 ? Math.floor(hoverCell / N) : -1, hotCol = hoverCell >= 0 ? hoverCell % N : -1;
 
     // --- loop bootstrap: one estimate per tick and cursor
     if (!reduced) {
@@ -1072,7 +1066,7 @@ function initNabla(section, { reduced }) {
     }
 
     // nodes
-    g.font = `500 ${Ls.narrow ? 10 : 11}px "JetBrains Mono", monospace`;
+    g.font = `500 ${Ls.narrow ? 9 : 10}px "JetBrains Mono", monospace`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < N; i++) {
       const col = i < K1 ? C1 : C2;
@@ -1083,8 +1077,7 @@ function initNabla(section, { reduced }) {
       g.beginPath(); g.arc(NX[i], NY[i], rr, 0, TAU);
       g.fillStyle = '#070a17'; g.fill();
       g.fillStyle = rgbStr(col, 0.15 + 0.75 * v); g.fill();
-      const lit = hoverN === i || hotRow === i || hotCol === i;
-      g.lineWidth = lit ? 2 : 1.2; g.strokeStyle = lit ? '#fff' : rgbStr(col, 0.95); g.stroke();
+      g.lineWidth = hoverN === i ? 2 : 1.2; g.strokeStyle = hoverN === i ? '#fff' : rgbStr(col, 0.95); g.stroke();
       if (hot) { g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - age / 0.35)})`; g.lineWidth = 1.5; g.beginPath(); g.arc(NX[i], NY[i], rr + 5, 0, TAU); g.stroke(); }
       // label outside the ring; labels facing the other ring move above/below once the rings sit side by side
       const c = i < K1 ? c1 : c2, ang = Math.atan2(NY[i] - c[1], NX[i] - c[0]);
@@ -1174,32 +1167,6 @@ function initNabla(section, { reduced }) {
       g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(x0, tmp[1], wRow, cs);
       g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1; g.strokeRect(x0 + 0.5, tmp[1] + 0.5, wRow - 1, cs - 1);
     }
-    // row labels: row i of A is node i's equation; the labels travel with their rows through ▽ and the swap
-    g.font = `500 ${Ls.narrow ? 10 : 11}px "JetBrains Mono", monospace`;
-    g.textAlign = 'right'; g.textBaseline = 'middle';
-    for (let i = 0; i < N; i++) {
-      cellXY(i, i < K1 ? 0 : K1, tmp);
-      RLX[i] = lerp(tmp[0] - 7, Ls.mat.x0 - 15, me); RLY[i] = tmp[1] + cs / 2;
-      const age = t - lastStep[i], on = !reduced && age < 0.45 ? 1 - age / 0.45 : 0;
-      g.fillStyle = on > 0 || hoverN === i || hotRow === i ? `rgba(255,255,255,${Math.max(0.8, on)})` : rgbStr(i < K1 ? C1 : C2, 0.6);
-      g.fillText(NAME(i), RLX[i], RLY[i] + 0.5);
-    }
-    g.textBaseline = 'alphabetic';
-    // each estimate leaves a fading thread from the node on its ring to the row it solves
-    if (!reduced) {
-      g.lineWidth = 1;
-      for (let i = 0; i < N; i++) {
-        const age = t - lastStep[i];
-        if (age < 0 || age > 0.45) continue;
-        const a = 1 - age / 0.45, col = i < K1 ? C1 : C2;
-        const tx = RLX[i] - (Ls.narrow ? 17 : 19), ty = RLY[i];
-        const dx = tx - NX[i], dy = ty - NY[i], L = Math.hypot(dx, dy) || 1;
-        const sx = NX[i] + (dx / L) * 12, sy = NY[i] + (dy / L) * 12, mx = (sx + tx) / 2;
-        g.strokeStyle = rgbStr(col, 0.42 * a);
-        g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(mx, sy, mx, ty, tx, ty); g.stroke();
-        g.fillStyle = rgbStr(col, 0.9 * a); g.beginPath(); g.arc(tx, ty, 2, 0, TAU); g.fill();
-      }
-    }
     // x̂ column: the current estimates, one bar per row
     {
       const colX = Ls.mat.x0 + (N + 1.7 + (1 - m) * 1.7) * cs, half = cs * 1.25;
@@ -1229,7 +1196,7 @@ function initNabla(section, { reduced }) {
       const yOf = (v) => sp2.y0 + sp2.h * (1 - (clamp(v, -8, 1) + 8) / 9);
       g.strokeStyle = 'rgba(160,180,255,0.18)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(sp2.x0, yOf(-6)); g.lineTo(sp2.x0 + sp2.w, yOf(-6)); g.stroke();
-      g.font = `500 ${Ls.narrow ? 10 : 11}px "JetBrains Mono", monospace`; g.fillStyle = 'rgba(150,158,186,0.95)'; g.textAlign = 'right';
+      g.font = '500 9px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(125,134,163,0.9)'; g.textAlign = 'right';
       g.fillText('1e-6', sp2.x0 + sp2.w, yOf(-6) - 4);
       g.textAlign = 'left'; g.fillText('RESIDUAL · LOG', sp2.x0, sp2.y0 - 4);
       if (n > 1) {
@@ -1261,7 +1228,7 @@ function initNabla(section, { reduced }) {
     return [-1, -1];
   }
   function onPointer(type, p, ev) {
-    if (type === 'leave') { if (ev?.pointerType === 'touch') return; hoverN = -1; hoverCell = -1; tip.hide(); return; }
+    if (type === 'leave') { hoverN = -1; hoverCell = -1; tip.hide(); return; }
     if (type !== 'move' && type !== 'down') return;
     const [n, c] = pickN(p);
     hoverN = n; hoverCell = c;
