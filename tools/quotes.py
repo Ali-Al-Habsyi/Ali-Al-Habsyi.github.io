@@ -26,20 +26,16 @@ TXT = Path(args[args.index('--txt') + 1]) if '--txt' in args else SITE / '.tmp/r
 OUT = Path(args[args.index('--json') + 1]) if '--json' in args else None
 SHOW_ALL = '--all' in args
 
-# citation abbreviations used on the site -> txt file stem(s)
+# citation abbreviations used on the site -> PDF base names (file name without copy suffixes such as " (2)")
 DOCS = {
-    'FINAL_PROPOSAL': ['FINAL_PROPOSAL__PRIME_FILE___36___2_', 'FINAL_PROPOSAL__C2_newer'],
-    'FP': ['FINAL_PROPOSAL__PRIME_FILE___36___2_', 'FINAL_PROPOSAL__C2_newer'],
-    'C2P': ['CREATION_CONSTRUCTION_CYCLE_2_PRIME__1_'],
-    'CREATION_CONSTRUCTION_CYCLE_2_PRIME': ['CREATION_CONSTRUCTION_CYCLE_2_PRIME__1_'],
-    'C2': ['CREATION__CONSTRUCTION_CYCLE_2__1_'],
-    'CREATION_CONSTRUCTION_CYCLE_2': ['CREATION__CONSTRUCTION_CYCLE_2__1_'],
-    'CREATION__CONSTRUCTION_CYCLE_2': ['CREATION__CONSTRUCTION_CYCLE_2__1_'],
-    'WP': ['WORMPROPAGATION_PRIME__1_'],
-    'WORMPROPAGATION_PRIME': ['WORMPROPAGATION_PRIME__1_'],
-    'CROSSDL_DERIVATIVES_II': ['CROSSDL_DERIVATIVES_II'],
-    'CD2': ['CROSSDL_DERIVATIVES_II'], 'CDII': ['CROSSDL_DERIVATIVES_II'], 'CD II': ['CROSSDL_DERIVATIVES_II'],
-    'CROSSDL_DERIVATIVES': ['CROSSDL_DERIVATIVES__2_'], 'CD': ['CROSSDL_DERIVATIVES__2_'],
+    'FINAL_PROPOSAL': ['FINAL_PROPOSAL__PRIME_FILE', 'FINAL_PROPOSAL__C2_newer'], 'FP': ['FINAL_PROPOSAL__PRIME_FILE', 'FINAL_PROPOSAL__C2_newer'],
+    'C2P': ['CREATION_CONSTRUCTION_CYCLE_2_PRIME'], 'CC2P': ['CREATION_CONSTRUCTION_CYCLE_2_PRIME'], 'CC2_PRIME': ['CREATION_CONSTRUCTION_CYCLE_2_PRIME'],
+    'CREATION_CONSTRUCTION_CYCLE_2_PRIME': ['CREATION_CONSTRUCTION_CYCLE_2_PRIME'],
+    'C2': ['CREATION__CONSTRUCTION_CYCLE_2'], 'CC2': ['CREATION__CONSTRUCTION_CYCLE_2'],
+    'CREATION_CONSTRUCTION_CYCLE_2': ['CREATION__CONSTRUCTION_CYCLE_2'], 'CREATION__CONSTRUCTION_CYCLE_2': ['CREATION__CONSTRUCTION_CYCLE_2'],
+    'WP': ['WORMPROPAGATION_PRIME'], 'WORMPROPAGATION_PRIME': ['WORMPROPAGATION_PRIME'],
+    'CROSSDL_DERIVATIVES_II': ['CROSSDL_DERIVATIVES_II'], 'CD2': ['CROSSDL_DERIVATIVES_II'], 'CDII': ['CROSSDL_DERIVATIVES_II'],
+    'CROSSDL_DERIVATIVES': ['CROSSDL_DERIVATIVES'], 'CD': ['CROSSDL_DERIVATIVES'],
     'C24': ['Creation-Construction-Cycle-24-PRIME'], 'Creation-Construction-Cycle-24-PRIME': ['Creation-Construction-Cycle-24-PRIME'],
     'C23': ['Creation-Construction-Cycle-23-PRIME'], 'Creation-Construction-Cycle-23-PRIME': ['Creation-Construction-Cycle-23-PRIME'],
     'C22': ['Creation-Construction-Cycle-22-PRIME'], 'Creation-Construction-Cycle-22-PRIME': ['Creation-Construction-Cycle-22-PRIME'],
@@ -48,6 +44,10 @@ DOCS = {
     'CN': ['Creation_Notes_-_Expanded_Proposal_Style'], 'NOTES': ['Creation_Notes_-_Expanded_Proposal_Style'],
     'Creation Notes': ['Creation_Notes_-_Expanded_Proposal_Style'],
 }
+
+
+def base_name(stem):
+    return re.sub(r'(__\d+_)+$', '', stem).rstrip('_')  # 'NAME (36) (2).pdf' -> NAME
 
 
 def squash(s):
@@ -136,7 +136,7 @@ CITE_RE = re.compile(r'([A-Z][A-Za-z0-9_\-]*(?: [A-Z][A-Za-z0-9_\-]*)?)(?:\s*\([
 def _docs_for(key):
     for k in sorted(DOCS, key=len, reverse=True):
         if key == k or key.endswith(k) or key.replace(' ', '_').upper().startswith(k.upper()):
-            return DOCS[k]
+            return [stem for stem in corpus if base_name(stem) in DOCS[k]]
     return None
 
 
