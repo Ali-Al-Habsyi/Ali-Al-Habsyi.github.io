@@ -44,7 +44,12 @@ The content is based on three repositories:
 | 11 | [Construction cycles](https://ali-al-habsyi.github.io/#cycles) | Travel the arc from the core files to Cycle 24 PRIME: what each construction cycle built, its cover numbers and one figure from its report, and how every report reprints the last. |
 | 12 | [Evidence board](https://ali-al-habsyi.github.io/#evidence) | Every held-out score against the 0.15 line, the Picard–Anderson–Newton race and an audit of 32,380 trained scalars: the whole Cycle 24 record on one board. |
 | 13 | [Live explorer](https://ali-al-habsyi.github.io/#explorer) | Run the 61 real checkpoints of the Cycle 24 release in your browser: watch the certified equilibrium solve, set it against held-out targets, perturb a drive or withhold a source. |
-| 14 | [Library](https://ali-al-habsyi.github.io/#library) | Every document and every line of code behind Creation: eleven documents, 405 pages and 18,152 source lines across two repositories, each one click from GitHub. |
+| | **Act V: Reconstruction** | |
+| 14 | [The synthetic reality](https://ali-al-habsyi.github.io/#reality) | Turn six hidden factors and watch five lenses re-render 3,584 dimensions in a port of the repository’s generator, then see why no data node can be inferred from any single other one. |
+| 15 | [Twenty-two experiments](https://ali-al-habsyi.github.io/#experiments) | Open the lab notebook of Claude-CCycleI-2-Result1: all twenty-two experiments by concept or chapter, each with its question, numbers, plate and verdict — then hide a data node and watch it inferred within 1.16–1.52× of its Bayes floor. |
+| 16 | [What the experiments found](https://ali-al-habsyi.github.io/#findings) | Sixteen verdicts from twenty-two experiments: what the numbers confirm in the documents, what they correct and what fails as prescribed, each panel replaying its own evidence as you scroll. |
+| | **Coda: Archive** | |
+| 17 | [Library](https://ali-al-habsyi.github.io/#library) | Every document and every line of code behind Creation: sixteen documents, 447 PDF pages and 31,367 lines of code across three repositories, each one click from GitHub. |
 <!-- chapters:end -->
 
 ## How it is built
@@ -61,23 +66,30 @@ src/css/chapters/           chapter styles, concatenated into assets/css/site.cs
 assets/js/app.js            entry: Lenis smooth scroll, GSAP, preloader, cursor, nav, lazy chapters
 assets/js/core/             hero (three.js), motion system, stage helper, utilities
 assets/js/chapters/         one lazily imported interactive module per chapter
-assets/data/, assets/img/   chapter data (results, checkpoints) and optimised images
+assets/js/chapters/reality/ world.js: a port of Claude-CCycleI-2-Result1's synthetic-reality generator,
+                            checked against reference output of the Python original
+                            (assets/data/reality/reference.*); world-worker.js builds it off the main thread
+assets/data/, assets/img/   chapter data (results, checkpoints, experiment records) and optimised images
 assets/vendor/              three.js r186, GSAP 3.15, Lenis 1.3, KaTeX 0.19 (with licences)
 assets/fonts/               Unbounded, Space Grotesk, Inter, JetBrains Mono (OFL)
 docs/CHAPTER-GUIDE.md       contract for writing a chapter
 tools/build.mjs             assembles the page, pre-renders all maths with KaTeX
-tools/check.cjs             headless-Chromium smoke test (console errors, overflow, screenshots)
-tools/quotes.py             checks every quotation on the site against the source PDFs' text
-tools/pdftext.sh            extracts that per-page text from the two repositories' PDFs
+tools/check.cjs             headless-Chromium smoke test (console errors, overflow, frame rate, screenshots)
+tools/overflow.cjs          finds the elements behind any horizontal overflow (--mobile for a phone)
+tools/quotes.py             checks every quotation on the site against its source: the PDFs' text,
+                            the READMEs and Claude-CCycleI-2-Result1's REPORT.md
+tools/pdftext.sh            extracts the per-page text of the source PDFs for quotes.py
+tools/og.cjs                renders the social preview image assets/img/og.jpg from the live hero
 ```
 
 ```bash
 npm install            # KaTeX for build-time maths rendering
 npm run build          # writes index.html, 404.html and assets/css/site.css
 npm run serve          # http://localhost:8080
-node tools/check.cjs   # browser smoke test (needs Playwright + Chromium)
+node tools/check.cjs   # browser smoke test (needs Playwright + Chromium); --mobile, --reduced, --only <id>
 tools/pdftext.sh ../Claude-CCycleI-2 ../Creation-CCycleI-24-PRIME   # per-page PDF text (poppler-utils)
-python3 tools/quotes.py                  # every quotation vs. the PDF text (needs beautifulsoup4)
+python3 tools/quotes.py  # every quotation vs. its source (needs beautifulsoup4); the three repositories are
+                         # found next to this one, or pass --repos <dir>,<dir>,<dir>
 ```
 
 Accessibility and performance: every chapter module is lazy-loaded and pauses its animation

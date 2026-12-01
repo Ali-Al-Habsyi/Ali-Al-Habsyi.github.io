@@ -156,7 +156,7 @@ export default function init(section, site = {}) {
     // the ledger: a repository pinned (pressed) or previewed (pointer, focus); its orbit glows, the others dim
     repoPin: null, repoHov: null, repoHi: null, orb: { A: 0, B: 0, R: 0 },
   };
-  let needsDraw = true, animating = false, lastT = -1, loopRaf = 0, labelsStale = true;
+  let needsDraw = true, animating = false, lastT = -1, loopRaf = 0, labelsStale = true, namesStale = true;
   let field = null, back = null, backOk = false, lensCv = null, lensBox = null;
   const twinkles = [];
   const STAR = STARS.map((def, i) => {
@@ -277,6 +277,26 @@ export default function init(section, site = {}) {
       setFont(g, fs - 1); st.nw = st.note ? g.measureText(st.note.toUpperCase()).width : 0;
       st.bmp = null; prepBitmap(st);
     });
+    // the two editions of the Final Proposal stand side by side: when their names would touch
+    // (squarer stages), the newer edition's name moves to the left of its cover
+    const half = (st) => Math.max(st.tw, st.nw) / 2;
+    const fpN = STAR[SI.fp], fpE = STAR[SI.fp0];
+    if (fpN.side === 't' && fpE.side === 't' && Math.abs(fpN.hy - fpE.hy) < 30) {
+      if (Math.abs(fpE.hx - fpN.hx) - half(fpN) - half(fpE) < 22) fpN.side = 'l';
+    }
+    // Result1's small covers stand two by two in a narrow band: names on one line that would touch
+    // move apart, each by half the overlap
+    STAR.forEach((st) => { st.ldx = 0; });
+    // (phones show these names only in focus, one at a time)
+    const rs = S.tall ? [] : STAR.filter((st) => st.repo === 'R' && st.side !== 'r' && st.side !== 'l');
+    for (let i = 0; i < rs.length; i++) {
+      for (let j = i + 1; j < rs.length; j++) {
+        const [a, b] = rs[i].hx <= rs[j].hx ? [rs[i], rs[j]] : [rs[j], rs[i]];
+        if (a.side !== b.side || Math.abs(a.hy - b.hy) > 8) continue;
+        const need = half(a) + half(b) + 14 - (b.hx - a.hx);
+        if (need > 0) { a.ldx -= need / 2; b.ldx += need / 2; }
+      }
+    }
     EDGES.forEach((e) => {
       const a = STAR[e.a], b = STAR[e.b];
       const dx = b.hx - a.hx, dy = b.hy - a.hy, len = Math.hypot(dx, dy) || 1;
@@ -297,7 +317,7 @@ export default function init(section, site = {}) {
     setFont(g, small ? 10 : 11, 600);
     const lensTxt = '≡ 4 BYTE-IDENTICAL', wL = g.measureText(lensTxt).width;
     // wide stages: the lens label sits on the B label's line — slide it left so the two never touch
-    const lx = S.tall ? lens[0] : Math.min(lens[0], S.labB[0] - wB / 2 - 16 - wL / 2);
+    const lx = S.tall ? lens[0] : Math.min(lens[0], S.labB[0] - wB / 2 - 30 - wL / 2);
     S.lensLab = { x: clamp(lx, wL / 2 + 8, w - wL / 2 - 8), y: lens[1], txt: lensTxt };
     // the Result1 label stays inside the stage
     S.labR = [clamp(S.labR[0], wR / 2 + 10, w - wR / 2 - 10), S.labR[1]];
@@ -310,8 +330,44 @@ export default function init(section, site = {}) {
     buildField(s);
     buildLens(s);
     backOk = false;
-    labelsStale = true; // placed at the next frame (the helpers are not set up yet on the first, synchronous call)
+    labelsStale = true; namesStale = true; // placed at the next frame (the helpers are not set up yet on the first, synchronous call)
     needsDraw = true;
+  }
+
+  // On narrower stages a name can run into a neighbour's (Cycle 2 PRIME's into Notes', CrossDL I's into
+  // CrossDL II's): the documents of Creation-CCycleI-24-PRIME alone then try the other sides of their
+  // covers and keep the first that is clear of every placed name, cover and region label.
+  function resolveNames() {
+    const ovl = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const covers = STAR.map((st) => [st.hx - st.cw / 2 - 3, st.hy - st.ch / 2 - 3, st.hx + st.cw / 2 + 3, st.hy + st.ch / 2 + 3]);
+    const movable = (st) => st.repo === 'B' && st.id !== 'fp0';
+    const placed = [];
+    STAR.forEach((st) => { if (!movable(st)) { const r = labelRect(st, 1); if (r) placed.push(r); } });
+    for (const st of STAR) {
+      if (!movable(st)) continue;
+      const cost = (r) => {
+        if (!r) return 0;
+        let c = 0;
+        for (const p of placed) c += ovl(r, p);
+        covers.forEach((cv, k) => { if (k !== st.i) c += ovl(r, cv); });
+        for (const reg of S.regions) c += 0.5 * ovl(r, reg);
+        if (r[0] < 4 || r[1] < 4 || r[2] > S.w - 4 || r[3] > S.h - 4) c += 1e4;
+        return c;
+      };
+      const home = st.side;
+      let best = home, bestC = cost(labelRect(st, 1));
+      if (bestC > 4) {
+        for (const sd of ['r', 'b', 't', 'l']) {
+          if (sd === home) continue;
+          st.side = sd;
+          const c = cost(labelRect(st, 1));
+          if (c < bestC - 4) { best = sd; bestC = c; }
+        }
+      }
+      st.side = best;
+      const r = labelRect(st, 1);
+      if (r) placed.push(r);
+    }
   }
 
   function prepBitmap(st) {
@@ -535,8 +591,9 @@ export default function init(section, site = {}) {
   const labelFs = () => (S.w < 420 ? 10 : 11);
   function labelPos(st, x, y, w, h, fs) {
     if (st.side === 'r') return { lx: x + w / 2 + 9, ly: y + (st.note ? -1 : 3.5), align: 'left' };
-    if (st.side === 't') return { lx: x, ly: y - h / 2 - (st.note ? fs + 9 : 8), align: 'center' };
-    return { lx: x, ly: y + h / 2 + fs + 5, align: 'center' };
+    if (st.side === 'l') return { lx: x - w / 2 - 9, ly: y + (st.note ? -1 : 3.5), align: 'right' };
+    if (st.side === 't') return { lx: x + (st.ldx || 0), ly: y - h / 2 - (st.note ? fs + 9 : 8), align: 'center' };
+    return { lx: x + (st.ldx || 0), ly: y + h / 2 + fs + 5, align: 'center' };
   }
   // on phones the four byte-identical covers share a small lens, and Result1's five sit in a narrow
   // band: their names appear only in focus
@@ -546,10 +603,13 @@ export default function init(section, site = {}) {
     const fs = labelFs(), w = st.cw * sc, h = st.ch * sc;
     const { lx, ly, align } = labelPos(st, st.hx, st.hy, w, h, fs);
     const tw = Math.max(st.tw, st.nw), bottom = ly + (st.note ? fs + 3 : 0) + 4;
-    return align === 'left' ? [lx - 3, ly - fs - 1, lx + tw + 3, bottom] : [lx - tw / 2 - 3, ly - fs - 1, lx + tw / 2 + 3, bottom];
+    if (align === 'left') return [lx - 3, ly - fs - 1, lx + tw + 3, bottom];
+    if (align === 'right') return [lx - tw - 3, ly - fs - 1, lx + 3, bottom];
+    return [lx - tw / 2 - 3, ly - fs - 1, lx + tw / 2 + 3, bottom];
   }
   function placeEdgeLabels(g) {
     labelsStale = false;
+    if (namesStale) { namesStale = false; resolveNames(); }
     const obst = S.regions.map((r) => [...r, 1]);
     STAR.forEach((st) => {
       if (!matches(st.doc)) return;
@@ -647,6 +707,23 @@ export default function init(section, site = {}) {
     refreshTimer = setTimeout(() => { ST?.refresh(); }, 160);
   }
   chips.forEach((c) => c.addEventListener('click', () => setFilter(c.dataset.filter)));
+
+  // ---------------------------------------------------------------- folds (phones)
+  // Below 600 px the second half of the introduction, the map's key, the deck's sources and the code
+  // panel's lists of packages and folders sit behind a button; wider screens show them open (CSS).
+  const folds = $$('[data-lib-fold]', section);
+  folds.forEach((f) => {
+    const btn = f.querySelector('.lib-fold__btn'), body = f.querySelector('.lib-fold__body');
+    if (!btn || !body) return;
+    btn.addEventListener('click', () => {
+      const open = !f.classList.contains('is-open');
+      f.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (gsap) gsap.killTweensOf(body);
+      if (open && !reduced && gsap) gsap.fromTo(body, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', clearProps: 'opacity,transform' });
+      scheduleRefresh();
+    });
+  });
 
   // ---------------------------------------------------------------- the ledger: one repository lit up
   // Hover or focus previews a repository, a press pins it: its orbit glows, its documents stay bright
@@ -1112,7 +1189,7 @@ export default function init(section, site = {}) {
       const bw = Math.max(st.tw, st.nw) + 12, top = ly - fs - 3, bh = (st.note ? fs + 3 : 0) + fs + 8;
       g.fillStyle = `rgba(6,7,16,${(0.8 * st.hov * Math.min(1, la)).toFixed(3)})`;
       g.beginPath();
-      const bx = align === 'left' ? lx - 6 : lx - bw / 2;
+      const bx = align === 'left' ? lx - 6 : align === 'right' ? lx - bw + 6 : lx - bw / 2;
       if (g.roundRect) g.roundRect(bx, top, bw, bh, 6); else g.rect(bx, top, bw, bh);
       g.fill();
     }
@@ -1129,6 +1206,7 @@ export default function init(section, site = {}) {
   }
 
   // ---------------------------------------------------------------- deck: links, tilt, reveal
+  const flatTimers = new Map();
   cards.forEach((c) => {
     const doc = c.dataset.doc;
     const on = () => { if (S.cardDoc !== doc) { S.cardDoc = doc; userActive(); if (S.hover < 0) refocus(); } };
@@ -1148,9 +1226,18 @@ export default function init(section, site = {}) {
       const px = clamp((e.clientX - r.left) / r.width), py = clamp((e.clientY - r.top) / r.height);
       inner.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
       inner.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
-      if (rx && e.pointerType === 'mouse') { rx((0.5 - py) * 9); ry((px - 0.5) * 11); }
+      if (rx && e.pointerType === 'mouse') {
+        // the card becomes a 3D scene only while it tilts (CSS .is-3d), and flat again once it has settled
+        if (!c.classList.contains('is-3d')) { clearTimeout(flatTimers.get(c)); c.classList.add('is-3d'); }
+        rx((0.5 - py) * 9); ry((px - 0.5) * 11);
+      }
     });
-    c.addEventListener('pointerleave', () => { rx?.(0); ry?.(0); });
+    c.addEventListener('pointerleave', () => {
+      if (!rx) return;
+      rx(0); ry(0);
+      clearTimeout(flatTimers.get(c));
+      flatTimers.set(c, setTimeout(() => c.classList.remove('is-3d'), 950));
+    });
   });
 
   const unrevealed = new Set();
@@ -1533,14 +1620,16 @@ export default function init(section, site = {}) {
   // ---------------------------------------------------------------- finale: the orbit closes
   const end = q('.lib-end');
   const ring = q('.lib-end__ring');
-  const star = q('.lib-end__star');
+  const arcs = $$('.lib-end__ring, .lib-end__glow', section);
+  const dots = $$('.lib-end__star, .lib-end__halo', section);
+  let orbitP = -1;
   const setOrbit = (p) => {
-    if (ring) ring.style.strokeDashoffset = (1 - p).toFixed(4);
-    if (star) {
-      const a = -Math.PI / 2 + p * TAU;
-      star.setAttribute('cx', (500 + 470 * Math.cos(a)).toFixed(1));
-      star.setAttribute('cy', (500 + 470 * Math.sin(a)).toFixed(1));
-    }
+    if (Math.abs(p - orbitP) < 0.0004) return; // the scroll moved less than the orbit can show
+    orbitP = p;
+    const off = (1 - p).toFixed(4), a = -Math.PI / 2 + p * TAU;
+    const cx = (500 + 470 * Math.cos(a)).toFixed(1), cy = (500 + 470 * Math.sin(a)).toFixed(1);
+    arcs.forEach((n) => { n.style.strokeDashoffset = off; });
+    dots.forEach((n) => { n.setAttribute('cx', cx); n.setAttribute('cy', cy); });
     end?.classList.toggle('is-closed', p > 0.995);
   };
   if (end && ring) {
@@ -1566,6 +1655,7 @@ export default function init(section, site = {}) {
       stars: () => STAR.map((st) => ({ id: st.id, doc: st.doc, x: st.x, y: st.y, w: st.cw, h: st.ch, fa: st.fa })),
       state: () => ({ filter: S.filter, hover: S.hover, focus: S.focusDoc, started: S.started, intro: S.introT, tall: S.tall, tour: S.tourDoc, frames: S.frames, animating, stageOn, tourTimer: !!tourTimer, slot: S.tourSlot, userAt: S.userAt }),
       labels: () => EDGES.filter((e) => e.lt && e.inc).map((e) => ({ text: e.lt, x: e.lx, y: e.ly, w: e.lw })),
+      names: () => STAR.map((st) => ({ id: st.id, side: st.side, r: labelRect(st, 1) })).filter((n) => n.r),
       mode: () => S.mode,
       repo: () => ({ pin: S.repoPin, hov: S.repoHov, hi: S.repoHi }),
       r1: () => ({ sel: R1S.sel, hov: R1S.hov, tour: R1S.tour, shown: R1S.shown, wires: wires ? wires.querySelectorAll('.w-base').length : 0, vis: R1S.vis }),
@@ -1592,6 +1682,7 @@ export default function init(section, site = {}) {
       document.removeEventListener('visibilitychange', onVisR1);
       clearTimeout(R1S.tourTimer);
       R1S.ro?.disconnect();
+      flatTimers.forEach((t) => clearTimeout(t));
       flipTween?.kill();
     },
   };

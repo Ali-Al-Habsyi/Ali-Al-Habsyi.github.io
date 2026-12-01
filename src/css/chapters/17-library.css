@@ -50,7 +50,9 @@
   padding-bottom: 1.4rem; border-bottom: 1px solid var(--line);
 }
 #library .lib-eyebrow { display: inline-flex; align-items: center; gap: .6rem; margin-bottom: .8rem; }
-#library .lib-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lib-m); box-shadow: 0 0 12px var(--lib-m); animation: pulse 1.6s infinite; flex: none; }
+#library .lib-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lib-m); box-shadow: 0 0 12px var(--lib-m); animation: lib-pulse 1.6s 3; flex: none; }
+/* a marker pulses three times as the chapter arrives (CSS loops are paused while it is far), then holds still */
+@keyframes lib-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 #library .lib-const__title h3 { font-size: clamp(1.55rem, 2.7vw, 2.6rem); }
 #library .lib-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .55rem; margin: 0; font: 500 var(--fs-micro)/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 #library .lib-total b { font: 600 clamp(2.4rem, 5.2vw, 4.6rem)/.86 var(--f-display); letter-spacing: -.05em; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -119,10 +121,10 @@
 }
 #library .lib-hud { align-items: center; }
 #library .lib-hud__live { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink-2); }
-#library .lib-hud__live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lib-m); box-shadow: 0 0 10px var(--lib-m); animation: pulse 1.6s infinite; }
+#library .lib-hud__live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lib-m); box-shadow: 0 0 10px var(--lib-m); animation: lib-pulse 1.6s 3; }
 #library .lib-hud__focus b { display: inline-block; max-width: min(34ch, 22vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 
-#library .lib-legend { list-style: none; margin: .9rem 0 clamp(2.2rem, 5vh, 3.2rem); padding: 0; display: flex; flex-wrap: wrap; gap: .55rem 1.5rem; color: var(--ink-3); }
+#library .lib-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .55rem 1.5rem; color: var(--ink-3); }
 #library .lib-legend li { display: inline-flex; align-items: center; gap: .55rem; }
 #library .lib-lg { display: inline-block; width: 24px; height: 0; border-top: 1.5px solid; flex: none; }
 #library .lib-lg--a, #library .lib-lg--b { width: 13px; height: 13px; border: 1px dashed; border-radius: 50%; }
@@ -140,7 +142,7 @@
 
 /* ------------------------------------------------------------ deck + cards */
 #library .lib-deck { list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: clamp(1rem, 1.7vw, 1.6rem); }
-/* the twelfth slot: a pointer from the documents to the code that implements them */
+/* after the documents: a pointer to the code that implements them */
 #library .lib-more { display: flex; min-width: 0; }
 #library .lib-more[hidden] { display: none !important; }
 #library .lib-more__inner {
@@ -161,7 +163,28 @@
 #library .lib-more__go { display: inline-flex; align-items: center; gap: .5rem; font: 500 .72rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
 #library .lib-more__go span { display: inline-block; transition: transform .45s var(--ease-spring); }
 #library .lib-more__inner:hover .lib-more__go span { transform: translateY(4px); }
-#library .lib-card { position: relative; min-width: 0; perspective: 1100px; }
+/* wider screens: after the sixteen documents, the pointer to the code runs the full width of the deck
+   (no lone card in a last row); phones keep it as the shelf's last card */
+@media (min-width: 601px) {
+  #library .lib-more { grid-column: 1 / -1; }
+  #library .lib-more__inner {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "k k go" "n u go" "n bar go" "n leg go";
+    align-items: center; gap: .55rem clamp(1.4rem, 3vw, 2.8rem); padding: 1.35rem clamp(1.3rem, 2.4vw, 2.1rem);
+  }
+  #library .lib-more__k { grid-area: k; }
+  #library .lib-more__n { grid-area: n; margin: 0; font-size: clamp(2.8rem, 5vw, 4.6rem); }
+  #library .lib-more__u { grid-area: u; max-width: 64ch; }
+  #library .lib-more__bar { grid-area: bar; }
+  #library .lib-more__leg { grid-area: leg; }
+  #library .lib-more__go { grid-area: go; padding: .72rem 1rem; border-radius: 999px; border: 1px solid rgba(var(--lib-m-rgb), .5); transition: background .3s, color .3s, box-shadow .4s; }
+  #library .lib-more__inner:hover .lib-more__go, #library .lib-more__inner:focus-visible .lib-more__go { background: var(--lib-m); color: #08070e; box-shadow: 0 0 24px -4px rgba(var(--lib-m-rgb), .9); }
+}
+#library .lib-card { position: relative; min-width: 0; }
+/* the 3D tilt exists only while a mouse is over a card (.is-3d, set by the module): at rest the deck is flat
+   (sixteen permanent 3D contexts cost a frame in two while scrolling) */
+#library .lib-card.is-3d { perspective: 1100px; }
+#library .lib-card.is-3d .lib-card__inner, #library .lib-card.is-3d .lib-card__cover { transform-style: preserve-3d; }
+#library .lib-card.is-3d .lib-card__inner { will-change: transform; }
 #library .lib-card.is-flash { animation: none; }
 #library .lib-card.is-flash > .lib-card__inner { animation: flash 1.6s var(--ease-out); }
 #library .lib-card__inner {
@@ -170,7 +193,6 @@
   border-radius: 20px; border: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(25, 29, 54, .8), rgba(9, 11, 22, .95));
   box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 26px 60px -36px rgba(0, 0, 0, .95);
-  transform-style: preserve-3d; will-change: transform;
   transition: border-color .45s, box-shadow .6s var(--ease-out);
 }
 #library .lib-card__inner::before {
@@ -193,7 +215,7 @@
 #library .lib-card.is-linked .lib-card__inner::before, #library .lib-card.is-linked .lib-card__inner::after,
 #library .lib-card:focus-within .lib-card__inner::after { opacity: 1; }
 
-#library .lib-card__cover { position: relative; display: block; aspect-ratio: 480 / 330; margin-bottom: 1rem; transform-style: preserve-3d; transition: transform .8s var(--ease-out); }
+#library .lib-card__cover { position: relative; display: block; aspect-ratio: 480 / 330; margin-bottom: 1rem; transition: transform .8s var(--ease-out); }
 #library .lib-card__sheet {
   position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 12px; background: #f3f4f8;
   box-shadow: 0 16px 34px -14px rgba(0, 0, 0, .85); transition: transform .85s var(--ease-out), filter .6s;
@@ -279,10 +301,10 @@
   font: 500 .7rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
   transition: background .3s, color .3s, box-shadow .45s, border-color .3s;
 }
-#library .lib-card__open span { display: inline-block; transition: transform .45s var(--ease-spring); }
+#library .lib-card__open > span[aria-hidden] { display: inline-block; transition: transform .45s var(--ease-spring); }
 #library .lib-card__open:hover { background: var(--lib-m); border-color: var(--lib-m); color: #08070e; box-shadow: 0 0 24px -4px rgba(var(--lib-m-rgb), .9); }
-#library .lib-card__open:hover span { transform: translate(2px, -2px); }
-#library .lib-deck__foot { margin-top: 1.3rem; max-width: 118ch; font: 500 .7rem/1.7 var(--f-mono); letter-spacing: .02em; color: var(--ink-4); }
+#library .lib-card__open:hover > span[aria-hidden] { transform: translate(2px, -2px); }
+#library .lib-deck__foot { margin: 0; max-width: 118ch; font: 500 .7rem/1.7 var(--f-mono); letter-spacing: .02em; color: var(--ink-4); }
 /* phones: position in the shelf of documents */
 #library .lib-shelf { display: none; align-items: center; gap: .9rem; margin-top: .1rem; }
 #library .lib-shelf__k { flex: none; color: var(--ink-3); }
@@ -550,10 +572,15 @@
 #library .lib-end__hero { position: relative; display: grid; justify-items: center; width: 100%; }
 #library .lib-end__orbit { position: absolute; left: 50%; top: 50%; z-index: -1; width: min(640px, 96%); height: auto; transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
 #library .lib-end__track { fill: none; stroke: rgba(160, 180, 255, .1); stroke-width: 1.2; stroke-dasharray: 2 9; }
-#library .lib-end__ring { fill: none; stroke: var(--lib-m); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 7px rgba(var(--lib-m-rgb), .85)); }
-#library .lib-end__star { fill: #fff; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px var(--lib-m)); }
-#library .lib-end.is-closed .lib-end__ring { animation: lib-ring 2.4s var(--ease-out) infinite; }
-@keyframes lib-ring { 0%, 100% { stroke-width: 1.6; opacity: 1; } 50% { stroke-width: 3; opacity: .7; } }
+/* the orbit is redrawn on every scroll frame while the finale is in view: its glow is a wide translucent
+   stroke and a gradient halo rather than SVG filters */
+#library .lib-end__ring, #library .lib-end__glow { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+#library .lib-end__ring { stroke: var(--lib-m); stroke-width: 1.6; }
+#library .lib-end__glow { stroke: rgba(var(--lib-m-rgb), .2); stroke-width: 11; }
+#library .lib-end__star { fill: #fff; }
+#library .lib-end__halo { fill: url(#lib-end-halo); }
+#library .lib-end.is-closed .lib-end__ring { animation: lib-ring 1.8s var(--ease-out) 1; }
+@keyframes lib-ring { 0%, 100% { stroke-width: 1.6; opacity: 1; } 35% { stroke-width: 3.4; opacity: .75; } }
 #library .lib-end__kicker { max-width: 46ch; margin-bottom: 1.5rem; color: var(--ink-3); line-height: 1.6; }
 #library .lib-end__quote { margin: 0; }
 #library .lib-end__quote p { font-size: clamp(2.6rem, 7.6vw, 7.2rem); line-height: .95; }
@@ -582,6 +609,15 @@
 #library .lib-portal:hover { border-color: rgba(var(--pc-rgb), .7); transform: translateY(-4px); box-shadow: 0 34px 80px -42px rgba(var(--pc-rgb), .75); }
 #library .lib-portal:hover .lib-portal__go { transform: rotate(45deg) scale(1.08); background: var(--pc); color: #07070d; box-shadow: 0 0 24px -2px var(--pc); }
 #library .lib-end__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .9rem 1.4rem; margin-top: clamp(2.2rem, 6vh, 3.4rem); }
+
+/* ------------------------------------------------------------ folds: on phones, long lists and notes collapse behind a button */
+#library .lib-fold { --fc-rgb: var(--lib-m-rgb); min-width: 0; }
+#library .lib-fold--c24 { --fc-rgb: var(--lib-b-rgb); }
+#library .lib-fold--r1 { --fc-rgb: var(--lib-r-rgb); }
+#library .lib-fold__btn { display: none; }
+#library .lib-intro > .lib-fold { margin-top: 1.05em; }
+#library .lib-fold--key { margin: .9rem 0 clamp(2.2rem, 5vh, 3.2rem); }
+#library .lib-fold--src { margin-top: 1.3rem; }
 
 /* ------------------------------------------------------------ responsive */
 @media (max-width: 1240px) {
@@ -640,7 +676,44 @@
   #library .lib-card__desc { font-size: .84rem; }
   #library .lib-more__inner { padding: 1.2rem 1.1rem; }
   #library .lib-shelf { display: flex; }
-  #library .lib-deck__foot { margin-top: .9rem; }
+  #library .lib-fold--src { margin-top: .9rem; }
+  /* a tighter shelf: shorter cover strips, one-line feet ("GitHub ↗") */
+  #library .lib-card__cover { aspect-ratio: 480 / 236; margin-bottom: .75rem; }
+  #library .lib-card__body { gap: .4rem; }
+  #library .lib-card__foot { gap: .5rem; padding-top: .7rem; }
+  #library .lib-card__hash { font-size: .64rem; letter-spacing: 0; }
+  #library .lib-card__r1 { gap: .28rem; }
+  #library .lib-card__r1k { margin-right: .2rem; font-size: .6rem; }
+  #library .lib-xp { padding: .28rem .34rem; font-size: .64rem; }
+  #library .lib-card__open .lib-card__ow { display: none; }
+  #library .lib-card__open { padding: .46rem .64rem; }
+  /* folds */
+  #library .lib-fold__btn {
+    display: flex; align-items: center; gap: .85rem; width: 100%; min-height: 3.4rem; padding: .78rem .85rem .8rem 1rem; border-radius: 12px; text-align: left; color: var(--ink-2);
+    border: 1px dashed rgba(var(--fc-rgb), .42); background: linear-gradient(100deg, rgba(var(--fc-rgb), .075), rgba(var(--fc-rgb), .015) 72%);
+    transition: border-color .3s, background-color .3s, box-shadow .45s;
+  }
+  #library .lib-fold__btn:active { background-color: rgba(var(--fc-rgb), .09); }
+  #library .lib-fold.is-open > .lib-fold__btn { border-style: solid; border-color: rgba(var(--fc-rgb), .55); box-shadow: 0 0 26px -12px rgba(var(--fc-rgb), .9); }
+  #library .lib-fold__t { display: grid; gap: .28rem; flex: 1; min-width: 0; }
+  #library .lib-fold__k { font: 500 .68rem/1.45 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+  #library .lib-fold__s { font: 400 .8rem/1.4 var(--f-body); color: var(--ink-3); }
+  #library .lib-fold__ic { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(var(--fc-rgb), .6); color: rgb(var(--fc-rgb)); }
+  #library .lib-fold__ic::before, #library .lib-fold__ic::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; margin: -.75px 0 0 -5px; border-radius: 1px; background: currentColor; transition: transform .45s var(--ease-out);
+  }
+  #library .lib-fold__ic::after { transform: rotate(90deg); }
+  #library .lib-fold.is-open .lib-fold__ic::after { transform: rotate(0deg); }
+  #library .lib-fold:not(.is-open) > .lib-fold__body { display: none; }
+  #library .lib-fold.is-open > .lib-fold__body { margin-top: .9rem; }
+  #library .lib-fold--key { margin: .8rem 0 2.2rem; }
+  #library .lib-intro > .lib-fold { margin-top: 1.3em; }
+  /* the finale: closer to the code, compact portals */
+  #library .lib-end { margin-top: 4.5rem; padding-top: 2.4rem; }
+  #library .lib-portals { gap: .75rem; margin-top: 2.2rem; }
+  #library .lib-portal { gap: .45rem; padding: 1.1rem 3.9rem 1.15rem 1.15rem; border-radius: 18px; }
+  #library .lib-portal__go { top: .95rem; right: .95rem; width: 38px; height: 38px; font-size: 1rem; }
+  #library .lib-portal__meta { font-size: .84rem; }
   /* the language sum repeats the legend above it, and the model's certificate is chapter 13's: shown on wider screens only */
   #library .lib-code__col--a > .lib-eq, #library .lib-model .lib-eq { display: none; }
   #library .lib-total b { font-size: 2.5rem; }
@@ -667,5 +740,4 @@
   #library .lib-tile__v { font-size: .95rem; }
   #library .lib-r1__out { min-height: 24rem; }
   #library .lib-term__c { font-size: .66rem; }
-  #library .lib-card__r1k { flex-basis: 100%; }
 }

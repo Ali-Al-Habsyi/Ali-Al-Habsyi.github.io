@@ -58,13 +58,70 @@ export default function init(section, site = {}) {
   const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
   const anim = () => !reduced && !!gsap;
   let refreshT = 0;
-  const refreshLater = () => { clearTimeout(refreshT); refreshT = setTimeout(() => ST?.refresh?.(), 480); };
-  const scrollPageTo = (node, duration = 1.1) => {
-    if (!node) return;
-    const off = -(navH() + 10);
+  // ScrollTrigger.refresh() after the page height changes, but never in the middle of a page movement
+  const refreshLater = () => { clearTimeout(refreshT); refreshT = setTimeout(() => (homing ? refreshLater() : ST?.refresh?.()), 480); };
+  // One page movement that homes in on the live position of its target: every frame covers the eased
+  // share of the distance that is left, measured on screen. Content that changes height above the
+  // target while the page travels (chapters loading, a notebook page opening, scroll anchoring) can
+  // neither stop it short nor make it jump, and it always lands exactly. Any wheel, touch or key
+  // input of the visitor ends it. onNear(): called once, as the target enters the viewport.
+  let homing = null, homingOff = null, homingEnd = null;
+  const stopHoming = () => {
+    homing?.kill(); homing = null; homingOff?.(); homingOff = null;
+    const end = homingEnd; homingEnd = null; end?.(); // a page held for its entrance is never left hidden
+  };
+  const setPageY = (y) => {
     const L = lenis();
-    if (L) L.scrollTo(node, { offset: off, duration: reduced ? 0 : duration, immediate: reduced, force: true, easing: (t) => 1 - (1 - t) ** 4 });
-    else window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY + off, behavior: reduced ? 'auto' : 'smooth' });
+    if (L) L.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+  };
+  // After landing, the target is held in place for a moment: chapters far above may still change height
+  // (late loads, ScrollTrigger.refresh() restoring a stale offset). A ResizeObserver and the refresh
+  // event correct it before paint; a frame loop catches the rest. Any input of the visitor ends it.
+  let settleOff = null;
+  const settle = (node, ms = 3000) => {
+    settleOff?.();
+    const off = navH() + 10, t0 = performance.now(), main = section.closest('main') || document.body;
+    let raf = 0;
+    const fix = () => { const d = node.getBoundingClientRect().top - off; if (Math.abs(d) > 0.5) setPageY(window.scrollY + d); };
+    const ro = new ResizeObserver(fix);
+    const stop = () => {
+      cancelAnimationFrame(raf); ro.disconnect(); ST?.removeEventListener?.('refresh', fix);
+      removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop); removeEventListener('pointerdown', stop);
+      settleOff = null;
+    };
+    const loop = () => { if (performance.now() - t0 > ms || !node.isConnected) { stop(); return; } fix(); raf = requestAnimationFrame(loop); };
+    ro.observe(main); ST?.addEventListener?.('refresh', fix);
+    addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', stop, { passive: true }); addEventListener('keydown', stop); addEventListener('pointerdown', stop);
+    raf = requestAnimationFrame(loop);
+    settleOff = stop;
+  };
+  const scrollPageTo = (node, duration = 1.1, { onNear } = {}) => {
+    if (!node) return;
+    stopHoming(); settleOff?.();
+    const off = navH() + 10;
+    const left = () => node.getBoundingClientRect().top - off; // read before scrollY: flushes anchoring
+    if (reduced || !gsap || duration <= 0) { setPageY(window.scrollY + left()); onNear?.(); settle(node); return; }
+    const ease = (t) => 1 - (1 - t) ** 4;
+    const st = { p: 0 };
+    let e0 = 0, near = false;
+    const nearNow = (d) => { if (!near && onNear && d + off < innerHeight * 1.02) { near = true; homingEnd = null; onNear(); } };
+    homingEnd = () => nearNow(-1e9);
+    nearNow(left());
+    homing = tw(gsap.to(st, {
+      p: 1, duration, ease: 'none',
+      onUpdate() {
+        const d = left(), y = window.scrollY, e1 = ease(st.p);
+        const k = e1 >= 1 ? 1 : (e1 - e0) / (1 - e0);
+        e0 = e1;
+        setPageY(y + d * k);
+        nearNow(d * (1 - k));
+      },
+      onComplete() { homing = null; homingOff?.(); homingOff = null; homingEnd = null; nearNow(-1e9); settle(node); },
+    }));
+    const quit = () => stopHoming();
+    const keys = (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) stopHoming(); };
+    addEventListener('wheel', quit, { passive: true }); addEventListener('touchstart', quit, { passive: true }); addEventListener('keydown', keys);
+    homingOff = () => { removeEventListener('wheel', quit); removeEventListener('touchstart', quit); removeEventListener('keydown', keys); };
   };
   // tooltips: a touch tooltip stays until the next tap elsewhere or a scroll
   let tipTouch = false;
@@ -87,6 +144,8 @@ export default function init(section, site = {}) {
     };
   }).filter((x) => x.entry && x.btn);
   const byKey = new Map(X.map((x) => [x.key, x]));
+  // a key number whose longest unbreakable token is long (2,147,483,647) is set smaller, never broken
+  qa('.xp-num__v').forEach((n) => { if (Math.max(...n.textContent.split(/[\s–]+/).map((t) => t.length)) >= 10) n.classList.add('is-long'); });
   const PORTS = [];
   qa('.xp-chipgroup').forEach((g, gi) => {
     $$('.xp-chip--ch', g).forEach((c) => {
@@ -142,7 +201,7 @@ export default function init(section, site = {}) {
   function bayLayout(s) {
     B.small = s.w < 640;
     const padX = B.small ? 18 : 40;
-    B.portY = B.small ? 78 : 104;
+    B.portY = B.small ? 96 : 104; // clear of the stage label and the act numerals on phones
     B.jackY = s.h - (B.small ? 64 : 82);
     const n = PORTS.length;
     let gaps = 0;
@@ -255,8 +314,9 @@ export default function init(section, site = {}) {
         for (let k = 0; k < count; k++) {
           const u = (t * spd + cab.phase + k / count) % 1;
           const [x, y] = cablePoint(cab.pts, u);
-          const r = isSel ? 11 : lit ? 10 : 8;
-          g.globalAlpha = isSel ? 1 : (hot || hotPort) && !lit ? 0.25 : 0.75;
+          // the open experiment's cable carries the bright stream; the others only murmur
+          const r = isSel ? 11 : lit ? 10 : 7;
+          g.globalAlpha = isSel ? 1 : lit ? 0.9 : hot || hotPort ? 0.14 : 0.5;
           g.drawImage(sprite(VC[cab.e.v]), x - r, y - r, r * 2, r * 2);
         }
       }
@@ -353,6 +413,9 @@ export default function init(section, site = {}) {
       },
     });
     stages.push(bayStage);
+    // the HUD's live dot pulses only while the patch bay itself is on screen
+    const lio = new IntersectionObserver((es) => bayEl.classList.toggle('is-live', es[es.length - 1].isIntersecting));
+    lio.observe(bayEl); ios.push(lio);
   }
   const hudEl = (k) => bayEl && $(`[data-hud="${k}"]`, bayEl);
 
@@ -443,19 +506,27 @@ export default function init(section, site = {}) {
     setRoving(nx); nx.btn.focus({ preventScroll: !S.desk });
     if (!S.desk) nx.btn.scrollIntoView({ block: 'nearest' });
   });
-  // hovering a row lights its cable in the patch bay and preloads its first plate (desktop)
-  const preloaded = new Set();
-  on(list, 'pointerout', (e) => { if (e.pointerType === 'mouse' && B.hover && !list.contains(e.relatedTarget)) { B.hover = null; } });
+  // A plate is fetched only for a page that opens, or is about to: a press on its row, a hover that
+  // rests on it (not rows sweeping past the pointer while the page scrolls), a result card on its way.
+  const prime = (x, k = 0) => {
+    const img = x && $$('.xp-plate__img', x.entry)[k];
+    if (img && img.loading !== 'eager') img.loading = 'eager';
+  };
+  let dwellT = 0;
+  on(list, 'pointerout', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(dwellT);
+    if (B.hover && !list.contains(e.relatedTarget)) B.hover = null;
+  });
   on(list, 'pointerover', (e) => {
     const b = e.target.closest('[data-xp-open]');
     if (!b || e.pointerType !== 'mouse') return;
     const x = byKey.get(b.dataset.xpOpen.toLowerCase());
-    if (x) B.hover = x;
-    if (!x || preloaded.has(x.key)) return;
-    preloaded.add(x.key);
-    const img = $('.xp-plate__img', x.entry);
-    if (img) { const im = new Image(); im.decoding = 'async'; im.src = img.getAttribute('src'); }
+    if (!x) return;
+    B.hover = x;
+    clearTimeout(dwellT); dwellT = later(() => prime(x), 220);
   });
+  on(list, 'pointerdown', (e) => { const b = e.target.closest('[data-xp-open]'); if (b) prime(byKey.get(b.dataset.xpOpen.toLowerCase())); });
 
   // ---------------------------------------------------------------- page transitions
   const pristine = new WeakMap();
@@ -519,13 +590,22 @@ export default function init(section, site = {}) {
       img.addEventListener('error', () => gsap.set(img, { clearProps: 'opacity' }), { once: true });
     }
   }
+  const entryParts = (entry) => ({
+    head: $('.xp-entry__head', entry), id: $('.xp-entry__id', entry), stamp: $('.xp-stamp', entry), fig: $('.xp-plate', entry),
+    parts: [$('.xp-entry__title', entry), $('.xp-entry__concept', entry), $('.xp-entry__chs', entry), $('.xp-nums', entry), $('.xp-plate', entry),
+      ...$$('.xp-qa__item', entry), $('.xp-claim', entry), ...$$('.xp-ledger li', entry), $('.xp-entry__jump', entry), $('.xp-entry__links', entry)].filter(Boolean),
+  });
+  // a page on its way to the viewport waits in its entrance state, so the entrance plays where it is seen
+  function holdEntry(entry) {
+    if (!anim() || !entry) return;
+    const { id, stamp, parts } = entryParts(entry);
+    gsap.killTweensOf([id, stamp, ...parts]);
+    gsap.set([id, stamp, ...parts], { opacity: 0 });
+  }
   function animateEntry(entry) {
     if (!entry) return;
-    const fig = $('.xp-plate', entry);
+    const { head, id, stamp, fig, parts } = entryParts(entry);
     if (!anim()) { develop(fig, false); return; }
-    const head = $('.xp-entry__head', entry), id = $('.xp-entry__id', entry), stamp = $('.xp-stamp', entry);
-    const parts = [$('.xp-entry__title', entry), $('.xp-entry__concept', entry), $('.xp-entry__chs', entry), fig, $('.xp-nums', entry),
-      ...$$('.xp-qa__item', entry), $('.xp-claim', entry), ...$$('.xp-ledger li', entry), $('.xp-entry__jump', entry), $('.xp-entry__links', entry)].filter(Boolean);
     gsap.killTweensOf([id, stamp, ...parts]);
     const tl = gsap.timeline();
     tl.fromTo(id, { opacity: 0, x: -26, filter: 'blur(8px) drop-shadow(0px 0px 26px rgba(140,107,255,0.35))' }, { opacity: 1, x: 0, filter: 'blur(0px) drop-shadow(0px 0px 26px rgba(140,107,255,0.35))', duration: 0.6, ease: 'power3.out', clearProps: 'filter,transform,opacity' }, 0)
@@ -547,11 +627,15 @@ export default function init(section, site = {}) {
     const top = x.row.offsetTop, h = index.clientHeight, cur = index.scrollTop, head = 44;
     if (top < cur + head || top + x.row.offsetHeight > cur + h) index.scrollTo({ top: Math.max(0, top - h * 0.3), behavior: reduced ? 'auto' : 'smooth' });
   }
+  const isOpen = (x) => S.open === x && (S.desk || detail.classList.contains('is-open'));
   function openExp(key, { source = 'click', animate = !reduced } = {}) {
     const x = byKey.get(String(key).toLowerCase());
     if (!x) return false;
     const prev = S.open;
-    if (prev === x && (S.desk || detail.classList.contains('is-open'))) { if (source === 'event') arriveFx(x); return true; }
+    if (isOpen(x)) return true;
+    // 'init' and 'arrive' open the page silently: the entrance plays later, where the visitor sees it
+    const quiet = source === 'init' || source === 'arrive';
+    const play = animate && !quiet && anim();
     S.open = x;
     X.forEach((y) => y.btn.setAttribute('aria-pressed', String(y === x)));
     setRoving(x);
@@ -560,24 +644,31 @@ export default function init(section, site = {}) {
     B.sel = x; B.lock = { at: performance.now(), e: x }; bayStage?.invalidate();
     showEntry(x);
     resetPlate(x.entry);
+    if (source !== 'init') prime(x); // the page open by default keeps its lazy plate until it nears the viewport
     if (S.desk) {
       if (detail.parentElement !== spread) spread.append(detail);
       detail.scrollTop = 0;
-      if (animate && source !== 'init') animateEntry(x.entry); else develop($('.xp-plate', x.entry), false);
+      if (play) animateEntry(x.entry); else develop($('.xp-plate', x.entry), false);
       scrollIndexTo(x);
     } else {
+      // the one notebook page moves under the chosen row. A tapped row stays where the finger is, and
+      // a page turned with ‹ › takes the place of the page before it; the arrival scroll does the rest
+      const keep = !quiet && (source === 'click' || source === 'step');
+      const ref = keep ? (source === 'step' && prev ? prev.row : x.row) : null;
+      const before = ref ? ref.getBoundingClientRect().top : 0;
+      if (gsap) { gsap.killTweensOf(detail); gsap.set(detail, { clearProps: 'height,opacity' }); } // a closing page must not finish on top of this one
       x.row.append(detail);
       detail.classList.add('is-open');
       detail.scrollTop = 0;
-      if (animate && source !== 'init') {
+      if (ref) { const d = x.row.getBoundingClientRect().top - before; if (Math.abs(d) > 0.5) setPageY(window.scrollY + d); }
+      if (play) {
         tw(gsap.fromTo(detail, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.65, ease: 'power3.inOut', clearProps: 'height,opacity' }));
         animateEntry(x.entry);
       } else develop($('.xp-plate', x.entry), false);
-      if (source !== 'init') later(() => scrollPageTo(x.row, 0.9), animate ? 60 : 0);
+      if (!quiet) later(() => scrollPageTo(x.row, 0.9), play ? 60 : 0);
       refreshLater();
     }
     if (announceEl) announceEl.textContent = `${x.id} open: ${x.title}. Verdict: ${VNAME[x.v].toLowerCase()}.`;
-    if (source === 'event') arriveFx(x, true);
     return true;
   }
   function flowClose() {
@@ -587,28 +678,31 @@ export default function init(section, site = {}) {
     x.btn.setAttribute('aria-pressed', 'false');
     const ho = hudEl('open'); if (ho) ho.textContent = '–';
     const done = () => { detail.classList.remove('is-open'); if (gsap) gsap.set(detail, { clearProps: 'height,opacity' }); spread.append(detail); refreshLater(); };
-    if (anim()) tw(gsap.to(detail, { height: 0, opacity: 0, duration: 0.4, ease: 'power3.inOut', onComplete: done }));
+    if (anim()) { gsap.killTweensOf(detail); tw(gsap.to(detail, { height: 0, opacity: 0, duration: 0.4, ease: 'power3.inOut', onComplete: done })); }
     else done();
     x.btn.focus({ preventScroll: true });
   }
-  function arriveFx(x, opened = false) {
-    // result card → this page: bring the notebook into view, then replay the page and flash its row
-    const target = S.desk ? spread : x.row;
-    if (S.desk) scrollPageTo(target, 1.1);
-    else if (!opened) scrollPageTo(target, 0.9);
-    if (!opened && S.desk) later(() => animateEntry(x.entry), reduced ? 0 : 380);
-    B.lock = { at: performance.now() + (reduced ? 0 : 300), e: x };
-    later(() => { x.btn.classList.remove('is-flash'); void x.btn.offsetWidth; x.btn.classList.add('is-flash'); }, reduced ? 0 : 650);
-    later(() => x.btn.classList.remove('is-flash'), 2400);
+  function flash(x) {
+    x.btn.classList.remove('is-flash'); void x.btn.offsetWidth; x.btn.classList.add('is-flash');
+    later(() => x.btn.classList.remove('is-flash'), 1800);
   }
+  // result card → this page, in one movement: the page opens at once (off screen), the page scrolls
+  // to it, and its entrance (id, stamp, numbers, developing plate) plays as it comes into view
   function arrive(id) {
     const x = byKey.get(String(id || '').trim().toLowerCase());
     if (!x) return;
     S.introDone = true;
     if (!x.on) { S.verdict = null; setKey('all'); }
-    if (S.open === x) { arriveFx(x); return; }
-    if (S.desk) { arriveFx(x, true); later(() => openExp(x.key, { source: 'event-open' }), reduced ? 0 : 380); }
-    else openExp(x.key, { source: 'event' });
+    openExp(x.key, { source: 'arrive' });
+    prime(x);
+    holdEntry(x.entry);
+    scrollPageTo(S.desk ? spread : x.row, S.desk ? 1.15 : 1.0, {
+      onNear: () => {
+        B.lock = { at: performance.now(), e: x }; bayStage?.invalidate();
+        animateEntry(x.entry);
+        later(() => flash(x), reduced ? 0 : 380);
+      },
+    });
   }
   qa('[data-xp-step]').forEach((b) => on(b, 'click', () => {
     const vis = X.filter((x) => x.on);
@@ -630,6 +724,7 @@ export default function init(section, site = {}) {
     if (cap) cap.textContent = tab?.dataset.cap || imgs[k].alt.replace(/ — figure from REPORT\.md$/, '');
     const pl = $('[data-xp-pl]', fig); if (pl) pl.textContent = 'abcdefgh'[k];
     const im = imgs[k];
+    if (animate && im.loading !== 'eager') im.loading = 'eager';
     if (im.naturalWidth) fig.style.setProperty('--ar', `${im.naturalWidth}/${im.naturalHeight}`);
     else fig.style.setProperty('--ar', `${im.getAttribute('width')}/${im.getAttribute('height')}`);
     if (animate) develop(fig, true);
@@ -730,9 +825,9 @@ export default function init(section, site = {}) {
   function setDesk(desk) {
     if (desk === S.desk) return;
     S.desk = desk;
+    if (gsap) { gsap.killTweensOf(detail); gsap.set(detail, { clearProps: 'height,opacity' }); }
     if (desk) {
       spread.append(detail); detail.classList.remove('is-open');
-      if (gsap) gsap.set(detail, { clearProps: 'height,opacity' });
       if (S.open) { showEntry(S.open); develop($('.xp-plate', S.open.entry), false); } else openExp('e00', { source: 'init' });
     } else if (S.open) {
       S.open.row.append(detail); detail.classList.add('is-open');
@@ -839,12 +934,15 @@ export default function init(section, site = {}) {
       g.beginPath();
       for (let k = 0; k <= kmax; k++) { const xx = xLog(st[k].v, x0, x1); if (k === 0) g.moveTo(xx, y); else g.lineTo(xx, y); }
       g.lineTo(xv, y); g.stroke(); g.setLineDash([]);
+      let lastLx = xv; // step numbers that would collide with the marker or with each other are left out
       for (let k = 0; k < Math.min(4, kmax + 1); k++) {
         if (k === kmax && HL.p - kmax < 1e-6 && k < 4) continue;
         const xx = xLog(st[k].v, x0, x1);
         g.fillStyle = rgba(col, 0.35); g.beginPath(); g.arc(xx, y, 3, 0, Math.PI * 2); g.fill();
+        if (Math.abs(xx - lastLx) < 11 || Math.abs(xx - xv) < 11) continue;
         g.fillStyle = C.ink4; g.font = '500 8.5px "JetBrains Mono", monospace'; g.textAlign = 'center';
         g.fillText(String(k + 1), xx, y + 12);
+        lastLx = xx;
       }
       // tuned: CI and before-tuning ring
       if (HL.p > 3.5) {
@@ -1300,7 +1398,8 @@ export default function init(section, site = {}) {
     destroy() {
       offs.forEach((f) => f()); ios.forEach((o) => o.disconnect());
       tweens.forEach((t) => t.kill?.()); timers.forEach(clearTimeout);
-      clearTimeout(refreshT); clearTimeout(EX.timer);
+      clearTimeout(refreshT); clearTimeout(EX.timer); clearTimeout(dwellT);
+      homingEnd = null; stopHoming(); settleOff?.();
       stages.forEach((s) => s.destroy?.());
       if (gsap) gsap.killTweensOf(HL);
       try { lb?.close(); } catch { /* closed */ }

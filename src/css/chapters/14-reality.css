@@ -11,7 +11,9 @@
   --rl-card: rgba(5, 7, 15, .92); --rl-r: 16px;
 }
 #reality .rl-title .t-grad { padding-right: .06em; }
-#reality .rl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: pulse 1.6s infinite; flex: none; }
+/* eyebrow dots are static: an infinite CSS pulse restyles and repaints every frame on the main thread
+   (measured: seven of them held the assembled page at ~36 fps at the top of this chapter) */
+#reality .rl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); flex: none; }
 #reality .rl-eyebrow { display: inline-flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 #reality .rl-ref { font: 500 .78em/1 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); white-space: nowrap; }
 #reality .rl-legend { margin-top: 1.4rem; color: var(--ink-4); text-transform: none; letter-spacing: .04em; line-height: 1.6; }
@@ -19,9 +21,43 @@
 #reality code { font: .84em/1.2 var(--f-mono); color: var(--ink); background: rgba(160, 180, 255, .08); padding: .08em .34em; border-radius: 5px; overflow-wrap: anywhere; }
 #reality .t-h2 .t-grad { padding-right: .05em; }
 
-/* ------------------------------------------------------------ intro + bench */
+/* ------------------------------------------------------------ head: the reality from hidden to observed */
+#reality .chapter__lede { grid-column: 3 / span 6; }
+#reality .rl-spec { grid-column: 9 / span 4; grid-row: 2; align-self: end; position: relative; list-style: none; margin: 0; padding: 0 0 .15rem 1.25rem; display: grid; gap: 1.05rem; }
+#reality .rl-spec::before { content: ""; position: absolute; left: 3px; top: .9rem; bottom: 1.6rem; width: 1px; background: linear-gradient(180deg, var(--cyan), var(--violet) 55%, var(--magenta)); opacity: .65; }
+#reality .rl-spec li { --c: var(--cyan); position: relative; display: grid; grid-template-columns: 3.65em minmax(0, 1fr); gap: 1rem; align-items: start; font-size: clamp(1.45rem, 2.2vw, 2rem); }
+#reality .rl-spec li:nth-child(2) { --c: var(--violet); }
+#reality .rl-spec li:nth-child(3) { --c: var(--magenta); }
+#reality .rl-spec li::before { content: ""; position: absolute; left: calc(-1.25rem + .5px); top: .42em; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
+#reality .rl-spec b { font: 600 1em/1 var(--f-display); letter-spacing: -.035em; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+#reality .rl-spec span { padding-top: .1rem; font: 500 var(--fs-micro)/1.35 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+#reality .rl-spec i { display: block; margin-top: .3rem; font: 400 .8rem/1.4 var(--f-body); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+@media (max-width: 1100px) {
+  #reality .chapter__lede { grid-column: 3 / span 7; }
+  #reality .rl-spec { grid-column: 3 / -1; grid-row: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.6rem; padding: 1.2rem 0 0; }
+  #reality .rl-spec::before { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, var(--cyan), var(--violet) 55%, var(--magenta)); }
+  #reality .rl-spec li { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  #reality .rl-spec li::before { left: 0; top: calc(-1.2rem - 3px); }
+  #reality .rl-spec b { text-align: left; }
+}
+@media (max-width: 860px) { #reality .chapter__lede, #reality .rl-spec { grid-column: 1 / -1; } }
+@media (max-width: 620px) {
+  #reality .rl-spec { gap: .8rem; }
+  #reality .rl-spec li { font-size: 1.45rem; }
+  #reality .rl-spec span { font-size: .6rem; letter-spacing: .08em; }
+  #reality .rl-spec i { display: none; }
+}
+
+/* ------------------------------------------------------------ why a synthetic reality + bench (after the lab) */
+#reality .rl-intro { margin-top: clamp(4.5rem, 11vh, 8rem); }
+#reality .rl-intro__head { grid-column: 1 / -1; }
+#reality .rl-intro .rl-copy { grid-column: 1 / span 7; }
+#reality .rl-intro .rl-bench { grid-column: 9 / span 4; }
+@media (max-width: 1100px) { #reality .rl-intro .rl-bench { grid-column: 8 / span 5; } }
+@media (max-width: 860px) { #reality .rl-intro .rl-copy, #reality .rl-intro .rl-bench { grid-column: 1 / -1; } }
 #reality .rl-copy { align-self: start; }
-#reality .rl-bench { align-self: start; display: grid; gap: 1rem; }
+/* no backdrop blur: its near-opaque list hides it anyway, and re-blurring a moving backdrop cost ~3 fps while scrolling */
+#reality .rl-bench { align-self: start; display: grid; gap: 1rem; backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(180deg, rgba(24, 29, 54, .86), rgba(10, 13, 26, .9)); }
 #reality .rl-bench__list { margin: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 #reality .rl-bench__list > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .8rem; align-items: baseline; padding: .65rem .85rem .7rem; background: rgba(6, 8, 18, .92); }
 #reality .rl-bench__list dt { font: 500 var(--fs-micro)/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
@@ -31,7 +67,8 @@
 #reality .rl-bench__quote { margin: .4rem 0 0; font-size: 1.02rem; }
 
 /* ------------------------------------------------------------ the lab */
-#reality .rl-lab { margin-top: clamp(4rem, 10vh, 7rem); }
+/* the lab opens the chapter, right under the head */
+#reality .rl-lab { margin-top: 0; }
 #reality .rl-lab__head { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 1rem 3rem; align-items: end; margin-bottom: 1.4rem; }
 #reality .rl-lab__how { color: var(--ink-2); font-size: .96rem; line-height: 1.6; max-width: 66ch; }
 #reality .rl-lab__how b { color: var(--ink); font-weight: 600; }
@@ -85,7 +122,9 @@
 #reality .rl-fader { min-width: 0; gap: .15rem; }
 #reality .rl-fader .ctrl__label { gap: .4rem; }
 #reality .rl-fader .ctrl__label b { color: var(--accent); font-weight: 600; letter-spacing: .06em; }
-#reality .rl-fader .ctrl__label output { font-variant-numeric: tabular-nums; min-width: 4.4ch; text-align: right; }
+/* readouts rewritten while the factors drift are fixed-size and contained: their text changes relayout and
+   repaint only themselves */
+#reality .rl-fader .ctrl__label output { display: inline-block; width: 5.2ch; height: 1.25em; line-height: 1.25; contain: strict; font-variant-numeric: tabular-nums; text-align: right; }
 #reality .rl-fader__seen { display: block; font: 500 .6rem/1.2 var(--f-mono); letter-spacing: .1em; color: var(--ink-4); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #reality .rl-fader.is-active .rl-fader__seen { color: var(--accent); }
 #reality .rl-actions { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: flex-end; max-width: 30rem; }
@@ -102,7 +141,8 @@
 #reality .rl-hud b { color: var(--ink); font-weight: 500; letter-spacing: .04em; }
 #reality .rl-hud__live { color: var(--ink-2); }
 #reality .rl-hud__live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); vertical-align: middle; animation: pulse 1.2s infinite; }
-#reality .rl-hud__live.is-live::before { background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+/* the pulse only says "building": once the world is live the dot is a steady lime */
+#reality .rl-hud__live.is-live::before { background: var(--lime); box-shadow: 0 0 10px var(--lime); animation: none; }
 #reality .rl-hud__z { letter-spacing: .01em !important; }
 #reality .rl-hud b.is-ok { color: var(--lime); }
 #reality .rl-hud b.is-bad { color: var(--red); }
@@ -141,7 +181,7 @@
 #reality .rl-sheet { margin-top: clamp(4.5rem, 11vh, 8rem); }
 #reality .rl-sheet__head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.2rem 3rem; align-items: start; }
 #reality .rl-sheet__recipe { display: grid; gap: .8rem; color: var(--ink-2); font-size: .96rem; }
-#reality .rl-eq { padding: .75rem 1rem; }
+#reality .rl-eq { padding: 1.7rem 1rem .7rem; }
 #reality .rl-eq .katex { font-size: .98em; }
 #reality .rl-sheet__note { font-size: .86rem; color: var(--ink-3); }
 #reality .rl-sheet__list { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
@@ -162,11 +202,11 @@
 #reality .rl-lens__sobol li b { font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
 #reality .rl-lens__sobol i { position: relative; height: 6px; border-radius: 3px; background: rgba(160, 180, 255, .1); overflow: hidden; }
 #reality .rl-lens__sobol i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v) / .8 * 100%); border-radius: inherit; background: var(--g); box-shadow: 0 0 10px var(--g); transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.2s var(--ease-out); }
-#reality .rl-sheet__list.is-on .rl-lens__sobol i::after { transform: scaleX(1); }
-#reality .rl-lens:nth-child(2) .rl-lens__sobol i::after { transition-delay: .08s; }
-#reality .rl-lens:nth-child(3) .rl-lens__sobol i::after { transition-delay: .16s; }
-#reality .rl-lens:nth-child(4) .rl-lens__sobol i::after { transition-delay: .24s; }
-#reality .rl-lens:nth-child(5) .rl-lens__sobol i::after { transition-delay: .32s; }
+/* each lens grows its shares as it scrolls into view (reality.js adds .is-on per lens) */
+#reality .rl-lens.is-on .rl-lens__sobol i::after { transform: scaleX(1); }
+#reality .rl-lens__sobol li:nth-child(2) i::after { transition-delay: .08s; }
+#reality .rl-lens__sobol li:nth-child(3) i::after { transition-delay: .16s; }
+#reality .rl-lens__sobol li:nth-child(4) i::after { transition-delay: .24s; }
 #reality .rl-sheet__fine { margin-top: .9rem; font-size: .82rem; color: var(--ink-3); max-width: 110ch; }
 @media (max-width: 1240px) {
   #reality .rl-lens { grid-template-columns: 10rem minmax(0, 1fr) 13rem; grid-template-areas: "k obj sobol" "spec obj sobol" "eq eq eq"; }
@@ -225,8 +265,9 @@
 
 #reality .rl-ladder { margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
 #reality .rl-ladder__k { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1.4rem; }
-#reality .rl-ladder__legend { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink-4); }
-#reality .rl-ladder__legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: .5rem; }
+#reality .rl-ladder__legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; color: var(--ink-4); }
+#reality .rl-ladder__legend > span { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
+#reality .rl-ladder__legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 #reality .rl-ladder__legend i.is-floor { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
 #reality .rl-ladder__legend i.is-test { border: 2px solid var(--magenta); }
 #reality .rl-ladder__list { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: 1px; }

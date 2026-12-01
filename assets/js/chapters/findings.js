@@ -26,7 +26,8 @@ const seg = (p, a, b) => clamp((p - a) / (b - a));
 const f2 = (v) => (+v).toFixed(2);
 const f3 = (v) => (+v).toFixed(3);
 const f4 = (v) => (+v).toFixed(4);
-const int = (v) => Math.round(v).toLocaleString('en-US');
+const NF = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const int = (v) => NF.format(Math.round(v));
 /** 6.43e-11, the notation of REPORT.md */
 function sci(v, d = 2) {
   if (!v) return '0';
@@ -76,6 +77,13 @@ function axes(g, { x, y, box, xt = [], yt = [], xf = String, yf = String, xl, yl
   S('path', { d: `M${box.l} ${box.t}V${box.b}H${box.r}` }, ax);
   if (xl) T(g, box.r, box.b + 27, xl, 'fd-lab', 'end');
   if (yl) T(g, box.l - 4, box.t - 9, yl, 'fd-lab', 'start');
+}
+/** a line with a cheap glow: a wide translucent copy underneath. SVG filters (drop-shadow) would be
+ *  re-rasterised on every scrubbed frame, which costs frames on software-rendered pages. */
+function glowPath(g, cls, attrs) {
+  const under = S('path', { class: `fd-glow ${cls}`, ...(attrs || {}) }, g);
+  const main = S('path', { class: `fd-line ${cls}`, ...(attrs || {}) }, g);
+  return { main, set(d) { under.setAttribute('d', d); main.setAttribute('d', d); } };
 }
 const mk = (parent, cx, cy, r, fill, tipHtml, extra) => {
   const c = S('circle', { cx, cy, r, fill, class: 'fd-mk', ...(extra || {}) }, parent);
@@ -153,9 +161,9 @@ const PANELS = {
     const marks = order.map(([t, s, n, v, f]) => {
       const full = n === 4 ? E.full[t] : null;
       const html = `<b>${t} ← ${s.replace(/\+/g, ' + ')}</b><br>test NMSE ${num(v)} · Bayes floor ${num(f)}${full ? `<br>95% CI [${num(full[1])}, ${num(full[2])}] · before tuning ${num(full[4])}` : ''}<br>${SRC('E04', 'e04_combinatorics.json')}`;
+      const halo = n === 4 ? S('circle', { cx: x(f), cy: y(1), r: R[n] + 4.5, class: 'fd-halo' }, g) : null;
       const c = mk(g, x(f), y(1), R[n], `rgba(195,255,74,${A[n]})`, html, n === 4 ? { stroke: 'rgba(255,255,255,.75)', 'stroke-width': 1.2 } : null);
-      if (n === 4) c.style.filter = 'drop-shadow(0 0 6px rgba(195,255,74,.8))';
-      return { c, n, y0: y(1), y1: y(v) };
+      return { c, halo, n, y0: y(1), y1: y(v) };
     });
     const OFF = { D1: [-9, 3, 'end'], D2: [-9, 3, 'end'], D3: [-9, 3, 'end'], D4: [9, 9, 'start'], D5: [-9, -3, 'end'] };
     const labs = Object.entries(E.full).map(([t, v]) => T(g, x(v[3]) + OFF[t][0], y(v[0]) + OFF[t][1], t, 'fd-lab fd-lab--ok', OFF[t][2]));
@@ -180,9 +188,9 @@ const PANELS = {
       T(gb, xb(sv), yy - 9, src, 'fd-lab', 'middle');
       const trail = S('line', { x1: xb(sv), x2: xb(sv), y1: yy, y2: yy, stroke: 'rgba(195,255,74,.35)', 'stroke-width': 1.5, 'stroke-dasharray': '2 3' }, gb);
       const ci = S('line', { x1: xb(lo), x2: xb(hi), y1: yy, y2: yy, stroke: LIME, 'stroke-width': 3, 'stroke-linecap': 'round' }, gb);
+      const halo = S('circle', { cx: xb(sv), cy: yy, r: 9.5, class: 'fd-halo' }, gb);
       const dot = mk(gb, xb(sv), yy, 5, LIME, `<b>${t} ← ${E.full[t][5].replace(/\+/g, ' + ')}</b><br>test NMSE ${num(v)} · 95% CI [${num(lo)}, ${num(hi)}]<br>Bayes floor ${num(f)}<br>${SRC('E04', 'e04_combinatorics.json')}`, { stroke: 'rgba(255,255,255,.8)', 'stroke-width': 1.2 });
-      dot.style.filter = 'drop-shadow(0 0 6px rgba(195,255,74,.85))';
-      return { i, sv, v, dot, trail, ci, ring };
+      return { i, sv, v, dot, halo, trail, ci, ring };
     });
     const SZ = ['1 source', '2 sources', '3 sources', '4 sources'];
     return {
@@ -192,8 +200,10 @@ const PANELS = {
           const a = (m.n - 1) * 0.2;
           const k = ease(seg(p, a, a + 0.32));
           if (k > 0.5) stage = Math.max(stage, m.n);
-          m.c.setAttribute('cy', lerp(m.y0, m.y1, k).toFixed(1));
-          m.c.style.opacity = Math.min(1, k * 3).toFixed(3);
+          const cy = lerp(m.y0, m.y1, k).toFixed(1), o = Math.min(1, k * 3);
+          m.c.setAttribute('cy', cy);
+          m.c.style.opacity = o.toFixed(3);
+          if (m.halo) { m.halo.setAttribute('cy', cy); m.halo.style.opacity = (o * 0.24).toFixed(3); }
           vis(m.c, k > 0.05);
         }
         const kl = seg(p, 0.78, 0.95);
@@ -203,9 +213,11 @@ const PANELS = {
           const lx = 10 ** lerp(Math.log10(r.sv), Math.log10(r.v), k);
           const px = xb(lx);
           r.dot.setAttribute('cx', px.toFixed(1));
+          r.halo.setAttribute('cx', px.toFixed(1));
           r.trail.setAttribute('x2', px.toFixed(1));
           r.ci.style.opacity = seg(k, 0.85, 1).toFixed(3);
           r.dot.style.opacity = Math.min(1, k * 4).toFixed(3);
+          r.halo.style.opacity = (Math.min(1, k * 4) * 0.24).toFixed(3);
           vis(r.dot, k > 0.05);
         }
         const s = E.bySize[Math.max(0, stage - 1)];
@@ -299,7 +311,7 @@ const PANELS = {
     const P = (arr) => arr.map((w) => [x(Math.log2(w[1])), y(w[2])]);
     const pL = P(L), pN = P(N);
     const lineN = S('path', { class: 'fd-line fd-line--fail fd-line--dash' }, g);
-    const lineL = S('path', { class: 'fd-line fd-line--ok' }, g);
+    const lineL = glowPath(g, 'fd-line--ok');
     const tipW = (w) => `<b>${w[0] ? 'looped' : 'loopless'} worm · length ${w[1]}</b><br>cosine ${w[2].toFixed(5)} · relative error ${f4(w[3])}<br>${SRC('E07', 'e07_cosmos.json')}`;
     const dN = N.map((w, i) => mk(g, pN[i][0], pN[i][1], 3.4, RED, tipW(w), { stroke: 'rgba(5,7,15,.9)', 'stroke-width': 1 }));
     const dL = L.map((w, i) => mk(g, pL[i][0], pL[i][1], 3.6, LIME, tipW(w), { stroke: 'rgba(5,7,15,.9)', 'stroke-width': 1 }));
@@ -311,7 +323,7 @@ const PANELS = {
     return {
       render(p) {
         const u = p * (pL.length - 1);
-        lineL.setAttribute('d', pathD(partial(pL, u)));
+        lineL.set(pathD(partial(pL, u)));
         lineN.setAttribute('d', pathD(partial(pN, u)));
         const n = Math.floor(u + 1e-6);
         dL.forEach((d, i) => { const on = i <= u + 1e-6; d.style.opacity = on ? 1 : 0; vis(d, on); });
@@ -356,8 +368,8 @@ const PANELS = {
       S('path', { d: `${pathD(top)}L${bot.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L')}Z`, fill: col, class: 'fd-band' }, gc);
     };
     band(cyc, RED); band(dag, LIME);
-    S('path', { class: 'fd-line fd-line--fail', d: pathD(cyc.map((b) => [x(b[1]), y(b[2])])) }, gc);
-    S('path', { class: 'fd-line fd-line--ok', d: pathD(dag.map((b) => [x(b[1]), y(b[2])])) }, gc);
+    glowPath(gc, 'fd-line--fail').set(pathD(cyc.map((b) => [x(b[1]), y(b[2])])));
+    glowPath(gc, 'fd-line--ok').set(pathD(dag.map((b) => [x(b[1]), y(b[2])])));
     const fiml = cyc.filter((b) => b[5] != null);
     S('path', { class: 'fd-line fd-line--ref fd-line--dash', d: pathD(fiml.map((b) => [x(b[1]), y(b[5])])) }, gc);
     const tipB = (b, kind, v, lo, hi) => `<b>${b[0]} · ${kind}</b> · ${int(b[1])} samples<br>mean |Â − A| ${f4(v)} · 95% [${f4(lo)}, ${f4(hi)}]<br>${SRC('E11', 'e11_functional.json')}`;
@@ -829,7 +841,9 @@ const PANELS = {
       const n = +nk, seq = E.lg[nk];
       const col = n === 3 ? LIME : n === 2 ? INK3 : AMBER;
       const pts = seq.map((v, k) => [x(k), v > 0 ? y(v) : box.b + 8]);
-      const path = S('path', { class: `fd-line ${n === 3 ? 'fd-line--ok' : n === 2 ? '' : 'fd-line--fix'}`, stroke: col, 'stroke-dasharray': n === 2 ? '3 3' : 'none' }, g);
+      const gp = n === 3 ? glowPath(g, 'fd-line--ok') : null;
+      const path = gp ? gp.main : S('path', { class: `fd-line ${n === 2 ? '' : 'fd-line--fix'}`, stroke: col, 'stroke-dasharray': n === 2 ? '3 3' : 'none' }, g);
+      const setD = gp ? (d) => gp.set(d) : (d) => path.setAttribute('d', d);
       path.style.opacity = n > 3 ? String(0.45 + (n - 4) * 0.18) : '1';
       const dots = seq.map((v, k) => {
         const html = `<b>L<sup>${k}</sup>(K<sub>${n}</sub>)</b> · ${int(v)} vertices<br>${v ? `${E.lgDeg[nk][k]}-regular · ${E.lgComplete[nk][k] ? 'complete' : 'not complete'}` : 'interlinking has died out'}<br>${SRC('E18', 'e18_math.json')}`;
@@ -838,14 +852,14 @@ const PANELS = {
       const lv = seq[seq.length - 1];
       const lab = T(g, box.r + 8, (lv > 0 ? y(lv) : box.b + 8) + 3, n === 2 ? 'K2 · dies out' : n === 3 ? 'K3 = 3 · complete' : `K${n} · ${int(lv)}`, `fd-lab ${n === 3 ? 'fd-lab--ok' : n === 2 ? '' : 'fd-lab--fix'}`);
       lab.style.textTransform = 'none';
-      return { n, seq, pts, path, dots, lab };
+      return { n, seq, pts, setD, dots, lab };
     });
     T(g, box.l + 6, box.b + 8 + 3, '0', 'fd-ax');
     return {
       render(p) {
         const u = p * 5;
         for (const s of series) {
-          s.path.setAttribute('d', pathD(partial(s.pts, Math.min(u, s.pts.length - 1))));
+          s.setD(pathD(partial(s.pts, Math.min(u, s.pts.length - 1))));
           s.dots.forEach((d, k) => { const on = k <= u + 1e-6; d.style.opacity = on ? 1 : 0; vis(d, on); });
           s.lab.style.opacity = seg(p, 0.92, 1).toFixed(3);
         }
@@ -1017,7 +1031,7 @@ const PANELS = {
     const pc = GN.consistency_curve.map((v, i) => [x(i + 1), yc(v)]);
     const pl = GN.val_loo_curve.map((v, i) => [x(i), yl(v)]);
     const lc = S('path', { class: 'fd-line fd-line--fix' }, g);
-    const ll = S('path', { class: 'fd-line fd-line--fail' }, g);
+    const ll = glowPath(g, 'fd-line--fail');
     const dc = GN.consistency_curve.map((v, i) => mk(g, pc[i][0], pc[i][1], 3.6, AMBER, `<b>iteration ${i + 1}</b> · consistency loss ${f4(v)}<br>fixed point converged ${f2(GN.converged_fraction_curve[i])}<br>${SRC('E07', 'e07_cosmos.json')}`, { stroke: 'rgba(5,7,15,.9)', 'stroke-width': 1 }));
     const dl = GN.val_loo_curve.map((v, i) => mk(g, pl[i][0], pl[i][1], 3.8, RED, `<b>iteration ${i}</b> · leave-one-out code NMSE ${f4(v)}<br>${i ? `consistency loss ${f4(GN.consistency_curve[i - 1])}` : 'before Newton–Raphson'}<br>${SRC('E07', 'e07_cosmos.json')}`, { stroke: 'rgba(5,7,15,.9)', 'stroke-width': 1 }));
     // converged fraction bars
@@ -1055,7 +1069,7 @@ const PANELS = {
     return {
       render(p) {
         const u = seg(p, 0, 0.8) * 6;
-        ll.setAttribute('d', pathD(partial(pl, u)));
+        ll.set(pathD(partial(pl, u)));
         lc.setAttribute('d', pathD(partial(pc, Math.max(0, u - 1))));
         lc.style.opacity = u >= 1 ? '1' : '0';
         dl.forEach((d, i) => { const on = i <= u + 1e-6; d.style.opacity = on ? 1 : 0; vis(d, on); });
@@ -1111,6 +1125,7 @@ const PANELS = {
       const mx = ox + R * Math.cos(am), my = oy + R * Math.sin(am), d = am + Math.PI / 2;
       S('path', { d: `M${(mx - 5 * Math.cos(d - 0.6)).toFixed(1)} ${(my - 5 * Math.sin(d - 0.6)).toFixed(1)}L${mx.toFixed(1)} ${my.toFixed(1)}L${(mx - 5 * Math.cos(d + 0.6)).toFixed(1)} ${(my - 5 * Math.sin(d + 0.6)).toFixed(1)}`, fill: 'none', stroke: 'rgba(160,180,255,.5)', 'stroke-width': 1.2 }, g);
     }
+    const halo = S('circle', { r: 10, class: 'fd-halo fd-halo--fail' }, g);
     const pulse = S('circle', { r: 5, class: 'fd-pulse' }, g);
     const capT = T(g, ox, oy + R + 34, 'circular: each link trained', 'fd-lab', 'middle');
     T(g, ox, oy + R + 47, 'through the whole loop', 'fd-lab', 'middle');
@@ -1135,15 +1150,17 @@ const PANELS = {
       const dc = mk(g, x(j), yy, 3.8, RED, html, { stroke: 'rgba(5,7,15,.9)', 'stroke-width': 1 });
       return { line, dc, j, c, i };
     });
-    let angle = 0;
+    // the training signal travels the whole loop once while the evidence plays (scroll-driven: at rest nothing moves)
     const place = (frac) => {
       const a = -Math.PI / 2 + frac * 2 * Math.PI;
-      setA(pulse, { cx: (ox + R * Math.cos(a)).toFixed(1), cy: (oy + R * Math.sin(a)).toFixed(1) });
+      const at = { cx: (ox + R * Math.cos(a)).toFixed(1), cy: (oy + R * Math.sin(a)).toFixed(1) };
+      setA(pulse, at); setA(halo, at);
       trail.setAttribute('stroke-dasharray', `${(C2 * frac).toFixed(1)} ${C2.toFixed(1)}`);
     };
-    place(0.62);
+    place(0);
     return {
       render(p) {
+        place(easeIO(seg(p, 0, 0.92)));
         let worse = 0;
         for (const r of rows) {
           const k = ease(seg(p, 0.08 + r.i * 0.05, 0.45 + r.i * 0.05));
@@ -1162,7 +1179,6 @@ const PANELS = {
           { k: 'circular', v: f4(E.ring.circular.mean), big: true },
         ]);
       },
-      tick(dt) { angle = (angle + dt * 0.18) % 1; place(angle); },
     };
   },
 
@@ -1429,10 +1445,10 @@ export default async function init(section, site = {}) {
     const nV = cards.filter((c) => c.dataset.verdict === v).length;
     cells[v] = box ? Array.from({ length: nV }, () => { const i = el('i'); box.append(i); return i; }) : [];
   }
-  const navh = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
   const goTo = (target) => {
     const lenis = site.lenis;
-    if (lenis) lenis.scrollTo(target, { offset: -(navh() + 14), duration: 1.4, force: true });
+    // the targets carry scroll-margin-top (below the nav), which Lenis and scrollIntoView both honour
+    if (lenis) lenis.scrollTo(target, { duration: 1.4, force: true });
     else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
   const listBtn = new Map();
@@ -1448,19 +1464,36 @@ export default async function init(section, site = {}) {
     listBtn.set(card, b);
   }
   $$('[data-jump]', section).forEach((b) => on(b, 'click', () => { const t = document.getElementById(b.dataset.jump); if (t) goTo(t); }));
+  // the closing record links back to each panel (one movement, landing below the nav)
+  $$('.fd-record__strip a[href^="#fd-"]', section).forEach((a) => on(a, 'click', (e) => {
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    goTo(t);
+    try { history.replaceState(null, '', a.getAttribute('href')); } catch { /* sandboxed */ }
+  }));
   const stampedEl = q('[data-fd-stamped]');
-  function stamp(card) {
+  // is a card above the screen? Read from positions cached at each ScrollTrigger refresh, so stamping never
+  // forces a layout in the middle of a scrubbed frame (a fresh measure only before the first refresh)
+  const bottoms = new Map();
+  const isAbove = (card) => (bottoms.has(card) ? window.scrollY > bottoms.get(card) : card.getBoundingClientRect().bottom <= 0);
+  // a finite pop on a counter that changed (Web Animations: no reflow, nothing left running)
+  const bump = (n) => { try { n.animate([{ transform: 'scale(1.4)', filter: 'brightness(1.6)' }, { transform: 'none', filter: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)' }); } catch { /* old engines */ } };
+  /** stamp a verdict; `instant` (off screen, reduced motion, arrival by a jump): no landing, flash or announcement */
+  function stamp(card, instant = false) {
     if (card.__stamped) return;
     card.__stamped = true;
     const v = card.dataset.verdict;
+    const quiet = instant || reduced;
     counts[v]++;
+    if (quiet) card.classList.add('fd-instant');
     card.classList.add('is-stamped');
-    if (!reduced) { card.classList.add('is-flash'); setTimeout(() => card.classList.remove('is-flash'), 1200); }
-    $$(`[data-fd-count="${v}"]`, section).forEach((nEl) => { nEl.textContent = String(counts[v]); });
+    if (!quiet) { card.classList.add('is-flash'); setTimeout(() => card.classList.remove('is-flash'), 1200); }
+    $$(`[data-fd-count="${v}"]`, section).forEach((nEl) => { nEl.textContent = String(counts[v]); if (!quiet) bump(nEl); });
     if (stampedEl) stampedEl.textContent = String(counts.ok + counts.fix + counts.fail);
     cells[v][counts[v] - 1]?.classList.add('is-on');
     listBtn.get(card)?.classList.add('is-stamped');
-    if (live && !reduced) live.textContent = `Verdict ${$('.fd-card__n', card)?.textContent}: ${card.dataset.short || ''}, ${$('.fd-stamp span', card)?.textContent || ''}.`;
+    if (live && !quiet) live.textContent = `Verdict ${$('.fd-card__n', card)?.textContent}: ${card.dataset.short || ''}, ${$('.fd-stamp span', card)?.textContent || ''}.`;
   }
   // the card in view is marked in its group list
   const curIO = new IntersectionObserver((es) => {
@@ -1474,7 +1507,7 @@ export default async function init(section, site = {}) {
   ios.push(curIO);
 
   // ---------------------------------------------------------------- panels
-  const loops = [];
+  const recs = [];
   for (const card of cards) {
     const kind = card.dataset.viz;
     const build = PANELS[kind];
@@ -1508,7 +1541,7 @@ export default async function init(section, site = {}) {
     };
     let api;
     try { api = build ? build(cx) : null; } catch (err) { console.error('[findings] panel failed', kind, err); api = null; }
-    if (!api) { stamp(card); continue; }
+    if (!api) { stamp(card, true); continue; }
     $$('.fd-viz', card).forEach(attachPointer);
     $$('.fd-viz[tabindex]', card).forEach(bindProbe);
     // controls
@@ -1518,39 +1551,44 @@ export default async function init(section, site = {}) {
       const sApi = bindSeg(segEl, (v) => { if (syncing) return; api.setMode(v); });
       if (api.bindSeg) api.bindSeg((v) => { syncing = true; sApi.select(v); syncing = false; });
     }
-    // scroll scrub
+    // scroll scrub: the panel plays its evidence between 'top 92%' and 'center 55%', then stamps its verdict.
+    // Nothing runs at rest: a panel only redraws when its scrubbed progress changes.
     const st = { p: reduced ? 1 : 0 };
     api.render(st.p);
-    if (reduced || !gsap || !ST) { stamp(card); }
-    else {
-      const trig = $('.fd-viz', card) || card;
-      tweens.push(gsap.to(st, {
-        p: 1, ease: 'none',
-        scrollTrigger: { trigger: trig, start: 'top 92%', end: 'center 55%', scrub: 0.6 },
-        onUpdate: () => { api.render(st.p); if (st.p > 0.992) stamp(card); },
-      }));
-    }
-    if (api.tick && !reduced) loops.push({ card, api, live: false });
+    if (reduced || !gsap || !ST) { stamp(card, true); continue; }
+    const rec = { card, api, st, lastP: st.p, tween: null };
+    rec.tween = gsap.to(st, {
+      p: 1, ease: 'none',
+      scrollTrigger: { trigger: $('.fd-viz', card) || card, start: 'top 92%', end: 'center 55%', scrub: 0.6 },
+      onUpdate: () => { rec.lastP = st.p; api.render(st.p); if (st.p > 0.992 && !card.__stamped) stamp(card, isAbove(card)); },
+    });
+    tweens.push(rec.tween);
+    recs.push(rec);
   }
 
-  // continuous loops (the ring pulse) only while their card is on screen
-  if (loops.length) {
-    let raf = 0, lastT = 0;
-    const anyLive = () => loops.some((l) => l.live);
-    const frame = (now) => {
-      const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
-      for (const l of loops) if (l.live) l.api.tick(dt);
-      raf = anyLive() && !document.hidden ? requestAnimationFrame(frame) : 0;
-    };
-    const kick = () => { if (!raf && anyLive() && !document.hidden) { lastT = performance.now(); raf = requestAnimationFrame(frame); } };
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) { const l = loops.find((x) => x.card === e.target); if (l) l.live = e.isIntersecting; }
-      kick();
-    });
-    loops.forEach((l) => io.observe(l.card));
-    ios.push(io);
-    on(document, 'visibilitychange', kick);
-    offs.push(() => cancelAnimationFrame(raf));
+  // ScrollTrigger sets a scrubbed tween's progress silently when it refreshes, and a jump (deep link, menu,
+  // palette, the tiles above) can pass a trigger before its scrub catches up. Catch those panels up and stamp
+  // the verdicts the visitor jumped over, at once and without animation while they are above the screen,
+  // so an arriving visitor always sees a coherent board.
+  const measure = () => { const y = window.scrollY; for (const r of recs) bottoms.set(r.card, r.card.getBoundingClientRect().bottom + y); };
+  const sync = () => {
+    if (!bottoms.size) measure();
+    for (const r of recs) {
+      const trig = r.tween.scrollTrigger;
+      if (!r.card.__stamped && trig && trig.progress >= 1 && r.st.p <= 0.992 && isAbove(r.card)) {
+        const sc = trig.getTween?.();
+        if (sc) sc.progress(1); else r.tween.progress(1);
+      }
+      if (r.st.p !== r.lastP) { r.lastP = r.st.p; r.api.render(r.st.p); }
+      if (!r.card.__stamped && r.st.p > 0.992) stamp(r.card, isAbove(r.card));
+    }
+  };
+  if (recs.length && ST?.addEventListener) {
+    const onRefresh = () => { measure(); sync(); };
+    ST.addEventListener('refresh', onRefresh);
+    ST.addEventListener('scrollEnd', sync);
+    offs.push(() => { ST.removeEventListener('refresh', onRefresh); ST.removeEventListener('scrollEnd', sync); });
+    requestAnimationFrame(onRefresh);
   }
 
   // ---------------------------------------------------------------- two implementations

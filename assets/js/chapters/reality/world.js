@@ -548,13 +548,22 @@ class GraphLens { // graph signal: one heat-diffused source per component + a gl
     for (let i = 0; i < v * 2; i++) pos[i] = rng.uniform(0, 1);
     this.pos = pos;
     // k nearest neighbours (self excluded), symmetrised: adj = max(adj, adjᵀ)
+    // The k smallest (d², j) pairs with j ≠ i, kept sorted by insertion: the same neighbours, in the same
+    // order, as sorting every row by (d², j), at O(v²) instead of O(v² log v) (one 50 ms task → ~2 ms).
     const adj = Array.from({ length: v }, () => new Set());
-    const d2 = new Float64Array(v), idx = new Int32Array(v);
+    const bestD = new Float64Array(kNeighbors), bestJ = new Int32Array(kNeighbors);
     for (let i = 0; i < v; i++) {
-      for (let j = 0; j < v; j++) { const dx = pos[i * 2] - pos[j * 2], dy = pos[i * 2 + 1] - pos[j * 2 + 1]; d2[j] = dx * dx + dy * dy; idx[j] = j; }
-      idx.sort((a, b) => d2[a] - d2[b] || a - b);
-      let taken = 0;
-      for (let r = 0; r < v && taken < kNeighbors; r++) { const j = idx[r]; if (j === i) continue; adj[i].add(j); adj[j].add(i); taken++; }
+      const xi = pos[i * 2], yi = pos[i * 2 + 1];
+      let n = 0;
+      for (let j = 0; j < v; j++) {
+        if (j === i) continue;
+        const dx = xi - pos[j * 2], dy = yi - pos[j * 2 + 1], d = dx * dx + dy * dy;
+        if (n === kNeighbors && (d > bestD[n - 1] || (d === bestD[n - 1] && j > bestJ[n - 1]))) continue;
+        let p = n < kNeighbors ? n++ : kNeighbors - 1;
+        while (p > 0 && (bestD[p - 1] > d || (bestD[p - 1] === d && bestJ[p - 1] > j))) { bestD[p] = bestD[p - 1]; bestJ[p] = bestJ[p - 1]; p--; }
+        bestD[p] = d; bestJ[p] = j;
+      }
+      for (let r = 0; r < n; r++) { const j = bestJ[r]; adj[i].add(j); adj[j].add(i); }
     }
     this.deg = new Float64Array(v);
     let nnz = 0;
@@ -681,6 +690,32 @@ export class World {
       }
     }
     this.ready = true;
+  }
+
+  /** A world built elsewhere (reality/world-worker.js) arrives as a structured clone: plain objects holding the
+   *  same typed arrays. revive() puts the prototypes back; the numbers are the ones the worker drew. */
+  static revive(d) {
+    const w = Object.create(World.prototype);
+    Object.assign(w, { seed: d.seed, entanglement: d.entanglement, nodeSeeds: d.nodeSeeds, u: new Float64Array(5), ready: true, lenses: {} });
+    const revNet = (p) => { const s = Object.assign(Object.create(StructuredNet.prototype), p); s.nets = p.nets.map((n) => Object.assign(Object.create(ParameterNet.prototype), n)); return s; };
+    for (const node of NODES) {
+      const L = Object.assign(Object.create(LENSES[node.modality].prototype), d.lenses[node.name]);
+      if (L.pnet) L.pnet = revNet(L.pnet);
+      w.lenses[node.name] = L;
+    }
+    return w;
+  }
+
+  /** The typed-array buffers of the lenses, to transfer (not copy) a world out of a worker. */
+  transferables() {
+    const seen = new Set();
+    const walk = (o) => {
+      if (!o || typeof o !== 'object') return;
+      if (ArrayBuffer.isView(o)) { seen.add(o.buffer); return; }
+      for (const v of Array.isArray(o) ? o : Object.values(o)) walk(v);
+    };
+    walk(this.lenses);
+    return [...seen];
   }
 
   /** Build in slices so the page stays responsive: await World.create({ seed: 7 }, onStep). */

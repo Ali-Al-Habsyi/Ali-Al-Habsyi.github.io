@@ -21,6 +21,8 @@ const REF_URL = new URL('../../data/reality/reference.json', import.meta.url);
 const REF_BIN = new URL('../../data/reality/reference.bin', import.meta.url);
 
 const NAMES = NODES.map((n) => n.name);
+// render cost per lens: D4 (four tanh nets) and D5 (56-term heat kernel) ≈ 0.5 ms each, D1–D3 < 0.06 ms
+const LIGHT = ['D1', 'D2', 'D3'], HEAVY = ['D4', 'D5'];
 const NODE = Object.fromEntries(NODES.map((n) => [n.name, n]));
 const GHEX = [C.cyan, C.violet, C.magenta, C.lime, C.amber, C.red];
 const GRGB = [[77, 243, 255], [140, 107, 255], [255, 79, 216], [195, 255, 74], [255, 181, 71], [255, 93, 108]];
@@ -58,6 +60,9 @@ const LUT = (() => {
   return out;
 })();
 const lutIdx = (v, lo, hi) => (clamp((v - lo) / (hi - lo)) * 255) | 0;
+// the ramp in NB buckets, as fill styles (graph vertices are drawn one bucket at a time)
+const NB = 32;
+const BUCKET = Array.from({ length: NB }, (_, q) => { const li = Math.round((q / (NB - 1)) * 255) * 3; return `rgb(${LUT[li]},${LUT[li + 1]},${LUT[li + 2]})`; });
 
 function glowSprite(c, size = 64) {
   const cv = document.createElement('canvas');
@@ -98,7 +103,7 @@ export default function init(section, site = {}) {
       ms: 0, frame: 0, sampleSeed: 0, xiSeed: 0, label: 'seed 99 · 1 / 8', status: '', statusUntil: 0,
       wireMode: true, checked: null,
     };
-    let world = null;
+    let world = null, stage = null; // stage: the wiring canvas (createStage, assigned below)
     const xi = {}, noise = {}, clean = {}, shown = {};
     const sprites = GRGB.map((c) => glowSprite(c));
     const coreSprite = glowSprite([77, 243, 255], 128);
@@ -139,7 +144,8 @@ export default function init(section, site = {}) {
       card.w = w; card.h = h; card.dpr = dpr;
       card.cv.width = Math.round(w * dpr); card.cv.height = Math.round(h * dpr);
       if (card.name === 'D5') card.edges = null;
-      drawCard(card);
+      // off screen the card is only marked: the stage draws it once it is visible again
+      if (stage?.visible) drawCard(card); else { card.stale = true; S.staleCards = true; }
     }
 
     /* ---------------------------------------------------------- faders + buttons */
@@ -167,18 +173,21 @@ export default function init(section, site = {}) {
     btn.objects.addEventListener('click', () => setObjects(!S.objects));
     btn.xi.addEventListener('click', () => redrawXi());
 
-    function syncFader(g) {
+    function syncFader(g, minStep = 0) {
       const f = faders[g], v = S.z[g];
-      if (f.shown === v) return;
-      f.shown = v; f.input.value = String(v); paintRange(f.input); f.out.textContent = fmtZ(v);
+      if (f.shown === v || Math.abs(v - f.shown) < minStep) return;
+      f.shown = v; f.input.value = String(v); paintRange(f.input);
+      const txt = fmtZ(v);
+      if (f.out.textContent !== txt) f.out.textContent = txt;
     }
-    function syncFaders() { for (let g = 0; g < 6; g++) syncFader(g); }
+    // minStep: the drift moves a fader only once its value changed by ~half a pixel of thumb travel
+    function syncFaders(minStep = 0) { for (let g = 0; g < 6; g++) syncFader(g, minStep); }
     function setDrift(on) {
       S.drift = !!on && !reduced;
       btn.drift.setAttribute('aria-pressed', String(S.drift));
       if (S.drift) wake();
     }
-    function setObjects(on) { S.objects = !!on; btn.objects.setAttribute('aria-pressed', String(S.objects)); drawCards(); wake(); }
+    function setObjects(on) { S.objects = !!on; btn.objects.setAttribute('aria-pressed', String(S.objects)); markCards(); wake(); }
     function interacted() { setDrift(false); S.hinted = true; }
     function setZ(g, v, user) {
       v = clamp(v, -1, 1);
@@ -194,22 +203,28 @@ export default function init(section, site = {}) {
     function say(text, secs = 4.5) { S.status = text; S.statusUntil = performance.now() + secs * 1000; hudText(); }
 
     /* ---------------------------------------------------------- world */
-    let buildCancelled = false;
+    let buildCancelled = false, worker = null;
+    // one ring flash per lens as its weights are drawn (Web Animations: no class toggle, no forced reflow);
+    // only while the stage is on screen
+    const flash = (fig) => {
+      if (reduced || !stage?.visible || !fig.animate) return;
+      fig.animate([{ boxShadow: '0 0 0 0 rgba(77,243,255,0)' }, { boxShadow: '0 0 0 6px rgba(77,243,255,.35)', offset: 0.2 }, { boxShadow: '0 0 0 0 rgba(77,243,255,0)' }], { duration: 1600, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
     const startBuild = () => {
       let done = 0;
       const total = 8;
-      World.create({ seed: 7 }, (step) => {
+      const onStep = (step) => {
         done++;
         const card = CARD[step.node];
-        if (card && step.part === step.parts && !reduced) { card.fig.classList.remove('is-flash'); void card.fig.offsetWidth; card.fig.classList.add('is-flash'); }
+        if (card && step.part === step.parts) flash(card.fig);
         if (card?.boot) card.boot.textContent = step.parts > 1
           ? `Lens ${step.node} · sub-network ${step.part} / ${step.parts} · ${(WEIGHTS[step.node] * step.part / step.parts).toLocaleString('en-US')} weights`
           : `Lens ${step.node} · ${WEIGHTS[step.node].toLocaleString('en-US')} weights drawn`;
         if (hud.status) hud.status.textContent = `Port · building world 7 · ${Math.round((done / total) * 100)}%`;
-      }, () => new Promise((r) => setTimeout(r, buildCancelled ? 1e9 : 0))).then((w) => {
+      };
+      const finish = (w, s) => {
         if (buildCancelled) return;
         world = w;
-        const s = w.sample(8, 99);
         S.ref99 = s;
         loadRealisation(s, 0, 'seed 99 · 1 / 8', false);
         S.ready = true;
@@ -221,15 +236,44 @@ export default function init(section, site = {}) {
         setDrift(!reduced);
         wake();
         idle(() => runCheck());
-      }).catch((err) => { console.error('[reality] world build failed', err); });
+      };
+      // fallback: the same build on this thread, in idle-time slices of at most ~16 ms
+      const onThread = () => {
+        World.create({ seed: 7 }, onStep, () => new Promise((r) => { if (!buildCancelled) idle(r, 150); }))
+          .then((w) => finish(w, w.sample(8, 99)))
+          .catch((err) => { console.error('[reality] world build failed', err); });
+      };
+      // The world (331,786 weights from numpy's PCG64 stream) and world.sample(8, 99) are built in a module
+      // worker: ~250 ms of number drawing that would otherwise land on the main thread as the chapter arrives.
+      try { worker = new Worker(new URL('./reality/world-worker.js', import.meta.url), { type: 'module' }); } catch { worker = null; }
+      if (!worker) { onThread(); return; }
+      const fail = () => { worker?.terminate(); worker = null; if (!buildCancelled && !world) { done = 0; onThread(); } };
+      worker.onmessage = (e) => {
+        const m = e.data || {};
+        if (buildCancelled) return;
+        if (m.type === 'step') onStep(m.step);
+        else if (m.type === 'done') {
+          worker.terminate(); worker = null;
+          let w = null;
+          try { w = World.revive(m.world); } catch { fail(); return; }
+          finish(w, m.sample);
+        } else fail();
+      };
+      worker.onerror = (e) => { e.preventDefault?.(); fail(); };
+      worker.postMessage({ seed: 7, sample: [8, 99] });
     };
-    const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 300));
-    // build when the lab nears the viewport (or soon after load, in idle time)
-    let built = false;
-    const buildOnce = () => { if (!built) { built = true; startBuild(); } };
-    const near = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) { near.disconnect(); buildOnce(); } }, { rootMargin: '120% 0px' });
-    near.observe(root);
-    idle(buildOnce);
+    const idle = (fn, timeout = 1500) => (window.requestIdleCallback ? window.requestIdleCallback(() => fn(), { timeout }) : setTimeout(fn, 40));
+    // The world is built only once some part of the chapter is within a viewport of the screen (the lab, or a
+    // jump straight to the floors or the proof), in idle-time slices of at most ~16 ms; never while the
+    // visitor is in another chapter (the module itself is loaded early, in page order, by the core).
+    // It waits for a short dwell, so a menu jump that flies past the chapter on its way elsewhere starts nothing.
+    let built = false, dwell = 0;
+    const near = new IntersectionObserver((es) => {
+      if (built) return;
+      clearTimeout(dwell);
+      if (es[es.length - 1].isIntersecting) dwell = setTimeout(() => { built = true; near.disconnect(); startBuild(); }, 350);
+    }, { rootMargin: '100% 0px' });
+    near.observe(section);
 
     function loadRealisation(s, j, label, animate = true) {
       const z = s.z[j];
@@ -245,7 +289,10 @@ export default function init(section, site = {}) {
     function tweenZ(z, animate) {
       zTween?.kill?.();
       if (!animate || reduced || !gsap) {
-        for (let g = 0; g < 6; g++) { S.act[g] = Math.max(S.act[g], Math.min(1, Math.abs(z[g] - S.z[g]) * 2)); S.z[g] = z[g]; }
+        // the wires light up for the jump only if someone is watching the stage (otherwise one frame is drawn);
+        // under reduced motion the highlight is static and always shown
+        const lightUp = reduced || S.inView;
+        for (let g = 0; g < 6; g++) { if (lightUp) S.act[g] = Math.max(S.act[g], Math.min(1, Math.abs(z[g] - S.z[g]) * 2)); S.z[g] = z[g]; }
         S.dirty = true; syncFaders(); hudText(); wake();
         return;
       }
@@ -287,23 +334,25 @@ export default function init(section, site = {}) {
         return `${n} ${((Math.sqrt(ss / a.length) / SIGNAL_STD[n]) * 100).toFixed(1)}%`;
       });
       say(`ξ redrawn · RMS change in signal std: ${parts.join(' · ')}`, 7);
-      cards.forEach((c) => { c.fig.classList.remove('is-flash'); void c.fig.offsetWidth; c.fig.classList.add('is-flash'); });
+      cards.forEach((c) => flash(c.fig));
       wake();
     }
 
-    function renderNodes() {
+    // renders (and draws) the given nodes; S.ms is the time of all five, from each node's latest render
+    const nodeMs = Object.fromEntries(NAMES.map((n) => [n, 0]));
+    function renderNodes(names = NAMES) {
       if (!world) return;
-      const t0 = performance.now();
-      for (const n of NAMES) {
+      for (const n of names) {
+        const t0 = performance.now();
         world.render(n, S.z, xi[n], clean[n]);
         const o = clean[n], v = shown[n], e = noise[n];
         if (S.noiseOn && e) for (let i = 0; i < o.length; i++) v[i] = o[i] + e[i];
         else v.set(o);
+        nodeMs[n] = performance.now() - t0;
       }
-      const dt = performance.now() - t0;
-      S.ms = S.ms ? lerp(S.ms, dt, 0.15) : dt;
-      S.dirty = false;
-      drawCards();
+      let ms = 0; for (const n of NAMES) ms += nodeMs[n];
+      S.ms = S.ms ? lerp(S.ms, ms, 0.15) : ms;
+      if (names === NAMES) { S.dirty = false; drawCards(); } else for (const n of names) drawCard(CARD[n]);
     }
 
     /* ---------------------------------------------------------- node drawings */
@@ -315,7 +364,9 @@ export default function init(section, site = {}) {
       if (S.focus >= 0 && S.act[S.focus] > 0.02) return S.focus;
       return g;
     }
-    function drawCards() { for (const c of cards) drawCard(c); }
+    function drawCards() { for (const c of cards) drawCard(c); S.staleCards = false; }
+    // redraw the cards on the next visible frame of the stage (never off screen)
+    function markCards() { for (const c of cards) c.stale = true; S.staleCards = true; }
     function annotations(card, ag) {
       // [{k, g, a}] objects to annotate: component k driven by group g, alpha a
       const out = [];
@@ -325,6 +376,7 @@ export default function init(section, site = {}) {
       return out;
     }
     function drawCard(card) {
+      card.stale = false;
       const g = card.g, { w, h, dpr } = card;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
@@ -532,11 +584,18 @@ export default function init(section, site = {}) {
         g.fillStyle = rgb(GRGB[grp], 0.07 * a);
         g.fillRect(x0 + (k / 3) * gw, y0, gw / 3, gh);
       }
-      for (let i = 0; i < 512; i++) {
-        const li = lutIdx(v[i], lo, hi) * 3, x = x0 + pos[i * 2] * gw, y = y0 + pos[i * 2 + 1] * gh;
-        g.fillStyle = `rgb(${LUT[li]},${LUT[li + 1]},${LUT[li + 2]})`;
-        const r = 1.1 + (li / 765) * 1.5;
-        g.fillRect(x - r, y - r, r * 2, r * 2);
+      // vertices: one path per colour bucket of the ramp (32 fills, not 512 style changes), brightest on top
+      const bk = card.buckets || (card.buckets = Array.from({ length: NB }, () => []));
+      for (let q = 0; q < NB; q++) bk[q].length = 0;
+      for (let i = 0; i < 512; i++) bk[(clamp((v[i] - lo) / (hi - lo)) * (NB - 1) + 0.5) | 0].push(i);
+      for (let q = 0; q < NB; q++) {
+        const list = bk[q];
+        if (!list.length) continue;
+        const r = 1.1 + (q / (NB - 1)) * 1.5;
+        g.fillStyle = BUCKET[q];
+        g.beginPath();
+        for (let m = 0; m < list.length; m++) { const i = list[m]; g.rect(x0 + pos[i * 2] * gw - r, y0 + pos[i * 2 + 1] * gh - r, r * 2, r * 2); }
+        g.fill();
       }
       const Sr = lens.src;
       for (const { k, g: grp, a } of ann) {
@@ -578,7 +637,7 @@ export default function init(section, site = {}) {
     function hudText() {
       if (!S.ready) return;
       const now = performance.now();
-      const status = now < S.statusUntil ? S.status : (S.drift ? 'Port · live · drifting' : 'Port · live');
+      const status = now < S.statusUntil ? S.status : (S.drift ? (S.inView ? 'Port · live · drifting' : 'Port · live · drift paused') : 'Port · live');
       const z = Array.from(S.z, (v) => fmtZ(v)).join(' ');
       const ms = S.ms ? `${S.ms.toFixed(S.ms < 10 ? 1 : 0)} ms` : '—';
       const key = `${status}|${S.label}|${z}|${ms}`;
@@ -656,12 +715,24 @@ export default function init(section, site = {}) {
 
     let skipDt = 0;
     function draw(ctx, t, dt, s) {
+      // nothing is computed or drawn off screen (a resize or invalidate() can still ask for a frame there)
+      if (!s.visible) return;
       // while only the slow drift moves, every other frame is skipped (30 fps); touch restores 60 fps
-      const calm = S.drift && !S.drag && !S.tweening && S.hoverG < 0 && !S.hoverNode && !(S.shock > 0) && S.focus < 0;
+      const drifting = S.drift && S.inView;
+      const calm = drifting && !S.drag && !S.tweening && S.hoverG < 0 && !S.hoverNode && !(S.shock > 0) && S.focus < 0;
+      // the ambient drift yields to scrolling: while the page moves (any input) it holds its last frame and
+      // resumes 150 ms after the scroll settles, so scrolling past the lab keeps the whole frame budget
+      const sy = window.scrollY;
+      if (sy !== S.lastY) { S.lastY = sy; S.scrollAt = t; }
+      if (calm && t - (S.scrollAt ?? -1) < 0.15) { skipDt = 0; return; }
       if (calm && !reduced && (S.tick = (S.tick || 0) + 1) % 2) { skipDt += dt; return; }
       dt = Math.min(0.1, dt + skipDt); skipDt = 0;
+      // During a calm drift the factors move slowly (|dz/dt| < 0.3 per second) and the work is interleaved so
+      // that no frame carries it all: even frames re-render the heavy lenses D4 and D5, odd frames the light
+      // lenses D1–D3 and the fader / HUD readouts. Each lens updates at 15 Hz, the wiring at 30 Hz.
+      const f = S.frame++;
       // ---- dynamics
-      if (S.ready && S.drift && !reduced && !S.drag) {
+      if (S.ready && drifting && !reduced && !S.drag) {
         const k = 1 - Math.exp(-dt * 0.9);
         for (let g = 0; g < 6; g++) {
           const target = 0.82 * Math.sin(t * DW[g] + DP[g]) * Math.cos(t * DW[g] * 0.37 + DP[5 - g]);
@@ -671,12 +742,12 @@ export default function init(section, site = {}) {
           S.act[g] = Math.max(S.act[g], Math.min(0.3, vel * 1.3));
         }
         S.dirty = true;
-        if (S.frame % 3 === 0) syncFaders();
+        if (f % 4 === 1) syncFaders(0.004);
       }
       if (!reduced) for (let g = 0; g < 6; g++) S.act[g] = Math.max(0, S.act[g] - dt * (S.drag?.g === g ? 0 : 0.5));
-      S.frame++;
-      if (S.ready && S.dirty) renderNodes();
-      if (S.ready) { updateCardStates(); if (S.frame % 8 === 0 || reduced) hudText(); }
+      if (S.ready && S.dirty) renderNodes(calm ? (f % 2 ? LIGHT : HEAVY) : NAMES);
+      if (S.staleCards) { for (const c of cards) if (c.stale) drawCard(c); S.staleCards = false; }
+      if (S.ready) { updateCardStates(); if (f % 8 === 3 || reduced) hudText(); }
 
       // ---- picture
       ctx.clearRect(0, 0, s.w, s.h);
@@ -688,7 +759,7 @@ export default function init(section, site = {}) {
 
       // ---- sleep when nothing moves
       let maxAct = 0; for (let g = 0; g < 6; g++) maxAct = Math.max(maxAct, S.act[g]);
-      if (!reduced && S.ready && !S.drift && !S.drag && !S.tweening && maxAct < 0.004 && !S.dirty && S.hoverG < 0 && !S.hoverNode && !(S.shock > 0)) s.pause();
+      if (!reduced && S.ready && !drifting && !S.drag && !S.tweening && maxAct < 0.004 && !S.dirty && S.hoverG < 0 && !S.hoverNode && !(S.shock > 0)) s.pause();
     }
 
     function drawCore(ctx, t, ag) {
@@ -896,10 +967,19 @@ export default function init(section, site = {}) {
     }
 
     const stageCanvas = $('.rl-stage__wires', root);
-    const stage = createStage(stageEl, { canvas: stageCanvas, draw, onResize: layout, onPointer, continuous: true });
+    stage = createStage(stageEl, { canvas: stageCanvas, draw, onResize: layout, onPointer, continuous: true, maxDpr: 1.5 });
     const endDrag = () => { if (S.drag) { S.drag = null; S.focus = -1; tip.hide(); wake(); } };
     stageCanvas.addEventListener('pointercancel', endDrag);
     function wake() { if (reduced) stage.invalidate(); else stage.play(); }
+    // The drift is there to be watched: it runs only while at least a fifth of the stage is on screen (the
+    // stage's own observer keeps a 120 px margin), so a stage peeking in at the foot of the screen costs nothing.
+    S.inView = false;
+    const viewIO = new IntersectionObserver((es) => {
+      const e = es[es.length - 1];
+      const on = e.isIntersecting && e.intersectionRatio >= 0.2;
+      if (on !== S.inView) { S.inView = on; if (on) wake(); hudKey = ''; }
+    }, { threshold: [0, 0.2, 0.35] });
+    viewIO.observe(stageEl);
     // the cards can move without the canvas changing size (fonts, wrapping): re-measure them
     const cardRO = new ResizeObserver(() => { layout(stage); stage.invalidate(); });
     cards.forEach((c) => cardRO.observe(c.fig));
@@ -985,6 +1065,7 @@ export default function init(section, site = {}) {
         }
       }
       function drawGrid(ctx, t, dt, s) {
+        if (!s.visible) return; // drawn by the stage once it scrolls into view
         ctx.clearRect(0, 0, s.w, s.h);
         ctx.fillStyle = '#05060c'; ctx.fillRect(0, 0, s.w, s.h);
         if (!sample) {
@@ -1097,7 +1178,8 @@ export default function init(section, site = {}) {
 
     /* ---------------------------------------------------------- hooks for the other parts */
     section.__rlLab = {
-      // read-only state for automated checks (tools, tests)
+      // Inert test hook: returns a fresh snapshot when called (no side effects, no timers, nothing retained);
+      // used by the automated checks. The three show… methods serve the E00 buttons below.
       state: () => ({ ready: S.ready, drift: S.drift, z: Array.from(S.z), label: S.label, orbs: L.orbs.map((o) => ({ g: o.g, x: o.x, y: o.y })), wireMode: L.wireMode, checked: S.checked && { allExact: S.checked.allExact, worst: S.checked.worst }, running: stage.running }),
       showObjects() { setObjects(true); scrollToTarget(root, { offset: -70 }); },
       showFactors() { scrollToTarget(root, { offset: -70 }); faders.forEach((f, g) => { setTimeout(() => { f.wrap.classList.add('is-active'); setTimeout(() => f.wrap.classList.remove('is-active'), 900); }, 500 + g * 90); }); },
@@ -1106,10 +1188,10 @@ export default function init(section, site = {}) {
 
     return {
       destroy() {
-        buildCancelled = true;
+        buildCancelled = true; worker?.terminate();
         zTween?.kill?.();
         stage.destroy(); proof.destroy();
-        near.disconnect(); cardRO.disconnect(); ros.forEach((r) => r.disconnect());
+        clearTimeout(dwell); near.disconnect(); viewIO.disconnect(); cardRO.disconnect(); ros.forEach((r) => r.disconnect());
         tip.hide();
       },
     };
@@ -1117,11 +1199,14 @@ export default function init(section, site = {}) {
 
   /* =================================================================== lens sheet */
   function setupSheet() {
-    const list = $('.rl-sheet__list', section);
-    if (!list) return null;
-    if (reduced) { list.classList.add('is-on'); return null; }
-    const io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) { list.classList.add('is-on'); io.disconnect(); } }, { threshold: 0.25 });
-    io.observe(list);
+    // each lens grows its Sobol shares as it comes into view (on a phone the list is ~2,000 px tall)
+    const lenses = $$('.rl-lens', section);
+    if (!lenses.length) return null;
+    if (reduced) { lenses.forEach((l) => l.classList.add('is-on')); return null; }
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add('is-on'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.3 });
+    lenses.forEach((l) => io.observe(l));
     return () => io.disconnect();
   }
 
@@ -1204,6 +1289,7 @@ export default function init(section, site = {}) {
       ctx.textAlign = 'left';
     }
     function drawBudget(ctx, t, dt, s) {
+      if (!s.visible) return; // drawn by the stage once it scrolls into view
       ctx.clearRect(0, 0, s.w, s.h);
       const x = 2, w = s.w - 4, h = 34;
       const narrow = s.w < 460;
@@ -1253,7 +1339,7 @@ export default function init(section, site = {}) {
     }
     function animateTo(tg) {
       tween?.kill?.();
-      if (reduced || !gsap) { Object.assign(cur, tg); budget.invalidate(); return; }
+      if (reduced || !gsap || !budget.visible) { Object.assign(cur, tg); budget.invalidate(); return; }
       if (tg.test == null) tg.test = null;
       const from = { ...cur, test: cur.test ?? tg.test ?? cur.floor };
       const to = { ...tg, test: tg.test ?? tg.floor };
@@ -1325,7 +1411,7 @@ export default function init(section, site = {}) {
           + `<span class="rl-rung__v"><b>${f4(f.floor)}</b> · ${f4(f.test)}</span>`;
         b.addEventListener('click', () => { st.S = new Set(Sl); update(); });
         li.append(b); ladderEl.append(li);
-        if (!reduced && gsap) gsap.fromTo(li, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.5, delay: i * 0.025, ease: 'power2.out', clearProps: 'transform,opacity' });
+        if (!reduced && gsap && budget.visible) gsap.fromTo(li, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.5, delay: i * 0.025, ease: 'power2.out', clearProps: 'transform,opacity' });
       });
     }
     function setTarget(T) {

@@ -33,7 +33,7 @@
     <!-- ============================================================ the verdict board -->
     <div class="fd-board" id="fd-board" data-palette="Verdict board|Sixteen findings of Claude-CCycleI-2-Result1 as small multiples: confirmed, corrected and failed as prescribed">
       <div class="fd-board__bar">
-        <p class="t-micro fd-board__title"><span class="fd-dot" aria-hidden="true"></span><b>Verdict board</b><span class="fd-board__sep" aria-hidden="true">/</span>Claude-CCycleI-2-Result1</p>
+        <p class="t-micro fd-board__title"><span class="fd-dot" aria-hidden="true"></span><b>Verdict board</b><span class="fd-board__sep" aria-hidden="true">/</span><span>Claude-CCycleI-2-Result1</span></p>
         <p class="t-micro fd-board__meta"><span>16 verdicts</span><span>11 experiments</span><span>results/*.json</span><span class="fd-board__live"><b data-fd-stamped>0</b>/16 stamped</span></p>
       </div>
 
@@ -282,14 +282,16 @@
               <a class="fd-card__exp" href="#experiments" data-exp="E07" data-cursor="open" aria-label="Open experiment E07 in the explorer">E07</a>
             </header>
             <h4 class="fd-card__h" id="fd-13-h">The derivatives use 36 matrices, not 31</h4>
-            <div class="eq fd-fixeq fd-fixeq--doc fd-fixeq--wide"><span class="eq__tag" title="CROSSDL_DERIVATIVES.pdf">printed · CD · p. 2</span><tex display>M=(M_{AB},M_{AC},M_{AD},M_{AE},M_{AF},M_{AG},\;M_{BA},\dots,M_{BF},\;M_{CA},\dots,M_{CH},\;M_{DA},\dots,M_{DF},\;M_{EA},\dots,M_{EI},\;M_{GA},M_{HC},M_{IE})</tex></div>
             <div class="fd-vizrow fd-vizrow--matrix">
               <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Nine-by-nine grid of link matrices from node to node, A to I: the 31 matrices of the printed list fill in order, then the five matrices from F to A, B, C, D and E that the equations use but the list omits."></div>
+              <div class="fd-mxcol">
+              <div class="eq fd-fixeq fd-fixeq--doc fd-fixeq--list"><span class="eq__tag" title="CROSSDL_DERIVATIVES.pdf">printed · CD · p. 2</span><tex display>\begin{aligned}M=(&amp;M_{AB},M_{AC},M_{AD},M_{AE},M_{AF},M_{AG},\\&amp;M_{BA},M_{BC},M_{BD},M_{BE},M_{BF},\\&amp;M_{CA},M_{CB},M_{CD},M_{CE},M_{CF},M_{CH},\\&amp;M_{DA},M_{DB},M_{DC},M_{DE},M_{DF},\\&amp;M_{EA},M_{EB},M_{EC},M_{ED},M_{EF},M_{EI},\\&amp;M_{GA},M_{HC},M_{IE})\end{aligned}</tex></div>
               <div class="fd-mxside" data-v="b" aria-hidden="true">
                 <div class="fd-mxside__n"><b data-mx="listed">0</b><span>named in the printed list <i>M</i></span></div>
                 <div class="fd-mxside__n fd-mxside__n--used"><b data-mx="used">0</b><span>used by the nine equations</span></div>
                 <p class="fd-mxside__k t-micro">Missing from the list</p>
                 <p class="fd-mxside__miss"><i data-mx-miss>M<sub>FA</sub></i><i data-mx-miss>M<sub>FB</sub></i><i data-mx-miss>M<sub>FC</sub></i><i data-mx-miss>M<sub>FD</sub></i><i data-mx-miss>M<sub>FE</sub></i></p>
+              </div>
               </div>
             </div>
             <div class="fd-read" data-fd-read></div>
@@ -492,6 +494,30 @@
 
     <!-- ============================================================ coda -->
     <div class="chapter__body fd-coda">
+      <div class="col-wide fd-record" data-palette="The record|All sixteen verdicts of Claude-CCycleI-2-Result1 at a glance, each linked to its panel">
+        <div class="fd-record__head">
+          <p class="t-micro fd-record__k"><span class="fd-dot" aria-hidden="true"></span>The record · sixteen verdicts · end of Act V</p>
+          <p class="fd-record__sum" data-reveal="up"><span data-verdict="ok"><b>8</b> confirmed</span> <span data-verdict="fix"><b>5</b> corrected</span> <span data-verdict="fail"><b>3</b> failed as prescribed</span></p>
+        </div>
+        <ol class="fd-record__strip" role="list" data-stagger="0.035">
+          <li data-verdict="ok"><a href="#fd-01"><span>01 · E04</span><b>Integration reaches the floor</b></a></li>
+          <li data-verdict="ok"><a href="#fd-02"><span>02 · E03</span><b>Every interlink has a direction</b></a></li>
+          <li data-verdict="ok"><a href="#fd-03"><span>03 · E07</span><b>Looped worms reach the exact gradient</b></a></li>
+          <li data-verdict="ok"><a href="#fd-04"><span>04 · E11</span><b>The DAG restriction is necessary</b></a></li>
+          <li data-verdict="ok"><a href="#fd-05"><span>05 · E10</span><b>The cluster system finds the hierarchy</b></a></li>
+          <li data-verdict="ok"><a href="#fd-06"><span>06 · E12</span><b>Sampled brains are one brain</b></a></li>
+          <li data-verdict="ok"><a href="#fd-07"><span>07 · E13</span><b>Navigation needs look-ahead</b></a></li>
+          <li data-verdict="ok"><a href="#fd-08"><span>08 · E19</span><b>Star symmetry, where the problem has it</b></a></li>
+          <li data-verdict="fix"><a href="#fd-09"><span>09 · E18</span><b>Fibonacci eigenvalues <span class="nocase">φ</span> and <span class="fd-nw">−1/<span class="nocase">φ</span></span></b></a></li>
+          <li data-verdict="fix"><a href="#fd-10"><span>10 · E18</span><b>Jordan powers and exponentials</b></a></li>
+          <li data-verdict="fix"><a href="#fd-11"><span>11 · E18</span><b>Only K<sub>3</sub> is its own dual</b></a></li>
+          <li data-verdict="fix"><a href="#fd-12"><span>12 · E11</span><b>▽ is a monoid, not a group</b></a></li>
+          <li data-verdict="fix"><a href="#fd-13"><span>13 · E07</span><b>36 matrices, not 31</b></a></li>
+          <li data-verdict="fail"><a href="#fd-14"><span>14 · E07</span><b>Consistency is not inference</b></a></li>
+          <li data-verdict="fail"><a href="#fd-15"><span>15 · E09</span><b>Circular back-propagation loses</b></a></li>
+          <li data-verdict="fail"><a href="#fd-16"><span>16 · E15</span><b>Naive exploration picks redundant nodes</b></a></li>
+        </ol>
+      </div>
       <blockquote class="pull col-main fd-bigquote" data-reveal="up">The DL-StarSystem works as an inference machine: integrating several data nodes infers a held-out node with errors close to the Bayes floor, while no single node suffices.<cite>R1 · Conclusions</cite></blockquote>
       <div class="col-main fd-limits" data-reveal="up" data-palette="Limitations|The four limitations Claude-CCycleI-2-Result1 states for its experiments">
         <p class="t-micro fd-limits__k"><span class="fd-dot" aria-hidden="true"></span>Limitations, as the report states them</p>

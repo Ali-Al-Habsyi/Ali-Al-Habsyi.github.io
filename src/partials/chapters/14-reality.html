@@ -8,30 +8,12 @@
         <h2 class="t-display rl-title" data-split="lines">A reality with <span class="t-grad">known answers</span></h2>
       </div>
       <p class="chapter__lede t-lede" data-reveal="up">To test whether a data node can be inferred from the others, Claude-CCycleI-2-Result1 first builds what the documents can only assume: the reality <tex>\mathcal{D}_f</tex> itself. It is synthetic on purpose. Six hidden factors drive five lenses and 3,584 observed dimensions, and because the generator is known, the irreducible error of every inference is known before a single network is trained.</p>
+      <ol class="rl-spec" role="list" data-stagger="0.09" aria-label="The synthetic reality, from hidden to observed">
+        <li><b data-count="6">6</b><span>hidden factor groups<i>scalar, uniform on [−1, 1]</i></span></li>
+        <li><b data-count="5">5</b><span>lenses, one per data node<i>image · spectrogram · time series · vector · graph</i></span></li>
+        <li><b data-count="3584">3,584</b><span>observed dimensions<i>1,024 + 1,024 + 512 + 512 + 512</i></span></li>
+      </ol>
     </header>
-
-    <div class="chapter__body rl-intro">
-      <div class="col-text prose rl-copy" data-stagger>
-        <p>In the documents, <tex>\mathcal{D}_f</tex> is the world: the hidden reality that every lens observes and every data node records (<a class="link" href="#vision">chapter 01</a>). Real data cannot tell how much of one node is knowable from the others: a poor inference may be a weak network, or a node holding information that no other node has. The third repository removes the doubt by writing the reality as a program. The documents allow exactly this: <q>The sense of ’lens’ is highly general: for a start can lenses be virtual data-collectors over some virtual DataSpace</q> <span class="rl-ref"><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 5</span>.</p>
-        <p>The program has <strong>six scalar latent factor groups</strong> <tex>g_0,\dots,g_5</tex>. Each of five data nodes observes three of them through a nonlinear, high-dimensional lens. Every group drives one object of each sensor that sees it (a blob, a chirp, an oscillator, a graph source, a sub-network) and leaks into the other objects with entanglement <tex>\varepsilon = 0.25</tex>. Two private factors per node carry what only that node sees, and observation noise adds 2% of the node’s signal standard deviation (<code>creation/world</code>).</p>
-        <p>Because the generative process is known, every inference has an exact <strong>Bayes floor</strong>: <q>the Sobol total-effect share of the latent factors of D_T that no node in S observes, plus the observation-noise share — no estimator can beat it</q> <span class="rl-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Reading guide">R1 · REPORT</span>. E01 computes it for all 75 combinatoric integrations of the five nodes; E04 trains those integrations and lands within a factor 1.16–1.52 of the floor for every full integration.</p>
-        <p class="rl-legend t-micro">C2 = CREATION__CONSTRUCTION_CYCLE_2 · PDF page numbers · R1 = Claude-CCycleI-2-Result1 (REPORT.md, results/*.json)</p>
-      </div>
-
-      <aside class="col-side rl-bench panel panel--pad" data-reveal="up" data-delay="0.1" data-palette="The test bench in numbers|E01: six latent factor groups, five data nodes, 3,584 observed dimensions, entanglement 0.25, 20,000 + 80,000 training samples">
-        <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>The bench · E01</p>
-        <dl class="rl-bench__list">
-          <div><dt>Latent factor groups</dt><dd><b data-count="6">6</b><span>scalar, uniform on [−1, 1]</span></dd></div>
-          <div><dt>Data nodes</dt><dd><b data-count="5">5</b><span>image · spectrogram · time series · vector · graph</span></dd></div>
-          <div><dt>Observed dimensions</dt><dd><b data-count="3584">3,584</b><span>1,024 + 1,024 + 512 + 512 + 512</span></dd></div>
-          <div><dt>Entanglement <span class="nocase">ε</span></dt><dd><b>0.25</b><span>leak of the other visible groups</span></dd></div>
-          <div><dt>Training samples</dt><dd><b data-count="20000">20,000</b><span>raw, + 80,000 simulated kept only as codes</span></dd></div>
-          <div><dt>Validation · test</dt><dd><b>2,000 · 2,000</b><span>achieved errors here are test errors</span></dd></div>
-        </dl>
-        <blockquote class="pull rl-bench__quote">In simulated space, all data-structure is enforcable by built-in programming.<cite><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 8</cite></blockquote>
-        <p class="rl-src t-micro">R1 · REPORT.md § E01 · results/e01_world.json</p>
-      </aside>
-    </div>
 
     <!-- ===================================================== the lab: turn the hidden factors -->
     <div class="rl-lab" id="reality-lab" data-palette="Turn the hidden factors|A port of the repository’s world generator: six factor faders re-render the five data nodes live while the wiring lights the nodes that see the moved factor.">
@@ -101,14 +83,43 @@
       <p class="rl-lab__cap">A port of the repository’s generator running in your browser: <code>creation/world/lenses.py</code> and <code>world.py</code> rewritten in JavaScript together with numpy’s SeedSequence, PCG64 stream and ziggurat sampler, so <code>World(WorldSpec.default5(seed=7))</code> is rebuilt weight for weight (331,786 lens weights and 1,024 vertex positions) and every <code>sample(n, seed)</code> returns Python’s numbers. One numerical difference: the graph lens applies its heat kernel <tex>e^{-\tau kL/d_{\max}}</tex> by a Chebyshev series instead of scipy’s <code>expm</code>. The first state is realisation 1 of <code>world.sample(8, seed=99)</code>, the first column of the repository’s figure E01.</p>
     </div>
 
+    <!-- ===================================================== why a synthetic reality (after the lab) -->
+    <div class="chapter__body rl-intro" id="reality-why" data-palette="Why a synthetic reality|The reality written as a program: six scalar factor groups, five lenses, and a Bayes floor known for every one of the 75 integrations.">
+      <div class="rl-intro__head">
+        <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>Why a synthetic reality · E01</p>
+        <h3 class="t-h2">The world, <span class="t-grad">written as a program</span></h3>
+      </div>
+      <div class="col-text prose rl-copy" data-stagger>
+        <p>In the documents, <tex>\mathcal{D}_f</tex> is the world: the hidden reality that every lens observes and every data node records (<a class="link" href="#vision">chapter 01</a>). Real data cannot tell how much of one node is knowable from the others: a poor inference may be a weak network, or a node holding information that no other node has. The third repository removes the doubt by writing the reality as a program. The documents allow exactly this: <q>The sense of ’lens’ is highly general: for a start can lenses be virtual data-collectors over some virtual DataSpace</q> <span class="rl-ref"><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 5</span>.</p>
+        <p>The program has <strong>six scalar latent factor groups</strong> <tex>g_0,\dots,g_5</tex>. Each of five data nodes observes three of them through a nonlinear, high-dimensional lens. Every group drives one object of each sensor that sees it (a blob, a chirp, an oscillator, a graph source, a sub-network) and leaks into the other objects with entanglement <tex>\varepsilon = 0.25</tex>. Two private factors per node carry what only that node sees, and observation noise adds 2% of the node’s signal standard deviation (<code>creation/world</code>).</p>
+        <p>Because the generative process is known, every inference has an exact <strong>Bayes floor</strong>: <q>the Sobol total-effect share of the latent factors of D_T that no node in S observes, plus the observation-noise share — no estimator can beat it</q> <span class="rl-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Reading guide">R1 · REPORT</span>. E01 computes it for all 75 combinatoric integrations of the five nodes; E04 trains those integrations and lands within a factor 1.16–1.52 of the floor for every full integration.</p>
+        <p class="rl-legend t-micro">C2 = CREATION__CONSTRUCTION_CYCLE_2 · PDF page numbers · R1 = Claude-CCycleI-2-Result1 (REPORT.md, results/*.json)</p>
+      </div>
+
+      <aside class="col-side rl-bench panel panel--pad" data-reveal="up" data-delay="0.1" data-palette="The test bench in numbers|E01: entanglement 0.25, two private factors per node at scale 0.03, noise 0.02 of the signal std, 20,000 + 80,000 training samples, 2,000 validation and 2,000 test">
+        <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span>The bench · E01</p>
+        <dl class="rl-bench__list">
+          <div><dt>Entanglement <span class="nocase">ε</span></dt><dd><b>0.25</b><span>leak of the other visible groups into each object</span></dd></div>
+          <div><dt>Private factors</dt><dd><b>2</b><span>per node, uniform on [−1, 1], scaled by 0.03: only that node sees them</span></dd></div>
+          <div><dt>Observation noise</dt><dd><b>0.02</b><span>× the node’s signal standard deviation</span></dd></div>
+          <div><dt>Training samples</dt><dd><b data-count="20000">20,000</b><span>raw, + 80,000 simulated kept only as codes</span></dd></div>
+          <div><dt>Validation · test</dt><dd><b>2,000 · 2,000</b><span>achieved errors here are test errors</span></dd></div>
+        </dl>
+        <blockquote class="pull rl-bench__quote">In simulated space, all data-structure is enforcable by built-in programming.<cite><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 8</cite></blockquote>
+        <p class="rl-src t-micro">R1 · REPORT.md § E01 · results/e01_world.json</p>
+      </aside>
+    </div>
+
     <!-- ===================================================== lens sheet -->
     <div class="rl-sheet" data-palette="Five lenses, five formulas|The objects and formulas of the five lenses of creation/world/lenses.py, with the Sobol total-effect share of every factor (E01).">
       <div class="rl-sheet__head">
-        <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span><span class="nocase">creation/world/lenses.py</span> · E01 Sobol shares</p>
-        <h3 class="t-h2">Five lenses, <span class="t-grad">one recipe</span></h3>
+        <div>
+          <p class="t-micro rl-eyebrow"><span class="rl-dot" aria-hidden="true"></span><span class="nocase">creation/world/lenses.py</span> · E01 Sobol shares</p>
+          <h3 class="t-h2">Five lenses, <span class="t-grad">one recipe</span></h3>
+        </div>
         <div class="rl-sheet__recipe">
           <p>Every lens reads <tex>u=(z_{g_1},z_{g_2},z_{g_3},\,0.03\,\xi_1,\,0.03\,\xi_2)</tex>: its three groups and its two private factors. Each object takes its parameters from a fixed random net, and the observation adds noise:</p>
-          <div class="eq rl-eq"><span class="eq__tag">ParameterNet · observe</span><tex display>\theta(u)=\tanh\!\big(A\,(s\odot u)+b\big),\qquad X=\operatorname{render}\big(\theta(u)\big)+0.02\,\sigma_{\rm signal}\,\eta,\ \ \eta\sim\mathcal N(0,I)</tex></div>
+          <div class="eq rl-eq"><span class="eq__tag">ParameterNet · observe</span><tex display>\begin{aligned}\theta(u)&amp;=\tanh\!\big(A\,(s\odot u)+b\big)\\ X&amp;=\operatorname{render}\big(\theta(u)\big)+0.02\,\sigma_{\rm signal}\,\eta,\quad \eta\sim\mathcal N(0,I)\end{aligned}</tex></div>
           <p class="rl-sheet__note"><tex>s_i=1</tex> for the object’s driving group and the private factors, <tex>s_i=\varepsilon=0.25</tex> for the other visible groups. D1’s grating, D4’s interaction net and D5’s trend are global objects that see every group at full strength. Every blob, partial, oscillator and source owns its own band, strip or frequency range: the identifiability that E00 had to add.</p>
         </div>
       </div>
@@ -202,7 +213,7 @@
       </div>
 
       <div class="rl-ladder">
-        <p class="rl-ladder__k t-micro"><span data-fl-o="ladder-title">All 15 source sets for D1</span><span class="rl-ladder__legend"><i class="is-floor"></i>Bayes floor <i class="is-test"></i>E04 test NMSE · log scale</span></p>
+        <p class="rl-ladder__k t-micro"><span data-fl-o="ladder-title">All 15 source sets for D1</span><span class="rl-ladder__legend"><span><i class="is-floor"></i>Bayes floor</span><span><i class="is-test"></i>E04 test NMSE</span><span>log scale</span></span></p>
         <ol class="rl-ladder__list" role="list" data-fl-ladder></ol>
         <div class="rl-ladder__axis" aria-hidden="true"><span style="--x: 0">0.001</span><span style="--x: .3333">0.01</span><span style="--x: .6667">0.1</span><span style="--x: 1">1</span></div>
       </div>
@@ -283,9 +294,9 @@
     <div class="rl-next">
       <p class="t-micro rl-next__k">Where the bench is used</p>
       <div class="r1-cards rl-cards">
-        <a class="r1-card" href="#experiments" data-exp="E00"><span class="r1-card__id">E00</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Nine designs of the world until vision from sound + graph became learnable</span><span class="r1-card__num"><b>0.876 → 0.045</b>test NMSE, floor 0.0245</span></a>
-        <a class="r1-card" href="#experiments" data-exp="E01"><span class="r1-card__id">E01</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Coverage, Sobol shares and the Bayes floors of all 75 combinatoric integrations</span><span class="r1-card__num"><b>0.542 → 0.0237</b>D1 floor: best single source → all four</span></a>
-        <a class="r1-card" href="#experiments" data-exp="E04"><span class="r1-card__id">E04</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">The achieved errors of all 75 integrations follow the floors</span><span class="r1-card__num"><b>ρ = 0.985</b>Spearman, test NMSE vs floor</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E00"><span class="r1-card__id">E00</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Nine designs of the world until vision from sound + graph became learnable</span><span class="r1-card__num"><b>0.045</b>test NMSE · floor 0.0245 · design 1: 0.876</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E01"><span class="r1-card__id">E01</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Coverage, Sobol shares and the Bayes floors of all 75 combinatoric integrations</span><span class="r1-card__num"><b>0.0237</b>D1 floor, all four sources · best single 0.542</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E04"><span class="r1-card__id">E04</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">The achieved errors of all 75 integrations follow the floors</span><span class="r1-card__num"><b>0.985</b>Spearman <span class="nocase">ρ</span> · achieved error vs floor</span></a>
       </div>
     </div>
   </div>
