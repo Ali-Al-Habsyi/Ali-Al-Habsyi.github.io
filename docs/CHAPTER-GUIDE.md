@@ -193,9 +193,13 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
 * **Result cards** (core component, `src/css/base.css`): a concept chapter links to the experiment that
   tests it with
   `<a class="r1-card" href="#experiments" data-exp="E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">…</span><span class="r1-card__num"><b>1.0000</b>…</span></a>`
-  (wrap several in `.r1-cards`). A click scrolls to `#experiments`, sets `window.__site.pendingExperiment`
-  and dispatches `window` event `creation:experiment` with `detail.id` ("E07", "E07b", …).
-  The experiments chapter opens that experiment (reading `pendingExperiment` on init as well).
+  (always wrap them in `.r1-cards`: it is a size container, and below 620 px of width the card stacks
+  its claim and number at full width, so cards also fit side columns and panels). A click sets
+  `window.__site.pendingExperiment`, makes sure every chapter exists, then dispatches the cancelable
+  `window` event `creation:experiment` with `detail.id` ("E07", "E07b", …). The experiments chapter
+  opens that experiment (reading `pendingExperiment` on init as well), scrolls to it itself and calls
+  `preventDefault()`, so the visitor arrives in one movement; if nobody handles the event, the core
+  jumps to `#experiments`.
 * **Chapter order** (17 chapters, 5 acts + coda): Act I 01 vision · 02 star · 03 integration · 04 orders —
   Act II 05 cosmos · 06 worm · 07 crossdl · 08 cluster — Act III 09 agents · 10 math — Act IV 11 cycles ·
   12 evidence · 13 explorer — Act V 14 reality · 15 experiments · 16 findings — Coda 17 library.

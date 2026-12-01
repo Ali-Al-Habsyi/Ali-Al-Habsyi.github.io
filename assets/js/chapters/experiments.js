@@ -751,7 +751,8 @@ export default function init(section, site = {}) {
   on(window, 'creation:experiment', (e) => {
     const id = e?.detail?.id;
     if (window.__site) window.__site.pendingExperiment = null;
-    if (id) arrive(id);
+    // handled here: arrive() scrolls to the notebook, so the core skips its own jump to #experiments
+    if (id && byKey.has(String(id).trim().toLowerCase())) { e.preventDefault?.(); arrive(id); }
   });
   const pending = takePending();
   if (pending && byKey.has(pending)) {

@@ -44,12 +44,20 @@ export function initMotion() {
     const target = document.querySelector(id);
     if (!target) return;
     e.preventDefault();
-    // result cards (data-exp="E07") also open their experiment in the #experiments chapter
+    // result cards (data-exp="E07") open their experiment in the #experiments chapter. Once every chapter
+    // exists, the event goes out first: the chapter opens the page and, if it handles the event
+    // (preventDefault), scrolls to it itself in one movement; otherwise the plain jump runs.
     const exp = a.dataset.exp;
-    if (exp) site.pendingExperiment = exp;
-    scrollToTarget(target).then(() => {
-      if (exp) window.dispatchEvent(new CustomEvent('creation:experiment', { detail: { id: exp } }));
-    });
+    if (exp) {
+      site.pendingExperiment = exp;
+      const ready = !site.chaptersReady && site.loadAllChapters
+        ? site.loadAllChapters().then(() => { site.ScrollTrigger?.sort?.(); site.ScrollTrigger?.refresh(); })
+        : Promise.resolve();
+      ready.then(() => requestAnimationFrame(() => {
+        const ev = new CustomEvent('creation:experiment', { detail: { id: exp }, cancelable: true });
+        if (window.dispatchEvent(ev)) scrollToTarget(target);
+      }));
+    } else scrollToTarget(target);
     history.replaceState(null, '', id);
   });
 

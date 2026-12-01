@@ -680,8 +680,18 @@ abbr[title] { text-decoration: underline dotted rgba(238, 241, 250, .35); text-u
 .r1-card__claim { grid-column: 2; font: 500 1rem/1.4 var(--f-head); color: var(--ink); }
 .r1-card__num { grid-column: 3; grid-row: 1 / span 2; text-align: right; font: 500 var(--fs-micro)/1.45 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); max-width: 22ch; }
 .r1-card__num b { display: block; font: 600 clamp(1.25rem, 2.1vw, 1.75rem)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); margin-bottom: .15rem; }
-.r1-cards { display: grid; gap: .8rem; }
-@media (max-width: 600px) {
-  .r1-card { grid-template-columns: auto minmax(0, 1fr); }
-  .r1-card__num { grid-column: 1 / -1; grid-row: auto; text-align: left; max-width: none; }
+.r1-cards { display: grid; gap: .8rem; container-type: inline-size; }
+/* narrow wrappers (phones, side columns, panels): the id sits beside the label, the claim and the
+   number take the full width, so a claim reads in two or three lines instead of six */
+@container (max-width: 620px) {
+  .r1-card { grid-template-columns: auto minmax(0, 1fr); gap: .6rem .85rem; padding: 1rem 1.1rem 1.05rem 1.3rem; }
+  .r1-card__id { grid-row: auto; font-size: 1.45rem; }
+  .r1-card__repo { align-self: center; }
+  .r1-card__claim { grid-column: 1 / -1; }
+  .r1-card__num {
+    grid-column: 1 / -1; grid-row: auto; text-align: left; max-width: none;
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem;
+    padding-top: .6rem; border-top: 1px solid var(--line);
+  }
+  .r1-card__num b { display: inline; margin: 0; }
 }
