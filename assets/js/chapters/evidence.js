@@ -37,7 +37,7 @@ const CTRL = { best_single: 'best single route', equal: 'equal averaging', inver
 const METH = [
   { k: 'picard', name: 'Picard', c: C.cyan, note: 'x ← F(x)' },
   { k: 'anderson', name: 'Anderson', c: C.violet, note: 'Anderson mixing' },
-  { k: 'newton', name: 'Newton', c: C.magenta, note: '(I−J_F)Δ = F(x)−x' },
+  { k: 'newton', name: 'Newton', c: C.magenta, note: '(I−J)Δ = F(x)−x' },
 ];
 const UNIT = { steps: 'steps', calls: 'map calls', ms: 'ms CPU' };
 const RANK = ['1st', '2nd', '3rd'];
@@ -656,6 +656,19 @@ export default async function init(section, site = {}) {
     return { s, L: s >= rc.steps ? rc.path[rc.steps] : lerp(rc.path[j], rc.path[j + 1], easeInOut(f)) };
   }
   const MONO = (px, w = 500) => `${w} ${px}px "JetBrains Mono", ui-monospace, monospace`;
+  // one pre-rendered radial glow per solver colour (drawn under each racer head)
+  const glows = new Map();
+  const glowOf = (rc) => {
+    let c = glows.get(rc.m.k);
+    if (!c) {
+      c = document.createElement('canvas'); c.width = c.height = 64;
+      const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, rgbaA(rc.rgb, 0.75)); gr.addColorStop(0.35, rgbaA(rc.rgb, 0.3)); gr.addColorStop(1, rgbaA(rc.rgb, 0));
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      glows.set(rc.m.k, c);
+    }
+    return c;
+  };
   function drawRace(g, t, dt, s) {
     if (R.running) {
       R.clock = Math.min(R.umax, R.clock + (dt / R.dur) * R.umax);
@@ -684,11 +697,15 @@ export default async function init(section, site = {}) {
     if (!small) { g.textAlign = 'left'; g.fillStyle = C.ink4; g.fillText('CERTIFIED ERROR →', 14, axY); }
     // certificate target
     const fx = rxOf(-10);
+    // (a soft wide stroke under the dashes instead of shadowBlur, which is costly to redraw every frame)
+    g.strokeStyle = 'rgba(255,181,71,.13)'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(fx, axY + 6); g.lineTo(fx, s.h - 18); g.stroke();
     g.save();
     g.setLineDash([5, 5]); g.lineDashOffset = reduced ? 0 : -t * 10;
-    g.strokeStyle = C.amber; g.shadowColor = C.amber; g.shadowBlur = 8;
+    g.strokeStyle = C.amber; g.lineWidth = 1.2;
     g.beginPath(); g.moveTo(fx, axY + 6); g.lineTo(fx, s.h - 18); g.stroke();
     g.restore();
+    g.lineWidth = 1;
     g.fillStyle = C.amber; g.textAlign = 'center'; g.font = MONO(11, 600);
     g.fillText('1e−10', fx, axY);
     g.font = MONO(11); g.textAlign = 'right';
@@ -724,10 +741,9 @@ export default async function init(section, site = {}) {
         g.beginPath(); g.arc(fxk, y, big ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
         if (big && fxk < x1 - 10) g.fillText(`Δ${k}`, fxk, y + 17);
       }
-      g.save();
-      g.shadowColor = rc.m.c; g.shadowBlur = 16; g.fillStyle = col(1);
+      g.globalAlpha = dim; g.drawImage(glowOf(rc), hx - 22, y - 22, 44, 44); g.globalAlpha = 1;
+      g.fillStyle = col(1);
       g.beginPath(); g.arc(hx, y, 5 + (R.running && !R.done[i] && !reduced ? 0.9 * Math.sin(t * 14) : 0), 0, Math.PI * 2); g.fill();
-      g.restore();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(hx, y, 2, 0, Math.PI * 2); g.fill();
       if (R.done[i] && rc.path[rc.steps] < LMIN) { g.fillStyle = col(0.9); g.textAlign = 'right'; g.fillText(`↘ ${sciT(rc.cert)}`, s.w - 8, y + 17); }
       // live counter / result
@@ -752,7 +768,7 @@ export default async function init(section, site = {}) {
   function raceTip(i) {
     const rc = racers[i];
     if (!rc) return '';
-    return `<b>${rc.m.name}</b> · ${rc.steps} steps · ${rc.calls} map calls<br>median ${rc.ms.toFixed(1)} ms <span class="t-dim">(runs ${rc.times.map((x) => x.toFixed(1)).join(', ')})</span><br>certificate ${sci(rc.cert)} · from reference ${sci(rc.dist)}${rc.jac ? `<br>${rc.jac} state Jacobians; a step is kept only if its residual is no worse than the damped Picard step’s` : ''}<br><span class="t-dim">${D.solvers.src}</span>`;
+    return `<b>${rc.m.name}</b> · ${rc.steps} steps · ${rc.calls} map calls<br>median ${rc.ms.toFixed(1)} ms <span class="t-dim">(runs ${rc.times.map((x) => x.toFixed(1)).join(', ')})</span><br>certificate ${sci(rc.cert)} · from reference ${sci(rc.dist)}${rc.jac ? `<br>${rc.jac} state Jacobians; a step is kept only if its residual is no worse than the damped Picard step’s` : ''}<br><span class="t-dim">${D.solvers.src}</span>`;
   }
   const raceStage = raceEl ? createStage(raceEl, {
     canvas: $('canvas', raceEl), draw: drawRace, onResize: raceLayout,

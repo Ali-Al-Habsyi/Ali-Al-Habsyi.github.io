@@ -13,7 +13,7 @@
     <div class="chapter__body ev-intro">
       <div class="col-text prose ev-copy" data-stagger>
         <p>Each score is a held-out <strong>NRMSE</strong>: the summed squared error over scenes a fit never saw, divided by the same sum for a predictor that always answers with the training mean, under a square root. A value of 1 is no better than that mean. The target is <strong>0.15</strong>, and Cycle 24 also asks the upper endpoint of each case’s 95% interval to stay at or below it. Wins over controls are paired comparisons on identical scenes, Holm-corrected separately for the inquiry and DLCOSMOS families.</p>
-        <p>Two new studies feed the board. The five-node DL-StarSystem inquiry predicts <tex>D_5</tex> from <tex>D_1</tex> and <tex>D_2</tex> along the proposal’s four named routes, joined by one ridge readout per observed-source subset; it then grows to 8 and 14 nodes and runs again under sensor stress. The <strong>DLCOSMOS</strong> study couples a complete directed core of <tex>c</tex> nodes with <tex>s</tex> bidirectional satellites, <tex>c(c-1)+2s</tex> links, and solves for the certified equilibrium with Picard, Anderson and safeguarded Newton steps.</p>
+        <p>Two new studies feed the board. The five-node <a href="#star">DL-StarSystem</a> inquiry predicts <tex>D_5</tex> from <tex>D_1</tex> and <tex>D_2</tex> along the proposal’s four named routes, joined by one ridge readout per observed-source subset; it then grows to 8 and 14 nodes and runs again under sensor stress. The <strong>DLCOSMOS</strong> study couples a complete directed core of <tex>c</tex> nodes with <tex>s</tex> bidirectional satellites, <tex>c(c-1)+2s</tex> links, and solves for the certified equilibrium with Picard, Anderson and safeguarded Newton steps.</p>
         <p>The board keeps its failures in view. Every sensor-stress estimate lies above the line, both upper-endpoint misses come from one 14-node seed, equal averaging has the lower stress error in both eight-node fits, and Newton buys its fewer map calls with 2.40–5.11 times Picard’s CPU time. The experiments are synthetic.</p>
       </div>
 
@@ -214,7 +214,7 @@
       <blockquote class="pull col-main ev-bigquote" data-reveal="up">Both upper-endpoint misses are from the same 14-node seed. All six stress point estimates exceed 0.15.<cite>Creation-Construction-Cycle-24-PRIME · p. 5</cite></blockquote>
       <div class="col-main ev-coda__row" data-reveal="up">
         <button type="button" class="btn btn--sm ev-coda__btn" data-ev-show-fail data-magnetic data-cursor="show">Show them on the board <span aria-hidden="true">↑</span></button>
-        <p class="ev-coda__note">The 0.15 goal is met in 11 of 12 nominal fit/visibility cases by point estimate and in 10 of 12 by the upper endpoint. Linear flows from the final proposal matched the float64 matrix exponential to within 1.07 × 10<sup>−14</sup>.</p>
+        <p class="ev-coda__note">The 0.15 goal is met in 11 of 12 nominal fit/visibility cases by point estimate and in 10 of 12 by the upper endpoint. <a class="link" href="#math">Linear flows</a> from the final proposal matched the float64 matrix exponential to within 1.07 × 10<sup>−14</sup>.</p>
       </div>
       <dl class="col-wide ev-manifest" data-stagger="0.05">
         <div><dt>results/proposal-fusion/summary.json</dt><dd>inquiry scores, intervals, 36 paired tests, per-tensor moves, 1,806 coefficients</dd></div>

@@ -24,20 +24,20 @@ const NS = 'http://www.w3.org/2000/svg';
 
 // HUD values per stop · report covers, results/*-inventory.json, README
 const STOPS = [
-  { name: 'Core files', title: 'CREATION: CONSTRUCTION-CYCLE 2', sub: 'Project Progress-Essay, Research Proposal. (Formalize later)', rgb: [243, 227, 192], report: '5 PDFs · 246 pp.', lines: null, lang: '', ckpt: null, repos: null },
-  { name: 'Cycle PRIME', title: 'Cycle PRIME', sub: 'Configurable equilibrium graphs', rgb: [255, 181, 71], report: '17 pp.', lines: 10012, lang: 'Python only', ckpt: null, repos: null },
-  { name: 'Cycle 22', title: 'Cycle 22 PRIME', sub: 'Configurable graphs and browser inference', rgb: [77, 243, 255], report: '20 pp.', lines: 15806, lang: '', ckpt: 25, repos: 2 },
-  { name: 'Cycle 23', title: 'Cycle 23 PRIME', sub: 'Adapting trained graphs after structural edits', rgb: [140, 107, 255], report: '25 pp.', lines: 16970, lang: '', ckpt: 61, repos: 3 },
-  { name: 'Cycle 24', title: 'Cycle 24 PRIME', sub: 'Multi-domain inference and certified equilibria', rgb: [255, 79, 216], report: '32 pp.', lines: 18152, lang: '', ckpt: 61, repos: 4 },
+  { name: 'Core files', title: 'CREATION: CONSTRUCTION-CYCLE 2', sub: 'Project Progress-Essay, Research Proposal. (Formalize later)', rgb: [243, 227, 192], report: '5 PDFs · 246 pp.', lines: null, lang: '', ckpt: null, repos: null },
+  { name: 'Cycle PRIME', title: 'Cycle PRIME', sub: 'Configurable equilibrium graphs', rgb: [255, 181, 71], report: '17 pp.', lines: 10012, lang: 'Python only', ckpt: null, repos: null },
+  { name: 'Cycle 22', title: 'Cycle 22 PRIME', sub: 'Configurable graphs and browser inference', rgb: [77, 243, 255], report: '20 pp.', lines: 15806, lang: '', ckpt: 25, repos: 2 },
+  { name: 'Cycle 23', title: 'Cycle 23 PRIME', sub: 'Adapting trained graphs after structural edits', rgb: [140, 107, 255], report: '25 pp.', lines: 16970, lang: '', ckpt: 61, repos: 3 },
+  { name: 'Cycle 24', title: 'Cycle 24 PRIME', sub: 'Multi-domain inference and certified equilibria', rgb: [255, 79, 216], report: '32 pp.', lines: 18152, lang: '', ckpt: 61, repos: 4 },
 ];
 const MAX = { lines: 18152, ckpt: 61 };
 
 // report anatomy · layer positions in PDF pages, measured from the section headings
 const ANAT = [
-  { name: 'Cycle PRIME', note: '17 pp. · 10,012 Python lines', pages: 17, segs: [['f', 0, 1.38], ['P', 1.38, 17]] },
-  { name: 'Cycle 22', note: '20 pp. · 15,806 lines', pages: 20, segs: [['f', 0, 1.45], ['22', 1.45, 3.41], ['P', 3.41, 18.66], ['22a', 18.66, 20]] },
-  { name: 'Cycle 23', note: '25 pp. · 16,970 lines', pages: 25, segs: [['f', 0, 1.51], ['23', 1.51, 4.04], ['22', 4.04, 6.03], ['P', 6.03, 21.66], ['22a', 21.66, 23.03], ['23a', 23.03, 25]] },
-  { name: 'Cycle 24', note: '32 pp. · 18,152 lines', pages: 32, segs: [['f', 0, 2.04], ['24', 2.04, 9.13], ['23', 9.13, 11.51], ['22', 11.51, 13.55], ['P', 13.55, 28.66], ['22a', 28.66, 30.03], ['23a', 30.03, 32]] },
+  { name: 'Cycle PRIME', note: '17 pp. · 10,012 Python lines', pages: 17, segs: [['f', 0, 1.38], ['P', 1.38, 17]] },
+  { name: 'Cycle 22', note: '20 pp. · 15,806 lines', pages: 20, segs: [['f', 0, 1.45], ['22', 1.45, 3.41], ['P', 3.41, 18.66], ['22a', 18.66, 20]] },
+  { name: 'Cycle 23', note: '25 pp. · 16,970 lines', pages: 25, segs: [['f', 0, 1.51], ['23', 1.51, 4.04], ['22', 4.04, 6.03], ['P', 6.03, 21.66], ['22a', 21.66, 23.03], ['23a', 23.03, 25]] },
+  { name: 'Cycle 24', note: '32 pp. · 18,152 lines', pages: 32, segs: [['f', 0, 2.04], ['24', 2.04, 9.13], ['23', 9.13, 11.51], ['22', 11.51, 13.55], ['P', 13.55, 28.66], ['22a', 28.66, 30.03], ['23a', 30.03, 32]] },
 ];
 const LAYER = {
   f: { group: 'f', label: '', color: '#3a4058' },
@@ -49,7 +49,7 @@ const LAYER = {
   24: { group: '24', label: 'Cycle 24', color: '#e05aa8' },
 };
 const READOUT = {
-  P: '<b>Cycle PRIME report</b> · reprinted with its original metrics: Cycle PRIME pp. 2–17 → Cycle 22 pp. 4–19 → Cycle 23 pp. 7–22 → Cycle 24 pp. 14–29.',
+  P: '<b>Cycle PRIME report</b> · reprinted with its original metrics: Cycle PRIME pp. 2–17 → Cycle 22 pp. 4–19 → Cycle 23 pp. 7–22 → Cycle 24 pp. 14–29.',
   22: '<b>Cycle 22</b> · chapter: pp. 2–4 in Cycle 22 → pp. 5–6 in Cycle 23 → pp. 12–14 in Cycle 24 · integration appendix: pp. 19–20 → 22–23 → 29–30.',
   23: '<b>Cycle 23</b> · chapter: pp. 2–4 in Cycle 23 → pp. 10–12 in Cycle 24 · numerical appendix: pp. 24–25 → 31–32.',
   24: '<b>Cycle 24</b> · chapter and numerical appendix, pp. 3–10: the newest cycle always comes first.',

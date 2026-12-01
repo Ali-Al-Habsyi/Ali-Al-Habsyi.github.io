@@ -1409,7 +1409,7 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #integration .ig-stage canvas { z-index: 1; }
 #integration .ig-stage__label { z-index: 3; display: flex; gap: .7rem; align-items: baseline; flex-wrap: wrap; max-width: 46%; }
 #integration .ig-stage__label b { color: var(--ink); font-weight: 500; }
-#integration .ig-hint { position: absolute; top: 1rem; right: 1.4rem; z-index: 3; margin: 0; color: var(--ink-4); pointer-events: none; text-align: right; max-width: 34%; }
+#integration .ig-hint { position: absolute; top: 1rem; right: 1.4rem; z-index: 3; margin: 0; color: var(--ink-4); pointer-events: none; text-align: right; max-width: 34%; line-height: 1.6; }
 #integration .ig-hint--touch { display: none; }
 @media (hover: none), (pointer: coarse) { #integration .ig-hint--fine { display: none; } #integration .ig-hint--touch { display: inline; } }
 #integration .ig-hud { z-index: 3; justify-content: flex-start; gap: .45rem 1.1rem; padding-right: 1.3rem; }
@@ -2045,7 +2045,7 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #orders .od-ref[title], #orders cite[title], #orders [title^="CREATION"], #orders [title^="WORM"], #orders [title^="FINAL"] { cursor: help; }
 #orders .od-ref[title]:hover { color: var(--ink); border-color: rgba(195, 255, 74, .5); }
 @media (max-width: 640px) {
-  #orders .od-three__list p, #orders .od-three__foot, #orders .od-v__read, #orders .od-evid__p { font-size: .875rem; }
+  #orders .od-three p, #orders .od-v__read, #orders .od-evid__p { font-size: .875rem; }
 }
 
 #orders .od-swap.is-invite { animation: od-invite 1.4s var(--ease-out, ease-out) 3; }
@@ -3630,6 +3630,7 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #agents .lg-q { background: linear-gradient(90deg, rgba(var(--ag-lime-rgb), .15), rgba(var(--ag-lime-rgb), .8)); }
 #agents .lg-trail { background: linear-gradient(90deg, rgba(140, 107, 255, .7), rgba(var(--ag-lime-rgb), .4)); opacity: .7; }
 #agents .lg-syn { background: linear-gradient(90deg, var(--magenta), var(--ag-lime)); }
+#agents .ag-walk__legend i.lg-solo { width: 11px; height: 11px; margin-inline: 3.5px; border-radius: 50%; border: 2px solid rgba(238, 241, 250, .14); border-top-color: var(--ag-lime); border-right-color: var(--ag-lime); transform: rotate(-45deg); background: none; }
 #agents .ag-hud { z-index: 2; gap: .4rem 1.4rem; justify-content: flex-start; }
 #agents .ag-hud b { font-variant-numeric: tabular-nums; }
 #agents .ag-hud sub { font-size: .8em; text-transform: none; }

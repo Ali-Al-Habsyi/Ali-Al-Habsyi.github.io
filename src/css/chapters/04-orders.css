@@ -368,7 +368,7 @@
 #orders .od-ref[title], #orders cite[title], #orders [title^="CREATION"], #orders [title^="WORM"], #orders [title^="FINAL"] { cursor: help; }
 #orders .od-ref[title]:hover { color: var(--ink); border-color: rgba(195, 255, 74, .5); }
 @media (max-width: 640px) {
-  #orders .od-three__list p, #orders .od-three__foot, #orders .od-v__read, #orders .od-evid__p { font-size: .875rem; }
+  #orders .od-three p, #orders .od-v__read, #orders .od-evid__p { font-size: .875rem; }
 }
 
 /* intro: after the machine demonstrates the first swap, the Swap button invites the next one */

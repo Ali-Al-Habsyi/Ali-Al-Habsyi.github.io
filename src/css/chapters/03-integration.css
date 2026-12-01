@@ -110,7 +110,7 @@
 #integration .ig-stage canvas { z-index: 1; }
 #integration .ig-stage__label { z-index: 3; display: flex; gap: .7rem; align-items: baseline; flex-wrap: wrap; max-width: 46%; }
 #integration .ig-stage__label b { color: var(--ink); font-weight: 500; }
-#integration .ig-hint { position: absolute; top: 1rem; right: 1.4rem; z-index: 3; margin: 0; color: var(--ink-4); pointer-events: none; text-align: right; max-width: 34%; }
+#integration .ig-hint { position: absolute; top: 1rem; right: 1.4rem; z-index: 3; margin: 0; color: var(--ink-4); pointer-events: none; text-align: right; max-width: 34%; line-height: 1.6; }
 #integration .ig-hint--touch { display: none; }
 @media (hover: none), (pointer: coarse) { #integration .ig-hint--fine { display: none; } #integration .ig-hint--touch { display: inline; } }
 #integration .ig-hud { z-index: 3; justify-content: flex-start; gap: .45rem 1.1rem; padding-right: 1.3rem; }

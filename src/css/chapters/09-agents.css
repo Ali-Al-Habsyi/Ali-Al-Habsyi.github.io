@@ -74,6 +74,7 @@
 #agents .lg-q { background: linear-gradient(90deg, rgba(var(--ag-lime-rgb), .15), rgba(var(--ag-lime-rgb), .8)); }
 #agents .lg-trail { background: linear-gradient(90deg, rgba(140, 107, 255, .7), rgba(var(--ag-lime-rgb), .4)); opacity: .7; }
 #agents .lg-syn { background: linear-gradient(90deg, var(--magenta), var(--ag-lime)); }
+#agents .ag-walk__legend i.lg-solo { width: 11px; height: 11px; margin-inline: 3.5px; border-radius: 50%; border: 2px solid rgba(238, 241, 250, .14); border-top-color: var(--ag-lime); border-right-color: var(--ag-lime); transform: rotate(-45deg); background: none; }
 #agents .ag-hud { z-index: 2; gap: .4rem 1.4rem; justify-content: flex-start; }
 #agents .ag-hud b { font-variant-numeric: tabular-nums; }
 #agents .ag-hud sub { font-size: .8em; text-transform: none; }

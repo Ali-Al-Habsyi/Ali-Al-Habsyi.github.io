@@ -83,8 +83,32 @@ function cholSolve(A, b, f) {
   return x;
 }
 
-/** Synthetic star world: L[s] for all 256 subsets, ridge on "CombPer" features, held-out error. */
-function makeStarWorld(seed = 7, n = 260) {
+/* =============================================================== idle-time work */
+// Heavy precomputation (the 256 regressions of the star world, the loss-surface heat map) runs as
+// a generator stepped in short slices during idle time, so loading the chapter never blocks the
+// main thread with a long task. Without requestIdleCallback (Safari) a slice runs every frame.
+function sliced(gen, onDone, { budget = 7, timeout = 400 } = {}) {
+  const ric = window.requestIdleCallback, cic = window.cancelIdleCallback;
+  let id = 0, dead = false;
+  const schedule = () => { id = ric ? ric(tick, { timeout }) : setTimeout(tick, 16); };
+  function tick(dl) {
+    id = 0;
+    if (dead) return;
+    try {
+      const t0 = performance.now();
+      const limit = dl && !dl.didTimeout ? clamp(dl.timeRemaining(), 2, budget) : budget;
+      let r = gen.next();
+      while (!r.done && performance.now() - t0 < limit) r = gen.next();
+      if (r.done) onDone(r.value); else schedule();
+    } catch (err) { console.error('[agents] precomputation failed', err); }
+  }
+  schedule();
+  return { cancel() { dead = true; if (id) { if (ric) cic?.(id); else clearTimeout(id); } id = 0; } };
+}
+
+/** Synthetic star world: L[s] for all 256 subsets, ridge on "CombPer" features, held-out error.
+ *  A generator that yields after every subset (stepped by sliced()). */
+function* starWorld(seed = 7, n = 260) {
   const g = gaussian(rng(seed));
   const sample = () => {
     const X = new Float64Array(n * K), y = new Float64Array(n);
@@ -128,6 +152,7 @@ function makeStarWorld(seed = 7, n = 260) {
       se += e * e;
     }
     raw[m] = se / n;
+    yield;
   }
   const L = new Float64Array(256);
   for (let m = 0; m < 256; m++) L[m] = raw[m] / raw[0];
@@ -370,19 +395,22 @@ function makeSimplexLearner(lat, seed = 1) {
 /* =============================================================== module */
 export default function init(section, ctx) {
   const parts = [];
+  let dead = false;
   const safe = (fn, name) => {
+    if (dead) return;
     try { const p = fn(section, ctx); if (p) parts.push(p); } catch (err) { console.error(`[agents] ${name} failed`, err); }
   };
-  safe(initWalker, 'walker');
+  // the walker needs the losses of its 256 states first: 256 ridge regressions, in idle slices
+  const world = sliced(starWorld(7), (w) => safe((s, c) => initWalker(s, c, w), 'walker'));
   safe(initSimplex, 'hypersimplex');
   safe(initAlgos, 'algorithms');
   safe(initTower, 'tower');
   safe(initChip, 'chip');
-  return { destroy() { parts.forEach((p) => p.destroy?.()); } };
+  return { destroy() { dead = true; world.cancel(); parts.forEach((p) => p.destroy?.()); } };
 }
 
 /* =============================================================== (A) walker UI */
-function initWalker(root, ctx) {
+function initWalker(root, ctx, world) {
   const wrap = $('[data-ag="walker"]', root);
   if (!wrap) return null;
   const reduced = Boolean(ctx.reduced);
@@ -395,7 +423,10 @@ function initWalker(root, ctx) {
   const statusEl = outs.status;
   const playBtn = $('[data-act="play"]', wrap);
 
-  const { L } = makeStarWorld(7);
+  const { L } = world;
+  // what each candidate removes from the loss on its own: D4 and D7 remove nothing alone
+  const SOLO = Float32Array.from({ length: K }, (_, j) => Math.max(0, L[0] - L[1 << j]));
+  const SOLO_MAX = Math.max(1e-6, ...SOLO);
   let cost = 0.04;
   let base = starBaselines(L, cost);
   let seedN = 1;
@@ -414,7 +445,7 @@ function initWalker(root, ctx) {
   // ---- display state (what the canvas shows)
   const show = {
     set: 0, anchor: -1, G: 0, kind: 'replay', queue: [], cur: null, phase: 'idle', t: 0,
-    loss: 1, lossShown: 1, settleG: 0, holdFinal: false,
+    loss: 1, lossShown: 1, settleG: 0, holdFinal: false, exploring: false, lastExplore: false,
   };
   const fx = { rings: [], pops: [], packets: [] };
   const tail = [];
@@ -489,14 +520,39 @@ function initWalker(root, ctx) {
     tail.length = 0;
   }
   function syncToLearner() {
-    show.kind = 'train'; show.queue = [];
+    show.kind = 'train'; show.queue = []; show.exploring = false;
     show.set = learner.state; show.G = learner.G; show.loss = L[learner.state]; show.holdFinal = false;
     show.anchor = learner.path.length ? learner.path[learner.path.length - 1] : -1;
+  }
+  // While the greedy policy is still trivial (an untrained Q-table settles at once) and while ε is
+  // high, the stage replays the latest exploring training episode in magenta between greedy rollouts:
+  // the visitor sees exploration first, then the policy that it builds.
+  function exploringTrs() {
+    const tr = trails[trails.length - 1];
+    if (!tr || !tr.path.length) return null;
+    const trs = [];
+    let s = 0;
+    for (const a of tr.path) {
+      const s2 = s | (1 << a);
+      trs.push({ s, a, s2, r: L[s] - L[s2] - learner.o.c, explore: true, done: s2 === FULL, lp: L[s], ln: L[s2] });
+      s = s2;
+    }
+    if (s !== FULL) trs.push({ s, a: SETTLE, s2: s, r: 0, explore: true, done: true, lp: L[s], ln: L[s] });
+    return trs;
   }
   function beginEpisode() {
     const kind = speed === 'watch' ? 'train' : 'replay';
     resetDisplay(kind);
-    if (kind === 'replay') show.queue = learner.rollout().trs;
+    show.exploring = false;
+    if (kind === 'replay') {
+      const ro = learner.rollout();
+      const trivial = ro.trs.length < 2;
+      const ex = (trivial || (learner.eps() > 0.4 && !show.lastExplore)) ? exploringTrs() : null;
+      show.exploring = Boolean(ex);
+      show.lastExplore = show.exploring;
+      show.queue = ex || ro.trs;
+    }
+    setMode();
     nextHop();
   }
   function nextHop(forced = -1) {
@@ -507,7 +563,7 @@ function initWalker(root, ctx) {
       if (tr.done) onEpisodeDone(tr);
     } else {
       tr = show.queue.shift() || { s: show.set, a: SETTLE, s2: show.set, r: 0, explore: false, done: true, lp: L[show.set], ln: L[show.set] };
-      tr.kind = 'replay';
+      tr.kind = show.exploring ? 'explore' : 'replay';
     }
     show.cur = tr;
     show.phase = 'hop';
@@ -790,10 +846,22 @@ function initWalker(root, ctx) {
       g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
       g.lineWidth = on ? 0 : 1.2;
       if (!on) { g.strokeStyle = j === SYN_A || j === SYN_B ? rgba(C.magenta, 0.75) : rgba(C.ink, 0.45); g.stroke(); }
-      if (hv) { g.strokeStyle = rgba(C.ink, 0.8); g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 6, 0, TAU); g.stroke(); }
+      // gauge: the share of the loss this node removes on its own (empty for D4 and D7)
+      {
+        const gr = r + (small ? 4.5 : 5.5), sweep = (SOLO[j] / SOLO_MAX) * TAU * 0.94 * clamp(intro * 1.4 - 0.3);
+        g.lineWidth = 2; g.lineCap = 'round';
+        g.strokeStyle = 'rgba(238,241,250,0.09)';
+        g.beginPath(); g.arc(x, y, gr, 0, TAU); g.stroke();
+        if (sweep > 0.02) {
+          g.strokeStyle = rgba(C.lime, on ? 0.95 : 0.7);
+          g.beginPath(); g.arc(x, y, gr, -Math.PI / 2, -Math.PI / 2 + sweep); g.stroke();
+        }
+        g.lineCap = 'butt';
+      }
+      if (hv) { g.strokeStyle = rgba(C.ink, 0.8); g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 10, 0, TAU); g.stroke(); }
       // label outward
       const dx = x - cx, dy = y - cy, dl = Math.hypot(dx, dy) || 1;
-      const lx = x + (dx / dl) * (nodeR + (small ? 14 : 18)), ly = y + (dy / dl) * (nodeR + (small ? 12 : 16));
+      const lx = x + (dx / dl) * (nodeR + (small ? 17 : 22)), ly = y + (dy / dl) * (nodeR + (small ? 15 : 19));
       setFont(g, small ? 11 : 12, 600); g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = on ? C.lime : hv ? C.ink : C.ink2;
       g.fillText(NAMES[j], lx, ly);
@@ -890,6 +958,9 @@ function initWalker(root, ctx) {
     const ma = movingAverage();
     setText('ma', ma == null ? 'avg —' : `avg ${sgn(ma)}`);
   }
+  function setMode() {
+    setText('mode', !playing ? 'your move or Step' : speed === 'watch' ? 'training episode' : show.exploring ? 'an exploring episode' : 'greedy policy now');
+  }
   function updateStatus() {
     if (!statusEl) return;
     statusEl.classList.toggle('is-paused', !playing);
@@ -900,7 +971,7 @@ function initWalker(root, ctx) {
     else if (foundAt >= 0) txt = `Optimal optimum found · ep ${foundAt}`;
     else txt = speed === 'watch' ? 'Training · watch every step' : `Training · ${RATE[speed]}\u00a0ep/s`;
     statusEl.innerHTML = `<i></i>${txt}`;
-    setText('mode', !playing ? 'your move or Step' : speed === 'watch' ? 'training episode' : 'greedy policy now');
+    setMode();
   }
   function renderBaselines() {
     setText('optv', sgn(base.optimal));
@@ -1211,28 +1282,37 @@ function initSimplex(root, ctx) {
     }
     return [14, 14, 38];
   }
-  function buildHeat() {
-    const minX = Math.min(V[0][0], V[1][0]), maxX = Math.max(V[0][0], V[2][0]), minY = V[0][1], maxY = V[1][1];
+  // The heat map is a per-pixel loss evaluation (≈ 0.5–1 M pixels): built as a generator in idle
+  // slices, never inside onResize. Until it is ready the previous bitmap is stretched to the new box.
+  function* heatRows() {
+    const VV = V.map((p) => p.slice());
+    const [x1, y1] = VV[0], [x2, y2] = VV[1], [x3, y3] = VV[2];
+    const det = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3);
+    const minX = Math.min(x1, x2), maxX = Math.max(x1, x3), minY = y1, maxY = y2;
     const q = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1));
     const cw = Math.max(2, Math.ceil((maxX - minX) * q)), ch = Math.max(2, Math.ceil((maxY - minY) * q));
+    const vals = new Float32Array(cw * ch);
+    const inside = new Uint8Array(cw * ch);
+    for (let j = 0; j < ch; j++) {
+      const y = minY + (j + 0.5) / q;
+      for (let i = 0; i < cw; i++) {
+        const x = minX + (i + 0.5) / q;
+        const w0 = ((y2 - y3) * (x - x3) + (x3 - x2) * (y - y3)) / det;
+        const w1 = ((y3 - y1) * (x - x3) + (x1 - x3) * (y - y3)) / det;
+        const w2 = 1 - w0 - w1;
+        const k = j * cw + i;
+        if (w0 < -0.01 || w1 < -0.01 || w2 < -0.01) { vals[k] = -1; continue; }
+        const a = Math.max(0, w0), b = Math.max(0, w1), cc = Math.max(0, w2), sm = a + b + cc || 1;
+        vals[k] = Math.sqrt(clamp((world.loss(a / sm, b / sm, cc / sm) - lo) / (hiL - lo)));
+        inside[k] = w0 >= 0 && w1 >= 0 && w2 >= 0 ? 1 : 0;
+      }
+      if (j % 6 === 5) yield;
+    }
     const c = document.createElement('canvas');
     c.width = cw; c.height = ch;
     const g = c.getContext('2d');
     const img = g.createImageData(cw, ch);
     const d = img.data;
-    const vals = new Float32Array(cw * ch);
-    const inside = new Uint8Array(cw * ch);
-    for (let j = 0; j < ch; j++) {
-      for (let i = 0; i < cw; i++) {
-        const x = minX + (i + 0.5) / q, y = minY + (j + 0.5) / q;
-        const w = bary(x, y);
-        const k = j * cw + i;
-        if (w[0] < -0.01 || w[1] < -0.01 || w[2] < -0.01) { vals[k] = -1; continue; }
-        const a = Math.max(0, w[0]), b = Math.max(0, w[1]), cc = Math.max(0, w[2]), sm = a + b + cc || 1;
-        vals[k] = Math.sqrt(clamp((world.loss(a / sm, b / sm, cc / sm) - lo) / (hiL - lo)));
-        inside[k] = w[0] >= 0 && w[1] >= 0 && w[2] >= 0 ? 1 : 0;
-      }
-    }
     const LEVELS = 13;
     for (let j = 0; j < ch; j++) {
       for (let i = 0; i < cw; i++) {
@@ -1249,10 +1329,15 @@ function initSimplex(root, ctx) {
         if (line > 0) { const m = 1 - 0.42 * line; r *= m; gg *= m; b *= m; }
         d[k * 4] = r; d[k * 4 + 1] = gg; d[k * 4 + 2] = b; d[k * 4 + 3] = 235;
       }
+      if (j % 6 === 5) yield;
     }
     g.putImageData(img, 0, 0);
-    heat = c;
-    heatBox = [minX, minY, maxX - minX, maxY - minY];
+    return c;
+  }
+  let heatJob = null, stageRef = null;
+  function buildHeat() {
+    heatJob?.cancel();
+    heatJob = sliced(heatRows(), (c) => { heat = c; heatJob = null; stageRef?.invalidate(); });
   }
   function onResize(s) {
     W = s.w; H = s.h; small = W < 560;
@@ -1262,6 +1347,7 @@ function initSimplex(root, ctx) {
     const th = (side * Math.sqrt(3)) / 2;
     const x0 = W / 2, y0 = top + (availH - th) / 2;
     V = [[x0, y0], [x0 - side / 2, y0 + th], [x0 + side / 2, y0 + th]];
+    heatBox = [x0 - side / 2, y0, side, th];
     buildHeat();
     placeHandle();
   }
@@ -1324,7 +1410,7 @@ function initSimplex(root, ctx) {
   }
 
   function draw(g, t, dt) {
-    if (!reduced) { update(dt); if (reveal < 1) reveal = Math.min(1, reveal + dt / 1.3); }
+    if (!reduced) { update(dt); if (heat && reveal < 1) reveal = Math.min(1, reveal + dt / 1.3); }
     const rv = easeOut(reveal);
     g.clearRect(0, 0, W, H);
     // halo behind the simplex
@@ -1586,6 +1672,7 @@ function initSimplex(root, ctx) {
       }
     },
   });
+  stageRef = stage;
 
   // ---- controls ---------------------------------------------------------------------------
   function setPlaying(v) {
@@ -1634,7 +1721,7 @@ function initSimplex(root, ctx) {
     value: () => ({ V: V.map((v) => v.slice()), N, probe: probe.w.slice(), playing, phase: show.phase, s: show.s, ep: agent.ep ?? null }),
   });
 
-  return { destroy() { stage.destroy(); gen.destroy(); handle.remove(); } };
+  return { destroy() { heatJob?.cancel(); stage.destroy(); gen.destroy(); handle.remove(); } };
 }
 
 /* =============================================================== (C) algorithms */

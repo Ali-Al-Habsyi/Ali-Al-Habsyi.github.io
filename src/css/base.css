@@ -647,3 +647,6 @@ html.has-cursor input[type="range"] { cursor: none; }
 
 /* inline formula + the punctuation after it never split across lines (tools/build.mjs) */
 .tex-nw { white-space: nowrap; }
+
+/* abbreviated document names reveal the full file name on hover */
+abbr[title] { text-decoration: underline dotted rgba(238, 241, 250, .35); text-underline-offset: .2em; cursor: help; }
