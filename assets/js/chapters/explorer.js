@@ -87,6 +87,25 @@ export default function init(section, site = {}) {
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', `${canvas.getAttribute('aria-label')} Keyboard: arrow keys choose a node, W withholds it, M measures it, Escape closes.`);
   if (touch && X('hint')) X('hint').textContent = 'Tap a node to perturb, withhold or measure it · tap an interlink to cut it';
+  // first visit: once the first solve is certified, a callout beside one node says what the stage does,
+  // until the visitor touches the stage (or loads another checkpoint)
+  const coachEl = X('coach');
+  if (coachEl && touch) { const b = $('b', coachEl), sp = $('span', coachEl); if (b) b.textContent = 'Tap a node'; if (sp) sp.textContent = 'perturb · withhold · measure'; }
+  let coachXY = '';
+  function coachOn() {
+    if (S.coached || S.coachAt || !coachEl) return;
+    S.coachAt = performance.now();
+    coachEl.hidden = false;
+    requestAnimationFrame(() => coachEl.classList.add('is-on'));
+  }
+  function coachOff() {
+    if (S.coached) return;
+    S.coached = true;
+    if (!coachEl || coachEl.hidden) return;
+    coachEl.classList.remove('is-on');
+    setTimeout(() => { coachEl.hidden = true; }, 450);
+    stage.invalidate();
+  }
 
   // ---------------------------------------------------------------- state
   const S = {
@@ -96,7 +115,7 @@ export default function init(section, site = {}) {
     sel: -1, hoverNode: -1, hoverEdge: -1, down: null,
     run: null, target: null, drive: null, cutNow: new Set(), clamps: new Map(), dist: [], ms: 0, maxFlow: 1,
     m: null, pristine: true, t: 0, playing: false, speed: 8, boot: 1, shift: 0, disp: new Float64Array(0),
-    cx: 0, cy: 0, R: 10, rot: false, loadSeq: 0, started: false, bankIn: reduced ? 1 : 0, lastK: -1,
+    cx: 0, cy: 0, R: 10, rot: false, loadSeq: 0, started: false, bankIn: reduced ? 1 : 0, lastK: -1, coachAt: 0, coached: false,
   };
   let inspFor = -1, inspScen = -1; // node / scenario the inspector's drive sliders were built for
 
@@ -160,6 +179,7 @@ export default function init(section, site = {}) {
     const entry = S.index?.checkpoints.find((c) => c.id === id);
     if (!entry) return;
     const seq = ++S.loadSeq;
+    if (S.entry && S.entry.id !== id) coachOff();
     S.entry = entry;
     S.group = entry.group;
     renderPicker(); renderHead();
@@ -256,7 +276,7 @@ export default function init(section, site = {}) {
     S.rot = (x1 - x0) / Math.max(1e-6, y1 - y0) > 1.3 && rw / rh < 0.9;
     const [lw, lh] = S.rot ? [y1 - y0 || 1, x1 - x0 || 1] : [x1 - x0 || 1, y1 - y0 || 1];
     const n = S.nodes.length;
-    const R = clamp((Math.min(rw, rh) / Math.sqrt(n)) * 0.1, 5, small ? 13 : 22);
+    const R = clamp((Math.min(rw, rh) / Math.sqrt(n)) * 0.12, 5, small ? 15 : 27);
     const m = R * 1.9 + (small ? 14 : 20);
     const sc = Math.min((rw - 2 * m) / lw, (rh - 2 * m) / lh, small ? 150 : 260);
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, ox = (left + right) / 2, oy = (top + bottom) / 2;
@@ -380,6 +400,7 @@ export default function init(section, site = {}) {
   function settled() {
     const r = S.run;
     if (!r) return;
+    coachOn();
     status(`Certified in ${r.iterations} iterations · <span class="nocase">‖x − x*‖<sub>∞</sub> ≤ ${fmtE(r.errorBound)} · ${S.ms.toFixed(2)}\u00a0ms</span> in your browser`, true);
   }
 
@@ -651,6 +672,7 @@ export default function init(section, site = {}) {
     if (type === 'down') { S.down = { x: p.x, y: p.y }; return; }
     if (type === 'up' && (ev?.target !== canvas || !S.down)) { S.down = null; return; }
     const ni = hitNode(p.x, p.y), ei = ni < 0 ? hitEdge(p.x, p.y) : -1;
+    if (ni >= 0 || ei >= 0 || type === 'up') coachOff();
     if (type === 'move') {
       if (ni !== S.hoverNode || ei !== S.hoverEdge) { S.hoverNode = ni; S.hoverEdge = ei; stage.invalidate(); }
       if (ni >= 0 || ei >= 0) {
@@ -675,6 +697,7 @@ export default function init(section, site = {}) {
   }
   canvas.addEventListener('keydown', (ev) => {
     if (!S.nodes.length) return;
+    coachOff();
     const n = S.nodes.length;
     if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') select((S.sel + 1) % n);
     else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') select((S.sel - 1 + n) % n);
@@ -713,6 +736,35 @@ export default function init(section, site = {}) {
     for (const n of S.nodes) drawNode(g, n, time);
     if (!reduced && S.lockAt) drawLock(g);
     drawLabels(g);
+    if (S.coachAt && !S.coached) drawCoach(g, time, s);
+  }
+  // the coach: rings leaving one node, and the callout placed beside it (no layout reads here)
+  function drawCoach(g, time, s) {
+    let n = S.nodes[0];
+    for (const m of S.nodes) if (m.y < n.y - 1) n = m; // the topmost node has room beside it
+    if (!n) return;
+    const a0 = clamp((performance.now() - S.coachAt) / 600);
+    g.save();
+    g.lineWidth = 1.3;
+    for (let k = 0; k < (reduced ? 1 : 2); k++) {
+      const ph = reduced ? 0.3 : fract(time * 0.55 + k * 0.5);
+      g.strokeStyle = rgb(RGB.ink, 0.6 * (1 - ph) * a0);
+      g.beginPath(); g.arc(n.x, n.y, n.r + 7 + ph * S.R * 1.7, 0, TAU); g.stroke();
+    }
+    g.restore();
+    if (!coachEl) return;
+    if (s.w < 640) { // phones: no room beside a node — the callout sits under the stage label, the rings mark the node
+      if (coachXY !== 'top') { coachXY = 'top'; coachEl.classList.add('is-top'); coachEl.style.left = ''; coachEl.style.top = ''; }
+      return;
+    }
+    coachEl.classList.remove('is-top');
+    const gap = n.r + 16 + S.R * 0.5, side = n.x + gap + 200 < s.w - 12 ? 1 : -1;
+    const x = Math.round(n.x + side * gap), y = Math.round(n.y), key = `${x},${y},${side}`;
+    if (key === coachXY) return;
+    coachXY = key;
+    coachEl.style.left = `${x}px`;
+    coachEl.style.top = `${y}px`;
+    coachEl.classList.toggle('is-left', side < 0);
   }
   // the moment the certificate drops below ε: one ring leaves every node, the equilibrium is locked in
   function drawLock(g) {
@@ -837,13 +889,13 @@ export default function init(section, site = {}) {
     g.beginPath(); g.arc(n.x, n.y, r, 0, TAU); g.stroke();
     // state bars (value in [-1, 1]) with the target as a tick
     if (r >= 7.5) {
-      const bw = (r * 1.15) / n.sw, x0 = n.x - (bw * n.sw) / 2, hh = r * 0.62;
+      const bw = (r * 1.15) / n.sw, x0 = n.x - (bw * n.sw) / 2, hh = r * 0.66;
       for (let j = 0; j < n.sw; j++) {
         const v = clamp(S.disp[n.so + j], -1, 1), tv = clamp(S.target[n.so + j], -1, 1), bx = x0 + j * bw;
         g.fillStyle = mode === 'measured' ? rgb(RGB.lime, 0.9) : rgb(RGB.cyan, 0.85);
         g.fillRect(bx + bw * 0.18, n.y, bw * 0.64, -v * hh);
         g.fillStyle = 'rgba(238,241,250,.95)';
-        g.fillRect(bx + bw * 0.05, n.y - tv * hh - 0.6, bw * 0.9, 1.2);
+        g.fillRect(bx + bw * 0.05, n.y - tv * hh - 0.8, bw * 0.9, 1.6);
       }
     }
     // role rings

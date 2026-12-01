@@ -118,7 +118,12 @@ const tint = (c, s) => (c ? `\\textcolor{${c}}{${s}}` : s);
 /** join terms with ⊕, n per line, inside an aligned block */
 const rows = (list, n, ind = '\\qquad') => list.reduce((acc, t, i) => acc + (i === 0 ? '' : i % n === 0 ? `\\\\&${ind}\\oplus ` : '\\oplus ') + t, '');
 
-function texFirst(Y, ei, seen, hot, narrow = false) {
+// Layouts tried in turn until the equation fits its box (no sideways scrolling at any width):
+// "aligned" keeps the left-hand side beside the terms; "stack" puts it on its own line and
+// starts every row at the left edge, which frees the width of ∂x/∂M for the terms.
+const CFG_I = [{ stack: false, n: 2 }, { stack: false, n: 1 }, { stack: true, n: 1 }];
+const CFG_II = [{ stack: false, n: 3 }, { stack: true, n: 3 }, { stack: true, n: 2 }, { stack: true, n: 2, tight: true }, { stack: true, n: 1, tight: true }];
+function texFirst(Y, ei, seen, hot, cfg = CFG_I[0]) {
   const e = EDGES[ei], ins = INPUTS[Y].split(''), y = IDX[Y], sig = seen(-2 - y) ? '' : DIM;
   const arg = ins.map((X) => tint(sig, `${Ms(X, Y)}${xs(X)}`));
   const terms = ins.map((X) => {
@@ -129,21 +134,29 @@ function texFirst(Y, ei, seen, hot, narrow = false) {
     return `\\bigl(${dir}+${tint(c, t)}\\bigr)`;
   });
   const open = tint(sig, "\\sigma'\\bigl("), close = tint(sig, '\\bigr)');
-  if (ins.length === 1) return `${dfr(Y, e.k)}=${open}${arg[0]}${close}\\cdot\\bigl(${terms[0]}\\bigr)`;
-  return `\\begin{aligned}${dfr(Y, e.k)}&=${open}${rows(arg, 2)}${close}\\\\&\\quad\\cdot\\Bigl(${rows(terms, narrow ? 1 : 2)}\\Bigr)\\end{aligned}`;
+  if (ins.length === 1) {
+    return cfg.stack ? `\\begin{aligned}&${dfr(Y, e.k)}=${open}${arg[0]}${close}\\\\&\\quad\\cdot\\bigl(${terms[0]}\\bigr)\\end{aligned}`
+      : `${dfr(Y, e.k)}=${open}${arg[0]}${close}\\cdot\\bigl(${terms[0]}\\bigr)`;
+  }
+  if (cfg.stack) return `\\begin{aligned}&${dfr(Y, e.k)}=${open}${rows(arg, 1, '\\quad')}${close}\\\\&\\quad\\cdot\\Bigl(${rows(terms, 1, '\\qquad')}\\Bigr)\\end{aligned}`;
+  return `\\begin{aligned}${dfr(Y, e.k)}&=${open}${rows(arg, 2)}${close}\\\\&\\quad\\cdot\\Bigl(${rows(terms, cfg.n)}\\Bigr)\\end{aligned}`;
 }
-function texNested(ei, seen, narrow = false) {
+function texNested(ei, seen, cfg = CFG_II[0]) {
   const e = EDGES[ei];
   const br = 'ABCDE'.split('').map((Y) => {
     const terms = INPUTS[Y].split('').map((X) => {
       const i = EK[X + Y], t = `${Ms(X, Y)}\\tfrac{\\partial\\mathbf{x}_${X}}{\\partial\\mathbf{M}_{${e.k}}}`;
       return tint(seen(i) ? '' : DIM, i === ei ? `\\bigl(${t}+\\textcolor{${LIME}}{${xs(X)}}\\bigr)` : t);
     });
-    let s = `${Ms(Y, 'F')}\\,\\sigma'_{${Y}}(\\cdot)\\cdot\\bigl(${rows(terms, narrow ? 2 : 3, '\\qquad\\quad')}\\bigr)`;
+    let s = `${Ms(Y, 'F')}\\,\\sigma'_{${Y}}(\\cdot)\\cdot\\bigl(${rows(terms, cfg.n, cfg.tight ? '\\qquad' : '\\qquad\\quad')}\\bigr)`;
     if (e.V === 'F' && e.U === Y) s += `+\\textcolor{${LIME}}{\\sigma_{${Y}}(\\cdot)}`;
     return s;
   });
-  return `\\begin{aligned}${dfr('F', e.k)}&=\\sigma'\\Bigl(\\textstyle\\bigoplus_{Y}\\mathbf{M}_{YF}\\,\\sigma_{Y}(\\cdot)\\Bigr)\\\\&\\quad\\cdot\\Bigl(${br.join('\\\\&\\qquad\\oplus ')}\\Bigr)\\end{aligned}`;
+  const outer = `\\sigma'\\Bigl(\\textstyle\\bigoplus_{Y}\\mathbf{M}_{YF}\\,\\sigma_{Y}(\\cdot)\\Bigr)`;
+  // stacked: the outer σ′ on the first line, one branch σ′_Y per line below it, each branch's inner factors indented
+  const bi = cfg.tight ? '\\enspace' : '\\quad';
+  if (cfg.stack) return `\\begin{aligned}&${dfr('F', e.k)}=${outer}\\cdot\\Bigl(\\\\&${bi}${br.join(`\\\\&${bi}\\oplus `)}\\Bigr)\\end{aligned}`;
+  return `\\begin{aligned}${dfr('F', e.k)}&=${outer}\\\\&\\quad\\cdot\\Bigl(${br.join('\\\\&\\qquad\\oplus ')}\\Bigr)\\end{aligned}`;
 }
 function plainFirst(Y, ei) {
   const e = EDGES[ei];
@@ -224,7 +237,7 @@ function initCascade(section, { reduced, touch }) {
   const SEED = Float32Array.from(EDGES, (_, i) => (i * 0.6180339) % 1);
   let directOn = false, arrivals = 0, innerN = 0, stepIdx = -1, cells = [], tabs = [], stepLis = [];
   const heads = { r: {}, c: {} };
-  let eqQueued = false, eqKey = '';
+  let eqQueued = false, eqKey = '', fitKey = '', fitIdx = 0;
   const tmp = [0, 0];
 
   const stage = createStage(stageEl, { canvas, draw, onResize: layout, onPointer });
@@ -685,11 +698,15 @@ function initCascade(section, { reduced, touch }) {
     const II = S.order === 'II', Y = NODES[S.focus];
     const seen = (i) => (i === -1 ? directOn : i <= -2 ? nodeOn[-2 - i] > 0 : arr[i] > 0);
     const hot = S.hoverE >= 0 && EDGES[S.hoverE].v === S.focus ? S.hoverE : -1;
-    const narrow = box.clientWidth < 400;
-    const tex = II ? texNested(S.sel, seen, narrow) : texFirst(Y, S.sel, seen, hot, narrow);
+    box.classList.toggle('is-nested', II);
+    // the layout that fits depends on the box width and on which terms are shown, not on their colours
+    const cw = box.clientWidth, cfgs = II ? CFG_II : CFG_I;
+    const key = `${S.order}|${cw}|${S.sel}|${II ? '' : S.focus}`;
+    if (key !== fitKey) { fitKey = key; fitIdx = 0; eqKey = ''; }
+    const texAt = (k) => (II ? texNested(S.sel, seen, cfgs[k]) : texFirst(Y, S.sel, seen, hot, cfgs[k]));
+    let tex = texAt(fitIdx);
     if (tex === eqKey && !swap) return;
     eqKey = tex;
-    box.classList.toggle('is-nested', II);
     const note = o('eq-note');
     if (note && !II) {
       const e = EDGES[S.sel];
@@ -699,7 +716,11 @@ function initCascade(section, { reduced, touch }) {
     } else if (note) note.innerHTML = 'Dim terms are not yet reached by the cascade; lime marks the direct term, where the page has one.';
     const K = window.katex;
     if (K) {
-      try { K.render(tex, box, { displayMode: true, throwOnError: false, strict: 'ignore', output: 'html' }); } catch (err) { box.textContent = plainFirst(Y, S.sel); }
+      for (;;) {
+        try { K.render(tex, box, { displayMode: true, throwOnError: false, strict: 'ignore', output: 'html' }); } catch (err) { box.textContent = plainFirst(Y, S.sel); break; }
+        if (!cw || box.scrollWidth <= box.clientWidth + 1 || fitIdx >= cfgs.length - 1) break;
+        fitIdx++; tex = eqKey = texAt(fitIdx);
+      }
     } else {
       box.textContent = II ? `∂x_F/∂M_${EDGES[S.sel].k} = σ′(⊕ M_YF σ_Y(·)) · (M_AF σ′_A(·)·(…) ⊕ … ⊕ M_EF σ′_E(·)·(…))` : plainFirst(Y, S.sel);
       loadKatex().then((k) => { if (k) { eqKey = ''; renderEq(); } });
@@ -1001,6 +1022,14 @@ function initAnatomy(section, { reduced, ST }) {
     });
     return { segs, g, total: g.reduce((a, b) => a + b, 0) };
   });
+  // phones: each document's contents list opens on demand (the page bars stay visible)
+  $$('.cdl-anat__more', anat).forEach((b) => b.addEventListener('click', () => {
+    const doc = b.closest('.cdl-anat__doc');
+    if (!doc) return;
+    const open = !doc.classList.contains('is-open');
+    doc.classList.toggle('is-open', open); b.setAttribute('aria-expanded', String(open));
+    (ST || window.ScrollTrigger)?.refresh?.(); // later pinned sections move with the height change
+  }));
   const apply = (p) => docs.forEach((d) => {
     let acc = 0; const f = p * d.total;
     d.segs.forEach((s, i) => { s.style.setProperty('--f', clamp((f - acc) / d.g[i]).toFixed(3)); acc += d.g[i]; });
