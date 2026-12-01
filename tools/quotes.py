@@ -2,6 +2,7 @@
 """Verify every quotation on the site against the per-page text of the source PDFs.
 
     python3 tools/quotes.py [--txt .tmp/research/txt] [--json out.json] [--all]
+                            [--repos ../Claude-CCycleI-2,../Creation-CCycleI-24-PRIME,../Claude-CCycleI-2-Result1]
 
 The per-page text files (one per PDF, each line prefixed with "[page]") are produced from the
 source repositories with pdftotext. A quotation is every <blockquote> (minus its <cite>), every
@@ -9,7 +10,9 @@ source repositories with pdftotext. A quotation is every <blockquote> (minus its
 "C24 · p. 6". Matching ignores case, whitespace, punctuation and line-break hyphenation;
 abridged quotes ("…", "[…]") and quotes interrupted by <tex> are matched fragment by fragment,
 in order. Reported: quotes that are not found verbatim, and quotes found on a different page
-or in a different document than the citation says.
+or in a different document than the citation says. Quotations of the READMEs and of
+Claude-CCycleI-2-Result1's REPORT.md are checked against the repositories themselves: pass
+their clones with --repos, or keep them next to this repository under their GitHub names.
 """
 import json
 import re
@@ -68,9 +71,23 @@ for f in sorted(TXT.glob('*.txt')):
     corpus[f.stem] = [(p, squash(' '.join(lines))) for p, lines in sorted(pages.items())]
 
 
-REPOS = [Path('/home/user/ali-al-habsyi/claude-ccyclei-2'), Path('/home/user/ali-al-habsyi/creation-ccyclei-24-prime'),
-         Path('/home/user/claude-ccyclei-2-result1')]
-R1 = Path('/home/user/claude-ccyclei-2-result1')
+def find_repos():
+    """The three source repositories: --repos a,b,c, else clones next to this repository."""
+    if '--repos' in args:
+        return [Path(x).expanduser().resolve() for x in args[args.index('--repos') + 1].split(',') if x]
+    found = []
+    for name in ('Claude-CCycleI-2', 'Creation-CCycleI-24-PRIME', 'Claude-CCycleI-2-Result1'):
+        for cand in (SITE.parent / name, SITE.parent / name.lower(), SITE.parent / 'ali-al-habsyi' / name.lower()):
+            if cand.is_dir():
+                found.append(cand)
+                break
+        else:
+            print(f'note: repository {name} not found next to the site (use --repos); its texts are skipped', file=sys.stderr)
+    return found
+
+
+REPOS = find_repos()
+R1 = next((r for r in REPOS if r.name.lower() == 'claude-ccyclei-2-result1'), Path('/nonexistent'))
 if (R1 / 'REPORT.md').exists():  # Claude-CCycleI-2-Result1's report, cited as "R1 · E07"
     corpus['R1:REPORT'] = [(0, squash((R1 / 'REPORT.md').read_text(errors='ignore')))]
 for r in REPOS:
@@ -151,7 +168,7 @@ def parse_cite(text):
     if 'README' in text:
         entries.append({'key': 'README', 'docs': [k for k in corpus if k.startswith('README:')], 'pages': (0, 0)})
     if re.search(r'\bR1\b', text):
-        entries.append({'key': 'R1', 'docs': [k for k in corpus if k == 'R1:REPORT' or k.endswith('claude-ccyclei-2-result1')], 'pages': (0, 0)})
+        entries.append({'key': 'R1', 'docs': [k for k in corpus if k == 'R1:REPORT' or k.lower().endswith('claude-ccyclei-2-result1')], 'pages': (0, 0)})
     for m in CITE_RE.finditer(text):
         key = m.group(1).strip()
         lo = int(m.group(2))
