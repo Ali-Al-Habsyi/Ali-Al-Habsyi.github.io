@@ -400,13 +400,18 @@ export default function init(section, ctx) {
     if (dead) return;
     try { const p = fn(section, ctx); if (p) parts.push(p); } catch (err) { console.error(`[agents] ${name} failed`, err); }
   };
-  // the walker needs the losses of its 256 states first: 256 ridge regressions, in idle slices
-  const world = sliced(starWorld(7), (w) => safe((s, c) => initWalker(s, c, w), 'walker'));
-  safe(initSimplex, 'hypersimplex');
-  safe(initAlgos, 'algorithms');
-  safe(initTower, 'tower');
-  safe(initChip, 'chip');
-  return { destroy() { dead = true; world.cancel(); parts.forEach((p) => p.destroy?.()); } };
+  // Every part initialises in its own idle-time task, in page order. The walker first needs the
+  // losses of its 256 states (256 ridge regressions), computed in short slices.
+  function* boot() {
+    const world = yield* starWorld(7);
+    safe((s, c) => initWalker(s, c, world), 'walker'); yield;
+    safe(initSimplex, 'hypersimplex'); yield;
+    safe(initAlgos, 'algorithms'); yield;
+    safe(initTower, 'tower'); yield;
+    safe(initChip, 'chip');
+  }
+  const job = sliced(boot(), () => {});
+  return { destroy() { dead = true; job.cancel(); parts.forEach((p) => p.destroy?.()); } };
 }
 
 /* =============================================================== (A) walker UI */
