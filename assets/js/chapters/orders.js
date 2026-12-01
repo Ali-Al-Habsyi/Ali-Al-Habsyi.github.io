@@ -220,6 +220,7 @@ export default function init(section, site = {}) {
   const S = {
     n: 5, dir: false, pos: 0, tw: null, drag: false, hover: -1, boot: reduced ? 1 : 0, booted: reduced, form: 1,
     rot: 0, rotT: 0, shown: -1, cx: 0, cy: 0, R: 1, cs: 1, sn: 0, w: 1, h: 1, gen: 0, silent: false, tipT: 0,
+    touched: false, autoT: 0, autoDone: reduced, autoRun: false,
   };
   let stages = [], rows = counts(S.n, S.dir);
   const timers = new Set();
@@ -285,6 +286,12 @@ export default function init(section, site = {}) {
       if (p >= 1) { S.pos = S.tw.to; S.tw = null; settle(); }
     }
     if (S.booted && S.boot < 1) S.boot = Math.min(1, S.boot + dt / 1.7);
+    // intro: once K_n has formed, show one swap by itself (every link becomes a node), then hand over
+    if (!S.autoDone && S.boot >= 1) {
+      S.autoT += dt;
+      if (S.touched || S.tw || S.pos > 1e-3) S.autoDone = true;
+      else if (S.autoT > 1.1) { S.autoDone = true; S.autoRun = true; goTo(1, 0.7); }
+    }
     if (S.form < 1) S.form = Math.min(1, S.form + dt / 0.7);
     S.rot = reduced ? 0 : damp(S.rot, S.rotT, 3, dt);
     S.cs = Math.cos(S.rot); S.sn = Math.sin(S.rot);
@@ -427,7 +434,7 @@ export default function init(section, site = {}) {
   function labels(g, A, r) {
     const small = A.V <= 15 && (A.s <= 1 || (S.dir && A.s === 2 && A.V <= 12));
     if (!small) return;
-    g.font = `500 ${A.s ? 10 : 11}px "JetBrains Mono", monospace`;
+    g.font = `500 11px "JetBrains Mono", monospace`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < A.V; i++) {
       const dx = SX[i] - S.cx, dy = SY[i] - S.cy, L = Math.hypot(dx, dy) || 1, off = r + (A.s ? 13 : 15);
@@ -582,6 +589,7 @@ export default function init(section, site = {}) {
     syncButtons();
   }
   function settle() {
+    if (S.autoRun) { S.autoRun = false; if (swapBtn && !S.touched) { swapBtn.classList.add('is-invite'); later(() => swapBtn.classList.remove('is-invite'), 4200); } }
     const s = Math.round(S.pos);
     S.shown = s;
     syncButtons();
@@ -611,9 +619,14 @@ export default function init(section, site = {}) {
     setHud('order', moving ? `${sI} → ${sI + 1}` : `${sI}`);
     setHud('nodes', fmtN(moving ? lerp(r0.V, r1.V, a) : r0.V));
     setHud('links', fmtN(moving ? lerp(r0.E, r1.E, b) : r0.E));
-    setHud('deg', S.dir ? `${rr.d} in · ${rr.d} out` : `${rr.d}`);
-    setHud('density', rr.V > 1 ? rr.density.toFixed(rr.density < 0.01 ? 4 : 3) : '–');
-    setHud('complete', rr.V === 0 ? 'empty' : rr.complete ? 'yes' : 'no');
+    // mid-swap: properties that change are shown as "old → new", like the order
+    const dTxt = (r) => (S.dir ? `${r.d} in · ${r.d} out` : `${r.d}`);
+    const cTxt = (r) => (r.V === 0 ? 'empty' : r.complete ? 'yes' : 'no');
+    const dens = (r) => (r.V > 1 ? r.density.toFixed(r.density < 0.01 ? 4 : 3) : '–');
+    const pair = (f) => (moving && f(r0) !== f(r1) ? `${f(r0)} → ${f(r1)}` : f(moving ? r1 : r0));
+    setHud('deg', pair(dTxt));
+    setHud('density', moving && r0.V > 1 && r1.V > 1 ? lerp(r0.density, r1.density, b).toFixed(r1.density < 0.01 ? 4 : 3) : dens(rr));
+    setHud('complete', pair(cTxt));
     const pv = S.tw && S.tw.to > S.tw.from ? (moving ? u : 1).toFixed(3) : '0';
     if (swapBtn && pv !== hudCache.p) { hudCache.p = pv; swapBtn.style.setProperty('--p', pv); }
     if (scrub && !S.drag && Math.abs(+scrub.value - S.pos) > 0.004) { scrub.value = S.pos.toFixed(3); paintRange(scrub); }
@@ -650,7 +663,7 @@ export default function init(section, site = {}) {
     if (k) k.textContent = `Next swap · order ${Math.min(s, ROWS - 2)} → ${Math.min(s, ROWS - 2) + 1}`;
     const put = (key, html) => { $$(`[data-o="${key}"]`, section).forEach((n) => { n.innerHTML = html; }); };
     put('f1', fmtN(r.E));
-    put('f2', r.V === 0 ? '0' : S.dir ? `${fmtN(r.V)} × ${r.d}·${r.d} = ${fmtN(nx.E)}` : `${fmtN(r.V)} × C(${r.d}, 2) = ${fmtN(nx.E)}`);
+    put('f2', r.V === 0 ? '0' : S.dir ? `${fmtN(r.V)} × ${r.d} × ${r.d} = ${fmtN(nx.E)}` : `${fmtN(r.V)} × C(${r.d}, 2) = ${fmtN(nx.E)}`);
   }
   function syncStatus(s) {
     if (!statusEl) return;
@@ -679,7 +692,7 @@ export default function init(section, site = {}) {
     if (gsap && !reduced) gsap.fromTo($$('tr', tbody), { opacity: 0, x: 12 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.045, ease: 'creation', clearProps: 'transform,opacity' });
     lastRound = -1;
   }
-  const PW = 320, PH = 180, PL = 32, PR = 24, PT = 10, PB = 22;
+  const PW = 320, PH = 190, PL = 34, PR = 24, PT = 12, PB = 30;
   const pX = (s) => PL + (s / (ROWS - 1)) * (PW - PL - PR);
   const pY = (v) => (v <= 0 ? PH - PB + 9 : PT + (1 - Math.log10(v) / 6) * (PH - PT - PB));
   function buildPlot() {
@@ -753,6 +766,10 @@ export default function init(section, site = {}) {
     if (pg && nSeg) nSeg.select(pg.dataset.n);
   };
   section.addEventListener('click', onClick);
+  const machineEl = q('.od-machine');
+  const touchedNow = () => { S.touched = true; swapBtn?.classList.remove('is-invite'); };
+  machineEl?.addEventListener('pointerdown', touchedNow);
+  machineEl?.addEventListener('keydown', touchedNow);
   const onKey = (e) => {
     const tr = tbody && e.target.closest && e.target.closest('tr[data-s]');
     if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTo(+tr.dataset.s); }
@@ -775,6 +792,7 @@ export default function init(section, site = {}) {
   }
 
   function demo(n, dir, to) {
+    touchedNow();
     S.silent = true;
     nSeg?.select(String(n)); readSeg?.select(dir ? 'dir' : 'und');
     S.silent = false;
@@ -810,7 +828,7 @@ export default function init(section, site = {}) {
       const set = (k, html) => { const n = o(k); if (n) n.innerHTML = html; };
       set('lad-name', D(r, i));
       set('lad-meta', r === 0 ? 'order −1 · observation' : `order ${r - 1} · ${RUNG[r]}${printed ? ' · printed on p. 6' : ''}`);
-      set('lad-def', r === 0 ? '“the bservations in their purest forms” — C2P · p. 6' : `:≅ [${D(r - 1, i)} ↔ ${D(r - 1, i + 1)}]`);
+      set('lad-def', r === 0 ? '“the bservations in their purest forms” — <span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 6</span>' : `:≅ [${D(r - 1, i)} ↔ ${D(r - 1, i + 1)}]`);
       set('lad-exp', r <= 1 ? (r === 1 ? 'one interlink between two neighbouring observations' : 'no intralink output in front of it: the raw data node') : `= ${expand(r, i, 0)}`);
       set('lad-stats', r === 0 ? 'bracket depth 0' : `rests on ${r + 1} observations · ${2 ** r} references · bracket depth ${r}`);
     }
@@ -872,6 +890,8 @@ export default function init(section, site = {}) {
       timers.forEach((id) => clearTimeout(id));
       clearTimeout(S.tipT);
       section.removeEventListener('click', onClick);
+      machineEl?.removeEventListener('pointerdown', touchedNow);
+      machineEl?.removeEventListener('keydown', touchedNow);
       section.removeEventListener('keydown', onKey);
       tip.hide();
     },

@@ -18,11 +18,11 @@
 #cosmos .cos-nw { white-space: nowrap; }
 #cosmos .cos-math { text-transform: none; letter-spacing: .02em; font-style: normal; }
 #cosmos .cos-math i { font-style: italic; }
-#cosmos .cos-count dt.cos-math { text-transform: none; letter-spacing: .04em; font-size: .62rem; }
+#cosmos .cos-count dt.cos-math { text-transform: none; letter-spacing: .04em; font-size: .72rem; }
 #cosmos .cos-ref {
   display: inline-block; margin-left: .15em; padding: .2rem .4rem .18rem; border-radius: 6px;
-  font: 500 .64rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); white-space: nowrap;
-  border: 1px solid var(--line); vertical-align: .14em; transition: color .3s, border-color .3s;
+  font: 500 .69rem/1 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); white-space: nowrap;
+  border: 1px solid var(--line); vertical-align: .12em; transition: color .3s, border-color .3s;
 }
 #cosmos .cos-ref:hover { color: var(--ink); border-color: rgba(var(--cos-data-rgb), .6); }
 #cosmos .cos-intro { align-self: start; }
@@ -87,7 +87,7 @@
     linear-gradient(90deg, var(--cyan) 0 70%, var(--red) 70% 100%);
 }
 #cosmos .cos-gain.is-over input[type="range"]::-webkit-slider-thumb { border-color: var(--red); box-shadow: 0 0 0 4px rgba(var(--cos-red-rgb), .18), 0 0 18px rgba(var(--cos-red-rgb), .7); }
-#cosmos .cos-gain__scale { display: grid; grid-template-columns: 70% 0 1fr; font-size: .58rem; letter-spacing: .1em; color: var(--ink-4); margin-top: -.15rem; }
+#cosmos .cos-gain__scale { display: grid; grid-template-columns: 70% 0 1fr; font-size: .69rem; letter-spacing: .08em; color: var(--ink-4); margin-top: -.15rem; }
 #cosmos .cos-gain__scale > span:first-child { text-align: right; padding-right: .6rem; }
 #cosmos .cos-gain__scale > span:last-child { padding-left: .6rem; color: rgba(var(--cos-red-rgb), .75); white-space: nowrap; }
 #cosmos .cos-gain__one { position: relative; width: 0; overflow: visible; color: var(--ink-2); text-indent: -.2em; }
@@ -120,6 +120,14 @@
 }
 #cosmos .cos-stage__hint b { color: var(--ink-2); font-weight: 500; }
 #cosmos .cos-stage__hint.is-flash { color: var(--lime); animation: none; }
+#cosmos .cos-stage__key {
+  position: absolute; z-index: 2; top: 1rem; right: calc(var(--cos-insp-w) + 2.4rem); margin: 0;
+  display: flex; flex-direction: column; align-items: flex-end; gap: .45rem; color: var(--ink-3); pointer-events: none;
+}
+#cosmos .cos-stage__key > span { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+#cosmos .cos-stage__key svg { width: 14px; height: 14px; flex: none; color: var(--cyan); overflow: visible; }
+#cosmos .cos-stage__key .cos-math { color: var(--ink-2); }
+#cosmos .cos-stage__key sub, #cosmos .cos-stage__key sup { font-size: .75em; line-height: 0; }
 #cosmos .cos-hud { padding-right: calc(var(--cos-insp-w) + 2.2rem); gap: .5rem 1.4rem; justify-content: flex-start; z-index: 2; }
 #cosmos .cos-hud b { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 #cosmos .cos-hud sub { font-size: .7em; vertical-align: -.2em; }
@@ -146,7 +154,7 @@
 #cosmos .cos-insp__k b { font: 500 .74rem/1 var(--f-mono); color: var(--ink); letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #cosmos .cos-chip {
   padding: .28rem .5rem; border-radius: 999px; border: 1px solid rgba(var(--cos-data-rgb), .45);
-  font: 500 .6rem/1 var(--f-mono) !important; letter-spacing: .12em !important; text-transform: uppercase; color: var(--cyan) !important;
+  font: 500 .69rem/1 var(--f-mono) !important; letter-spacing: .1em !important; text-transform: uppercase; color: var(--cyan) !important;
   background: rgba(var(--cos-data-rgb), .08); transition: color .3s, border-color .3s, background .3s;
 }
 #cosmos .cos-insp__status[data-regime="over"] .cos-chip { color: var(--red) !important; border-color: rgba(var(--cos-red-rgb), .55); background: rgba(var(--cos-red-rgb), .1); }
@@ -161,9 +169,9 @@
 #cosmos .cos-insp__status[data-state="slow"] .cos-insp__st { color: var(--amber); text-shadow: 0 0 22px rgba(var(--amber-rgb), .55); }
 #cosmos .cos-insp__status[data-state="diverged"] .cos-insp__st,
 #cosmos .cos-insp__status[data-state="stalled"] .cos-insp__st { color: var(--red); text-shadow: 0 0 22px rgba(var(--cos-red-rgb), .55); }
-#cosmos .cos-insp__sub { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--ink-3); min-height: 2.4em; }
+#cosmos .cos-insp__sub { margin: 0; font-size: .84rem; line-height: 1.5; color: var(--ink-3); min-height: 2.4em; }
 #cosmos .cos-insp__sub sup { font-size: .7em; }
-#cosmos .cos-legend-l { display: inline-flex; align-items: center; gap: .35rem; font: 500 .6rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+#cosmos .cos-legend-l { display: inline-flex; align-items: center; gap: .35rem; font: 500 .69rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
 #cosmos .cos-sw { display: inline-block; width: 12px; height: 2px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); vertical-align: middle; }
 #cosmos .cos-legend-l .cos-sw + .cos-sw, #cosmos .cos-legend-l .cos-sw--n { margin-left: .3rem; }
 #cosmos .cos-sw--n { background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
@@ -173,7 +181,7 @@
 #cosmos .cos-count { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: .7rem 0 0; border-radius: 10px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
 #cosmos .cos-count > div { display: grid; gap: .28rem; padding: .5rem .55rem; background: rgba(6, 8, 18, .78); min-width: 0; }
 #cosmos .cos-count .cos-count--wide { grid-column: span 3; display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
-#cosmos .cos-count dt { font: 500 .56rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+#cosmos .cos-count dt { font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 #cosmos .cos-count dt sub, #cosmos .cos-count dt sup { font-size: .8em; text-transform: none; }
 #cosmos .cos-count dd { margin: 0; font: 600 1.05rem/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #cosmos .cos-count--wide dd { font: 500 .8rem/1 var(--f-mono); letter-spacing: .02em; }
@@ -183,12 +191,12 @@
 #cosmos .cos-insp__newton { display: grid; gap: .55rem; transition: opacity .5s; }
 #cosmos .cos-insp__newton.is-idle .cos-mat { opacity: .45; }
 #cosmos .cos-mat { position: relative; height: 150px; transition: opacity .5s; }
-#cosmos .cos-phases { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0; font: 500 .58rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); }
+#cosmos .cos-phases { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0; font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); }
 #cosmos .cos-phases span { display: inline-flex; align-items: center; gap: .35rem; transition: color .25s; }
 #cosmos .cos-phases i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid currentColor; transition: background .25s, box-shadow .25s; }
 #cosmos .cos-phases span.is-on { color: var(--ink); }
 #cosmos .cos-phases span.is-on i { background: var(--magenta); border-color: var(--magenta); box-shadow: 0 0 10px var(--magenta); }
-#cosmos .cos-insp__note { margin: 0; font-size: .76rem; line-height: 1.5; color: var(--ink-3); }
+#cosmos .cos-insp__note { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--ink-3); }
 #cosmos .cos-insp__c24 { margin: 0; line-height: 1.6; color: var(--ink-3); letter-spacing: .08em; }
 #cosmos .cos-insp__c24 b { color: var(--ink); font-weight: 500; }
 
@@ -295,21 +303,20 @@
 #cosmos .cos-mini .l--s { stroke: rgba(var(--cos-term-rgb), .7); stroke-width: 1.1; }
 #cosmos .cos-mini .n { fill: #070913; stroke: var(--cyan); stroke-width: 1.2; }
 #cosmos .cos-mini .n--s { stroke: var(--magenta); }
-#cosmos .cos-mini text { font: 600 6.5px var(--f-mono); fill: var(--ink-2); text-anchor: middle; dominant-baseline: central; }
 #cosmos .cos-mini .g-in { animation: cos-pop .7s var(--ease-out) both; }
 @keyframes cos-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 #cosmos .cos-mini g { transform-origin: 80px 66px; }
 #cosmos .cos-ledger__facts { display: grid; gap: .55rem; margin: 0; }
 #cosmos .cos-ledger__facts div { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; border-bottom: 1px solid var(--line); padding-bottom: .45rem; }
-#cosmos .cos-ledger__facts dt { font: 500 .6rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+#cosmos .cos-ledger__facts dt { font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 #cosmos .cos-ledger__facts dd { margin: 0; font: 600 1.15rem/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
 #cosmos .cos-ledger__k { margin: .3rem 0 0; }
 #cosmos .cos-ledger__nrmse { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: baseline; gap: .2rem .6rem; margin: 0; }
 #cosmos .cos-ledger__nrmse b { font: 600 clamp(1.45rem, 2vw, 1.9rem)/1 var(--f-display); letter-spacing: -.04em; color: var(--cyan); text-shadow: 0 0 18px rgba(var(--cos-data-rgb), .5); font-variant-numeric: tabular-nums; }
-#cosmos .cos-ledger__nrmse span { font: 500 .66rem/1.2 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); }
+#cosmos .cos-ledger__nrmse span { font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); }
 #cosmos .cos-tab { width: 100%; border-collapse: collapse; font: 500 .74rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; }
 #cosmos .cos-tab th, #cosmos .cos-tab td { padding: .48rem .35rem; text-align: right; border-bottom: 1px solid var(--line); vertical-align: middle; }
-#cosmos .cos-tab thead th { font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+#cosmos .cos-tab thead th { font-size: .69rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
 #cosmos .cos-tab th[scope="row"], #cosmos .cos-tab thead th:first-child { text-align: left; color: var(--ink); font-weight: 500; white-space: nowrap; }
 #cosmos .cos-tab th[scope="row"] .cos-sw { width: 8px; height: 8px; border-radius: 50%; margin-right: .45rem; vertical-align: 0; }
 #cosmos .cos-tab td { color: var(--ink-2); white-space: nowrap; }
@@ -322,7 +329,7 @@
 #cosmos .cos-ledger:not(.is-in) .cos-bar i { transform: scaleX(0); }
 #cosmos .cos-ledger__ratio { display: grid; grid-template-columns: auto 1fr; gap: .9rem; align-items: center; margin: .2rem 0 0; }
 #cosmos .cos-ledger__ratio b { font: 600 clamp(1.5rem, 2.2vw, 2.1rem)/1 var(--f-display); letter-spacing: -.045em; color: var(--magenta); text-shadow: 0 0 18px rgba(var(--cos-term-rgb), .5); white-space: nowrap; }
-#cosmos .cos-ledger__ratio span { font: 500 .66rem/1.45 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); }
+#cosmos .cos-ledger__ratio span { font: 500 .69rem/1.45 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); }
 #cosmos .cos-rail__after { margin-top: 2.4rem; padding-left: 2.2rem; max-width: 66ch; }
 #cosmos .cos-rail__after p { font-size: var(--fs-small); }
 #cosmos .cos-ledger__yours { margin: 0; padding: .7rem .8rem; border-radius: 10px; border: 1px dashed rgba(var(--cos-data-rgb), .35); color: var(--ink-2); line-height: 1.55; letter-spacing: .06em; transition: border-color .4s, background .4s; }
@@ -347,11 +354,20 @@
   #cosmos .cos-pull--clamp, #cosmos .cos-fine { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 860px) {
-  #cosmos .cos-stage { height: clamp(400px, 54vh, 470px); }
+  #cosmos .cos-stage { height: clamp(430px, 58vh, 500px); }
+  /* the dock sits right under the canvas; the inspector follows */
+  #cosmos .cos-engine { display: flex; flex-direction: column; }
+  #cosmos .cos-viewport { display: contents; }
+  #cosmos .cos-engine__head { order: 0; }
+  #cosmos .cos-stage { order: 1; }
+  #cosmos .cos-dock { order: 2; }
+  #cosmos .cos-insp { order: 3; }
+  #cosmos .cos-engine__foot { order: 4; }
+  #cosmos .cos-stage__key { top: auto; bottom: 2.9rem; right: auto; left: 1.1rem; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; max-width: calc(100% - 2.2rem); }
   #cosmos .cos-insp { position: relative; top: auto; right: auto; bottom: auto; width: auto; margin-top: .8rem; overflow: visible; }
   #cosmos .cos-stage__label, #cosmos .cos-stage__hint { max-width: calc(100% - 2.8rem); }
   #cosmos .cos-stage__label { left: 1.1rem; }
-  #cosmos .cos-stage__hint { left: 1.1rem; top: 2.35rem; font-size: .6rem; }
+  #cosmos .cos-stage__hint { left: 1.1rem; top: 2.35rem; font-size: .69rem; }
   #cosmos .cos-hide-s { display: none; }
   #cosmos .cos-hud { padding-right: 1.1rem; }
   #cosmos .cos-hud > span:nth-child(2), #cosmos .cos-hud > span:nth-child(4) { display: none; }
@@ -382,9 +398,20 @@
   #cosmos .cos-clamps { flex-direction: column; align-items: flex-start; }
   #cosmos .cos-hud__live { font-size: 0; }
   #cosmos .cos-hud__live::before { margin-right: 0; }
+  #cosmos .cos-insp__sub, #cosmos .cos-insp__note, #cosmos .cos-fine > p:not(.t-micro), #cosmos .cos-step__t, #cosmos .cos-rail__after p:not(.t-micro) { font-size: .875rem; }
+  #cosmos .cos-stage__key { gap: .3rem .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   #cosmos .cos-ledger:not(.is-in) .cos-bar i { transform: scaleX(var(--v, 0)); }
   #cosmos .cos-hand:hover .cos-hand__img::after { animation: none; opacity: 0; }
   #cosmos .cos-seg.is-nudge { animation: none; }
+}
+/* long display equations: a stacked version for narrow screens */
+#cosmos .eqv--narrow { display: none; }
+@media (max-width: 640px) {
+  #cosmos .eqv--wide { display: none; }
+  #cosmos .eqv--narrow { display: block; }
+}
+@media (max-width: 560px) {
+  #cosmos .cos-eq { padding-left: .6rem; padding-right: .6rem; }
 }

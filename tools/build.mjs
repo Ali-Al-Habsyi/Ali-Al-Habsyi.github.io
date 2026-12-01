@@ -30,7 +30,8 @@ const VERSION = process.env.SITE_VERSION || BUILD_DATE.replace(/-/g, '');
 let mathCount = 0;
 const mathErrors = [];
 function renderMath(html, file) {
-  return html.replace(/<tex(\s+display)?>([\s\S]*?)<\/tex>/g, (_, display, tex) => {
+  // a short inline formula keeps the punctuation that follows it on its line (.tex-nw in base.css)
+  return html.replace(/<tex(\s+display)?>([\s\S]*?)<\/tex>([.,;:!?)\]’”]*)/g, (_, display, tex, punct = '') => {
     const src = tex.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
     mathCount++;
     try {
@@ -38,10 +39,11 @@ function renderMath(html, file) {
         displayMode: Boolean(display), throwOnError: true, output: 'htmlAndMathml', strict: 'ignore', trust: false,
         macros: { '\\R': '\\mathbb{R}', '\\N': '\\mathbb{N}' },
       });
-      return display ? `<div class="math-display">${out}</div>` : out;
+      if (display) return `<div class="math-display">${out}</div>${punct}`;
+      return punct && src.length <= 48 ? `<span class="tex-nw">${out}${punct}</span>` : out + punct;
     } catch (err) {
       mathErrors.push(`${file}: ${err.message}`);
-      return `<code class="math-error">${src}</code>`;
+      return `<code class="math-error">${src}</code>${punct}`;
     }
   });
 }

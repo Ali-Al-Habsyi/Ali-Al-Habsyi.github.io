@@ -12,6 +12,10 @@
 }
 #vision q { quotes: "“" "”" "‘" "’"; }
 #vision em { font-style: normal; color: var(--ink); }
+#vision cite { font-style: normal; }
+#vision .prose .vision__legend { margin-top: 1.6rem; color: var(--ink-4); line-height: 1.6; overflow-wrap: anywhere; }
+#vision abbr[title] { text-decoration: underline dotted rgba(238, 241, 250, .35); text-underline-offset: .2em; cursor: help; }
+#vision .vmap__note cite, #vision .vlab__caption cite { white-space: nowrap; color: var(--ink-3); }
 
 /* ------------------------------------------------------------------ aperture (decor) */
 #vision .vision__aperture {
@@ -138,7 +142,7 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #vision .vlens__tag {
   position: absolute; left: 50%; top: 100%; transform: translate(-50%, calc(18px + var(--tag-dy, 0px))); display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
   padding: .3rem .55rem; border-radius: 999px; background: rgba(4, 5, 10, .66); border: 1px solid rgba(var(--c-rgb), .35);
-  font: 500 .62rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2);
+  font: 500 .69rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
   transition: color .3s, border-color .3s, transform .45s var(--ease-out), background .3s; pointer-events: none;
 }
 #vision .vlens__tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
@@ -146,7 +150,7 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #vision .vlens__hint { position: absolute; inset: -16px; border-radius: 50%; border: 1px dashed rgba(var(--c-rgb), .85); pointer-events: none; animation: vlens-hint 2s var(--ease-out) infinite; }
 #vision .vlens__hint::after {
   content: "drag"; position: absolute; left: 50%; top: -12px; transform: translate(-50%, -100%); padding: .25rem .45rem; border-radius: 6px;
-  font: 600 .58rem/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #05060c; background: var(--c);
+  font: 600 .69rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #05060c; background: var(--c);
 }
 #vision .vlab.is-touched .vlens__hint { display: none; }
 
@@ -174,10 +178,10 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #vision .vcard--matrix { --c: var(--ink); --c-rgb: 238, 241, 250; }
 #vision .vcard--matrix .vcard__head b { color: var(--ink); }
 #vision .vmat { display: grid; grid-template-columns: 1.7rem repeat(4, minmax(0, 1fr)); gap: 3px; }
-#vision .vmat__h { display: grid; place-items: center; min-height: 1.05rem; font: 500 .62rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); }
+#vision .vmat__h { display: grid; place-items: center; min-height: 1.05rem; font: 500 .69rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); }
 #vision .vmat__c {
   position: relative; height: 1.85rem; border-radius: 5px; display: grid; place-items: center; cursor: default;
-  font: 500 .66rem/1 var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums;
+  font: 500 .69rem/1 var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums;
   background: rgba(var(--violet-rgb), calc(.06 + var(--s, 0) * .62)); outline: 1px solid transparent; outline-offset: 1px;
   transition: background .5s, outline-color .25s;
 }
@@ -232,7 +236,7 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #vision .vgl__term { font: 600 1.12rem/1.1 var(--f-display); letter-spacing: -.025em; }
 #vision .vgl__def { font-size: .86rem; line-height: 1.55; color: var(--ink-2); overflow-wrap: break-word; }
 #vision .vgl__def q { color: var(--ink); }
-#vision .vgl__src { margin-top: .35rem; font: 500 .6rem/1.45 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); overflow-wrap: anywhere; }
+#vision .vgl__src { margin-top: .35rem; font: 500 .69rem/1.45 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); overflow-wrap: anywhere; }
 /* glyph motion (hover) */
 #vision .vgl__glyph--field path { stroke-dasharray: 5 4; }
 #vision .vgl:hover .vgl__glyph--field path { animation: vgl-dash .9s linear infinite; }
@@ -272,6 +276,9 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
   #vision .vorders { grid-template-columns: 1fr; }
   #vision .vgloss { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 900px) {
+  #vision .vlab__legend { top: 2.4rem; left: 1rem; right: 1rem; max-width: none; justify-content: flex-start; }
+}
 @media (max-width: 860px) {
   #vision .vm { grid-template-columns: minmax(0, 1fr); }
   #vision .vm__label, #vision .vm__text, #vision .vm__cite { grid-column: 1 / -1; }
@@ -292,12 +299,13 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
   #vision .vlab__stage { height: 650px; }
   #vision .vlab__label { top: .8rem; left: 1rem; }
   #vision .vlab__legend { top: 2.3rem; left: .8rem; right: .8rem; max-width: none; justify-content: flex-start; flex-wrap: nowrap; gap: .3rem; }
-  #vision .vlab__legend .chip { padding: .26rem .45rem; gap: .35rem; font-size: .57rem; letter-spacing: .04em; }
+  #vision .vlab__legend .chip { padding: .3rem .45rem; gap: .35rem; font-size: .69rem; letter-spacing: .02em; }
   #vision .vlab__hud { gap: .2rem .9rem; padding: .7rem .9rem; }
   #vision .vlab__hud > span:nth-child(2) { display: none; }
   #vision .vlab__sharp { min-width: 0; flex: 1 1 100%; }
   #vision .vcard { padding: .9rem .85rem .8rem; }
-  #vision .vcard__meta { font-size: .66rem; }
+  #vision .vcard__meta { font-size: .69rem; }
+  #vision .vmap__set, #vision .vmap__obs, #vision .vmap__note, #vision .vlab__caption, #vision .vorders__note, #vision .vgl__def { font-size: .875rem; }
   #vision .vtree__stage { height: 430px; }
   #vision .vtree__stage .stage__hud { row-gap: .3rem; }
   #vision .vgloss { grid-template-columns: minmax(0, 1fr); }

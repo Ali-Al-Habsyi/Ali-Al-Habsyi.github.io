@@ -644,3 +644,6 @@ html.has-cursor input[type="range"] { cursor: none; }
 
 /* CSS loops in sections far from the viewport are paused (core/chapters.js toggles .is-far) */
 .is-far *, .is-far *::before, .is-far *::after { animation-play-state: paused !important; }
+
+/* inline formula + the punctuation after it never split across lines (tools/build.mjs) */
+.tex-nw { white-space: nowrap; }

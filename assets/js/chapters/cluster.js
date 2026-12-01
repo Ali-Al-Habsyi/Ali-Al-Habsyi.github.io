@@ -52,7 +52,18 @@ export default function init(section, ctx = {}) {
   };
   const tree = initTree(section, env);
   const nabla = initNabla(section, env);
-  return { destroy() { tree?.destroy(); nabla?.destroy(); } };
+  const aside = initAside(section, env);
+  return { destroy() { tree?.destroy(); nabla?.destroy(); aside?.destroy(); } };
+}
+
+/* The H-tree as a clock tree: one edge runs from the root to all sixteen leaves at once.
+   The CSS animation only runs while the figure is on screen (and never with reduced motion). */
+function initAside(section, { reduced }) {
+  const aside = $('.cl-aside', section);
+  if (!aside || reduced || !('IntersectionObserver' in window)) return null;
+  const io = new IntersectionObserver(([en]) => aside.classList.toggle('is-live', en.isIntersecting), { rootMargin: '0px 0px -10% 0px' });
+  io.observe(aside);
+  return { destroy() { io.disconnect(); aside.classList.remove('is-live'); } };
 }
 
 /* =====================================================================================
@@ -926,7 +937,7 @@ function initNabla(section, { reduced }) {
     const cy = ring.y0 + ring.h * 0.52;
     const mid = ring.x0 + ring.w * 0.5;
     // facing extents: X1/X2 sit at ±30° (x = 0.866 r1), D7/D8 at 180° ± 22.5° (x = 0.924 r2)
-    const touchD = 0.866 * r1 + 0.924 * r2 + (narrow ? 26 : 40);
+    const touchD = 0.866 * r1 + 0.924 * r2 + (narrow ? 34 : 58);
     const splitD = touchD + (narrow ? Math.min(W * 0.1, 40) : ring.w * 0.17);
     const c1s = [mid - splitD / 2 + (r1 - r2) * 0.5, cy], c2s = [c1s[0] + splitD, cy];
     const c1m = [mid - touchD / 2 + (r1 - r2) * 0.5, cy], c2m = [c1m[0] + touchD, cy];
@@ -1223,7 +1234,7 @@ function initNabla(section, { reduced }) {
     hoverN = n; hoverCell = c;
     if (n >= 0) {
       const html = n < K1
-        ? `<b>${EQ[n]}</b><br>Node of A<sub>1</sub> · eq. (0.1${n + 1}) · p. 6<br>x̂ = ${x[n].toFixed(4)}`
+        ? `<b>${EQ[n]}</b><br>Node of A<sub>1</sub> · eq. (0.1${n + 1}) · WP · p. 6<br>x̂ = ${x[n].toFixed(4)}`
         : `<b>D${n - K1 + 1} ← D${((n - K1 + K2 - 1) % K2) + 1}</b><br>Node of the ring A<sub>2</sub><br>x̂ = ${x[n].toFixed(4)}`;
       tip.show(ev.clientX, ev.clientY, html);
     } else if (c >= 0) {
@@ -1239,5 +1250,13 @@ function initNabla(section, { reduced }) {
   updateText(); updateHud();
   const onScroll = () => { if (hoverN >= 0 || hoverCell >= 0) { hoverN = -1; hoverCell = -1; tip.hide(); } };
   window.addEventListener('scroll', onScroll, { passive: true });
-  return { destroy() { stage.destroy(); window.removeEventListener('scroll', onScroll); } };
+  // invite the first merge: a soft pulse on the ▽ button while the panel is on screen, until any control is used
+  let inviteIO = null;
+  if (btnMerge && 'IntersectionObserver' in window) {
+    inviteIO = new IntersectionObserver(([en]) => btnMerge.classList.toggle('is-invite', en.isIntersecting), { threshold: 0.35 });
+    inviteIO.observe(panel);
+    const stopInvite = () => { inviteIO?.disconnect(); inviteIO = null; btnMerge.classList.remove('is-invite'); };
+    [btnMerge, btnLinks, btnReseed, seg].forEach((n) => n?.addEventListener('click', stopInvite, { once: true }));
+  }
+  return { destroy() { stage.destroy(); inviteIO?.disconnect(); window.removeEventListener('scroll', onScroll); } };
 }

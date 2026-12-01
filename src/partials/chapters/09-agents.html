@@ -14,12 +14,12 @@
 
       <!-- intro ---------------------------------------------------------------- -->
       <div class="col-text prose ag-intro" data-reveal="up">
-        <p><span class="ag-drop">“The depth of an environment must be learned.”</span> The documents therefore start with <strong>Optimal Online Exploration</strong> (OOE) towards optimal nodes <tex>\{D_i\}_{i\in\mathbb N^+}</tex> to integrate in the [CrossCNNRNNStarSystem], and deploy an overarching DRL-agent that traverses over the StarSystem by hopping over <tex>\{D_i\}</tex>. With <tex>D_1 := D_T</tex> the target node, the losses <tex>L_i := \operatorname{Loss}(D_T, D_i)</tex> score every candidate node.</p>
-        <div class="eq ag-eq-ooe"><span class="eq__tag">CC2 · p. 19</span><tex display>\begin{aligned}\text{OOE}&amp;\to[\text{CNNRNNStarSystem}]^{s}_{\mathcal D_f}\\ &amp;\to[\text{CNNRNNStarSystemRNNDRL}]^{s}_{\mathcal D_f}\end{aligned}</tex></div>
-        <p class="ag-src t-micro">“This is standard implementation of [CrossDL]<sup>s</sup><sub>Df</sub> ⇌ [WalkerDRL]<sup>s</sup><sub>Df</sub>.” — CREATION__CONSTRUCTION_CYCLE_2 · p. 19</p>
+        <p><span class="ag-drop">“The depth of an environment must be learned.”</span> The documents therefore start with <strong>Optimal Online Exploration</strong> (OOE) towards optimal nodes <tex>\{D_i\}_{i\in\mathbb N^+}</tex> to integrate in the [CrossCNNRNNStarSystem], and deploy an overarching DRL-agent that traverses over the StarSystem by hopping over <span class="ag-nb"><tex>\{D_i\}</tex>.</span> With <tex>D_1 := D_T</tex> the target node, the losses <tex>L_i := \operatorname{Loss}(D_T, D_i)</tex> score every candidate node.</p>
+        <div class="eq ag-eq-ooe"><span class="eq__tag" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;19</span><tex display>\begin{aligned}\text{OOE}&amp;\to[\text{CNNRNNStarSystem}]^{s}_{\mathcal D_f}\\ &amp;\to[\text{CNNRNNStarSystemRNNDRL}]^{s}_{\mathcal D_f}\end{aligned}</tex></div>
+        <p class="ag-src t-micro">“This is standard implementation of [CrossDL]<sup>s</sup><sub>Df</sub> ⇌ [WalkerDRL]<sup>s</sup><sub>Df</sub>.” — <cite title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;19</cite></p>
       </div>
       <figure class="col-side ag-quote-side" data-reveal="up" data-delay="0.1">
-        <blockquote class="pull">Navigation through observables may be translated to plain terms as ’knowing where to look over all things that can be seen’, ’zooming in’, ’varying telescope orientation’, ’shifting microscope sample’.<cite>CREATION__CONSTRUCTION_CYCLE_2 · p. 2</cite></blockquote>
+        <blockquote class="pull">Navigation through observables may be translated to plain terms as ’knowing where to look over all things that can be seen’, ’zooming in’, ’varying telescope orientation’, ’shifting microscope sample’.<cite title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;2</cite></blockquote>
       </figure>
 
       <!-- centrepiece: Agents on the star -------------------------------------- -->
@@ -29,7 +29,7 @@
             <span class="t-micro ag-eyebrow">Centrepiece · live</span>
             <h3 class="t-h2">Agents on the star</h3>
           </div>
-          <p class="ag-lab__intro">A WalkerDRL over a nine-node DL-StarSystem, with the state tuples and the simplest loss-configuration the documents write for [NavigatorDRL]. Each episode it starts at the target <b>D1</b>, chooses which node to integrate next or to settle, and is paid the loss it removes minus the cost of acquiring the node. Two of the nodes only help together.</p>
+          <p class="ag-lab__intro">A WalkerDRL over a nine-node DL-StarSystem, with the state tuples and the “simplest loss-configuration” of <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;7</cite>. Each episode it starts at the target <b>D1</b>, chooses which node to integrate next or to settle, and is paid the loss it removes minus the cost of acquiring the node. Two of the nodes only help together.</p>
         </div>
 
         <div class="ag-lab__grid">
@@ -37,7 +37,7 @@
             <span class="stage__corner stage__corner--tl" aria-hidden="true"></span><span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
             <span class="stage__corner stage__corner--bl" aria-hidden="true"></span><span class="stage__corner stage__corner--br" aria-hidden="true"></span>
             <div class="stage__label ag-walk__label">
-              <span class="chip"><i></i>Illustrative simulation · computed live</span>
+              <span class="chip"><i></i>Illustrative simulation<span class="ag-long"> · computed live</span></span>
               <span class="ag-status t-micro" data-o="status"><i></i>Training</span>
             </div>
             <canvas class="stage__canvas ag-walk__canvas" role="img" aria-label="A star system: the target node D1 in the centre and eight candidate data nodes D2 to D9 on an orbit. A walker agent hops from node to node; edges glow with its learned Q-values, integrated nodes are linked to the target, and faint trails show recent exploring episodes."></canvas>
@@ -84,7 +84,7 @@
                 <div class="seg" data-seg="algo" role="group" aria-label="Learning algorithm"><button type="button" data-value="q" aria-pressed="true">Q-learning</button><button type="button" data-value="sarsa" aria-pressed="false">SARSA(<span class="ag-nc">λ</span>)</button></div>
               </div>
               <div class="ctrl"><span class="ctrl__label">Speed</span>
-                <div class="seg" data-seg="speed" role="group" aria-label="Simulation speed"><button type="button" data-value="1" aria-pressed="false">Watch</button><button type="button" data-value="12" aria-pressed="true">20 ep/s</button><button type="button" data-value="60" aria-pressed="false">90 ep/s</button></div>
+                <div class="seg" data-seg="speed" role="group" aria-label="Simulation speed"><button type="button" data-value="1" aria-pressed="false">Watch</button><button type="button" data-value="12" aria-pressed="true">20&nbsp;ep/s</button><button type="button" data-value="60" aria-pressed="false">90&nbsp;ep/s</button></div>
               </div>
               <label class="ctrl ag-cost"><span class="ctrl__label"><span>Acquisition cost <span class="ag-nc">c</span></span> <output data-o="cout">0.040</output></span>
                 <input type="range" min="0" max="0.12" step="0.005" value="0.04" data-range="cost" aria-label="Acquisition cost per integrated node">
@@ -98,8 +98,8 @@
           <details class="ag-how">
             <summary class="t-micro">How the simulation works</summary>
             <div class="ag-how__body">
-              <p>An illustrative environment, computed in your browser. Eight candidate nodes D2–D9 and the target D1 are synthetic series: D2 and D3 carry direct signal, D5 is a noisy copy of D2, D6 is weak, D8 and D9 are noise, and the target contains the product of D4 and D7, so those two are useless alone and valuable together. For every one of the 2<sup>8</sup> = 256 states <tex>s=(D_{m_i})</tex> the loss <tex>L_s</tex> is the held-out error of a ridge regression on the “CombPer” features of the integrated nodes (each node and every pairwise product), normalised so that <tex>L_\varnothing = 1</tex>.</p>
-              <p>An action integrates one more node (states one index apart, as in the documents) or settles. The reward is the documents’ simplest loss-configuration <tex>\tilde r_i = L_{s_{i-1}} - L_{s_i}</tex> minus an acquisition cost <tex>c</tex>; the Cycle 24 code’s WalkerDRL reward likewise subtracts move and focus costs (<code>src/crossdl/walker.py</code>). The learner is tabular Q-learning or SARSA(λ) with ε-greedy exploration and step sizes that shrink with visits — the documents name SARSA(λ), TD(λ) and Q-learners for this role (CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 17). The greedy baseline takes the best one-step reward and stops when none is positive.</p>
+              <p>An illustrative environment, computed in your browser. Eight candidate nodes D2–D9 and the target D1 are synthetic series: D2 and D3 carry direct signal, D5 is a noisy copy of D2, D6 is weak, D8 and D9 are noise, and the target contains the product of D4 and D7, so those two are useless alone and valuable together. For every one of the 2<sup>8</sup> = 256 states <tex>s=(D_{m_i})</tex> the loss <tex>L_s</tex> is the held-out error of a ridge regression on the “CombPer” features of the integrated nodes (each node and every pairwise product), normalised so that <span class="ag-nb"><tex>L_\varnothing = 1</tex>.</span></p>
+              <p>An action integrates one more node (states one index apart, as in the documents) or settles. The reward is the documents’ simplest loss-configuration <tex>\tilde r_i = L_{s_{i-1}} - L_{s_i}</tex> minus an acquisition cost <span class="ag-nb"><tex>c</tex>;</span> the Cycle 24 code’s WalkerDRL reward likewise subtracts move and focus costs (<code>src/crossdl/walker.py</code>). The learner is tabular Q-learning or SARSA(λ) with ε-greedy exploration and step sizes that shrink with visits — the documents name TD(λ), SARSA(λ) and Q-learners for this role (<cite class="ag-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p.&nbsp;17</cite>). The greedy baseline takes the best one-step reward and stops when none is positive.</p>
               <div class="eq"><span class="eq__tag">simulation</span><tex display>Q(s_i,a_i)\leftarrow Q(s_i,a_i)+\alpha\big[r_i+\gamma\max_{a}Q(s_{i+1},a)-Q(s_i,a_i)\big]</tex></div>
             </div>
           </details>
@@ -109,12 +109,12 @@
       <!-- states, actions, rewards ---------------------------------------------- -->
       <div class="col-text prose ag-sar" data-reveal="up">
         <p class="t-micro ag-eyebrow">States · actions · rewards</p>
-        <p>In its design of absolute minimality, <strong>[WalkerDRL]</strong> is defined by <tex>\mathcal S</tex>, the pixel-value-set of vision-input of part of the environment; <tex>\mathcal A</tex>, device movement over <tex>\mathcal S</tex>; <tex>\mathcal R</tex>, a loss-configuration over losses; and <tex>p(a\,|\,s)</tex>, computed by explorative simulation. The on-policy learned <tex>\pi(a\,|\,s)</tex> is a traversal route over <tex>\mathcal S</tex>. Training may be performed by PPO or SARSA(λ), both online; a state is a local optimum if any action results in negative reward, “after which settle for optimal optimum” (CC2 · pp. 4, 8).</p>
+        <p>In its design of absolute minimality, <strong>[WalkerDRL]</strong> is defined by <span class="ag-nb"><tex>\mathcal S</tex>,</span> the pixel-value-set of vision-input of part of the environment; <span class="ag-nb"><tex>\mathcal A</tex>,</span> device movement over <span class="ag-nb"><tex>\mathcal S</tex>;</span> <span class="ag-nb"><tex>\mathcal R</tex>,</span> a loss-configuration over losses; and <span class="ag-nb"><tex>p(a\,|\,s)</tex>,</span> computed by explorative simulation. The on-policy learned <tex>\pi(a\,|\,s)</tex> is a traversal route over <span class="ag-nb"><tex>\mathcal S</tex>.</span> Training may be performed by PPO or SARSA(λ), both online; a state is a local optimum if any action results in negative reward, “after which settle for optimal optimum” (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · pp.&nbsp;4, 8</cite>).</p>
         <p>States are tuples of data nodes produced by repeated obs-CNN application, so <tex>\mathcal D</tex> is indexable to an order exponential in the number of applications; actions only allow transition between states distanced in index by 1, and the reward compares the loss before and after.</p>
       </div>
       <div class="col-side ag-eqs" data-stagger="0.12">
-        <div class="eq"><span class="eq__tag">CC2 · p. 7</span><tex display>\begin{aligned} s_0 &amp;= (\mathcal D_{m_i})_{i=1}^{r}\\ s_1 &amp;= (\mathcal D_{l_i})_{i=1}^{r}\\ \hat r_i &amp;= L_{s_i}-L_{s_{i-1}},\quad i\ge 1\\ \tilde r_i &amp;= -\hat r_i\\ r_i &amp;= \{\hat r_i,\tilde r_i\}_{i\ge 1}\end{aligned}</tex><p class="eq__cap t-micro">Simplest loss-configuration. “For positive r, seek optimal loss-configuration.”</p></div>
-        <div class="eq"><span class="eq__tag">CC2 · p. 6</span><tex display>\begin{aligned}\mathcal D &amp;\overset{\text{obs-CNN}}{\longmapsto}(\mathcal D_1,\dots,\mathcal D_k)\\ &amp;\overset{\text{obs-CNN}}{\longmapsto}(\mathcal D_{11},\dots,\mathcal D_{kk})\ \cdots\\ &amp;\overset{\text{obs-CNN}}{\longmapsto}\text{“CombPer”}\big((\mathcal D_{i_1,\dots,i_n})\big)\\ &amp;\overset{L}{\longmapsto}\text{“CombPer”}\big((L_{i_1,\dots,i_n})\big)\end{aligned}</tex></div>
+        <div class="eq"><span class="eq__tag" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;7</span><tex display>\begin{aligned} s_0 &amp;= (\mathcal D_{m_i})_{i=1}^{r}\\ s_1 &amp;= (\mathcal D_{l_i})_{i=1}^{r}\\ \hat r_i &amp;= L_{s_i}-L_{s_{i-1}},\quad i\ge 1\\ \tilde r_i &amp;= -\hat r_i\\ r_i &amp;= \{\hat r_i,\tilde r_i\}_{i\ge 1}\end{aligned}</tex><p class="eq__cap t-micro">Simplest loss-configuration. “For positive r, seek optimal loss-configuration.”</p></div>
+        <div class="eq"><span class="eq__tag" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;6</span><tex display>\begin{aligned}\mathcal D &amp;\overset{\text{obs-CNN}}{\longmapsto}(\mathcal D_1,\dots,\mathcal D_k)\\ &amp;\overset{\text{obs-CNN}}{\longmapsto}(\mathcal D_{11},\dots,\mathcal D_{kk})\ \cdots\\ &amp;\overset{\text{obs-CNN}}{\longmapsto}\text{“CombPer”}\big((\mathcal D_{i_1,\dots,i_n})\big)\\ &amp;\overset{L}{\longmapsto}\text{“CombPer”}\big((L_{i_1,\dots,i_n})\big)\end{aligned}</tex></div>
       </div>
 
       <!-- secondary: HypersimplecticDRL ----------------------------------------- -->
@@ -123,9 +123,9 @@
           <p class="t-micro ag-eyebrow" data-reveal="up">Secondary interactive · HypersimplecticDRL</p>
           <h3 class="t-h1 ag-hs__title" data-split="lines">Mixing the avenues of&nbsp;inference</h3>
           <div class="prose" data-reveal="up">
-            <p>Permutative integration gives various avenues of inference of <tex>D_T</tex>; varying the avenue by traversal over permutative integration configurations “would give a hypersymplectic agent”. <strong>HypersimplecticDRL</strong> takes a scaled hypersimplex over a collection of ordinary states — the duration of the device in each — and acts by a direction of shrinkage, a direction of expansion and a fluctuation of the hypersimplex, bounded by the constant <tex>L</tex>. Rewards are reward configurations over losses — one simple example is loss reduction — and the loss is the error in generation (CC2 · pp. 20–21).</p>
+            <p>Permutative integration gives various avenues of inference of <span class="ag-nb"><tex>D_T</tex>;</span> varying the avenue by traversal over permutative integration configurations “would give a hypersymplectic agent”. <strong>HypersimplecticDRL</strong> takes a scaled hypersimplex over a collection of ordinary states — the duration of the device in each — and acts by a direction of shrinkage, a direction of expansion and a fluctuation of the hypersimplex, bounded by the constant <span class="ag-nb"><tex>L</tex>.</span> Rewards are reward configurations over losses — one simple example is loss reduction — and the loss is the error in generation (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · pp.&nbsp;20–21</cite>).</p>
           </div>
-          <div class="eq" data-reveal="up"><span class="eq__tag">after CC2 · pp. 10, 21</span><tex display>s^{*}=(\tau_1,\tau_2,\tau_3),\quad \tau_j\ge 0,\quad \textstyle\sum_j\tau_j\le L</tex><p class="eq__cap t-micro">Actions: shrink <tex>\tau_k</tex> and expand <tex>\tau_j</tex>, or fluctuate.<br>Reward: <tex>r_t=\operatorname{Loss}(s^*_t)-\operatorname{Loss}(s^*_{t+1})</tex></p></div>
+          <div class="eq" data-reveal="up"><span class="eq__tag" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">after C2 · pp.&nbsp;10, 21</span><tex display>s^{*}=(\tau_1,\tau_2,\tau_3),\quad \tau_j\ge 0,\quad \textstyle\sum_j\tau_j\le L</tex><p class="eq__cap t-micro">Actions: shrink <tex>\tau_k</tex> and expand <span class="ag-nb"><tex>\tau_j</tex>,</span> or fluctuate.<br>Reward: <tex>r_t=\operatorname{Loss}(s^*_t)-\operatorname{Loss}(s^*_{t+1})</tex></p></div>
           <div class="ag-hs__controls" data-reveal="up">
             <div class="ag-btns">
               <button type="button" class="btn btn--sm" data-hs="play" aria-pressed="true" data-magnetic="0.2"><span class="ag-ico" aria-hidden="true"></span><span data-h="playlabel">Pause</span></button>
@@ -161,7 +161,7 @@
         <div class="ag-algos__sticky">
           <div class="ag-algos__head">
             <div>
-              <p class="t-micro ag-eyebrow">Algorithms 1–3 · CREATION__CONSTRUCTION_CYCLE_2 · p. 6</p>
+              <p class="t-micro ag-eyebrow">Algorithms 1–3 · <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;6</cite></p>
               <h3 class="t-h2">Learners, then configurors of learners</h3>
             </div>
             <p class="ag-algos__intro">“Reinforcement Learning Configuror with state-space (s<sup>3</sup>, a<sup>3</sup>, loss-configuration(r)), first lower-order reinforcement learner hyperparameters, first lower-order reinforcement learner action space). One such a first lower-order learner by reinforcement is [NavigatorDRL].”</p>
@@ -187,12 +187,12 @@
             <article class="ag-algo panel" role="listitem" data-algo="2">
               <header class="ag-algo__head"><span class="ag-algo__n">03</span><h4>Algorithm 3<small>Third Preliminary Algorithm.</small></h4></header>
               <ol class="ag-algo__steps">
-                <li data-step="7"><span class="ag-pc" aria-hidden="true"></span>Environment learning: <tex>\{s,a,r\}\xleftarrow{\text{output}}</tex> Exploring starts over <tex>\{s,a,\text{loss-configuration}(r,L)\}</tex>.</li>
+                <li data-step="7"><span class="ag-pc" aria-hidden="true"></span>Environment learning: <tex>\{s,a,r\}\xleftarrow{\text{output}}</tex> Exploring starts over <span class="ag-nb"><tex>\{s,a,\text{loss-configuration}(r,L)\}</tex>.</span></li>
                 <li data-step="8"><span class="ag-pc" aria-hidden="true"></span>Navigation Learning: <tex>\{\pi\}</tex> ← PPO e.g.</li>
                 <li data-step="9"><span class="ag-pc" aria-hidden="true"></span>Target Generation ← Gen.</li>
                 <li data-step="10"><span class="ag-pc" aria-hidden="true"></span><tex>\{s,a,r\}</tex> ← Environment Learning: ExploringStarts (e.g.)</li>
                 <li data-step="11"><span class="ag-pc" aria-hidden="true"></span><tex>(\pi_A,\pi_C)</tex> ← Navigation Learning: PPO (e.g.)</li>
-                <li data-step="12"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex>. □</li>
+                <li data-step="12"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<span class="ag-nb"><tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex>.</span> □</li>
               </ol>
             </article>
           </div>
@@ -233,20 +233,20 @@
           </svg>
           <p class="ag-tower__etc t-micro">Et cetera.</p>
         </div>
-        <figcaption>Redrawn from CREATION__CONSTRUCTION_CYCLE_2 · p. 21. Hover a box to see what it configures. “Note that there is no limit to CompletionExpansionDRL” (p. 20).</figcaption>
+        <figcaption>Redrawn from <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;21</cite>. Hover or focus a box to see what it configures. “Note that there is no limit to CompletionExpansionDRL” (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;20</cite>).</figcaption>
       </figure>
       <div class="col-side prose ag-ooe" data-reveal="up" data-delay="0.1">
         <p class="t-micro ag-eyebrow">Two-layered optimal online explorer</p>
-        <p>OOE itself is written as a configuror over the navigator: an RL-Configuror with state-space <tex>(s^3, a^3, \text{loss-configuration}(\{L\}))</tex> whose actions change the configuration of [NavigatorDRL]. Environment learning gives <tex>\{s,a,r\}</tex>, navigation learning gives <tex>\{\pi\}</tex>, target generation produces new data environments — “Now repeat from the start”. An additional RL-agent might expand the ClusterSystem by searching for data-nodes: CompletionExpansionDRL, which configures both the DLClusterSystem and HypersimplecticDRL (CC2 · pp. 20–21).</p>
-        <p class="ag-src t-micro">“Algorithm 4 is OOE, Algorithm 1-3 are DL construction by RL” — WORMPROPAGATION_PRIME · p. 21</p>
+        <p>OOE itself is written as a configuror over the navigator: an RL-Configuror with state-space <tex>(s^3, a^3, \text{loss-configuration}(\{L\}))</tex> whose actions change the configuration of [NavigatorDRL]. Environment learning gives <span class="ag-nb"><tex>\{s,a,r\}</tex>,</span> navigation learning gives <span class="ag-nb"><tex>\{\pi\}</tex>,</span> target generation produces new data environments — “Now repeat from the start”. An additional RL-agent might expand the ClusterSystem by searching for data-nodes: CompletionExpansionDRL, which configures both the <a href="#cluster">DLClusterSystem</a> and HypersimplecticDRL (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · pp.&nbsp;20–21</cite>).</p>
+        <p class="ag-src t-micro">“Algorithm 4 is OOE, Algorithm 1-3 are DL construction by RL” — <cite title="WORMPROPAGATION_PRIME.pdf">WORMPROPAGATION_PRIME · p.&nbsp;21</cite></p>
       </div>
 
       <!-- AlphaChip analogy ---------------------------------------------------------- -->
       <div class="col-wide ag-chip" data-ag="chip">
         <div class="ag-chip__copy">
-          <blockquote class="pull ag-chip__quote" data-reveal="up">Convolutional Neural Network construction by Deep Reinforcement Learning and Chip-placement by Deep Reinforcement Learning are one-to-one translatable.<cite>CREATION__CONSTRUCTION_CYCLE_2 · p. 1</cite></blockquote>
+          <blockquote class="pull ag-chip__quote" data-reveal="up">Convolutional Neural Network construction by Deep Reinforcement Learning and Chip-placement by Deep Reinforcement Learning are one-to-one translatable.<cite title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;1</cite></blockquote>
           <div class="prose" data-reveal="up">
-            <p>The same machinery builds the observer. Lens construction occurs by layer-after-layer assembly of a convolutional neural network according to a trained reinforcement learning agent that steers the type, specification and depth of each layer; the vision CNN-Encoder constructor is “a derivative of AlphaChip Policy Network Architecture”, and its simplest alternative adds convolutional layers of dimension <tex>C_i\times C_o\times K\times K</tex> by greedy feature-identifier selection (CC2 · pp. 7, 9).</p>
+            <p>The same machinery builds the observer. Lens construction occurs by layer-after-layer assembly of a convolutional neural network according to a trained reinforcement learning agent that steers the type, specification and depth of each layer; the vision CNN-Encoder constructor is “a derivative of AlphaChip Policy Network Architecture”, and its simplest alternative adds convolutional layers of dimension <tex>C_i\times C_o\times K\times K</tex> by greedy feature-identifier selection (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · pp.&nbsp;7, 9</cite>).</p>
           </div>
         </div>
         <figure class="ag-chip__fig" data-reveal="up">
@@ -259,7 +259,7 @@
 
       <!-- closing quote ------------------------------------------------------------- -->
       <figure class="col-main ag-close" data-reveal="up">
-        <blockquote class="pull ag-close__quote">In summary, the device is the learner as a whole, a completion. We construct and configure the device by specifying the objective, the target. The device subsequently <span class="ag-loop">observes</span>, <span class="ag-loop">learns</span>, <span class="ag-loop">observes</span>, <span class="ag-loop">learns</span>, . . . ., until reached terminal criterion.<cite>CREATION__CONSTRUCTION_CYCLE_2 · p. 5</cite></blockquote>
+        <blockquote class="pull ag-close__quote">In summary, the device is the learner as a whole, a completion. We construct and configure the device by specifying the objective, the target. The device subsequently <span class="ag-loop">observes</span>, <span class="ag-loop">learns</span>, <span class="ag-loop">observes</span>, <span class="ag-loop">learns</span>, . . . ., until reached terminal criterion.<cite title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;5</cite></blockquote>
       </figure>
 
     </div>

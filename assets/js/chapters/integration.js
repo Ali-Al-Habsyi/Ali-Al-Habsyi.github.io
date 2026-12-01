@@ -458,7 +458,7 @@ export default function init(section, site = {}) {
     function drawGuides(g, rankA) {
       g.save();
       g.setLineDash([2, 6]); g.lineWidth = 1;
-      g.font = `500 ${L.small ? 9 : 10}px "JetBrains Mono", monospace`; g.textBaseline = 'middle';
+      g.font = `500 11px "JetBrains Mono", monospace`; g.textBaseline = 'middle';
       const names = ['sources', 'singles', 'pairs', 'triples', 'full set'];
       for (let k = 0; k <= 4; k++) {
         const y = spY(L.rowY[5 - k]), a = rankA(k);
@@ -597,16 +597,16 @@ export default function init(section, site = {}) {
       }
       // readout tag when sources are cut
       if (L.cut && m === readoutMask()) {
-        g.globalAlpha = ra; g.font = `600 ${L.small ? 8.5 : 9.5}px "JetBrains Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const txt = 'READOUT IN USE', w = g.measureText(txt).width + 12, ty = y - r - 15;
+        g.globalAlpha = ra; g.font = '600 11px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const txt = 'READOUT IN USE', w = g.measureText(txt).width + 14, ty = y - r - 16;
         g.fillStyle = 'rgba(255,79,216,0.16)'; g.strokeStyle = MAG; g.lineWidth = 1;
-        g.beginPath(); g.roundRect?.(x - w / 2, ty - 8, w, 16, 8); g.fill(); g.stroke();
+        g.beginPath(); g.roundRect?.(x - w / 2, ty - 9, w, 18, 9); g.fill(); g.stroke();
         g.fillStyle = '#ffd6f6'; g.fillText(txt, x, ty + 0.5);
       }
       const lab = L.sp6 > 92 ? a.label : a.labelS;
       g.globalAlpha = al * (0.4 + 0.6 * Math.abs(1 - 2 * f)) * (isAct || hov ? 1 : 0.8);
       g.fillStyle = isAct ? INK : '#b9c0d6';
-      g.font = `${isAct ? 600 : 500} ${L.small ? 9 : 10.5}px "JetBrains Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.font = `${isAct ? 600 : 500} ${L.small ? 11 : 11.5}px "JetBrains Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'top';
       g.fillText(lab, x, y + r + (L.small ? 5 : 7));
       g.globalAlpha = 1;
     }
@@ -629,7 +629,7 @@ export default function init(section, site = {}) {
           g.beginPath(); g.arc(x, y, 2.6 + 1.4 * beat, 0, TAU); g.fill();
         }
         g.globalAlpha = ra * lerp(1, 0.45, cut); g.fillStyle = inAct ? INK : '#b9c0d6';
-        g.font = `600 ${L.small ? 10 : 11.5}px "JetBrains Mono", monospace`; g.textBaseline = 'top';
+        g.font = `600 ${L.small ? 11 : 12}px "JetBrains Mono", monospace`; g.textBaseline = 'top';
         g.fillText(nm(i), x, y + r + 6);
       });
       g.globalAlpha = 1;
@@ -654,7 +654,7 @@ export default function init(section, site = {}) {
       g.beginPath(); g.arc(x, y, r + 16, 0, TAU); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
       g.globalAlpha = ra; g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = `600 ${L.small ? 13 : 15}px Unbounded, "Space Grotesk", sans-serif`; g.fillText(nm(L.T), x, y + 1);
-      const big = `500 ${L.small ? 9 : 10}px "JetBrains Mono", monospace`, sml = `500 ${L.small ? 7 : 8}px "JetBrains Mono", monospace`;
+      const big = '500 11px "JetBrains Mono", monospace', sml = '500 8.5px "JetBrains Mono", monospace';
       g.textAlign = 'left'; g.fillStyle = INK3; g.font = big;
       const cw = g.measureText('TARGET · D').width; g.font = sml;
       const x0 = x - (cw + g.measureText('T').width) / 2, yy = y - r - 27;
@@ -766,7 +766,21 @@ export default function init(section, site = {}) {
       L.spreadT = 0.84;
     }
     const ios = [];
-    const ioStage = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { L.started = true; ioStage.disconnect(); } }, { threshold: 0.3 });
+    // HUD intro: the avenue count 2^(n−1) − 1 runs from the five-node star up to the 32 data-nodes of p. 4
+    const bigN = q('[data-ig-n]'), bigV = q('[data-ig-big]');
+    let bigRaf = 0;
+    const tickBig = () => {
+      if (!bigN || !bigV) return;
+      const t0 = performance.now(), DUR = 2600;
+      const frame = (now) => {
+        const u = clamp((now - t0) / DUR), n = Math.round(5 + 27 * u * u * u);
+        bigN.textContent = String(n); bigV.textContent = (2 ** (n - 1) - 1).toLocaleString('en-US');
+        bigRaf = u < 1 ? requestAnimationFrame(frame) : 0;
+      };
+      bigRaf = requestAnimationFrame(frame);
+    };
+    listeners.push(() => cancelAnimationFrame(bigRaf));
+    const ioStage = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { L.started = true; ioStage.disconnect(); tickBig(); } }, { threshold: 0.3 });
     if (!reduced) ioStage.observe(stageEl);
     ios.push(ioStage);
     if (excerpt && !reduced) {
@@ -902,7 +916,8 @@ export default function init(section, site = {}) {
     const hlOf = (k) => (k === 0 ? 15 : k === 1 ? 1 : 3);
     const listen = [];
     const bindHl = (node, mask) => {
-      const onIn = () => { R.hl = mask; stage.invalidate(); }, onOut = () => { R.hl = 0; stage.invalidate(); };
+      // touch fires pointerleave right after a tap: keep the trace until the row loses focus
+      const onIn = () => { R.hl = mask; stage.invalidate(); }, onOut = (e) => { if (e?.pointerType === 'touch') return; if (R.hl === mask) R.hl = 0; stage.invalidate(); };
       ['pointerenter', 'focus'].forEach((ev) => node.addEventListener(ev, onIn));
       ['pointerleave', 'blur'].forEach((ev) => node.addEventListener(ev, onOut));
       listen.push(() => { ['pointerenter', 'focus'].forEach((ev) => node.removeEventListener(ev, onIn)); ['pointerleave', 'blur'].forEach((ev) => node.removeEventListener(ev, onOut)); });
@@ -934,7 +949,7 @@ export default function init(section, site = {}) {
       g.save(); g.lineWidth = 1;
       for (const e of EDGES) {
         const used = (e.a === 0 && e.b === 4) || (e.a === 1 && e.b === 4) || (e.a === 0 && e.b === 1) || (e.a === 1 && e.b === 0);
-        g.globalAlpha = used ? 0.3 : 0.12; g.strokeStyle = used ? '#c7cdf0' : '#8f9bd0';
+        g.globalAlpha = used ? 0.3 : 0.17; g.strokeStyle = used ? '#c7cdf0' : '#8f9bd0';
         const A = NP[e.a], B = NP[e.b];
         g.beginPath(); g.moveTo(A.x, A.y); g.quadraticCurveTo(e.cx, e.cy, B.x, B.y); g.stroke();
       }
@@ -990,11 +1005,11 @@ export default function init(section, site = {}) {
           g.beginPath(); g.arc(b.x, b.y, br, -Math.PI / 2 + qq * sa + gap / 2, -Math.PI / 2 + (qq + 1) * sa - gap / 2); g.stroke();
         }
         g.globalAlpha = on ? 1 : 0.55; g.fillStyle = on ? INK : INK3; g.textAlign = 'center'; g.textBaseline = 'top';
-        g.font = `600 ${R.small ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+        g.font = '600 11px "JetBrains Mono", monospace';
         g.fillText(subsetName(b.m), b.x, b.y + br + 4);
       }
       g.globalAlpha = 0.9; g.fillStyle = INK3; g.textBaseline = 'bottom';
-      g.font = `500 ${R.small ? 8.5 : 10}px "JetBrains Mono", monospace`;
+      g.font = '500 11px "JetBrains Mono", monospace';
       g.fillText('READOUTS B̂S', BANK[0].x, BANK[0].y - br - 7);
       g.restore();
       // data nodes
@@ -1008,11 +1023,12 @@ export default function init(section, site = {}) {
         if (withheld) g.setLineDash([3, 3]);
         g.beginPath(); g.arc(P.x, P.y, r, 0, TAU); g.stroke(); g.setLineDash([]);
         g.fillStyle = src || tgt ? (withheld ? INK3 : INK) : INK4;
-        g.font = `600 ${R.small ? 10.5 : 12}px "JetBrains Mono", monospace`;
+        g.font = `600 ${R.small ? 11 : 12}px "JetBrains Mono", monospace`;
         g.fillText(`D${i + 1}`, P.x, P.y + 0.5);
-        g.font = `500 ${R.small ? 8 : 9}px "JetBrains Mono", monospace`;
+        g.font = '500 11px "JetBrains Mono", monospace';
         if (tgt) { g.fillStyle = AMB; g.fillText('TARGET', P.x, P.y - r - 12); }
         if (withheld) { g.fillStyle = INK3; g.fillText('WITHHELD', P.x, P.y - r - 12); g.fillStyle = INK4; g.fillText(i === 1 ? 'D1 → D2 → D5 still runs' : 'D2 → D1 → D5 still runs', P.x, P.y + r + 13); }
+        if (!src && !tgt) { g.fillStyle = INK4; g.globalAlpha = 0.9; g.fillText('NO ACCESS', P.x, P.y + r + 13); g.globalAlpha = 1; }
       }
       g.restore();
     }
@@ -1037,13 +1053,13 @@ export default function init(section, site = {}) {
       WALL[r].forEach(([d, lo, hi], c) => {
         const cond = c < 3 ? 'both sources seen' : 'sources withheld';
         const label = `${f.n} nodes, seed ${f.seed}, ${cond}, against ${CTRL[c % 3]}: mean MSE reduction ${(d / 1000).toFixed(6)}, 95% interval ${(lo / 1000).toFixed(6)} to ${(hi / 1000).toFixed(6)}; Holm p = 0.0030; won`;
-        const btn = el('button', { type: 'button', class: 'ig-cell', 'aria-label': label, style: `--v:${(d / max).toFixed(3)};--d:${(idx++ * 0.028).toFixed(3)}s` }, [el('i', { 'aria-hidden': 'true' })]);
+        const btn = el('button', { type: 'button', class: 'ig-cell', 'data-cursor': 'none', 'aria-label': label, style: `--v:${(d / max).toFixed(3)};--d:${(idx++ * 0.028).toFixed(3)}s` }, [el('i', { 'aria-hidden': 'true' })]);
         const show = () => {
           const rc = btn.getBoundingClientRect();
-          tip.show(rc.left + rc.width / 2, rc.top, `<b>${f.n} nodes · seed ${f.seed}</b><br>${cond} · vs ${CTRL[c % 3]}<br><i>d̂</i> = ${d.toFixed(3)} × 10<sup>−3</sup> · 95% [${lo.toFixed(3)}, ${hi.toFixed(3)}]<br>Holm p = 0.0030 · 480 scenes`, 'top');
+          tip.show(rc.left + rc.width / 2, rc.top, `<b>${f.n} nodes · seed ${f.seed}</b><br>${cond}<br>vs ${CTRL[c % 3]}<br><i>d̂</i> = ${d.toFixed(3)} × 10<sup>−3</sup><br>95% ${lo.toFixed(3)}–${hi.toFixed(3)} × 10<sup>−3</sup><br>Holm <i>p</i> = 0.0030 · 480 scenes`, 'top');
         };
         btn.addEventListener('pointerenter', show); btn.addEventListener('focus', show);
-        btn.addEventListener('pointerleave', () => tip.hide()); btn.addEventListener('blur', () => tip.hide());
+        btn.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') tip.hide(); }); btn.addEventListener('blur', () => tip.hide());
         tr.append(el('td', {}, [btn]));
       });
       tb.append(tr);

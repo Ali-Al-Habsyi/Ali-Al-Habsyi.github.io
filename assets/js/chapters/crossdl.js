@@ -1,6 +1,6 @@
-// Chapter 07 — CrossDL derivatives · the derivative cascade, the Cross-DL ring, △(A, B, C).
+// Chapter 07 — CrossDL derivatives · the derivative cascade, the CrossDL ring, △(A, B, C).
 //
-// 1. Derivative cascade. The nine-state DLCOSMOS of CROSSDL_DERIVATIVES (I pp. 1–2): six core
+// 1. Derivative cascade. The nine-state DLCosmos of CROSSDL_DERIVATIVES (I pp. 1–2): six core
 //    nodes A–F, every ordered pair linked, terminal points G, H, I beside A, C, E — 36 matrices
 //    M_XY (x_X into node Y). Choosing M_UV sends the direct term [x_U(M)] into V, then one
 //    indirect term M_XY ∂x_X/∂M_UV along every link (37 terms, 9 σ′), and InnerConvergence
@@ -8,7 +8,7 @@
 //    until ‖Δ‖∞ < 1e-6. Sweeps use an illustrative scalar toy (σ = tanh, ⊕ = +, seeded random
 //    M). The inspector typesets the derivative live with KaTeX in the documents' notation;
 //    "II" shows the page shape of the nested x_F of CROSSDL_DERIVATIVES_II.
-// 2. Cross-DL ring (CREATION_CONSTRUCTION_CYCLE_2_PRIME pp. 12–14): Clock, then StarShock.
+// 2. CrossDL ring (CREATION_CONSTRUCTION_CYCLE_2_PRIME pp. 12–14): Clock, then StarShock.
 // 3. Cross-backpropagation on △(A, B, C) (same file, p. 12).
 
 import { createStage } from '../core/stage.js';
@@ -35,13 +35,12 @@ const INNER = table('BA1@54–55 CA8@55–56 GA15@57–58 EA22@58–59 FA29@60�
 // one page per matrix in II (pp. 5–41)
 const PAGE2 = table('BA5 CA6 DA7 EA8 FA9 GA10 AB11 CB12 DB13 EB14 FB15 BC16 AC17 HC18–19 DC20 EC21 FC22 AD23 BD24 CD25 ED26 FD27 AE28 BE29 CE30 IE31 FE32 AG33 CH34 EI35–36 AF37 BF38 CF39 DF40 EF41');
 const FLAG = {
-  CA: 'Printed twice in I: pp. 4–5, and again on pp. 53–54.',
-  GA: 'In I this block is announced as “M_DA” (p. 6); InnerConvergence repeats the slip at step 15.',
+  CA: 'Printed twice in document I: pp. 4–5, and again on pp. 53–54.',
+  GA: 'In document I this block is announced as “M_DA” (p. 6); InnerConvergence repeats the slip at step 15.',
   DA: 'InnerConvergence has no M_DA block: its slot, step 15, holds M_GA.',
-  FB: 'In InnerConvergence this block’s first step is unnumbered.',
-  CD: 'In InnerConvergence one step of this block is unnumbered.',
+  CD: 'In InnerConvergence the step for the three terminal points of this block carries no number.',
 };
-const FROW = 'Missing from the tuple M printed in I (p. 2); listed in II p. 2.';
+const FROW = 'Missing from the tuple M printed in document I (p. 2); listed in document II (p. 2).';
 const pg = (v) => `${String(v).includes('–') ? 'pp.' : 'p.'} ${v}`;
 
 // ------------------------------------------------------------------ illustrative toy: scalar states, σ = tanh, ⊕ = +
@@ -310,7 +309,7 @@ function initCascade(section, { reduced, touch }) {
     clearTimeout(refrainTimer);
     if (ei < 0) { refrainEl.classList.remove('is-on'); return; }
     const k = EDGES[ei].k;
-    refrainEl.innerHTML = `“Use the structure in the equations for ease in taking derivatives.” → <b>M<sub>${k}</sub></b><cite>I · the refrain between blocks · next block pp. ${BLOCK[k]}</cite>`;
+    refrainEl.innerHTML = `“Use the structure in the equations for ease in taking derivatives.” → <b>M<sub>${k}</sub></b><cite title="CROSSDL_DERIVATIVES.pdf">CD · the refrain between blocks · next block pp. ${BLOCK[k]}</cite>`;
     refrainEl.classList.add('is-on');
     refrainTimer = setTimeout(() => refrainEl.classList.remove('is-on'), 3600);
   }
@@ -518,7 +517,7 @@ function initCascade(section, { reduced, touch }) {
       setHover(h.n, h.e);
       if (h.e >= 0) {
         const e = EDGES[h.e];
-        tip.show(ev.clientX, ev.clientY - 12, `<b>M<sub>${e.k}</sub></b> carries x<sub>${e.U}</sub> into x<sub>${e.V}</sub><br><span style="color:#7d86a3">I pp. ${BLOCK[e.k]} · click to differentiate</span>`, 'top');
+        tip.show(ev.clientX, ev.clientY - 12, `<b>M<sub>${e.k}</sub></b> carries x<sub>${e.U}</sub> into x<sub>${e.V}</sub><br><span style="color:#7d86a3">CD · pp. ${BLOCK[e.k]} · click to differentiate</span>`, 'top');
       } else if (h.n >= 0) {
         const N = NODES[h.n];
         tip.show(ev.clientX, ev.clientY - 12, `<b>x<sub>${N}</sub></b> = σ(${INPUTS[N].split('').map((X) => `M<sub>${X}${N}</sub>x<sub>${X}</sub>`).join(' ⊕ ')})<br><span style="color:#7d86a3">${INPUTS[N].length} input${INPUTS[N].length > 1 ? 's' : ''} · click to read its derivative</span>`, 'top');
@@ -609,24 +608,25 @@ function initCascade(section, { reduced, touch }) {
     set('mat', `M<sub>${k}</sub>`);
     set('mat-sub', `carries x<sub>${e.U}</sub> into x<sub>${e.V}</sub>`);
     const bi = ORDER.indexOf(k);
-    set('src', II ? (PAGE2[k] ? `II ${pg(PAGE2[k])} · one page per matrix` : 'II · no page for this matrix') : `I pp. ${BLOCK[k]} · block ${bi + 1} of 37`);
+    set('src', II ? (PAGE2[k] ? `CD2 · ${pg(PAGE2[k])} · one page per matrix` : 'CD2 · no page for this matrix') : `CD · pp. ${BLOCK[k]} · block ${bi + 1} of 37`);
+    o('src')?.setAttribute('title', II ? 'CROSSDL_DERIVATIVES_II.pdf' : 'CROSSDL_DERIVATIVES.pdf');
     const flag = o('flag');
     if (flag) {
       const txt = II ? (k === 'DE' ? 'Document II has no page for M_DE.' : k === 'HC' || k === 'EI' ? `Document II prints this page twice (pp. ${PAGE2[k]}).` : '') : FLAG[k] || (e.U === 'F' && IDX[e.V] < 5 ? FROW : '');
       flag.hidden = !txt; flag.innerHTML = txt.replace(/M_([A-I]{2})/g, 'M<sub>$1</sub>');
     }
-    set('eq-title', II ? 'Nested x<sub>F</sub> · II' : 'Equation of');
+    set('eq-title', II ? 'Nested x<sub>F</sub> · document II' : 'Equation of');
     const tb = o('tabs'); if (tb) tb.hidden = II;
     const inner = o('inner-sec'), nest = o('nest-sec');
     if (inner) inner.hidden = II;
     if (nest) nest.hidden = !II;
     if (II) {
-      set('nest-page', PAGE2[k] ? `II ${pg(PAGE2[k])}` : 'no page');
+      set('nest-page', PAGE2[k] ? `CD2 · ${pg(PAGE2[k])}` : 'no page');
       let note = '';
-      if (e.V === 'F') note = `M<sub>${k}</sub> multiplies the inner σ of branch ${e.U}: the product rule adds <b>+ σ<sub>${e.U}</sub>(·)</b> at the outer level, as on II pp. 37–41.`;
-      else if ('ABCDE'.includes(e.V)) note = `The direct term <b>+ x<sub>${e.U}</sub>(M)</b> sits inside branch ${e.V}${k === 'BA' ? ' — “an internal parameter-matrix” (II pp. 4–5)' : e.U === 'F' ? `${k === 'FA' ? ' — “an external parameter-matrix” (II p. 5)' : ''}: here x<sub>F</sub> itself is the leaf` : ''}.`;
+      if (e.V === 'F') note = `M<sub>${k}</sub> multiplies the inner σ of branch ${e.U}: the product rule adds <b>+ σ<sub>${e.U}</sub>(·)</b> at the outer level, as on CD2 · pp. 37–41.`;
+      else if ('ABCDE'.includes(e.V)) note = `The direct term <b>+ x<sub>${e.U}</sub>(M)</b> sits inside branch ${e.V}${k === 'BA' ? ' — “an internal parameter-matrix” (CD2 · pp. 4–5)' : e.U === 'F' ? `${k === 'FA' ? ' — “an external parameter-matrix” (CD2 · p. 5)' : ''}: here x<sub>F</sub> itself is the leaf` : ''}.`;
       else note = `No direct term: x<sub>${e.V}</sub> is a leaf of branch ${e.U}, so M<sub>${k}</sub> acts only through ∂x<sub>${e.V}</sub>/∂M<sub>${k}</sub>.`;
-      set('nest-note', `${note} σ<sub>Y</sub>(·) and σ′<sub>Y</sub>(·) abbreviate σ and σ′ of node Y’s own input, which II writes out in full. The inputs follow the derivative pages; the printed nested equations repeat the full equations’ slips.`);
+      set('nest-note', `${note} σ<sub>Y</sub>(·) and σ′<sub>Y</sub>(·) abbreviate σ and σ′ of node Y’s own input, which document II writes out in full. The inputs follow the derivative pages; the printed nested equations repeat the full equations’ slips.`);
     }
     renderTabs();
   }
@@ -637,11 +637,10 @@ function initCascade(section, { reduced, touch }) {
       list.textContent = '';
       const [first, pages] = info ? info.split('@') : [null, null];
       const head = o('steps');
-      if (head) head.innerHTML = info ? `steps ${first}–${+first + 6 - (k === 'CD' ? 1 : 0)} of 244 · I pp. ${pages}` : 'no block · step 15 holds M<sub>GA</sub>';
+      if (head) head.innerHTML = info ? `steps ${first}–${+first + 6 - (k === 'CD' ? 1 : 0)} of 244 · CD · pp. ${pages}` : 'no block · step 15 holds M<sub>GA</sub>';
       const labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G H I'];
       stepLis = labels.map((lab, j) => {
         let num = info ? String(+first + j) : '–', un = false;
-        if (k === 'FB' && j === 0) { num = '·'; un = true; }
         if (k === 'CD' && j === 6) { num = '·'; un = true; }
         const li = el('li', { class: un ? 'is-unnum' : '', title: un ? 'unnumbered in the document' : `step ${num}` }, [el('b', {}, [num]), el('span', {}, [j < 6 ? `x${lab}` : lab])]);
         list.append(li); return li;
@@ -730,7 +729,7 @@ function initCascade(section, { reduced, touch }) {
   return { destroy() { stage.destroy(); io.disconnect(); clearTimeout(refrainTimer); tip.hide(); } };
 }
 
-// ==================================================================== 2 · Cross-DL ring: Clock, then StarShock
+// ==================================================================== 2 · CrossDL ring: Clock, then StarShock
 function initRing(section, { reduced }) {
   const box = $('#crossdl-ring', section);
   const stageEl = box && $('.cdl-rstage', box), canvas = stageEl && $('canvas', stageEl);
@@ -1012,10 +1011,32 @@ function initAnatomy(section, { reduced, ST }) {
   return { destroy() { trig.kill(); } };
 }
 
+// ==================================================================== notation: read the pattern, step 1, the loss in turn
+function initNota(section, { reduced, ST }) {
+  const wrap = $('.cdl-nota__eqs', section);
+  if (!wrap || reduced || !ST) return null;
+  const items = $$('.cdl-nota__item', wrap);
+  if (!items.length) return null;
+  wrap.classList.add('is-reading');
+  let cur = -1;
+  const focus = (i) => {
+    if (i === cur) return;
+    cur = i;
+    wrap.classList.toggle('has-focus', i >= 0);
+    items.forEach((it, k) => it.classList.toggle('is-focus', k === i));
+  };
+  const trigs = items.map((it, i) => ST.create({
+    trigger: it, start: 'top 66%', end: 'bottom 34%',
+    onToggle: (self) => { if (self.isActive) focus(i); else if (i === 0 && cur === 0 && self.direction < 0) focus(-1); },
+  }));
+  trigs.push(ST.create({ trigger: wrap, start: 'top 66%', end: 'bottom 34%', scrub: 0.4, onUpdate: (self) => wrap.style.setProperty('--p', self.progress.toFixed(3)) }));
+  return { destroy() { trigs.forEach((t) => t.kill()); } };
+}
+
 // ==================================================================== entry
 export default function init(section, site = {}) {
   const opts = { reduced: !!site.reduced, touch: isTouch(), ST: site.ScrollTrigger || window.ScrollTrigger };
-  const parts = [initCascade, initRing, initTriangle, initAnatomy].map((f) => {
+  const parts = [initCascade, initRing, initTriangle, initAnatomy, initNota].map((f) => {
     try { return f(section, opts); } catch (err) { console.error('[crossdl]', err); return null; }
   });
   return { destroy() { parts.forEach((p) => p?.destroy?.()); } };

@@ -14,7 +14,7 @@
 #orders .od-title .od-grad { display: inline-block; }
 #orders .od-ref {
   display: inline-block; margin-left: .15em; padding: .2rem .4rem .18rem; border-radius: 6px;
-  font: 500 .64rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); white-space: nowrap;
+  font: 500 .69rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); white-space: nowrap;
   border: 1px solid var(--line); vertical-align: .14em; transition: color .3s, border-color .3s;
 }
 #orders .od-ref:hover { color: var(--ink); border-color: rgba(var(--od-rgb), .6); }
@@ -34,7 +34,7 @@
 #orders .od-three__h { font: 600 1.04rem/1.25 var(--f-head); color: var(--ink); margin-bottom: .35rem; }
 #orders .od-three p { font-size: var(--fs-small); line-height: 1.58; color: var(--ink-2); }
 #orders .od-three q { color: var(--ink); }
-#orders .od-three cite { display: block; margin-top: .5rem; font: 500 .62rem/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); font-style: normal; }
+#orders .od-three cite { display: block; margin-top: .5rem; font: 500 .69rem/1.4 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); font-style: normal; }
 #orders .od-three__foot {
   margin-top: 1.3rem; padding: .85rem 1rem; border-radius: var(--radius-s);
   background: rgba(var(--od-rgb), .06); border: 1px solid rgba(var(--od-rgb), .22); color: var(--ink) !important;
@@ -105,7 +105,7 @@
   padding: .7rem 1rem; border-radius: 12px; background: rgba(5, 7, 15, .66); border: 1px solid rgba(var(--amber-rgb), .35);
 }
 #orders .od-cap b { color: var(--ink); font: 600 1.05rem/1 var(--f-display); letter-spacing: -.02em; }
-#orders .od-cap span { display: block; margin-top: .3rem; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+#orders .od-cap span { display: block; margin-top: .3rem; font-size: .69rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 #orders .od-hud { padding-right: 1.4rem; gap: .5rem 1.3rem; justify-content: flex-start; z-index: 2; }
 #orders .od-hud b { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 #orders .od-hud__live { display: inline-flex; align-items: center; gap: .5rem; color: var(--od); }
@@ -134,7 +134,7 @@
 #orders .od-swap:active { transform: scale(.97); }
 #orders .od-swap__txt { display: grid; text-align: left; gap: .25rem; }
 #orders .od-swap__txt b { font: 600 1.02rem/1 var(--f-display); letter-spacing: -.02em; color: inherit; }
-#orders .od-swap__txt small { font: 500 .6rem/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); transition: color .35s; white-space: nowrap; }
+#orders .od-swap__txt small { font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); transition: color .35s; white-space: nowrap; }
 #orders .od-swap:hover .od-swap__txt small { color: rgba(16, 23, 10, .75); }
 #orders .od-time { position: relative; min-width: 0; padding: 0 0 2.6rem; }
 #orders .od-time input[type="range"] { display: block; }
@@ -146,7 +146,7 @@
 #orders .od-time__ticks button:first-child { transform: translateX(-8px); justify-items: start; }
 #orders .od-time__ticks button:last-child { transform: translateX(calc(-100% + 8px)); justify-items: end; }
 #orders .od-time__ticks button b { font: 600 .92rem/1 var(--f-display); color: inherit; }
-#orders .od-time__ticks button span { font: 500 .58rem/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+#orders .od-time__ticks button span { font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
 #orders .od-time__ticks button sup { font-size: .8em; }
 #orders .od-time__ticks button:hover { color: var(--ink-2); }
 #orders .od-time__ticks button.is-on { color: var(--od); }
@@ -163,13 +163,13 @@
 #orders .od-now__name sup { font-size: .7em; }
 #orders .od-table { width: 100%; border-collapse: collapse; font: 500 .74rem/1.2 var(--f-mono); font-variant-numeric: tabular-nums; }
 #orders .od-table th, #orders .od-table td { padding: .46rem .3rem; text-align: right; border-bottom: 1px solid var(--line); }
-#orders .od-table thead th { font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-4); font-weight: 500; padding-top: 0; }
+#orders .od-table thead th { font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-4); font-weight: 500; padding-top: 0; }
 #orders .od-table thead th:first-child, #orders .od-table tbody th { text-align: left; }
 #orders .od-table abbr { text-decoration: none; }
 #orders .od-table tbody th { font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 #orders .od-table tbody th i { display: inline-block; width: 7px; height: 7px; margin-right: .5rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); vertical-align: .06em; }
 #orders .od-table tbody tr.is-cloud th i { background: transparent; border: 1px solid var(--c); box-shadow: none; }
-#orders .od-table tbody th span { display: block; margin: .22rem 0 0 1.1rem; font-size: .56rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); }
+#orders .od-table tbody th span { display: block; margin: .22rem 0 0 1.1rem; font-size: .69rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); }
 #orders .od-table tbody th sup { font-size: .8em; }
 #orders .od-table td { color: var(--ink-2); }
 #orders .od-table tbody tr { cursor: pointer; transition: background .3s; }
@@ -193,12 +193,12 @@
 #orders .od-plot { display: grid; gap: .35rem; margin: 0; }
 #orders .od-plot__svg { width: 100%; height: auto; overflow: visible; }
 #orders .od-plot .ax line { stroke: rgba(160, 180, 255, .1); }
-#orders .od-plot .ax text, #orders .od-plot .cap-t { fill: var(--ink-4); font: 500 8.5px var(--f-mono); }
+#orders .od-plot .ax text, #orders .od-plot .cap-t { fill: var(--ink-4); font: 500 11.5px var(--f-mono); }
 #orders .od-plot .cap { stroke: rgba(var(--amber-rgb), .5); stroke-dasharray: 3 3; }
 #orders .od-plot .cap-t { fill: rgba(var(--amber-rgb), .75); }
 #orders .od-plot .pl { fill: none; stroke: rgba(185, 192, 214, .26); stroke-width: 1.2; stroke-linejoin: round; transition: stroke .3s, stroke-width .3s; }
 #orders .od-plot .hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
-#orders .od-plot .lab { fill: var(--ink-4); font: 600 9px var(--f-mono); transition: fill .3s; }
+#orders .od-plot .lab { fill: var(--ink-4); font: 600 11.5px var(--f-mono); transition: fill .3s; }
 #orders .od-plot .pg:hover .pl { stroke: rgba(238, 241, 250, .7); }
 #orders .od-plot .pg:hover .lab { fill: var(--ink); }
 #orders .od-plot .pg.is-sel .pl { stroke: var(--od); stroke-width: 2.2; filter: drop-shadow(0 0 4px rgba(195, 255, 74, .55)); }
@@ -240,7 +240,7 @@
 #orders .od-v__q { margin: 0; font: 400 1.02rem/1.45 var(--f-head); color: var(--ink); }
 #orders .od-v__read { font-size: var(--fs-small); line-height: 1.62; color: var(--ink-2); }
 #orders .od-v__read b { color: var(--ink); font-weight: 600; }
-#orders .od-v__verdict { display: inline-flex; align-items: center; gap: .55rem; font: 500 .66rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+#orders .od-v__verdict { display: inline-flex; align-items: center; gap: .55rem; font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
 #orders .od-v__verdict i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 #orders .od-v__verdict.is-ok { color: var(--od); }
 #orders .od-v__verdict.is-ok i { background: var(--od); box-shadow: 0 0 10px var(--od); }
@@ -276,7 +276,7 @@
 #orders .od-lad__rungs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(5, 1fr); min-width: 0; }
 #orders .od-lad__rungs li { display: flex; flex-direction: column; justify-content: center; gap: .3rem; padding-left: .9rem; border-left: 1px solid transparent; transition: border-color .4s; min-width: 0; }
 #orders .od-lad__rungs li.is-on { border-left-color: var(--od); }
-#orders .od-lad__rungs b { font: 500 .62rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); transition: color .4s; }
+#orders .od-lad__rungs b { font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); transition: color .4s; }
 #orders .od-lad__rungs li.is-on b { color: var(--ink); }
 #orders .od-lad__rungs em { margin-left: .35rem; padding: .1rem .35rem; border-radius: 4px; font-style: normal; color: var(--od); border: 1px solid rgba(var(--od-rgb), .35); }
 #orders .od-lad__f { font-size: .84rem; color: var(--ink-2); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
@@ -293,8 +293,8 @@
 #orders .od-ln__body { fill: #070913; stroke: var(--c); stroke-width: 1.4; transition: fill .35s, stroke-width .35s; }
 #orders .od-ln__core { fill: var(--c); }
 #orders .od-ln__wave { fill: none; stroke: var(--lime); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-#orders .od-ln__t { font: 500 10px var(--f-mono); fill: var(--ink-4); transition: fill .35s; }
-#orders .od-ln__t tspan { font-size: 7.5px; }
+#orders .od-ln__t { font: 500 13px var(--f-mono); fill: var(--ink-4); transition: fill .35s; }
+#orders .od-ln__t tspan { font-size: 9.5px; }
 #orders .od-ln.is-cone .od-ln__body { fill: rgba(var(--od-rgb), .14); stroke-width: 1.8; }
 #orders .od-ln.is-cone .od-ln__t { fill: var(--ink); }
 #orders .od-ln.is-sel .od-ln__halo, #orders .od-ln:hover .od-ln__halo, #orders .od-ln:focus-visible .od-ln__halo { opacity: 1; }
@@ -303,7 +303,7 @@
 #orders .od-lad__sel { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .9rem; }
 #orders .od-lad__sel b { font: 600 1.3rem/1 var(--f-display); letter-spacing: -.02em; color: var(--ink); }
 #orders .od-lad__sel b sup, #orders .od-lad__sel b sub { font-size: .55em; }
-#orders .od-lad__sel span { font: 500 .62rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--od); }
+#orders .od-lad__sel span { font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--od); }
 #orders .od-lad__def, #orders .od-lad__exp { font: 500 .82rem/1.65 var(--f-mono); color: var(--ink-2); overflow-wrap: anywhere; }
 #orders .od-lad__def sup, #orders .od-lad__def sub, #orders .od-lad__exp sub { font-size: .72em; }
 #orders .od-lad__exp .b1 { color: var(--cyan); }
@@ -330,7 +330,7 @@
 #orders .od-evid__p { font-size: var(--fs-small); line-height: 1.65; color: var(--ink-2); }
 #orders .od-evid__p code { font-size: .84em; }
 #orders .od-evid__t { width: 100%; margin: 1.1rem 0 1.3rem; border-collapse: collapse; font: 500 .76rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; }
-#orders .od-evid__t th { text-align: left; padding: 0 .4rem .5rem 0; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); font-weight: 500; }
+#orders .od-evid__t th { text-align: left; padding: 0 .4rem .5rem 0; font-size: .69rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-4); font-weight: 500; }
 #orders .od-evid__t th .katex { font-size: 1.15em; text-transform: none; color: var(--ink-3); }
 #orders .od-evid__t td { padding: .45rem .4rem .45rem 0; border-top: 1px solid var(--line); color: var(--ink); }
 #orders .od-evid__t td:nth-child(n + 2) { color: var(--od); }
@@ -338,7 +338,7 @@
 #orders .od-bars { list-style: none; margin: .7rem 0 1.2rem; padding: 0; display: grid; gap: .85rem; }
 #orders .od-bars__g { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .32rem .8rem; align-items: center; }
 #orders .od-bars__n { grid-row: span 3; font: 600 .8rem/1 var(--f-display); color: var(--ink-2); letter-spacing: -.01em; }
-#orders .od-bar { grid-column: 2; display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 4.2rem; gap: .6rem; align-items: center; font: 500 .66rem/1 var(--f-mono); }
+#orders .od-bar { grid-column: 2; display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 4.2rem; gap: .6rem; align-items: center; font: 500 .69rem/1 var(--f-mono); }
 #orders .od-bar em { font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 #orders .od-bar b { text-align: right; color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
 #orders .od-bar__tr { height: 6px; border-radius: 3px; background: rgba(160, 180, 255, .08); overflow: hidden; }
@@ -363,3 +363,20 @@
   #orders .od-bar__tr i { transition: none; }
   #orders .od-dot, #orders .od-hud__live::before { animation: none; }
 }
+
+/* ------------------------------------------------------------------ polish: citations, phone copy */
+#orders .od-ref[title], #orders cite[title], #orders [title^="CREATION"], #orders [title^="WORM"], #orders [title^="FINAL"] { cursor: help; }
+#orders .od-ref[title]:hover { color: var(--ink); border-color: rgba(195, 255, 74, .5); }
+@media (max-width: 640px) {
+  #orders .od-three__list p, #orders .od-three__foot, #orders .od-v__read, #orders .od-evid__p { font-size: .875rem; }
+}
+
+/* intro: after the machine demonstrates the first swap, the Swap button invites the next one */
+#orders .od-swap.is-invite { animation: od-invite 1.4s var(--ease-out, ease-out) 3; }
+@keyframes od-invite {
+  0% { box-shadow: 0 0 0 0 rgba(195, 255, 74, .55), 0 0 0 0 rgba(195, 255, 74, .25); }
+  70% { box-shadow: 0 0 0 10px rgba(195, 255, 74, 0), 0 0 26px 4px rgba(195, 255, 74, .18); }
+  100% { box-shadow: 0 0 0 0 rgba(195, 255, 74, 0), 0 0 0 0 rgba(195, 255, 74, 0); }
+}
+@media (prefers-reduced-motion: reduce) { #orders .od-swap.is-invite { animation: none; } }
+#orders .t-micro .katex, #orders .stage__hud .katex, #orders .od-evid__t th i { text-transform: none; }

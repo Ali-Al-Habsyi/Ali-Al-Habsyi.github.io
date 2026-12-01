@@ -23,15 +23,15 @@ const NS = 'http://www.w3.org/2000/svg';
 const TARGET = 0.15;
 const DMAX = 0.3;
 const SHORT = {
-  both: ['D1 & D2 → D5 · both sources', '5 nodes · 20 links · four routes'],
-  withheld: ['D1 & D2 → D5 · withheld', '5 nodes · sources dropped, p 0.24'],
+  both: ['D1 & D2 → D5 · both sources', '5 nodes · 20 links · 4 routes'],
+  withheld: ['D1 & D2 → D5 · withheld', '5 nodes · source drop 0.24'],
   ext: ['Extended · all sources', '8 or 14 nodes · 16 or 40 links'],
-  extmiss: ['Extended · missing sources', '8 or 14 nodes · sources withheld'],
-  stress: ['Sensor stress', 'noise ×2.75 · drop p 0.42'],
+  extmiss: ['Extended · missing sources', '8 or 14 nodes · withheld'],
+  stress: ['Sensor stress', 'noise ×2.75 · source drop 0.42'],
   cosmos: ['DLCOSMOS', '6–12 nodes · 16–64 links'],
   primary: ['Primary suite · Cycle 2', 'six families · 3–32 nodes'],
   topology: ['Topology matrix · Cycle 22', 'star vs acyclic · 7–21 nodes'],
-  migration: ['Edited graphs · Cycle 23', 'aligned transfer · 4–12 nodes'],
+  migration: ['Edited graphs · Cycle 23', 'aligned · 4–12 nodes'],
 };
 const CTRL = { best_single: 'best single route', equal: 'equal averaging', inverse_mse: 'inverse-MSE weighting', local: 'node-local MLP', ridge: 'global ridge', dense: 'dense MLP' };
 const METH = [
@@ -136,7 +136,7 @@ export default async function init(section, site = {}) {
         return s;
       });
       const growth = el('div', { class: 'ev-lines__growth' });
-      const CYC = [['C2', 'Cycle 2 · Python only'], ['C22', 'Cycle 22 · six languages'], ['C23', 'Cycle 23'], ['C24', 'Cycle 24']];
+      const CYC = [['2', 'Cycle 2 (Cycle PRIME report) · Python only'], ['22', 'Cycle 22 · six languages'], ['23', 'Cycle 23 · six languages'], ['24', 'Cycle 24 · six languages, 121 files']];
       const max = Math.max(...K.lines);
       const bars = K.lines.map((n, i) => {
         const b = el('div', { class: 'ev-lines__bar', style: `--h:${((n / max) * 100).toFixed(1)}%` }, [el('i'), el('span', {}, CYC[i][0])]);
@@ -153,10 +153,10 @@ export default async function init(section, site = {}) {
     const cv = q('[data-kviz="ckpt"]');
     if (cv) { // 61 checkpoints by origin
       const GROUPS = [
-        ['C2', C.cyan, 'Cycle 2 primary fit', (n) => !/--|^(star|dag)\d|^tetra/.test(n)],
-        ['C22', C.violet, 'Cycle 22 topology matrix', (n) => /^(star|dag)\d/.test(n)],
+        ['Cycle 2', C.cyan, 'Cycle 2 primary fit', (n) => !/--|^(star|dag)\d|^tetra/.test(n)],
+        ['Cycle 22', C.violet, 'Cycle 22 topology matrix', (n) => /^(star|dag)\d/.test(n)],
         ['Tetra', C.lime, 'Cycle 2 four-role tetrahedron', (n) => /^tetra/.test(n)],
-        ['C23', C.magenta, 'Cycle 23 migration', (n) => /--/.test(n)],
+        ['Cycle 23', C.magenta, 'Cycle 23 migration', (n) => /--/.test(n)],
       ];
       const METHOD = { aligned: 'aligned', cold: 'from scratch', strict: 'unchanged modules' };
       const box = el('div', { class: 'ev-cells__grid' });
@@ -169,7 +169,7 @@ export default async function init(section, site = {}) {
           box.append(cell); cells.push(cell);
         });
       }
-      cv.append(box, el('p', { class: 'ev-cells__legend' }, GROUPS.map(([k, c, , test]) => el('span', { html: `<i style="--c:${c}"></i>${k} ${K.checkpoints.filter(test).length}` }))));
+      cv.append(box, el('p', { class: 'ev-cells__legend' }, GROUPS.map(([k, c, , test]) => el('span', { html: `<i style="--c:${c}"></i>${k} · ${K.checkpoints.filter(test).length}` }))));
       kpis.push({ key: 'ckpt', to: cells.length, render(p) { const k = Math.round(p * cells.length); cells.forEach((c, i) => c.classList.toggle('is-on', i < k)); } });
     }
     // comparison grids: columns = fits, rows = comparisons of that fit
@@ -526,7 +526,25 @@ export default async function init(section, site = {}) {
     const o = { v: 0.005 };
     scanTl = tw(gsap.timeline({ delay: 1.1 })
       .to(o, { v: DMAX, duration: 2.1, ease: 'power1.inOut', onUpdate: () => setTau(o.v, false) })
-      .to(o, { v: TARGET, duration: 1.1, ease: 'power3.inOut', onUpdate: () => setTau(o.v, false) }));
+      .to(o, { v: TARGET, duration: 1.1, ease: 'power3.inOut', onUpdate: () => setTau(o.v, false) })
+      .call(pingFails));
+  }
+  // as the probe lands on 0.15, every fit above the line rings once, in reading order:
+  // the condition that fails is the first thing the settled board points at
+  function pingFails() {
+    if (reduced || !gsap) return;
+    let k = 0;
+    for (const r of rows) {
+      if (!r.show) continue;
+      for (const ft of r.fits) {
+        if (ft.f.v <= TARGET) continue;
+        const ring = svg('circle', { cx: ft.dot.getAttribute('cx'), cy: ft.dot.getAttribute('cy'), r: 5, fill: 'none', stroke: C.red, 'stroke-width': 1.6, opacity: 0.95, 'pointer-events': 'none' }, ft.dot.parentNode);
+        tw(gsap.to(ring, { attr: { r: 22, opacity: 0, 'stroke-width': 0.4 }, duration: 1.15, delay: 0.07 * k, ease: 'power2.out', onComplete: () => ring.remove() }));
+        tw(gsap.fromTo(ft.dot, { attr: { r: 8.5 } }, { attr: { r: ft.dot.classList.contains('is-hot') ? 6.5 : 4.6 }, duration: 1.1, delay: 0.07 * k, ease: 'elastic.out(1, .45)' }));
+        k++;
+      }
+    }
+    if (liveEl) tw(gsap.fromTo(liveEl, { color: C.red }, { color: '', duration: 1.4, delay: 0.1, ease: 'power2.out', clearProps: 'color' }));
   }
   once(chartEl, introChart, 0.25);
 
@@ -650,9 +668,10 @@ export default async function init(section, site = {}) {
     g.clearRect(0, 0, s.w, s.h);
     g.textBaseline = 'alphabetic';
     // clock
-    g.font = MONO(10); g.textAlign = 'left'; g.fillStyle = C.ink3;
+    g.font = MONO(11); g.textAlign = 'left'; g.fillStyle = C.ink3;
     const clockTxt = R.unit === 'ms' ? `${R.clock.toFixed(1)} / ${R.umax.toFixed(1)}` : `${Math.floor(R.clock + 1e-9)} / ${R.umax}`;
     g.fillText(`RACE CLOCK  ${clockTxt} ${UNIT[R.unit].toUpperCase()}`, 14, 22);
+    g.fillStyle = C.ink4; g.fillText(small ? 'ILLUSTRATIVE PATH' : 'ILLUSTRATIVE PATH · RECORDED STEPS, CALLS AND TIMES', 14, 39);
     // decade grid
     const axY = 62;
     g.lineWidth = 1; g.textAlign = 'center';
@@ -670,9 +689,9 @@ export default async function init(section, site = {}) {
     g.strokeStyle = C.amber; g.shadowColor = C.amber; g.shadowBlur = 8;
     g.beginPath(); g.moveTo(fx, axY + 6); g.lineTo(fx, s.h - 18); g.stroke();
     g.restore();
-    g.fillStyle = C.amber; g.textAlign = 'center'; g.font = MONO(10, 600);
+    g.fillStyle = C.amber; g.textAlign = 'center'; g.font = MONO(11, 600);
     g.fillText('1e−10', fx, axY);
-    g.font = MONO(9); g.textAlign = 'right';
+    g.font = MONO(11); g.textAlign = 'right';
     g.fillText('CERTIFICATE TARGET', fx - 6, s.h - 6);
     // lanes
     racers.forEach((rc, i) => {
@@ -687,7 +706,7 @@ export default async function init(section, site = {}) {
       } else {
         g.font = '600 15px "Space Grotesk", sans-serif'; g.fillStyle = `rgba(238,241,250,${dim})`;
         g.fillText(rc.m.name, 14, y - 2);
-        g.font = MONO(9); g.fillStyle = `rgba(125,134,163,${dim})`;
+        g.font = MONO(11); g.fillStyle = `rgba(125,134,163,${dim})`;
         g.fillText(rc.m.note, 14, y + 13);
       }
       g.strokeStyle = `rgba(160,180,255,${0.14 * dim})`; g.lineWidth = 1;
@@ -699,7 +718,7 @@ export default async function init(section, site = {}) {
       g.beginPath(); g.moveTo(x0, y); g.lineTo(hx, y); g.stroke();
       // one footprint per completed iteration
       const done = Math.floor(pos.s + 1e-9), big = rc.steps <= 6;
-      g.fillStyle = col(0.95); g.font = MONO(9); g.textAlign = 'center';
+      g.fillStyle = col(0.95); g.font = MONO(11); g.textAlign = 'center';
       for (let k = 1; k <= done; k++) {
         const fxk = rxOf(rc.path[k]);
         g.beginPath(); g.arc(fxk, y, big ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
@@ -717,7 +736,7 @@ export default async function init(section, site = {}) {
       else if (R.unit === 'steps') txt = `STEP ${Math.min(rc.steps, done)} / ${rc.steps}`;
       else if (R.unit === 'calls') txt = `CALLS ${Math.min(rc.calls, Math.floor((R.clock / rc.u) * rc.calls + 1e-9))} / ${rc.calls}`;
       else txt = `${Math.min(rc.ms, R.clock).toFixed(1)} / ${rc.ms.toFixed(1)} MS`;
-      g.font = MONO(9.5); g.textAlign = 'right';
+      g.font = MONO(11); g.textAlign = 'right';
       g.fillStyle = R.done[i] ? (rc.rank === 0 ? C.lime : `rgba(238,241,250,${dim})`) : `rgba(125,134,163,${dim})`;
       g.fillText(txt, x1, y - 11);
     });
@@ -854,7 +873,7 @@ export default async function init(section, site = {}) {
     bctx.fillStyle = 'rgba(76,84,112,.45)';
     for (let i = 0; i < nDots; i++) bctx.fillRect(dotX(i), dotY(i), d, d);
     // group brackets under the field (labels live in the HTML legend), fit labels above wide blocks
-    bctx.font = MONO(9); bctx.textBaseline = 'alphabetic';
+    bctx.font = MONO(11); bctx.textBaseline = 'alphabetic';
     const yb = P.top + P.H * P.cs + 9;
     for (const [k, color] of GROUPS) {
       const bs = blocks.filter((b) => b.kind === k);

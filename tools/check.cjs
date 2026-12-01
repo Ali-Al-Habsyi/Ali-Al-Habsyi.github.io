@@ -57,6 +57,12 @@ async function main() {
   await page.waitForTimeout(1600);
   const tag = (PAGE ? PAGE.replace(/\.html$/, '') + '-' : '') + (MOBILE ? 'mobile' : 'desktop') + (REDUCED ? '-reduced' : '');
   await page.screenshot({ path: path.join(OUT, `${tag}-00-hero.png`) });
+  // load every chapter module first, so pins created by lazy modules exist and positions are final
+  await page.evaluate(async () => {
+    try { await window.__site?.loadAllChapters?.(); } catch (e) { /* reported by the module itself */ }
+    window.__site?.ScrollTrigger?.sort?.(); window.__site?.ScrollTrigger?.refresh();
+  });
+  await page.waitForTimeout(600);
 
   const ids = await page.$$eval('section.chapter[id]', (els) => els.map((e) => e.id));
   const report = { url, loadMs, chapters: [], problems };
@@ -67,7 +73,16 @@ async function main() {
       const l = window.__site?.lenis;
       if (l) l.scrollTo(el, { immediate: true, force: true }); else el.scrollIntoView();
     }, id);
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(700);
+    // late layout shifts (images, pins refreshed after load): land on the chapter again
+    await page.evaluate((cid) => {
+      const el = document.getElementById(cid);
+      if (Math.abs(el.getBoundingClientRect().top) > 4) {
+        const l = window.__site?.lenis;
+        if (l) l.scrollTo(el, { immediate: true, force: true }); else el.scrollIntoView();
+      }
+    }, id);
+    await page.waitForTimeout(1500);
     const info = await page.evaluate((cid) => {
       const el = document.getElementById(cid);
       return {

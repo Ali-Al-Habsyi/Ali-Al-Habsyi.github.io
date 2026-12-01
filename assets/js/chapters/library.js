@@ -95,6 +95,7 @@ export default function init(section, site = {}) {
   const canvas = q('.lib-stage canvas');
   const deck = q('[data-lib-deck]');
   const cards = $$('.lib-card', section);
+  const moreEl = q('[data-lib-more]');
   if (!stageEl || !canvas || !deck || !cards.length) return {};
 
   const DOC = {};
@@ -109,7 +110,7 @@ export default function init(section, site = {}) {
 
   // ---------------------------------------------------------------- state
   const S = {
-    filter: 'all', hover: -1, tapSel: -1, cardDoc: null, focusDoc: null,
+    filter: 'all', hover: -1, tapSel: -1, cardDoc: null, focusDoc: null, tourDoc: null, tourT: 0, tourSlot: -1, userAt: -1e9,
     introT: reduced ? 99 : 0, started: reduced, par: 0, parT: 0,
     tall: false, s: 100, k: 1, w: 1, h: 1, map: (u, v) => [u, v],
     oa: { x: 0, y: 0, rx: 1, ry: 1 }, ob: { x: 0, y: 0, rx: 1, ry: 1 },
@@ -239,7 +240,7 @@ export default function init(section, site = {}) {
 
   // ---------------------------------------------------------------- focus, filter, hover
   function refocus() {
-    const doc = S.hover >= 0 ? STAR[S.hover].doc : S.cardDoc;
+    const doc = S.hover >= 0 ? STAR[S.hover].doc : S.cardDoc || S.tourDoc;
     S.focusDoc = doc || null;
     S.lensHot = !!doc && (doc === 'fp' || STAR.some((st) => st.doc === doc && st.repo === 'AB'));
     STAR.forEach((st) => { st.rel = doc ? (st.doc === doc ? 2 : 0) : 1; });
@@ -296,6 +297,7 @@ export default function init(section, site = {}) {
   }
 
   function onPointer(type, p, e) {
+    S.userAt = performance.now();
     // a lifted finger also "leaves": touch selections stay until the next tap or a scroll
     if (type === 'leave') { if (e?.pointerType !== 'touch') { setHover(-1); S.tapSel = -1; } return; }
     const i = hit(p.x, p.y);
@@ -351,8 +353,9 @@ export default function init(section, site = {}) {
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
     revealAll();
     const animate = !reduced && gsap && Flip;
-    const state = animate ? Flip.getState(cards) : null;
+    const state = animate ? Flip.getState(moreEl ? [...cards, moreEl] : cards) : null;
     cards.forEach((c) => { c.hidden = !matches(c.dataset.doc); });
+    if (moreEl) moreEl.hidden = f !== 'all';
     const vis = cards.filter((c) => !c.hidden);
     const pages = vis.reduce((t, c) => t + (+c.dataset.pages || 0), 0);
     if (state) {
@@ -396,6 +399,7 @@ export default function init(section, site = {}) {
       st.fa += ((matches(st.doc) ? 1 : 0.1) - st.fa) * kk(8);
     });
     EDGES.forEach((e) => { e.hi += ((e.inc ? 1 : 0) - e.hi) * kk(9); });
+    if (!reduced) tourStep(dt);
 
     g.clearRect(0, 0, s.w, s.h);
     if (field) g.drawImage(field, 0, -40 + S.par, s.w, s.h + 80);
@@ -409,6 +413,28 @@ export default function init(section, site = {}) {
     for (let n = 0; n < EDGES.length; n++) if (EDGES[n].lab > 0.02) edgeLabel(g, EDGES[n], EDGES[n].lab);
   }
   const drawnLabels = [];
+
+  // idle tour: while nobody points at the map, it explains itself one relation at a time
+  // (byte-identical copies, the two proposal editions, the shared running title, the reprint chain)
+  const TOUR = ['cc2p', 'fp', 'cdl1', 'c23'], TOUR_DWELL = 3.6;
+  function tourStep(dt) {
+    const idle = S.introT > 3.6 && S.hover < 0 && S.tapSel < 0 && !S.cardDoc && performance.now() - S.userAt > 6000;
+    if (!idle) {
+      S.tourT = 0;
+      if (S.tourDoc) { S.tourDoc = null; S.tourSlot = -1; refocus(); }
+      return;
+    }
+    S.tourT += dt;
+    const docs = TOUR.filter((d) => matches(d));
+    if (!docs.length) return;
+    const slot = Math.floor(S.tourT / TOUR_DWELL);
+    if (slot === S.tourSlot) return;
+    S.tourSlot = slot;
+    // every fourth beat the map rests with nothing in focus
+    const pick = slot % (docs.length + 1);
+    S.tourDoc = pick < docs.length ? docs[pick] : null;
+    refocus();
+  }
 
   function drawTwinkles(g, time) {
     const a0 = clamp(S.introT / 1.2);
@@ -470,19 +496,24 @@ export default function init(section, site = {}) {
     g.textBaseline = 'alphabetic';
     const block = (pos, name, sub, c) => {
       const [x, y] = pos;
-      setFont(g, small ? 10 : 11, 600);
+      setFont(g, small ? 10.5 : 11.5, 600);
       g.fillStyle = rgb(c, 0.95 * a);
       g.fillText(name, x, y);
-      setFont(g, small ? 9 : 10);
-      g.fillStyle = rgb(W_RGB, 0.5 * a);
+      setFont(g, small ? 10 : 11);
+      g.fillStyle = rgb(W_RGB, 0.55 * a);
       g.fillText(sub, x, y + 15);
     };
     block(S.labA, 'CLAUDE-CCYCLEI-2', '5 PDF FILES · 246 PP.', A_RGB);
     block(S.labB, 'CREATION-CCYCLEI-24-PRIME', small ? '11 DOCUMENTS + CODE' : '11 DOCUMENTS · 405 PP. · CODE', B_RGB);
     if (S.labL) {
-      setFont(g, 10, 600);
-      g.fillStyle = rgb(M_RGB, 0.85 * a);
-      g.fillText('≡ 4 BYTE-IDENTICAL', S.labL[0], S.labL[1]);
+      // the lens label sits on the B label's line: on narrower stages slide it left so the two never touch
+      setFont(g, small ? 10.5 : 11.5, 600);
+      const wB = g.measureText('CREATION-CCYCLEI-24-PRIME').width;
+      setFont(g, 11, 600);
+      const txt = '≡ 4 BYTE-IDENTICAL', wL = g.measureText(txt).width;
+      const x = Math.min(S.labL[0], S.labB[0] - wB / 2 - 16 - wL / 2);
+      g.fillStyle = rgb(M_RGB, 0.9 * a);
+      g.fillText(txt, x, S.labL[1]);
     }
     if ('letterSpacing' in g) g.letterSpacing = '0px';
   }
@@ -542,7 +573,7 @@ export default function init(section, site = {}) {
     const text = e.kind === 'impl' ? `implemented in ${STAR[e.b].label}` : e.kind === 'reprint' ? `reprinted in ${STAR[e.b].label}` : e.k.label;
     if (drawnLabels.includes(text)) return;
     drawnLabels.push(text);
-    setFont(g, 9.5, 500);
+    setFont(g, 10.5, 500);
     const tw = g.measureText(text.toUpperCase()).width;
     const px = clamp(x, tw / 2 + 8, S.w - tw / 2 - 8);
     g.globalAlpha = a;
@@ -550,7 +581,7 @@ export default function init(section, site = {}) {
     g.strokeStyle = rgb(e.k.col, 0.55);
     g.lineWidth = 1;
     g.beginPath();
-    if (g.roundRect) g.roundRect(px - tw / 2 - 7, y - 9, tw + 14, 18, 9); else g.rect(px - tw / 2 - 7, y - 9, tw + 14, 18);
+    if (g.roundRect) g.roundRect(px - tw / 2 - 7, y - 10, tw + 14, 20, 10); else g.rect(px - tw / 2 - 7, y - 10, tw + 14, 20);
     g.fill(); g.stroke();
     g.fillStyle = rgb(W_RGB, 0.92);
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -655,7 +686,7 @@ export default function init(section, site = {}) {
 
   function label(g, st, x, y, w, h, alpha) {
     const small = S.w < 420;
-    const fs = small ? 9 : 10;
+    const fs = small ? 10 : 11;
     setFont(g, fs, st.hov > 0.5 ? 600 : 500);
     g.fillStyle = rgb(st.hov > 0.5 ? W_RGB : [185, 192, 214], alpha * (0.75 + st.hov * 0.25));
     const txt = st.label.toUpperCase();

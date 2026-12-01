@@ -36,6 +36,7 @@ const INC = Array.from({ length: N }, () => []);
 EDGES.forEach(([, t], e) => INC[t].push(e));
 const DEG = INC.map((a) => a.length);
 const INTRO_ORDER = [0, 4, 2, 5, 1, 3, 6, 8, 7];
+const ORDER_AT = INTRO_ORDER.reduce((o, n, k) => { o[n] = k; return o; }, []);
 const TOL = 1e-10;
 const MAXK = { picard: 400, newton: 40 };
 const NT = { 1: '1', 0.5: '½', 0.25: '¼' };
@@ -216,7 +217,7 @@ export default function init(section, site = {}) {
   const S = {
     intro: reduced ? 1 : 0, introOn: reduced, sketchA: reduced ? 0.1 : 0, hover: -1, down: null, flow: 0, wave: -1,
     chartX: 12, time: 0, auto: !reduced, userTouched: false, domDirty: true, chartDirty: true, matDirty: true,
-    tw: null, amb: 0, ambE: -1, ambT: 0, ready: false, hint: '', flash: 0, flashC: WHITE,
+    tw: null, amb: 0, ambE: -1, ambT: 0, ready: false, hint: '', flash: 0, flashC: WHITE, agree: -1,
   };
   const trails = Array.from({ length: N }, () => ({ xs: new Float32Array(48), ys: new Float32Array(48), n: 0, head: 0 }));
   function clearTrails() { trails.forEach((tr) => { tr.n = 0; tr.head = 0; }); }
@@ -305,9 +306,14 @@ export default function init(section, site = {}) {
       S.domDirty = true; stage.invalidate();
       return;
     }
+    if (R.inflight && R.stepOnce) {         // the previous step is still animating: land it now
+      commitStep();
+      if (!R.active) { S.domDirty = true; stage.invalidate(); return; }
+    }
     R.stepOnce = true;                      // finish the current (or next) step, then pause
-    if (!R.playing) { R.playing = true; if (!R.inflight) prepareStep(); }
-    S.domDirty = true;
+    if (!R.playing) R.playing = true;
+    if (!R.inflight) prepareStep();
+    S.domDirty = true; stage.invalidate();
   }
   function solveClick() {
     S.userTouched = true; S.auto = false;
@@ -358,7 +364,8 @@ export default function init(section, site = {}) {
     G.small = s.w < 700;
     const inspW = overlay ? (insp.offsetWidth || 318) + 26 : 0;
     const ax0 = small ? 10 : 18, ax1 = s.w - inspW - (small ? 10 : 18);
-    const ay0 = small ? 50 : 22, ay1 = s.h - (small ? 50 : 38);
+    // keep the top node clear of the label and hint when the graph area is narrow
+    const ay0 = small ? 50 : ax1 - ax0 < 820 ? 60 : 22, ay1 = s.h - (small ? 74 : 38);
     const umin = -0.035, umax = 1.035, vmin = -0.215, vmax = 1.075;
     let pad = 34;
     let rw = Math.min((ax1 - ax0 - 2 * pad) / (umax - umin), (ay1 - ay0 - 2 * pad) / (ASPECT * (vmax - vmin)));
@@ -456,6 +463,8 @@ export default function init(section, site = {}) {
     }
     S.flow = reduced ? 0 : Math.max(0, S.flow - dt * 2.4);
     S.flash = Math.max(0, S.flash - dt / 1.3);
+    // agreement: time since the fixed point was certified (−1 while it is not)
+    if (!R.active && R.status === 'certified' && !S.tw) S.agree = S.agree < 0 ? 0 : S.agree + dt; else S.agree = -1;
     const cxT = Math.max(10, (R.res.length + (R.inflight ? 1 : 0)) * 1.08, ghost() ? ghost().res.length * 1.08 : 0);
     S.chartX = reduced ? cxT : damp(S.chartX, cxT, 4, dt);
     for (const nd of nodes) nd.lit = reduced ? (nd.i === S.hover ? 1 : 0) : damp(nd.lit, nd.i === S.hover ? 1 : 0, 10, dt);
@@ -564,7 +573,9 @@ export default function init(section, site = {}) {
     const r = Math.max(1, nd.r * nd.pop), x = nd.x, y = nd.y, r0 = Math.max(0.5, r - 4);
     const act = clamp((Math.log10(nd.res + 1e-18) + 10) / 10);
     // halo
-    const breathe = reduced ? 0 : 0.06 * Math.sin(t * 1.6 + i);
+    // once certified the halos fall into step: every node agrees
+    const sync = S.agree < 0 ? 0 : clamp(S.agree / 1.6);
+    const breathe = reduced ? 0 : (0.06 + 0.05 * sync) * Math.sin(t * 1.6 + i * (1 - sync));
     const hs = r * (3.1 + act * 1.5 + nd.lit * 0.8);
     ctx.globalAlpha = clamp(0.16 + 0.42 * act + 0.3 * nd.lit + breathe, 0, 0.95);
     ctx.drawImage(cl ? SPR.lime : SPR.k[k], x - hs / 2, y - hs / 2, hs, hs);
@@ -581,6 +592,21 @@ export default function init(section, site = {}) {
     if (act > 0.01 && !cl) {
       ctx.strokeStyle = rgb(col, 0.85); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x, y, r + 4, -Math.PI / 2, -Math.PI / 2 + act * TAU); ctx.stroke();
+    }
+    // agreement ring: after the certificate each node closes a thin ring in turn
+    if (S.agree >= 0) {
+      const ap = reduced ? 1 : clamp((S.agree - 0.12 - ORDER_AT[i] * 0.075) / 0.55);
+      if (ap > 0) {
+        const e = easeOut(ap), ra = r + 8, a0 = -Math.PI / 2, a1 = a0 + e * TAU;
+        ctx.strokeStyle = rgb(col, 0.36 + 0.4 * (1 - ap)); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(x, y, ra, a0, a1); ctx.stroke();
+        if (ap < 1) {
+          const hs2 = 10 + 6 * (1 - ap);
+          ctx.globalAlpha = 0.9 * (1 - ap * ap);
+          ctx.drawImage(SPR.white, x + Math.cos(a1) * ra - hs2 / 2, y + Math.sin(a1) * ra - hs2 / 2, hs2, hs2);
+          ctx.globalAlpha = 1;
+        }
+      }
     }
     const sq = (vx, vy) => { const m = Math.hypot(vx, vy); return m > 1 ? Math.min(1.45, 1 + Math.log(m) * 0.3) / m : 1; };
     // trail of the needle tip
@@ -633,15 +659,15 @@ export default function init(section, site = {}) {
       ctx.beginPath(); ctx.arc(x, y, r + 5 + easeOut(f) * r * 1.05, 0, TAU); ctx.stroke();
     }
     // label
-    ctx.font = `600 ${G.small ? 10 : 12}px "JetBrains Mono", monospace`;
+    ctx.font = `600 ${G.small ? 11 : 12}px "JetBrains Mono", monospace`;
     ctx.fillStyle = rgb(cl ? LIME : WHITE, 0.55 + 0.45 * nd.lit);
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const lx = x + r * 0.82 + 6, ly = y - r * 0.92;
     ctx.fillText(NM[i], lx, ly);
     if (nd.lit > 0.05 && !G.small) {
-      ctx.font = '500 9px "JetBrains Mono", monospace';
-      ctx.fillStyle = rgb(col, 0.8 * nd.lit);
-      ctx.fillText(cl ? 'CLAMPED' : KIND_NAME[k].toUpperCase(), lx + 12, ly);
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = rgb(col, 0.85 * nd.lit);
+      ctx.fillText(cl ? 'CLAMPED' : KIND_NAME[k].toUpperCase(), lx + 14, ly);
     }
   }
 
@@ -657,7 +683,8 @@ export default function init(section, site = {}) {
   function nodeTip(i, ev) {
     const o = 2 * i, cl = !!M.clamp[i];
     const r = Math.max(Math.abs(R.fx[o] - R.x[o]), Math.abs(R.fx[o + 1] - R.x[o + 1]));
-    const note = cl ? 'clamped to its observation · click to release' : CLAMPABLE[i] ? 'click to clamp to its observation' : 'latent: inferred, never observed';
+    const verb = touch ? 'tap' : 'click';
+    const note = cl ? `clamped to its observation · ${verb} to release` : CLAMPABLE[i] ? `${verb} to clamp to its observation` : 'latent: inferred, never observed';
     const html = `<b>${NM[i]}</b> · ${KIND_NAME[KIND[i]]}<br>x = (${disp[o].toFixed(3)}, ${disp[o + 1].toFixed(3)})<br>|F(x) − x| = ${R.res.length ? sci(r) : '—'} · in-degree ${DEG[i]}<br><span style="color:var(--ink-3)">${note}</span>`;
     const rect = canvas.getBoundingClientRect();
     const sc = rect.width / (canvas.clientWidth || 1);
@@ -671,13 +698,17 @@ export default function init(section, site = {}) {
       if (i !== S.hover) { S.hover = i; if (i < 0) tip.hide(); }
       if (i >= 0 && (ev?.pointerType === 'mouse' || type === 'down')) nodeTip(i, ev);
       if (!document.documentElement.classList.contains('has-cursor')) canvas.style.cursor = i >= 0 ? 'pointer' : '';
-    } else if (type === 'leave') { S.hover = -1; tip.hide(); }
+    } else if (type === 'leave') {
+      // touch screens fire pointerleave right after a tap: keep the tooltip (it times out by itself)
+      S.hover = -1;
+      if (ev?.pointerType !== 'touch') tip.hide();
+    }
     if (type === 'down') S.down = { x: p.x, y: p.y, t: performance.now() };
     else if (type === 'up' && S.down) {
       const moved = Math.hypot(p.x - S.down.x, p.y - S.down.y);
       if (moved < 12 && performance.now() - S.down.t < 900) {
         const i = hit(p.x, p.y);
-        if (i >= 0) toggleClamp(i);
+        if (i >= 0) { toggleClamp(i); if (ev?.pointerType !== 'mouse' || S.hover === i) nodeTip(i, ev); }
       }
       S.down = null;
     }
@@ -834,13 +865,13 @@ export default function init(section, site = {}) {
   const chart = chartEl ? createStage(chartEl, { canvas: q$('[data-cos-chart]'), continuous: false, draw: drawChart }) : null;
   const YT = 2, YB = -14;
   function drawChart(ctx, t, dt, s) {
-    const w = s.w, h = s.h, L = 30, Rm = 8, T = 8, B = 16;
+    const w = s.w, h = s.h, L = 40, Rm = 8, T = 9, B = 19;
     ctx.clearRect(0, 0, w, h);
     const X = (k) => L + (k / Math.max(1, S.chartX)) * (w - L - Rm);
     const Y = (v) => T + (YT - clamp(Math.log10(Math.max(v, 1e-16)), YB, YT)) / (YT - YB) * (h - T - B);
     if (chart) chart._x = S.chartX;
     // grid
-    ctx.font = '500 8.5px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+    ctx.font = '500 11px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
     for (let e = YT; e >= YB; e -= 4) {
       const y = Y(10 ** e);
       ctx.strokeStyle = 'rgba(160,180,255,0.09)'; ctx.lineWidth = 1;
@@ -900,7 +931,7 @@ export default function init(section, site = {}) {
     ctx.clearRect(0, 0, w, h);
     const useRun = R.solver === 'newton' && R.hasJ;
     const J = useRun ? R.J : jacobian(R.x, JM);
-    const cell = Math.max(3, Math.floor(Math.min((w - 8) / (D + 5), (h - 14) / D)));
+    const cell = Math.max(3, Math.floor(Math.min((w - 8) / (D + 5), (h - 18) / D)));
     const ox = Math.round((w - cell * (D + 5)) / 2), oy = 2;
     const ph = R.inflight && R.solver === 'newton' ? clamp(R.t / R.T) : -1;
     const piv = ph >= 0.28 && ph < 0.6 ? Math.floor((ph - 0.28) / 0.32 * D) : -1;
@@ -943,10 +974,10 @@ export default function init(section, site = {}) {
         ctx.fillStyle = vec ? rgb(v >= 0 ? RGB[0] : RGB[2], 0.15 + 0.85 * Math.abs(v)) : 'rgba(160,180,255,0.06)';
         ctx.fillRect(ox + at * cell, oy + k * cell, cell - 1, cell - 1);
       }
-      ctx.fillStyle = 'rgba(125,134,163,0.95)'; ctx.font = '500 9px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
-      ctx.fillText(lab, ox + at * cell + cell / 2, oy + D * cell + 10);
+      ctx.fillStyle = 'rgba(125,134,163,0.95)'; ctx.font = '500 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillText(lab, ox + at * cell + cell / 2, oy + D * cell + 13);
     }
-    ctx.fillText('I − J', ox + D * cell / 2, oy + D * cell + 10);
+    ctx.fillText('I − J', ox + D * cell / 2, oy + D * cell + 13);
     ctx.fillText('=', ox + (D + 2) * cell + cell / 2, oy + D * cell / 2 + 3);
   }
 
@@ -977,12 +1008,11 @@ export default function init(section, site = {}) {
     const line = (x1, y1, x2, y2, cls) => { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x1.toFixed(1)); l.setAttribute('y1', y1.toFixed(1)); l.setAttribute('x2', x2.toFixed(1)); l.setAttribute('y2', y2.toFixed(1)); l.setAttribute('class', cls); g.append(l); };
     for (let i = 0; i < d.c; i++) for (let j = i + 1; j < d.c; j++) line(pts[i][0], pts[i][1], pts[j][0], pts[j][1], 'l');
     for (const [p, x, y] of sat) line(pts[p][0], pts[p][1], x, y, 'l l--s');
-    const node = (x, y, r, cls, label) => {
+    const node = (x, y, r, cls) => {
       const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', r); c.setAttribute('class', cls); g.append(c);
-      const tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', x.toFixed(1)); tx.setAttribute('y', (y + 0.3).toFixed(1)); tx.textContent = label; g.append(tx);
     };
-    pts.forEach(([x, y], i) => node(x, y, 6.2, 'n', String.fromCharCode(65 + i)));
-    sat.forEach(([, x, y], k) => node(x, y, 5.4, 'n n--s', String.fromCharCode(65 + d.c + k)));
+    pts.forEach(([x, y]) => node(x, y, 5.2, 'n'));
+    sat.forEach(([, x, y]) => node(x, y, 4.4, 'n n--s'));
     mini.replaceChildren(g);
   }
   function setSize(size) {
@@ -1064,7 +1094,7 @@ export default function init(section, site = {}) {
   Object.defineProperty(section, '__cosmos', {
     configurable: true,
     value: {
-      state: () => ({ q: M.q, sig: M.sig, solver: R.solver, k: R.k, calls: R.calls, status: R.active ? 'run' : R.status, res: R.res.length ? lastRes() : null, clamp: Array.from(M.clamp) }),
+      state: () => ({ q: M.q, sig: M.sig, solver: R.solver, k: R.k, calls: R.calls, status: R.active ? 'run' : R.status, playing: R.playing, res: R.res.length ? lastRes() : null, clamp: Array.from(M.clamp) }),
       nodes: () => nodes.map((nd) => ({ i: nd.i, x: nd.x, y: nd.y, r: nd.r })),
     },
   });

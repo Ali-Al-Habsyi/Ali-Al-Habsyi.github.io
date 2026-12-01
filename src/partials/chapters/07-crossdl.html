@@ -1,5 +1,5 @@
 <section class="chapter" id="crossdl" data-module="crossdl" data-accent="violet" data-title="CrossDL derivatives"
-         data-preview="Differentiate all nine states of the DLCOSMOS by every parameter matrix, iterate the sensitivities with InnerConvergence, then train a Cross-DL ring: Clock, then StarShock.">
+         data-preview="Differentiate all nine states of the DLCosmos by every parameter matrix, iterate the sensitivities with InnerConvergence, then train a CrossDL ring: Clock, then StarShock.">
   <div class="wrap">
     <header class="chapter__head">
       <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
@@ -12,14 +12,14 @@
 
     <div class="chapter__body cdl-intro">
       <div class="col-text prose cdl-prose" data-stagger>
-        <p>Both CROSSDL files carry the running title <em>WormPropagation for training the DLCosmos</em>, yet what they hold is exact calculus; the worm stays “constant back-up for when things go wrong” <span class="cdl-ref">I · p. 1</span>. The object is fixed: six core nodes <i>A</i>–<i>F</i>, each fed by the other five, and three “terminal points” <i>G</i>, <i>H</i>, <i>I</i> hanging off <i>A</i>, <i>C</i> and <i>E</i>. Every state is σ of an ⊕-combination of its inputs, and every input arrives through its own matrix: <tex>\mathbf{M}_{XY}</tex> carries <tex>\mathbf{x}_X</tex> into node <i>Y</i>. The equations use 36 of them; the tuple printed in document I lists 31, the one in II all 36.</p>
+        <p>Both CROSSDL files carry the running title <em>WormPropagation for training the DLCosmos</em>, yet what they hold is exact calculus; the <a href="#worm">worm</a> stays “constant back-up for when things go wrong” <span class="cdl-ref" title="CROSSDL_DERIVATIVES.pdf">CD · p. 1</span>. The object is fixed: six core nodes <i>A</i>–<i>F</i>, each fed by the other five, and three “terminal points” <i>G</i>, <i>H</i>, <i>I</i> hanging off <i>A</i>, <i>C</i> and <i>E</i>. Every state is σ of an ⊕-combination of its inputs, and every input arrives through its own matrix: <tex>\mathbf{M}_{XY}</tex> carries <tex>\mathbf{x}_X</tex> into node <i>Y</i>. The equations use 36 of them; the tuple printed in document I lists 31, the one in II all 36.</p>
         <p>Then: “Now take the derivative w.r.t. all of <b>M</b>”. Pick one matrix <tex>\mathbf{M}_{UV}</tex>. Each of the nine derivatives is σ′ at the node’s own input times an ⊕-sum of matrix-weighted input derivatives; only node <i>V</i>, the one the matrix feeds, gains the bracketed direct term <tex>[\mathbf{x}_U(\mathbf{M})]</tex>. The graph is a web of loops, so every derivative refers to the others — one indirect term per directed link, 36 per block, 37 blocks — and every state depends on every matrix.</p>
-        <p>Pages 54–103 restate the tables with ← in place of = as the algorithm <strong>InnerConvergence(x, M)</strong>: 244 numbered steps, seven per matrix, swept again and again. The loss gradient <tex>\nabla_{\mathbf{M}}\mathbf{Q}^F</tex> follows in 32 items, OuterConvergence assigns “in a manner similar”, and a standard SGD box closes the method: “Now iterate and deploy!” <span class="cdl-ref">I · p. 110</span></p>
-        <p class="cdl-legend t-micro">I = CROSSDL_DERIVATIVES (114 pp.) · II = CROSSDL_DERIVATIVES_II (42 pp.) · counts made on the documents themselves</p>
+        <p>Pages 54–103 restate the tables with ← in place of = as the algorithm <strong>InnerConvergence(x, M)</strong>: 244 numbered steps, seven per matrix, swept again and again. The loss gradient <tex>\nabla_{\mathbf{M}}\mathbf{Q}^F</tex> follows in 32 items, OuterConvergence assigns “in a manner similar”, and a standard SGD box closes the method: “Now iterate and deploy!” <span class="cdl-ref" title="CROSSDL_DERIVATIVES.pdf">CD · p. 110</span></p>
+        <p class="cdl-legend t-micro"><span>Document I · CD = CROSSDL_DERIVATIVES, 114 pp.</span> <span>Document II · CD2 = CROSSDL_DERIVATIVES_II, 42 pp.</span> <span>Counts made on the documents themselves</span></p>
       </div>
 
-      <aside class="col-side cdl-sys panel panel--pad" data-reveal="up" data-palette="The nine-state DLCOSMOS|Nine states x_A … x_I, each σ of an ⊕-sum of matrix-weighted inputs; 36 parameter matrices M_XY">
-        <p class="cdl-sys__tag t-micro"><span>The system · I p. 2</span><span>9 states · 36 matrices</span></p>
+      <aside class="col-side cdl-sys panel panel--pad" data-reveal="up" data-palette="The nine-state DLCosmos|Nine states x_A … x_I, each σ of an ⊕-sum of matrix-weighted inputs; 36 parameter matrices M_XY">
+        <p class="cdl-sys__tag t-micro"><span>The system · <span title="CROSSDL_DERIVATIVES.pdf">CD · p. 2</span></span><span>9 states · 36 matrices</span></p>
         <div class="eq cdl-sys__eq"><span class="eq__tag">compact form</span><tex display>\mathbf{x}_Y(\mathbf{M})=\sigma\Bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\,\mathbf{x}_X(\mathbf{M})\Bigr)</tex></div>
         <table class="cdl-sys__tab">
           <caption class="sr-only">Inputs of every node, in the order the full equations print them</caption>
@@ -35,9 +35,9 @@
           </tbody>
           <tfoot><tr><th scope="row">Σ</th><td>one matrix per directed link</td><td>36</td></tr></tfoot>
         </table>
-        <div class="eq cdl-sys__eq cdl-sys__eq--verb"><span class="eq__tag">I p. 2</span><tex display>\begin{aligned}\mathbf{x}_A(M)=\sigma(&amp;\mathbf{M}_{BA}\mathbf{x}_B(\mathbf{M})\oplus\mathbf{M}_{CA}\mathbf{x}_C(\mathbf{M})\oplus\mathbf{M}_{DA}\mathbf{x}_D(\mathbf{M})\\&amp;\oplus\mathbf{M}_{GA}\mathbf{x}_G(\mathbf{M})\oplus\mathbf{M}_{EA}\mathbf{x}_E(\mathbf{M})\oplus\mathbf{M}_{FA}\mathbf{x}_F(\mathbf{M}))\end{aligned}</tex></div>
-        <blockquote class="cdl-sys__quote">“Now abbreviate e.g. x<sub>A</sub>(x<sub>B</sub>, x<sub>C</sub>, x<sub>D</sub>, x<sub>E</sub>, x<sub>F</sub>, x<sub>G</sub>, M) by x<sub>A</sub>(M), since only derivates w.r.t. to parameters are needed.”<cite>CROSSDL_DERIVATIVES · p. 2</cite></blockquote>
-        <p class="cdl-sys__note">σ and ⊕ are never defined. Where the printed full equations slip (x<sub>B</sub> reads M<sub>AB</sub> x<sub>B</sub>, x<sub>E</sub> and x<sub>F</sub> read M<sub>C·</sub> x<sub>D</sub>), this page follows the inputs the derivative sections use.</p>
+        <div class="eq cdl-sys__eq cdl-sys__eq--verb"><span class="eq__tag" title="CROSSDL_DERIVATIVES.pdf">CD · p. 2</span><tex display>\begin{aligned}\mathbf{x}_A(M)=\sigma(&amp;\mathbf{M}_{BA}\mathbf{x}_B(\mathbf{M})\oplus\mathbf{M}_{CA}\mathbf{x}_C(\mathbf{M})\oplus\mathbf{M}_{DA}\mathbf{x}_D(\mathbf{M})\\&amp;\oplus\mathbf{M}_{GA}\mathbf{x}_G(\mathbf{M})\oplus\mathbf{M}_{EA}\mathbf{x}_E(\mathbf{M})\oplus\mathbf{M}_{FA}\mathbf{x}_F(\mathbf{M}))\end{aligned}</tex></div>
+        <blockquote class="cdl-sys__quote">“Now abbreviate e.g. x<sub>A</sub>(x<sub>B</sub>, x<sub>C</sub>, x<sub>D</sub>, x<sub>E</sub>, x<sub>F</sub>, x<sub>G</sub>, M) by x<sub>A</sub>(M), since only derivates w.r.t. to parameters are needed.”<cite title="CROSSDL_DERIVATIVES.pdf">CROSSDL_DERIVATIVES · p. 2</cite></blockquote>
+        <p class="cdl-sys__note">σ and ⊕ are never defined. Where the printed full equations slip (x<sub>B</sub> reads M<sub>AB</sub> x<sub>B</sub> and M<sub>EB</sub> x<sub>G</sub>; x<sub>D</sub>, x<sub>E</sub> and x<sub>F</sub> read M<sub>C·</sub> x<sub>D</sub>), this page follows the inputs the derivative sections use.</p>
       </aside>
     </div>
 
@@ -66,12 +66,12 @@
 
         <div class="cdl-viewport">
           <div class="stage cdl-stage" data-cursor="none">
-            <canvas class="stage__canvas" role="img" aria-label="The DLCOSMOS as a graph: six core nodes A to F on a hexagon, every ordered pair joined by a directed link, and terminal points G, H and I beside A, C and E. Selecting a link M_UV sends the derivative terms outward from node V along every link, then InnerConvergence sweeps the nine sensitivities until they settle."></canvas>
+            <canvas class="stage__canvas" role="img" aria-label="The DLCosmos as a graph: six core nodes A to F on a hexagon, every ordered pair joined by a directed link, and terminal points G, H and I beside A, C and E. Selecting a link M_UV sends the derivative terms outward from node V along every link, then InnerConvergence sweeps the nine sensitivities until they settle."></canvas>
             <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
             <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
             <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
             <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
-            <div class="stage__label cdl-stage__label t-micro" aria-hidden="true"><b>DLCOSMOS</b> <span>9 states · 36 links</span> <span class="cdl-hide-s">· M<sub>XY</sub> carries x<sub>X</sub> into Y</span></div>
+            <div class="stage__label cdl-stage__label t-micro" aria-hidden="true"><b>DLCosmos</b> <span>9 states · 36 links</span> <span class="cdl-hide-s">· M<sub>XY</sub> carries x<sub>X</sub> into Y</span></div>
             <p class="cdl-stage__hint t-micro" aria-hidden="true" data-cdl-hint>Click a link: differentiate by its matrix · click a node: read its equation</p>
             <div class="cdl-count" aria-hidden="true">
               <b data-hud="big">0</b>
@@ -93,7 +93,7 @@
             <div class="cdl-insp__head">
               <span class="t-micro">Differentiate w.r.t.</span>
               <div class="cdl-insp__mat"><b data-o="mat">M<sub>BA</sub></b><span data-o="mat-sub">carries x<sub>B</sub> into x<sub>A</sub></span></div>
-              <p class="cdl-insp__src t-micro" data-o="src">I p. 2 · block 1 of 37</p>
+              <p class="cdl-insp__src t-micro" data-o="src" title="CROSSDL_DERIVATIVES.pdf">CD · pp. 2–3 · block 1 of 37</p>
               <p class="cdl-insp__flag" data-o="flag" hidden></p>
             </div>
             <div class="cdl-insp__sec">
@@ -110,7 +110,7 @@
               </div>
             </div>
             <div class="cdl-insp__sec" data-o="nest-sec" hidden>
-              <p class="cdl-insp__k"><span class="t-micro">Second-order substitution</span><b data-o="nest-page">II p. 5</b></p>
+              <p class="cdl-insp__k"><span class="t-micro">Second-order substitution</span><b data-o="nest-page" title="CROSSDL_DERIVATIVES_II.pdf">CD2 · p. 5</b></p>
               <dl class="cdl-nest">
                 <div><dt>outer σ′</dt><dd>1</dd></div>
                 <div><dt>branch σ′</dt><dd>5</dd></div>
@@ -132,7 +132,7 @@
             <ul class="cdl-picker__legend" role="list">
               <li><i class="lg lg--core" aria-hidden="true"></i>core link</li>
               <li><i class="lg lg--sat" aria-hidden="true"></i>terminal point</li>
-              <li><i class="lg lg--f" aria-hidden="true"></i>missing from I’s printed tuple, listed in II p. 2</li>
+              <li><i class="lg lg--f" aria-hidden="true"></i><span>missing from the tuple printed in <span title="CROSSDL_DERIVATIVES.pdf">CD · p. 2</span>, listed in <span title="CROSSDL_DERIVATIVES_II.pdf">CD2 · p. 2</span></span></li>
               <li><i class="lg lg--seen" aria-hidden="true"></i>differentiated this visit</li>
             </ul>
           </div>
@@ -145,23 +145,23 @@
     <div class="chapter__body cdl-nota">
       <div class="col-text cdl-nota__eqs" data-stagger="0.1">
         <div class="cdl-nota__item">
-          <p class="cdl-nota__k t-micro"><span>01 · the pattern</span><span>distilled from I pp. 2–54 · not printed in this form</span></p>
+          <p class="cdl-nota__k t-micro"><span>01 · the pattern</span><span>distilled from <span title="CROSSDL_DERIVATIVES.pdf">CD · pp. 2–54</span> · not printed in this form</span></p>
           <div class="eq"><tex display>\begin{aligned}\frac{\partial\mathbf{x}_Y(\mathbf{M})}{\partial\mathbf{M}_{UV}}&amp;=\sigma'\Bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\mathbf{x}_X(\mathbf{M})\Bigr)\\&amp;\quad\cdot\Bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\frac{\partial\mathbf{x}_X(\mathbf{M})}{\partial\mathbf{M}_{UV}}\Bigr)\end{aligned}</tex></div>
           <p class="cdl-nota__t">In node <i>V</i>’s own equation the slot <i>X</i> = <i>U</i> reads <tex>\bigl([\mathbf{x}_U(\mathbf{M})]+\mathbf{M}_{UV}\tfrac{\partial\mathbf{x}_U(\mathbf{M})}{\partial\mathbf{M}_{UV}}\bigr)</tex>: the product rule’s direct term, in brackets as printed.</p>
         </div>
         <div class="cdl-nota__item">
-          <p class="cdl-nota__k t-micro"><span>02 · step 1 of InnerConvergence</span><span>I p. 54 · abridged with ⋯</span></p>
+          <p class="cdl-nota__k t-micro"><span>02 · step 1 of InnerConvergence</span><span><span title="CROSSDL_DERIVATIVES.pdf">CD · p. 54</span> · abridged with ⋯</span></p>
           <div class="eq"><tex display>\begin{aligned}\frac{\partial\mathbf{x}_A(\mathbf{M})}{\partial\mathbf{M}_{BA}}\leftarrow\sigma'(&amp;\mathbf{M}_{BA}\mathbf{x}_B(\mathbf{M})\oplus\cdots\oplus\mathbf{M}_{FA}\mathbf{x}_F(\mathbf{M}))\\&amp;\cdot\Bigl(\bigl([\mathbf{x}_B(\mathbf{M})]+\mathbf{M}_{BA}\frac{\partial\mathbf{x}_B(\mathbf{M})}{\partial\mathbf{M}_{BA}}\bigr)\\&amp;\qquad\oplus\mathbf{M}_{CA}\frac{\partial\mathbf{x}_C(\mathbf{M})}{\partial\mathbf{M}_{BA}}\oplus\cdots\Bigr)\end{aligned}</tex></div>
           <p class="cdl-nota__t">The same formula with an arrow: assign, then move on. Step 2 assigns <tex>\partial\mathbf{x}_B/\partial\mathbf{M}_{BA}</tex>, which reads the value just written for <tex>\partial\mathbf{x}_A/\partial\mathbf{M}_{BA}</tex>.</p>
         </div>
         <div class="cdl-nota__item">
-          <p class="cdl-nota__k t-micro"><span>03 · the loss</span><span>I p. 103 · item 1 of 32 · σ(·) is node F’s input</span></p>
+          <p class="cdl-nota__k t-micro"><span>03 · the loss</span><span><span title="CROSSDL_DERIVATIVES.pdf">CD · p. 103</span> · item 1 of 32 · σ(·) is node F’s input</span></p>
           <div class="eq"><tex display>\begin{aligned}\frac{\partial\mathbf{Q}^F}{\partial\mathbf{M}_{ED}}=2\sum_{i=1}^{n}&amp;\|\sigma(\cdot)-\mathbf{x}_F\|\cdot\|\sigma(\cdot)-\mathbf{x}_F\|'\,\sigma'(\cdot)\\&amp;\cdot\Bigl(\mathbf{M}_{AF}\frac{\partial\mathbf{x}^i_A(\mathbf{M})}{\partial\mathbf{M}_{ED}}\oplus\cdots\\&amp;\qquad\oplus\mathbf{M}_{EF}\frac{\partial\mathbf{x}^i_E(\mathbf{M})}{\partial\mathbf{M}_{ED}}\Bigr)\end{aligned}</tex></div>
           <p class="cdl-nota__t">“Note that this derivative is now easily calculated”: once InnerConvergence has settled <tex>\partial\mathbf{x}^i/\partial\mathbf{M}</tex>, the gradient of the objective at node F only reads them. The same holds “in a similar way” for <tex>\mathbf{Q}^A,\dots,\mathbf{Q}^I</tex>.</p>
         </div>
       </div>
       <aside class="col-side cdl-nota__side">
-        <blockquote class="pull cdl-pull" data-reveal="up">The following enumeration defines the algorithm InnerConvergence(x, M). Repeat the iterating over the below enumeration until convergence in all ∂x/∂M reached.<cite>CROSSDL_DERIVATIVES · p. 54</cite></blockquote>
+        <blockquote class="pull cdl-pull" data-reveal="up">The following enumeration defines the algorithm InnerConvergence(x, M). Repeat the iterating over the below enumeration until convergence in all ∂x/∂M reached.<cite title="CROSSDL_DERIVATIVES.pdf">CROSSDL_DERIVATIVES · p. 54</cite></blockquote>
         <p class="cdl-nota__aside" data-reveal="up" data-delay="0.1">The sweeps in the cascade are real computations on an illustrative toy: scalar states, σ = tanh, ⊕ = +, fixed random matrices, assigned in the documented order <i>x</i><sub>A</sub> … <i>x</i><sub>F</sub>, then the terminal triple. The documents fix none of these choices; the numbers only show what “until convergence” looks like.</p>
       </aside>
     </div>
@@ -170,7 +170,7 @@
     <div class="chapter__body">
       <div class="col-wide cdl-anat" data-palette="Anatomy of the CROSSDL files|114 + 42 pages: derivative tables, InnerConvergence, the loss, SGD, and the nested derivatives of document II">
         <div class="cdl-anat__doc" data-anat="I">
-          <p class="cdl-anat__name"><b>I · CROSSDL DERIVATIVES</b><span class="t-micro">114 pages · header CONSTRUCTION-CYCLE 2 PRIME PRIME PRIME PRIME</span></p>
+          <p class="cdl-anat__name"><b title="CROSSDL_DERIVATIVES.pdf">I · CROSSDL DERIVATIVES</b><span class="t-micro">114 pages · header “CONSTRUCTION-CYCLE 2 PRIME PRIME PRIME PRIME”</span></p>
           <div class="cdl-anat__bar" aria-hidden="true">
             <span class="cdl-pg" style="--g:1"><i></i><em>1</em></span>
             <span class="cdl-pg" style="--g:53"><i></i><em>2</em></span>
@@ -187,7 +187,7 @@
           </ol>
         </div>
         <div class="cdl-anat__doc" data-anat="II">
-          <p class="cdl-anat__name"><b>II · CROSSDL DERIVATIVES II</b><span class="t-micro">42 pages · header CONSTRUCTION-CYCLE 2 PRIME PRIME</span></p>
+          <p class="cdl-anat__name"><b title="CROSSDL_DERIVATIVES_II.pdf">II · CROSSDL DERIVATIVES II</b><span class="t-micro">42 pages · header “CONSTRUCTION-CYCLE 2 PRIME PRIME”</span></p>
           <div class="cdl-anat__bar cdl-anat__bar--ii" aria-hidden="true">
             <span class="cdl-pg" style="--g:4"><i></i><em>1</em></span>
             <span class="cdl-pg" style="--g:37"><i></i><em>2</em></span>
@@ -221,36 +221,37 @@
         <p class="t-micro cdl-eyebrow cdl-eyebrow--plain">What document II adds · “DLCOSMOS, CBG, OF THE 3RD ORDER”</p>
         <h3 class="t-h2">σ of σ’s</h3>
         <div class="prose">
-          <p>“Note the substitutional structures latent in the above equations. Now substitute (A), (B), (C), (D), (E) → (F).” Each of F’s five inputs is replaced by its own equation, and <i>x</i><sub>F</sub> becomes an activation of activations — with <i>x</i><sub>F</sub> itself back among the leaves <span class="cdl-ref">II · pp. 2–4</span>.</p>
-          <p>Pages 5–41 then differentiate this nested <i>x</i><sub>F</sub>, one matrix per page: 37 pages for 35 matrices (<tex>\mathbf{M}_{HC}</tex> and <tex>\mathbf{M}_{EI}</tex> appear twice, <tex>\mathbf{M}_{DE}</tex> has no page). Every page carries one outer σ′, five branch σ′ and 28 inner factors <tex>\partial\mathbf{x}_X/\partial\mathbf{M}</tex>. <tex>\mathbf{M}_{BA}</tex> is “an internal parameter-matrix”, <tex>\mathbf{M}_{FA}</tex> “an external” one, and the five matrices into F gain an extra <tex>+\,\sigma(\cdots)</tex>. Switch the cascade to <b>II · nested x<sub>F</sub></b> to see each page’s shape.</p>
+          <p>“Note the substitutional structures latent in the above equations. Now substitute (A), (B), (C), (D), (E) → (F).” Each of F’s five inputs is replaced by its own equation, and <i>x</i><sub>F</sub> becomes an activation of activations — with <i>x</i><sub>F</sub> itself back among the leaves <span class="cdl-ref" title="CROSSDL_DERIVATIVES_II.pdf">CD2 · pp. 2–4</span>.</p>
+          <p>Pages 5–41 then differentiate this nested <i>x</i><sub>F</sub>, one matrix per page: 37 pages for 35 matrices <span class="cdl-nw">(<tex>\mathbf{M}_{HC}</tex></span> and <tex>\mathbf{M}_{EI}</tex> appear twice, <tex>\mathbf{M}_{DE}</tex> has no page). Every page carries one outer σ′, five branch σ′ and 28 inner factors <tex>\partial\mathbf{x}_X/\partial\mathbf{M}</tex>. <tex>\mathbf{M}_{BA}</tex> is “an internal parameter-matrix”, <tex>\mathbf{M}_{FA}</tex> “an external” one, and the five matrices into F gain an extra <tex>+\,\sigma(\cdots)</tex>. Switch the cascade to <b>II · nested x<sub>F</sub></b> to see each page’s shape.</p>
         </div>
-        <div class="eq cdl-two__eq"><span class="eq__tag">II p. 4 · compact</span><tex display>\mathbf{x}_F(\mathbf{M})=\sigma\Bigl(\bigoplus_{Y\in\{A,\dots,E\}}\mathbf{M}_{YF}\,\sigma\bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\,\mathbf{x}_X(\mathbf{M})\bigr)\Bigr)</tex></div>
+        <div class="eq cdl-two__eq"><span class="eq__tag" title="CROSSDL_DERIVATIVES_II.pdf">CD2 · p. 4 · compact</span><tex display>\mathbf{x}_F(\mathbf{M})=\sigma\Bigl(\bigoplus_{Y\in\{A,\dots,E\}}\mathbf{M}_{YF}\,\sigma\bigl(\bigoplus_{X\in\mathcal{N}(Y)}\mathbf{M}_{XY}\,\mathbf{x}_X(\mathbf{M})\bigr)\Bigr)</tex></div>
       </div>
       <aside class="col-side cdl-two__side">
-        <blockquote class="pull cdl-pull" data-reveal="up">This is a grand leap. The above is also but for a 3-interTRIANGLElink. An alistar is much more difficult.<cite>CROSSDL_DERIVATIVES_II · p. 42</cite></blockquote>
-        <p class="cdl-two__note" data-reveal="up" data-delay="0.1">The closing page asks for the same work on <i>x</i><sub>A</sub> … <i>x</i><sub>E</sub>: “For but one objective does one already need the derivative w.r.t. of all x’s w.r.t. all parameters.” Neither derivative file defines the triangle-link or the alistar; the construction notes draw a triangle △(A, B, C) and call their ring the Ali-Star.</p>
+        <blockquote class="pull cdl-pull" data-reveal="up">This is a grand leap. The above is also but for a 3-interTRIANGLElink. An alistar is much more difficult.<cite title="CROSSDL_DERIVATIVES_II.pdf">CROSSDL_DERIVATIVES_II · p. 42</cite></blockquote>
+        <p class="cdl-two__note" data-reveal="up" data-delay="0.1">The closing page asks for the same work on <i>x</i><sub>A</sub> … <i>x</i><sub>E</sub>: “For but one objective does one already need the derivative w.r.t. of all x’s w.r.t. all parameters.” Neither derivative file defines the triangle-link or the alistar. The construction notes draw a triangle △(A, B, C) below, and explain the name: “my name is Ali, hence the nickname Alistar” <span class="cdl-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 14</span>.</p>
       </aside>
     </div>
 
     <!-- ===================================================== ring + triangle -->
     <div class="chapter__body cdl-rt">
       <header class="col-wide cdl-rt__head">
-        <p class="t-micro cdl-eyebrow"><span class="cdl-dot" aria-hidden="true"></span>CREATION: CONSTRUCTION-CYCLE 2 PRIME · pp. 12–14</p>
+        <p class="t-micro cdl-eyebrow"><span class="cdl-dot" aria-hidden="true"></span><span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · pp. 12–14</span></p>
         <h3 class="t-h1 cdl-rt__title" data-split="lines">The ring and <span class="t-grad">the triangle</span></h3>
-        <p class="cdl-rt__lede t-lede" data-reveal="up">The derivative files keep one system fixed; the construction notes ask how a cross-linked system should be backpropagated at all. They answer twice. A triangle △(A, B, C), with its solutions written out. And a ring of data nodes of order −1 around a centre where “the cross-parameters of cross-DL are in the center, amplifying cross-interlinking” — trained by two phases with names of their own.</p>
+        <p class="cdl-rt__lede t-lede" data-reveal="up">The derivative files keep one system fixed; the construction notes ask how a cross-linked system should be backpropagated at all. They answer twice: with a triangle △(A, B, C), its solutions written out, and with a ring of data nodes of order −1, trained in two phases with names of their own. At the centre: “The cross-parameters of cross-DL are in the center, amplifying cross-interlinking.”</p>
       </header>
 
-      <div class="cdl-ringbox" id="crossdl-ring" data-palette="Cross-DL ring|Eight data nodes of order −1 around the cross-parameters: Clock loops the links M times, then StarShock fires them all">
+      <div class="cdl-ringbox" id="crossdl-ring" data-palette="CrossDL ring|Eight data nodes of order −1 around the cross-parameters: Clock loops the links M times, then StarShock fires them all">
         <div class="stage cdl-rstage" data-cursor="none">
-          <canvas class="stage__canvas" role="img" aria-label="The Cross-DL ring: eight data nodes D1 to D8 of order minus one on an octagon, circulating links, and eight numbered links into the cross-parameters at the centre. In Clock a hand trains the numbered links one by one, loop after loop; StarShock fires all of them at once."></canvas>
+          <canvas class="stage__canvas" role="img" aria-label="The CrossDL ring: eight data nodes D1 to D8 of order minus one on an octagon, circulating links, and eight numbered links into the cross-parameters at the centre. In Clock a hand trains the numbered links one by one, loop after loop; StarShock fires all of them at once."></canvas>
           <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
           <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
-          <div class="stage__label t-micro cdl-rstage__label" aria-hidden="true"><b>Cross-DL RING</b> <span data-o="ring-phase">Clock</span></div>
+          <div class="stage__label t-micro cdl-rstage__label" aria-hidden="true"><b>CrossDL ring</b> <span data-o="ring-phase">Clock</span></div>
           <div class="stage__hud cdl-rhud" aria-hidden="true">
             <span>Link <b data-r="link">1 / 8</b></span>
             <span>Loop <b data-r="loop">0 / 4</b></span>
             <span>Residual <b data-r="res">1.000</b></span>
             <span>Re-tunes <b data-r="tunes">0</b></span>
+            <span class="cdl-rhud__ill">Illustrative</span>
           </div>
         </div>
         <div class="cdl-ringside">
@@ -274,18 +275,18 @@
             <li data-drl="2"><span aria-hidden="true">⇄</span> Hyperparametric DRL</li>
           </ol>
           <p class="cdl-ringside__state" data-o="ring-state" aria-live="polite">Clock: hoping for inner convergence after M loops.</p>
-          <blockquote class="pull cdl-pull cdl-pull--ring">Clock, then StarShock, sure inner convergence, this is creation.<cite>CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 13</cite></blockquote>
+          <blockquote class="pull cdl-pull cdl-pull--ring">Clock, then StarShock, sure inner convergence, this is creation.<cite title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 13</cite></blockquote>
           <p class="cdl-ringside__t">The passage goes on: “(Clock, hope for inner convergence after M loops through clock, else hyperparametrization, convergence degree is interlink-NN dependent.) StarShock by sampling in itseslf, omni-obsersance is activated.” The hyperparameters are named on pp. 13–14: interlink-parameter convergence and <b>loopcount M</b>; an outer DRL governs “in specifying proper interlink neural networks”. Numbering after the drawing on p. 12; residuals are illustrative, and StarShock is drawn as every link at once.</p>
         </div>
         <figure class="cdl-fig">
           <div class="cdl-fig__img"><img src="assets/img/crossdl/ring-hand-p13.webp" width="1000" height="412" loading="lazy" decoding="async" alt="Hand drawing: an octagon of data nodes D1 to D8 of order minus one with circulating arrows and curved arrows spiralling into a central loop; a squiggle labelled Grok? points at D1; to the right three stacked HyperParametric DRL labels joined by double arrows."></div>
-          <figcaption>The original sketch: the ring of D<sub>i</sub><sup>−1</sup>, the centre loop, three stacked governors — and “Grok?”, after “Even Grok can be part of it!” <span>CONSTRUCTION-CYCLE 2 PRIME · p. 13 · inverted</span></figcaption>
+          <figcaption>The original sketch: the ring of D<sub>i</sub><sup>−1</sup>, the centre loop, three stacked governors — and “Grok?”, after “Even Grok can be part of it!” <span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 13 · colours inverted</span></figcaption>
         </figure>
       </div>
 
       <div class="cdl-tribox" id="crossdl-triangle" data-palette="Cross-backpropagation △(A,B,C)|A ↦ [B : C], B ↔ C, its rotations, the cycle for full StarSymmetry, mean-pooling and sequential backpropagation">
         <div class="cdl-tri__head">
-          <p class="t-micro">So, how to cross-backpropagate? · p. 12</p>
+          <p class="t-micro">“So, how to cross-backpropagate?” · <span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 12</span></p>
           <div class="cdl-tri__sol" role="group" aria-label="Cross-backpropagation solution" data-cdl-sol>
             <button type="button" class="chip cdl-chip" data-sol="A" aria-pressed="true">A ↦ [B : C]</button>
             <button type="button" class="chip cdl-chip" data-sol="B" aria-pressed="false">B ↦ [A : C]</button>
@@ -316,7 +317,7 @@
             <span data-tq="pool" hidden>“The <i>pn</i><sup>2</sup>+<i>n</i> solutions for an n-star problem can be mean-pooled”</span>
             <span data-tq="seq" hidden>“This is how to cross-backpropagate. This is one way. Is there a bettwe way? A better to cross-backpropagate is sequential backpropagation.”</span>
           </p>
-          <p class="cdl-tri__note t-micro">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 12 · [B : C] is not defined further; drawn as B and C taken together</p>
+          <p class="cdl-tri__note t-micro"><span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 12</span> · [B : C] is not defined further; drawn as B and C taken together</p>
         </div>
       </div>
     </div>

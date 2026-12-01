@@ -1,4 +1,4 @@
-// Chapter 13 — Live explorer: the real Cycle-24 checkpoints, solved in the visitor's browser.
+// Chapter 13 — Live explorer: the real checkpoints of the Cycle 24 release, solved in the visitor's browser.
 //
 // Loads the 61 portable checkpoints of Creation-CCycleI-24-PRIME (byte-identical copies of
 // website/data/checkpoints/*.json, SHA-256 checked here) and runs them with a line-for-line port
@@ -9,7 +9,7 @@
 // Held-out scenarios (first 8 of 320 per checkpoint) and each synthetic teacher were regenerated
 // with the repository's own scripts and seeds (assets/data/explorer/holdout/*.json).
 // Interventions: edit a drive (the teacher is re-solved for the new target), withhold a node
-// (its outgoing messages are zeroed — the report's message ablation), cut interlinks, measure a
+// (its outgoing messages are zeroed — a one-node version of the report's all-message ablation), cut interlinks, measure a
 // node (its state is clamped to the target), scale every drive.
 
 import { createStage, qPoint } from '../core/stage.js';
@@ -125,7 +125,7 @@ export default function init(section, site = {}) {
     }
     return indexP;
   }
-  const status = (msg) => { const n = X('status'); if (n) n.textContent = msg; };
+  const status = (msg, html = false) => { const n = X('status'); if (n) n[html ? 'innerHTML' : 'textContent'] = msg; };
   const announce = (msg) => { const n = X('live'); if (n) n.textContent = msg; };
 
   // ---------------------------------------------------------------- stages
@@ -147,7 +147,7 @@ export default function init(section, site = {}) {
       busy = true;
       if (S.boot >= 0.72) {
         S.t += dt * S.speed;
-        if (S.t >= S.run.iterations) { S.t = S.run.iterations; S.playing = false; settled(); }
+        if (S.t >= S.run.iterations) { S.t = S.run.iterations; S.playing = false; S.lockAt = now; settled(); }
       }
     }
     renderLive();
@@ -202,7 +202,7 @@ export default function init(section, site = {}) {
     sha256(buf).then((h) => {
       if (seq !== S.loadSeq) return;
       if (h === null) out.textContent = `sha256 ${short} · listed`;
-      else if (h === entry.sha256) { out.textContent = stage.w < 640 ? `sha256 ✓ identical` : `sha256 ${short} ✓ identical to the Cycle-24 bank`; out.classList.add('is-ok'); }
+      else if (h === entry.sha256) { out.textContent = stage.w < 640 ? `sha256 ✓ identical` : `sha256 ${short} ✓ identical to the published file`; out.classList.add('is-ok'); }
       else out.textContent = `sha256 mismatch (${h.slice(0, 8)}…)`;
     }).catch(() => { out.textContent = `sha256 ${short} · listed`; });
   }
@@ -380,7 +380,7 @@ export default function init(section, site = {}) {
   function settled() {
     const r = S.run;
     if (!r) return;
-    status(`Certified in ${r.iterations} iterations · ‖x − x*‖∞ ≤ ${fmtE(r.errorBound)} · ${S.ms.toFixed(2)} ms in your browser`);
+    status(`Certified in ${r.iterations} iterations · <span class="nocase">‖x − x*‖<sub>∞</sub> ≤ ${fmtE(r.errorBound)} · ${S.ms.toFixed(2)}\u00a0ms</span> in your browser`, true);
   }
 
   // ---------------------------------------------------------------- DOM readouts
@@ -396,7 +396,7 @@ export default function init(section, site = {}) {
     else bits.push(`${e.params.toLocaleString('en-US')} trainable scalars`);
     bits.push(`encoders ${e.encoders.join(' · ')}`, `merge ${e.merges.length ? e.merges.join(' · ') : 'single link'}`);
     X('meta').innerHTML = bits.map((b) => `<span>${b}</span>`).join('');
-    status('Real Cycle-24 checkpoint · running in your browser');
+    status('Real fitted checkpoint · running in your browser');
   }
   function renderLive() {
     const r = S.run;
@@ -411,7 +411,7 @@ export default function init(section, site = {}) {
     X('kk').textContent = `k = ${k}`;
     X('res').textContent = fmtE(res);
     X('cert').textContent = fmtE(cert);
-    if (S.playing) status(`Solving · Picard iteration ${k} · certificate ${fmtE(cert)}`);
+    if (S.playing) status(`Solving · Picard iteration ${k} · certificate <span class="nocase">${fmtE(cert)}</span>`, true);
   }
   function setMetric(key, v) {
     const n = X(key);
@@ -429,7 +429,7 @@ export default function init(section, site = {}) {
   }
   function renderReadouts() {
     const r = S.run, e = S.entry, s = S.scen;
-    H('ms').textContent = `${S.ms.toFixed(2)} ms`;
+    H('ms').textContent = `${S.ms.toFixed(2)}\u00a0ms`;
     X('its').textContent = `${r.iterations} · ${S.pristine ? S.hold.recorded.iterations[s] : '—'}`;
     X('q').textContent = `${fmtN(S.model.bound)} · ${fmtN(S.model.measuredBound)}`;
     const par = X('parity');
@@ -442,7 +442,7 @@ export default function init(section, site = {}) {
     setMetric('m-eight', S.m.eight);
     const abl = S.cutAll && ABLATED[e.id];
     setMetric('m-rec', abl || e.nrmse);
-    X('m-rec-l').innerHTML = abl ? 'Recorded · all interlinks ablated · C24 p. 28' : 'Recorded · 320 scenarios';
+    X('m-rec-l').innerHTML = abl ? 'Recorded · all interlinks ablated · <span title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p.&nbsp;28</span>' : 'Recorded · 320 scenarios';
     X('scen-k').textContent = `scenario ${s + 1} / ${S.hold.drives.length}`;
     const nW = [...S.modes.values()].filter((m) => m === 'withheld').length, nM = S.modes.size - nW;
     const nE = S.edits.reduce((a, m) => a + m.size, 0);
@@ -456,9 +456,9 @@ export default function init(section, site = {}) {
     const note = X('abl-note');
     if (S.cutAll) {
       note.innerHTML = abl
-        ? `Every message zeroed; each node keeps only its local drive path. The report measured <b>${abl}</b> NRMSE for ${e.id} this way, against <b>${e.nrmse.toFixed(4)}</b> intact (C24 · p. 28).`
-        : 'Every message zeroed; each node keeps only its local drive path — the report’s all-message ablation (C24 · p. 23).';
-    } else note.textContent = 'All-message ablation keeps each node’s local drive path and zeroes every message. Click an interlink on the stage to cut it alone.';
+        ? `Every message zeroed; each node keeps only its local drive path. The report measured <b>${abl}</b> NRMSE for ${e.id} this way, against <b>${e.nrmse.toFixed(4)}</b> intact <span class="xp-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 28</span>.`
+        : 'Every message zeroed; each node keeps only its local drive path — the report’s all-message ablation <span class="xp-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 23</span>.';
+    } else note.textContent = `All-message ablation keeps each node’s local drive path and zeroes every message. ${touch ? 'Tap' : 'Click'} an interlink on the stage to cut it alone.`;
     const cutBtn = q('[data-act="cut-all"]');
     if (cutBtn) cutBtn.setAttribute('aria-pressed', String(S.cutAll));
     $$('.xp-chip', X('scens')).forEach((b, i) => b.setAttribute('aria-pressed', String(i === s)));
@@ -583,7 +583,7 @@ export default function init(section, site = {}) {
     X('mode-note').innerHTML = mode === 'withheld'
       ? `Its ${n.outs.length} outgoing message${n.outs.length === 1 ? ' is' : 's are'} zeroed: the rest of the graph solves without hearing ${n.name}. Its own drive path stays intact.`
       : mode === 'measured'
-        ? '<q>A clamp replaces each observed output coordinate with its supplied value at every update.</q><cite>C24 · p. 6</cite>Supplied values: the teacher’s target. Measured coordinates leave the score.'
+        ? '<q>A clamp replaces each observed output coordinate with its supplied value at every update.</q><cite title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 6</cite>Supplied values: the teacher’s target. Measured coordinates leave the score.'
         : `Its drive enters through the ${n.enc} encoder; its state feeds ${n.outs.length} interlink${n.outs.length === 1 ? '' : 's'}. Drag a drive — the teacher is re-solved for the new target.`;
     if (inspFor !== n.i || inspScen !== S.scen) {
       inspFor = n.i; inspScen = S.scen;
@@ -711,12 +711,27 @@ export default function init(section, site = {}) {
     drawEdges(g);
     if (!reduced) drawPulses(g, time);
     for (const n of S.nodes) drawNode(g, n, time);
+    if (!reduced && S.lockAt) drawLock(g);
     drawLabels(g);
+  }
+  // the moment the certificate drops below ε: one ring leaves every node, the equilibrium is locked in
+  function drawLock(g) {
+    const age = (performance.now() - S.lockAt) / 1100;
+    if (age >= 1 || age < 0) return;
+    const e = 1 - (1 - age) ** 3, a = (1 - age) ** 2;
+    g.save();
+    g.lineWidth = 1.4;
+    for (const n of S.nodes) {
+      const c = S.modes.get(n.id) === 'measured' ? RGB.lime : RGB.cyan;
+      g.strokeStyle = rgb(c, 0.55 * a);
+      g.beginPath(); g.arc(n.x, n.y, n.r + 4 + e * S.R * 1.9, 0, TAU); g.stroke();
+    }
+    g.restore();
   }
   function drawRoles(g) {
     if (!S.roles?.length) return;
     g.save();
-    g.font = '600 10px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.font = '600 11px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'bottom';
     for (const ro of S.roles) {
       const ap = clamp(S.boot * 1.6 - 0.3);
       const gr = g.createRadialGradient(ro.x, ro.y, ro.r * 0.2, ro.x, ro.y, ro.r);
@@ -731,7 +746,7 @@ export default function init(section, site = {}) {
   function drawGhosts(g) {
     g.save();
     g.setLineDash([3, 4]); g.lineWidth = 1; g.strokeStyle = 'rgba(125,134,163,.45)';
-    g.font = '500 9px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(125,134,163,.7)'; g.textAlign = 'center';
+    g.font = '500 10.5px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(125,134,163,.75)'; g.textAlign = 'center';
     for (const gh of S.ghosts) {
       g.beginPath(); g.arc(gh.x, gh.y, S.R * 0.85, 0, TAU); g.stroke();
       g.fillText(`${gh.id} · removed`, gh.x, gh.y + S.R + 14);
@@ -851,7 +866,7 @@ export default function init(section, site = {}) {
     }
   }
   function drawLabels(g) {
-    const n = S.nodes.length, fs = n > 24 ? 8.5 : n > 12 ? 9.5 : 10.5;
+    const n = S.nodes.length, fs = n > 24 && S.R < 9 ? 10 : 11;
     g.font = `500 ${fs}px "JetBrains Mono", monospace`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const p of S.nodes) {
@@ -867,7 +882,7 @@ export default function init(section, site = {}) {
   }
 
   // ---------------------------------------------------------------- drawing: convergence trace
-  const traceGeo = { padL: 42, padR: 12, padT: 12, padB: 22, kmax: 1 };
+  const traceGeo = { padL: 46, padR: 12, padT: 12, padB: 24, kmax: 1 };
   function drawTrace(g, time, dt, s) {
     g.clearRect(0, 0, s.w, s.h);
     const r = S.run;
@@ -878,7 +893,7 @@ export default function init(section, site = {}) {
     const top = Math.ceil(Math.log10(Math.max(cert[0], 1e-11))), bot = -14;
     const xk = (k) => padL + (k / kmax) * (s.w - padL - padR);
     const y = (v) => padT + ((top - Math.log10(Math.max(v, 1e-16))) / (top - bot)) * (s.h - padT - padB);
-    g.font = '500 9px "JetBrains Mono", monospace'; g.textBaseline = 'middle'; g.textAlign = 'right';
+    g.font = '500 10.5px "JetBrains Mono", monospace'; g.textBaseline = 'middle'; g.textAlign = 'right';
     for (let d = top; d >= bot; d -= 2) {
       const yy = y(10 ** d);
       g.strokeStyle = 'rgba(160,180,255,.08)'; g.lineWidth = 1;
@@ -938,12 +953,12 @@ export default function init(section, site = {}) {
     g.clearRect(0, 0, s.w, s.h);
     if (!S.run) return;
     displayState();
-    const padL = 30, padR = 10, padT = 12, labelH = 22, heatH = 12;
+    const padL = 32, padR = 10, padT = 14, labelH = 24, heatH = 12;
     const nodes = S.nodes, SW = S.model.stateWidth, gap = SW > 40 ? 3 : 7;
     const cw = (s.w - padL - padR - gap * (nodes.length - 1)) / SW;
     const yTop = padT, yBot = s.h - labelH - heatH - 10, mid = (yTop + yBot) / 2, half = (yBot - yTop) / 2;
     const yv = (v) => mid - clamp(v, -1.05, 1.05) * half;
-    g.font = '500 9px "JetBrains Mono", monospace'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.font = '500 10.5px "JetBrains Mono", monospace'; g.textAlign = 'right'; g.textBaseline = 'middle';
     [[1, '+1'], [0, '0'], [-1, `${MINUS}1`]].forEach(([v, l]) => {
       g.fillStyle = 'rgba(125,134,163,.75)'; g.fillText(l, padL - 8, yv(v));
       g.strokeStyle = v === 0 ? 'rgba(160,180,255,.16)' : 'rgba(160,180,255,.07)';
@@ -969,8 +984,8 @@ export default function init(section, site = {}) {
         else { g.drawImage(SPR.cyan, cx - pr * 3, yv(pv) - pr * 3, pr * 6, pr * 6); }
         g.fillStyle = measured ? rgb(RGB.lime, 0.75) : rgb(tmp, 0.95);
         g.fillRect(x + (cw > 4 ? 0.6 : 0), hy, Math.max(0.8, cw - (cw > 4 ? 1.2 : 0.2)), heatH);
-        if (cw >= 46) {
-          g.save(); g.font = '500 8.5px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+        if (cw >= 50) {
+          g.save(); g.font = '500 10px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
           g.fillStyle = measured ? rgb(RGB.lime, 0.8) : rgb(tmp, 0.9);
           g.fillText(measured ? 'measured' : fmtE(e, 1), cx, yTop + 1); g.restore();
         }
@@ -980,7 +995,7 @@ export default function init(section, site = {}) {
       if (wN >= 24 || nodes.length <= 12) {
         g.fillStyle = S.sel === n.i || S.hoverNode === n.i ? 'rgba(238,241,250,1)' : 'rgba(125,134,163,.85)';
         g.textAlign = 'center'; g.textBaseline = 'top';
-        g.font = `500 ${wN < 34 ? 8 : 9}px "JetBrains Mono", monospace`;
+        g.font = `500 ${wN < 34 ? 9.5 : 11}px "JetBrains Mono", monospace`;
         g.fillText(wN < 46 ? n.name.replace(/^.*·/, '') : n.name, x0 + wN / 2, hy + heatH + 6);
       }
       if (S.sel === n.i) { g.strokeStyle = 'rgba(238,241,250,.35)'; g.strokeRect(x0 - 2, yTop - 4, wN + 4, hy + heatH - yTop + 6); }
@@ -1004,14 +1019,17 @@ export default function init(section, site = {}) {
     g.clearRect(0, 0, s.w, s.h);
     const idx = S.index;
     if (!idx) return;
-    const small = s.w < 560, labelW = small ? 78 : 112, padR = 12, top = 6, bottom = 22;
+    const small = s.w < 560, labelW = small ? 6 : 118, padR = small ? 40 : 12, top = small ? 12 : 8, bottom = 24;
     const rowH = (s.h - top - bottom) / ROWS.length;
     const xv = (v) => labelW + ((Math.log10(v) - LMIN) / (LMAX - LMIN)) * (s.w - labelW - padR);
-    g.font = '500 9px "JetBrains Mono", monospace';
+    g.font = `500 ${small ? 10 : 11}px "JetBrains Mono", monospace`;
+    if ('letterSpacing' in g) g.letterSpacing = '0.08em';
     ROWS.forEach((row, i) => {
       const y = top + rowH * (i + 0.5);
       g.fillStyle = S.entry?.group === row ? 'rgba(238,241,250,.95)' : 'rgba(125,134,163,.85)';
-      g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(ROW_LABEL[row].toUpperCase(), 0, y);
+      // phones: the row name sits above its lane band, so the plot keeps the full width
+      g.textAlign = 'left'; g.textBaseline = small ? 'top' : 'middle'; g.fillText(ROW_LABEL[row].toUpperCase(), 0, small ? y - rowH / 2 - 3 : y);
+      if (i === ROWS.length - 1 && 'letterSpacing' in g) g.letterSpacing = '0px';
       g.strokeStyle = 'rgba(160,180,255,.08)'; g.beginPath(); g.moveTo(labelW, y); g.lineTo(s.w - padR, y); g.stroke();
     });
     g.textAlign = 'center'; g.textBaseline = 'top';
@@ -1023,24 +1041,48 @@ export default function init(section, site = {}) {
     const xt = xv(0.15);
     g.strokeStyle = rgb(RGB.magenta, 0.7); g.setLineDash([4, 4]);
     g.beginPath(); g.moveTo(xt, top); g.lineTo(xt, s.h - bottom); g.stroke(); g.setLineDash([]);
-    g.fillStyle = rgb(RGB.magenta, 0.9); g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText('0.15 target', xt - 5, top);
+    g.fillStyle = rgb(RGB.magenta, 0.9); g.textBaseline = 'top';
+    if (small) { g.textAlign = 'left'; g.fillText('0.15', xt + 5, top); g.fillText('target', xt + 5, top + 13); }
+    else { g.textAlign = 'right'; g.fillText('0.15 target', xt - 5, top); }
     bankGeo.dots = [];
     const lane = (c) => (c.group === 'migration' ? { cold: -1, strict: 0, aligned: 1 }[c.method]
       : c.group === 'topology-matrix' ? (c.family.startsWith('star') ? -0.6 : 0.6) : c.group === 'benchmark' ? (c.seed === 7 ? -0.5 : 0.5) : 0);
+    const trios = new Map(), caseOf = (c) => `${c.family}|${c.seed}`;
     idx.checkpoints.forEach((c, i) => {
       const row = ROWS.indexOf(c.group), y = top + rowH * (row + 0.5) + lane(c) * rowH * 0.27;
       const appear = clamp((S.bankIn - (i / idx.checkpoints.length) * 0.6) / 0.4);
       if (appear <= 0) return;
-      const x = lerp(labelW, xv(c.nrmse), ease(appear));
-      const cur = S.entry?.id === c.id, hov = bankGeo.hover === i;
-      const col = DOT[c.method || c.group];
-      const rr = cur ? 5.2 : hov ? 5 : 3.4;
-      bankGeo.dots.push({ i, x, y, c });
-      if (cur || hov) { g.globalCompositeOperation = 'lighter'; g.drawImage(SPR.white, x - 14, y - 14, 28, 28); g.globalCompositeOperation = 'source-over'; }
-      g.fillStyle = rgb(col, cur || hov ? 1 : 0.78);
-      g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill();
-      if (cur) { g.strokeStyle = 'rgba(238,241,250,.9)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr + 4, 0, TAU); g.stroke(); }
+      const d = { i, x: lerp(labelW, xv(c.nrmse), ease(appear)), y, c, appear };
+      bankGeo.dots.push(d);
+      if (c.group === 'migration') { const k = caseOf(c); if (!trios.has(k)) trios.set(k, {}); trios.get(k)[c.method] = d; }
     });
+    // each edited graph was fitted three ways; for the loaded or hovered one an arc carries its scratch fit
+    // over to its aligned fit, so the gain of channel alignment reads as a jump to the left
+    // (all twelve at once would blur into a band)
+    const hovC = bankGeo.dots.find((d) => d.i === bankGeo.hover)?.c, focus = [S.entry, hovC].filter((c) => c?.group === 'migration').map(caseOf);
+    g.lineWidth = 1.2; g.strokeStyle = 'rgba(238,241,250,.75)';
+    for (const k of new Set(focus)) {
+      const t = trios.get(k);
+      if (!t?.cold || !t.aligned || Math.min(t.cold.appear, t.aligned.appear) < 0.98) continue;
+      const x0 = t.cold.x, y0 = t.cold.y - 4, x1 = t.aligned.x, y1 = t.aligned.y - 4;
+      const lift = clamp(Math.abs(x0 - x1) * 0.16, 7, rowH * 0.62), cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - lift;
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke();
+      const ang = Math.atan2(y1 - cy, x1 - cx);
+      g.beginPath();
+      g.moveTo(x1 - 5 * Math.cos(ang - 0.45), y1 - 5 * Math.sin(ang - 0.45));
+      g.lineTo(x1, y1);
+      g.lineTo(x1 - 5 * Math.cos(ang + 0.45), y1 - 5 * Math.sin(ang + 0.45));
+      g.stroke();
+    }
+    g.lineWidth = 1;
+    for (const d of bankGeo.dots) {
+      const { x, y, c, i } = d, cur = S.entry?.id === c.id, hov = bankGeo.hover === i;
+      const col = DOT[c.method || c.group], rr = cur ? 5.2 : hov ? 5 : 3.4;
+      if (cur || hov) { g.globalCompositeOperation = 'lighter'; g.drawImage(SPR.white, x - 14, y - 14, 28, 28); g.globalCompositeOperation = 'source-over'; }
+      g.fillStyle = rgb(col, cur || hov ? 1 : 0.8);
+      g.beginPath(); g.arc(x, y, rr, 0, TAU); g.fill();
+      if (cur) { g.strokeStyle = 'rgba(238,241,250,.9)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr + 4, 0, TAU); g.stroke(); g.lineWidth = 1; }
+    }
   }
   function bankPointer(type, p, ev) {
     if (!S.index) return;
@@ -1052,7 +1094,13 @@ export default function init(section, site = {}) {
     const d = bankGeo.dots.find((x) => x.i === best);
     if (d) {
       const r = bank.canvas.getBoundingClientRect(), c = d.c;
-      tip.show(r.left + d.x, r.top + d.y - 6, `<b>${c.id}</b><br>${c.label}${c.method_label ? ` · ${c.method_label}` : ''}<br>NRMSE ${c.nrmse.toFixed(4)} · ${c.nodes} nodes · ${c.links} links`, 'top');
+      let trio = '';
+      if (c.group === 'migration') {
+        const v = (m) => S.index.checkpoints.find((x) => x.family === c.family && x.seed === c.seed && x.method === m)?.nrmse;
+        const vc = v('cold'), va = v('aligned');
+        if (vc && va) trio = `<br><span style="color:#9aa3bf">scratch ${vc.toFixed(4)} → aligned ${va.toFixed(4)} · ${MINUS}${Math.round((1 - va / vc) * 100)}%</span>`;
+      }
+      tip.show(r.left + d.x, r.top + d.y - 6, `<b>${c.id}</b><br>${c.label}${c.method_label ? ` · ${c.method_label}` : ''}<br>NRMSE ${c.nrmse.toFixed(4)} · ${c.nodes} nodes · ${c.links} links${trio}`, 'top');
     } else tip.hide();
     if (type === 'up' && d) {
       tip.hide();

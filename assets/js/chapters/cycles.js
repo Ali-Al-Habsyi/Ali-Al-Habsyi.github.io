@@ -113,6 +113,10 @@ export default function init(section, site = {}) {
   const tweens = [], cleanups = [];
   let st = null, stStack = null, tops = [], trackH = 1;
 
+  // the module loads as the chapter nears the viewport: fetch the five report figures now, so a card's
+  // entrance wipe never reveals an empty sheet (lazy images inside the translated track load late)
+  $$('.cy-fig__btn img', section).forEach((img) => { img.loading = 'eager'; });
+
   if (armed) {
     ledger.classList.add('is-armed');
     $$('.cy-count', section).forEach((n) => { n.textContent = fmtN(0, +n.dataset.dec || 0); });
@@ -271,11 +275,26 @@ export default function init(section, site = {}) {
       S.step = Math.max(1, cards[1].offsetLeft - cards[0].offsetLeft);
       F.fill(-1);
       applyTrack(true);
+      fitCards();
     } else if (S.mode === 'stack') {
+      fitCards();
       tops = cards.map((c) => c.offsetTop);
       trackH = Math.max(1, track.offsetHeight);
     }
     placeHL();
+  }
+
+  // a pinned card has the height of the viewport: drop optional parts, one level at a time, until its text fits
+  const FIT = ['is-c1', 'is-c2', 'is-c3', 'is-c4', 'is-c5'];
+  function fitCards() {
+    for (const c of cards) {
+      c.classList.remove(...FIT);
+      if (S.mode !== 'track') continue;
+      const body = $('.cy-card__body', c), text = $('.cy-card__text', c);
+      if (!body || !text) continue;
+      const over = () => Math.max(body.scrollHeight - body.clientHeight, text.scrollHeight - text.clientHeight) > 1;
+      for (let k = 0; k < FIT.length && over(); k++) c.classList.add(FIT[k]);
+    }
   }
 
   function applyTrack(force) {
@@ -307,8 +326,11 @@ export default function init(section, site = {}) {
     if (lenis) lenis.scrollTo(y, { immediate, force: true, duration: immediate ? 0 : 1.2, easing: (t) => 1 - (1 - t) ** 4 });
     else window.scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' });
   }
+  let goal = 0, goalT = -1e9; // last requested stop, so repeated keys or swipes add up while the ledger travels
+  const base = () => (performance.now() - goalT < 1300 ? goal : Math.max(0, S.active));
   function goTo(i) {
     i = clamp(Math.round(i), 0, N - 1);
+    goal = i; goalT = performance.now();
     if (S.mode === 'track' && st) { scrollToY(yFor(i), false); return; }
     const card = cards[i];
     if (lenis) lenis.scrollTo(card, { offset: -88, duration: 1.2 });
@@ -403,10 +425,16 @@ export default function init(section, site = {}) {
     });
   }
 
+  // compare with the text the label is heading for, not the one on screen (a scramble may still be running),
+  // and always land on the requested text even when a newer scramble interrupted the last one
+  const want = new WeakMap();
   function setText(node, text, scramble = false) {
-    if (!node || node.textContent === text) return;
-    if (scramble && armed && window.ScrambleTextPlugin) gsap.to(node, { duration: 0.6, scrambleText: { text, chars: '01░▒▓<>/', speed: 0.9 }, overwrite: true });
-    else node.textContent = text;
+    if (!node || (want.get(node) ?? node.textContent) === text) return;
+    want.set(node, text);
+    if (scramble && armed && window.ScrambleTextPlugin) {
+      gsap.killTweensOf(node);
+      gsap.to(node, { duration: 0.6, scrambleText: { text, chars: '01░▒▓<>/', speed: 0.9 }, onComplete: () => { node.textContent = want.get(node); } });
+    } else node.textContent = text;
   }
   function tweenHud(key, to) {
     const node = hud[key], meter = meters[key];
@@ -446,6 +474,7 @@ export default function init(section, site = {}) {
   if (hlImg) roImg.observe(hlImg);
   const roView = new ResizeObserver(debounce(() => measure(), 120));
   roView.observe(view);
+  document.fonts?.ready?.then(() => measure());
 
   // ---------------------------------------------------------------- interactions
   marks.forEach((m, i) => {
@@ -463,7 +492,7 @@ export default function init(section, site = {}) {
   ledger.addEventListener('keydown', (e) => {
     if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.altKey || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
-    goTo(Math.max(0, S.active) + (e.key === 'ArrowRight' ? 1 : -1));
+    goTo(base() + (e.key === 'ArrowRight' ? 1 : -1));
   });
   track.addEventListener('focusin', (e) => {
     if (S.mode !== 'track') return;
@@ -515,6 +544,22 @@ export default function init(section, site = {}) {
     }
     drag = null; ledger.classList.remove('is-dragging');
   };
+  let swipe = null;
+  const onSwipeDown = (e) => { swipe = S.mode === 'track' && st && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null; };
+  const onSwipeUp = (e) => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+    suppress = true; setTimeout(() => { suppress = false; }, 0);
+    // pointerup arrives before touchend, and Lenis stops any running scroll animation on touchend: start after it
+    const to = base() + (dx < 0 ? 1 : -1);
+    setTimeout(() => goTo(to), 60);
+  };
+  const onSwipeCancel = () => { swipe = null; };
+  view.addEventListener('pointerdown', onSwipeDown);
+  window.addEventListener('pointerup', onSwipeUp);
+  window.addEventListener('pointercancel', onSwipeCancel);
   const noNativeDrag = (e) => e.preventDefault();
   view.addEventListener('pointerdown', onDown);
   view.addEventListener('dragstart', noNativeDrag);
@@ -549,11 +594,11 @@ export default function init(section, site = {}) {
   const anat = initAnatomy();
 
   let mm = null;
-  const TRACK_MQ = '(min-width: 900px) and (min-height: 620px)';
+  const TRACK_MQ = '(min-width: 1000px) and (min-height: 700px)';
   if (armed && ST && gsap.matchMedia) {
     mm = gsap.matchMedia();
     mm.add(TRACK_MQ, enterTrack);
-    mm.add('(max-width: 899px), (max-height: 619px)', enterStack);
+    mm.add('(max-width: 999px), (max-height: 699px)', enterStack);
   } else {
     cleanups.push(enterStack());
   }
@@ -574,6 +619,7 @@ export default function init(section, site = {}) {
       ioSeen.disconnect(); ioCards.disconnect(); roImg.disconnect(); roView.disconnect();
       view.removeEventListener('scroll', noScroll); view.removeEventListener('pointerdown', onDown); view.removeEventListener('dragstart', noNativeDrag);
       window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointerup', onSwipeUp); window.removeEventListener('pointercancel', onSwipeCancel);
       anat?.destroy(); tip.hide();
     },
   };
@@ -598,7 +644,7 @@ export default function init(section, site = {}) {
       if (W === A.w && A.svg) return;
       A.w = W;
       const small = W < 640;
-      const x0 = small ? 0 : 118, x1 = W - (small ? 0 : 150), pw = (x1 - x0) / 32;
+      const x0 = small ? 0 : 118, x1 = W - (small ? 0 : 218), pw = (x1 - x0) / 32;
       const rowH = small ? 24 : 30, gap = small ? 46 : 34, top = small ? 52 : 34;
       const yRow = (r) => top + r * (rowH + gap);
       const H = yRow(3) + rowH + 6;
@@ -649,7 +695,7 @@ export default function init(section, site = {}) {
           const yb = yRow(r - 1) + rowH, yt = yRow(r), ym = (yb + yt) / 2;
           const X = (v) => (x0 + v * pw).toFixed(1);
           const d = `M${X(old[1])},${yb} C${X(old[1])},${ym} ${X(a)},${ym} ${X(a)},${yt} L${X(b)},${yt} C${X(b)},${ym} ${X(old[2])},${ym} ${X(old[2])},${yb} Z`;
-          A.ribs.push({ r, el: mk('path', { class: 'an-rib', d, fill: LAYER[id].color, 'fill-opacity': 0.16, 'data-layer': LAYER[id].group }, gRib) });
+          A.ribs.push({ r, el: mk('path', { class: 'an-rib', d, fill: LAYER[id].color, 'fill-opacity': 0.16, 'data-layer': LAYER[id].group, style: `--r:${r}` }, gRib) });
         });
       }
       A.svg = svg;

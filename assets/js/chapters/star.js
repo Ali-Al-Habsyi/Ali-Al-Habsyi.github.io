@@ -20,27 +20,32 @@ const ORDINAL = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth
 const STOPS = [[77, 243, 255], [140, 107, 255], [255, 79, 216]];
 const PAL = 32; // palette steps of the pre-rendered glow sprites
 const VIEWS = ['links', 'subsets', 'routes'];
+const SWEEP_DUR = 1.9; // s: one pass over every ordered pair
+
+// abbreviated document names carry their full file name (hover)
+const C2P = '<abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr>';
+const CPRIME = '<abbr title="Creation-Construction-Cycle-PRIME.pdf">CPRIME</abbr>';
 
 const FAMILIES = {
   linear: {
     name: 'Linear', bend: 0.07, dash: null, hiDash: null, square: false, speed: 0.62, count: 1, burst: 1, wobble: 0, layers: false,
     desc: 'A bounded linear map: one learned matrix per ordered pair, the plainest translation.',
-    cite: 'Cycle PRIME report · p. 4 · “a bounded linear map”',
+    cite: `${CPRIME} · p. 4 · “a bounded linear map”`,
   },
   mlp: {
     name: 'MLP', bend: 0.13, dash: null, hiDash: null, square: false, speed: 0.46, count: 2, burst: 1, wobble: 0, layers: true,
     desc: 'A bounded multilayer stack: the Cycle code trains one Linear → ReLU → Linear per ordered pair.',
-    cite: 'Cycle PRIME report · p. 4 · src/crossdl/star.py',
+    cite: `${CPRIME} · p. 4 · src/crossdl/star.py`,
   },
   cnn: {
     name: 'CNN', bend: 0.13, dash: [2.5, 4.5], hiDash: [7, 4], square: true, speed: 0.38, count: 1, burst: 3, wobble: 0, layers: false,
     desc: 'Convolutional links: windows of data stride along every edge — “special star-NN’s start with basic CNN’s”.',
-    cite: 'CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 13',
+    cite: `${C2P} · p. 13`,
   },
   cnnrnn: {
     name: 'CNN-RNN', bend: 0.18, dash: [2.5, 4.5], hiDash: null, square: true, speed: 0.33, count: 2, burst: 1, wobble: 1, layers: false,
     desc: 'Convolution in space, recurrence in time: “Indeed, the DLStarSystem is full CNNRNN-linked.”',
-    cite: 'CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 3',
+    cite: `${C2P} · p. 3`,
   },
 };
 
@@ -129,7 +134,7 @@ export default function init(section, site = {}) {
     routes: null, routeIdx: 0, route: null, routeU: 0, routeHold: 0, routeArrived: false,
     rot: 0, rotT: 0, bend: FAMILIES.cnnrnn.bend, base: 0.15, wave: 1, time: 0,
     w: 1, h: 1, cx: 0, cy: 0, R: 100, r: 12, small: false, lensMax: 70,
-    shocks: [],
+    shocks: [], sweepAt: 0, sweepS: -1,
   };
   const rand = rng(20241130);
   const nodes = Array.from({ length: MAXN }, (_, i) => {
@@ -339,9 +344,16 @@ export default function init(section, site = {}) {
     S.assembled = true;
     if (!reduced) S.rot = -0.9;
     setN(S.n, { intro: !reduced });
+    sweep(2.3);
   }
 
   function announce(msg) { if (liveEl) liveEl.textContent = msg; }
+  // count the n(n−1) interlinks: one ordered pair after another, source by source
+  function sweep(delay = 0) {
+    if (reduced || S.view !== 'links' || !S.assembled) return;
+    S.sweepAt = performance.now() + delay * 1000;
+    stage.invalidate();
+  }
 
   // ---------------------------------------------------------------- controls
   const applyN = nInput ? bindRange(nInput, nOut, (v) => {
@@ -349,6 +361,7 @@ export default function init(section, site = {}) {
     if (v === S.n) return;
     if (!S.presetting) S.inquiry = false;
     setN(v);
+    sweep(0.55);
     announce(`${v} data nodes: ${fmtInt(nLinks(v))} directed interlinks, ${fmtInt(nSubsets(v))} source subsets and ${fmtInt(nPaths(v))} simple paths into the target.`);
   }) : null;
   if (nInput) {
@@ -406,6 +419,10 @@ export default function init(section, site = {}) {
   $$('.star-stat[data-view]', section).forEach((tile) => {
     const go = () => { assemble(); if (viewSeg) viewSeg.select(tile.dataset.view); else setView(tile.dataset.view); };
     tile.addEventListener('click', go);
+    if (tile.dataset.view === 'links') {
+      tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && S.view === 'links' && !S.sweepAt) sweep(0); });
+      tile.addEventListener('focus', () => { if (S.view === 'links' && !S.sweepAt) sweep(0); });
+    }
     tile.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 
@@ -477,7 +494,7 @@ export default function init(section, site = {}) {
   // ---------------------------------------------------------------- simulation step
   function baseWant() {
     const dashed = FAM().dash ? 1.25 : 1;
-    if (S.view === 'links') return (S.n <= 6 ? 0.36 : S.n <= 9 ? 0.3 : 0.25) * dashed;
+    if (S.view === 'links') return (S.n <= 6 ? 0.5 : S.n <= 9 ? 0.4 : 0.32) * dashed;
     return 0.13 * dashed;
   }
   function litWant(i) {
@@ -493,6 +510,10 @@ export default function init(section, site = {}) {
     const T = S.target;
     if (S.view === 'links') {
       let w = j === T ? 1 : 0;
+      if (S.sweepS > 0) {
+        const N = S.n * (S.n - 1), d = (S.sweepS / SWEEP_DUR) * N - (i * (S.n - 1) + (j < i ? j : j - 1)), win = 2 + N * 0.18;
+        if (d > 0 && d < win) w = Math.max(w, 0.9 * (1 - d / win));
+      }
       const h = S.hover >= 0 ? S.hover : S.focus;
       if (h >= 0 && (i === h || j === h)) w = Math.max(w, i === h && j === T ? 1 : 0.42);
       return w;
@@ -575,6 +596,9 @@ export default function init(section, site = {}) {
       }
     }
 
+    // the counting sweep runs on wall-clock time (the stage clock pauses off screen)
+    S.sweepS = S.sweepAt ? (performance.now() - S.sweepAt) / 1000 : -1;
+    if (S.sweepAt && (S.view !== 'links' || S.sweepS > SWEEP_DUR + 1.3)) { S.sweepAt = 0; S.sweepS = -1; }
     if (S.view === 'subsets' && S.playing && !reduced && S.subs.length) {
       S.subT += dt;
       const stepDur = clamp(14 / S.subs.length, 0.16, 1.1);
@@ -646,7 +670,37 @@ export default function init(section, site = {}) {
     drawShocks(g, t);
     drawNodes(g, t);
     drawLabels(g);
+    drawCount(g, t);
     drawLens(g, t);
+  }
+
+  // the counting sweep's read-out at the centre: k of n(n−1), then n × (n−1) = |E|
+  function drawCount(g, t) {
+    if (S.sweepS <= 0) return;
+    const N = nLinks(S.n), u = S.sweepS / SWEEP_DUR;
+    const a = clamp(Math.min(u * 6, (SWEEP_DUR + 1.3 - S.sweepS) / 0.45));
+    if (a <= 0.01) return;
+    const done = u >= 1;
+    const big = done ? fmtInt(N) : fmtInt(Math.max(1, Math.min(N, Math.ceil(u * N))));
+    const small = done ? `${S.n} × ${S.n - 1} = n(n−1)` : `of ${fmtInt(N)} interlinks`;
+    const fb = S.small ? 24 : 30, fsm = S.small ? 10 : 11;
+    g.save();
+    g.globalAlpha = a;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `600 ${fsm}px "JetBrains Mono", ui-monospace, monospace`;
+    const w = Math.max(g.measureText(small).width + 26, fb * 2.4), h = fb + fsm + 26;
+    const x = S.cx, y = S.cy;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, 12); else g.rect(x - w / 2, y - h / 2, w, h);
+    g.fillStyle = 'rgba(5,7,15,0.82)'; g.fill();
+    g.lineWidth = 1; g.strokeStyle = done ? 'rgba(168,144,255,0.75)' : 'rgba(160,180,255,0.28)'; g.stroke();
+    g.font = `600 ${fb}px Unbounded, "Space Grotesk", sans-serif`;
+    g.fillStyle = done ? '#e6e0ff' : '#eef1fa';
+    g.fillText(big, x, y - fsm * 0.55 - 2);
+    g.font = `500 ${fsm}px "JetBrains Mono", ui-monospace, monospace`;
+    g.fillStyle = done ? 'rgba(168,144,255,0.95)' : 'rgba(185,192,214,0.85)';
+    g.fillText(small, x, y + fb * 0.5 + 1);
+    g.restore();
   }
 
   function drawBackdrop(g, t) {
@@ -686,7 +740,7 @@ export default function init(section, site = {}) {
       }
     }
     // base pass: every interlink, batched per source colour
-    g.lineWidth = S.small ? 0.7 : 0.85;
+    g.lineWidth = S.view === 'links' ? (S.small ? 0.85 : 1.05) : (S.small ? 0.7 : 0.85);
     if (fam.dash) { g.setLineDash(fam.dash); g.lineDashOffset = reduced ? 0 : -t * 16; }
     for (const a of nodes) {
       if (!live(a)) continue;
@@ -941,9 +995,9 @@ export default function init(section, site = {}) {
       if (isT) tag = 'TARGET';
       else if (S.inquiry && (nd.i === 0 || nd.i === 1)) tag = 'SOURCE';
       if (tag) {
-        g.font = `600 ${f - 2.5}px "JetBrains Mono", ui-monospace, monospace`;
+        g.font = `600 ${f - 1}px "JetBrains Mono", ui-monospace, monospace`;
         g.fillStyle = isT ? `rgba(168,144,255,${vis})` : `rgba(77,243,255,${(0.85 * vis).toFixed(3)})`;
-        g.fillText(tag, x, y + (uy >= -0.2 ? 12 : -12));
+        g.fillText(tag, x, y + (uy >= -0.2 ? 13 : -13));
       }
     }
   }
@@ -1043,14 +1097,14 @@ export default function init(section, site = {}) {
       g.globalAlpha = 1;
     }
     // captions
-    const fs = Math.max(7.5, 8.5 * sc);
+    const fs = clamp(8.8 * sc, 10, 12);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `600 ${fs + 0.5}px "JetBrains Mono", ui-monospace, monospace`;
     g.fillStyle = 'rgba(238,241,250,0.92)';
     g.fillText(`INTRALINK ${name(nd.i)}`, x, y - L * 0.56);
     g.font = `500 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
     g.fillStyle = rgbStr(rgb, 0.95);
-    g.fillText('ENCODE → CODE → DECODE', x, y - L * 0.38);
+    g.fillText(g.measureText('ENCODE → CODE → DECODE').width < L * 1.7 ? 'ENCODE → CODE → DECODE' : 'ENCODE → DECODE', x, y - L * 0.38);
     g.fillStyle = 'rgba(185,192,214,0.75)';
     g.fillText(`obs ${name(nd.i)}⁻¹`, colX[0], y + L * 0.4);
     g.fillText('code', colX[2], y + L * 0.4);
@@ -1083,7 +1137,7 @@ export default function init(section, site = {}) {
     set(hud('n'), String(n));
     set(hud('links'), fmtInt(nLinks(n)));
     set(hud('pairs'), `${fmtInt(nLinks(n) / 2)} × 2`);
-    set(sigEl, `n = ${n} · ${fmtInt(nLinks(n))} interlinks`);
+    if (sigEl) sigEl.innerHTML = `<i class="nocase">n</i> = ${n} · ${fmtInt(nLinks(n))} interlinks`;
     const ord = ORDINAL[n] || `${n}th`;
     if (ordEl && ord !== lastOrdinal) {
       lastOrdinal = ord;
@@ -1147,7 +1201,8 @@ export default function init(section, site = {}) {
     const set = (k, v) => { const n = out(k); if (n) n.textContent = v; };
     set('fam-name', f.name);
     set('fam-desc', f.desc);
-    set('fam-cite', f.cite);
+    const fc = out('fam-cite');
+    if (fc) fc.innerHTML = f.cite;
     const hf = hud('family');
     if (hf) hf.textContent = f.name;
   }
@@ -1222,10 +1277,12 @@ export default function init(section, site = {}) {
           ul.append(li);
         });
         hist.append(ul);
+        hist.classList.remove('is-dense');
         hist.style.height = 'auto';
       } else {
         hist.style.height = '';
         const counts = pathCounts(S.n);
+        hist.classList.toggle('is-dense', counts.length >= 9);
         const lmax = Math.log10(Math.max(...counts) + 1);
         counts.forEach((c, k) => {
           const h = 12 + 88 * (Math.log10(c + 1) / (lmax || 1));
@@ -1239,7 +1296,7 @@ export default function init(section, site = {}) {
         });
       }
     }
-    if (title) title.innerHTML = S.inquiry ? 'Inquiry · C2 p. 16' : 'Paths into D<sub>T</sub>';
+    if (title) title.innerHTML = S.inquiry ? 'Inquiry · <abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 16' : 'Paths into D<sub>T</sub>';
     if (note) {
       note.innerHTML = S.inquiry
         ? 'Held-out MSE per named route, Cycle 24 (run complete-5-131). Two-hop routes accumulate error; all four, calibrated: 0.0669 NRMSE.'

@@ -561,7 +561,7 @@ function initLab(section, { gsap, ST, reduced }) {
     }
     ctx.strokeStyle = 'rgba(140,107,255,0.45)'; ctx.lineWidth = 4; ctx.stroke();
     ctx.strokeStyle = 'rgba(245,240,255,0.95)'; ctx.lineWidth = 1.3; ctx.stroke();
-    ctx.font = '600 9px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillStyle = 'rgba(245,240,255,0.85)'; ctx.textAlign = 'center';
     ctx.fillText(`k* ${L.kStar.toFixed(1)}`, clamp(kx, L.x - r * 0.5, L.x + r * 0.5), L.y + r * 0.64);
   }
@@ -646,7 +646,7 @@ function initLab(section, { gsap, ST, reduced }) {
     const back = Math.max(1, Math.round(1 / step));
     L.xNow = trv[n - 1];
     L.trend = (trv[n - 1] - trv[Math.max(0, n - 1 - back)]) / (back * step);
-    ctx.font = '600 9px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillStyle = 'rgba(225,255,170,0.9)'; ctx.textAlign = 'center';
     ctx.fillText(`x(t) ${L.xNow.toFixed(2)}`, L.x, L.y + r * 0.82);
   }
@@ -782,9 +782,11 @@ function initLab(section, { gsap, ST, reduced }) {
     if (focusEdge < 0) return 1;
     return (i * 4 + j === focusEdge ? 1 : 0.12) * edgeAmt + (1 - edgeAmt);
   }
+  let callA = 0, callE = -1;
   function drawLinks(ctx) {
     const p = intro.link;
     if (p <= 0.01) return;
+    let bestE = -1, bestL = 0.45;
     for (let i = 0; i < 4; i++) {
       for (let j = 0; j < 4; j++) {
         if (i === j) continue;
@@ -808,6 +810,7 @@ function initLab(section, { gsap, ST, reduced }) {
         const [mx, my] = qPoint(x1, y1, cx, cy, x2, y2, 0.5);
         mid[e * 2] = mx; mid[e * 2 + 1] = my;
         if (pr < 1) continue;
+        if (w > 0.5 && Ld[e] < bestL) { bestL = Ld[e]; bestE = e; }
         // arrow head
         const ta = 0.8, [ax, ay] = qPoint(x1, y1, cx, cy, x2, y2, ta);
         const tx = 2 * (1 - ta) * (cx - x1) + 2 * ta * (x2 - cx), ty = 2 * (1 - ta) * (cy - y1) + 2 * ta * (y2 - cy);
@@ -830,6 +833,29 @@ function initLab(section, { gsap, ST, reduced }) {
         ctx.globalAlpha = 1;
       }
     }
+    // the strongest interlink carries its loss on the canvas: stack two lenses and watch it fall
+    if (bestE !== callE) { callE = bestE; callA = reduced ? 1 : 0; }
+    if (callE < 0 || focusEdge >= 0) return;
+    callA = Math.min(1, callA + 0.06);
+    const A = lenses[callE >> 2], B = lenses[callE & 3];
+    const txt = `${A.id}→${B.id}  L ${Ld[callE].toFixed(2)}`;
+    ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
+    const tw = ctx.measureText(txt).width + 18, th = 22;
+    const bx = clamp(mid[callE * 2], tw / 2 + 8, W - tw / 2 - 8), by = clamp(mid[callE * 2 + 1] - 16, th + 30, H - th - 50);
+    const sc = 0.85 + 0.15 * easeOut3(callA);
+    ctx.save();
+    ctx.globalAlpha = callA;
+    ctx.translate(bx, by); ctx.scale(sc, sc);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-tw / 2, -th / 2, tw, th, th / 2); else ctx.rect(-tw / 2, -th / 2, tw, th);
+    ctx.fillStyle = 'rgba(4,5,10,0.86)'; ctx.fill();
+    const gs = ctx.createLinearGradient(-tw / 2, 0, tw / 2, 0);
+    gs.addColorStop(0, `rgba(${A.rgbS},0.95)`); gs.addColorStop(1, `rgba(${B.rgbS},0.95)`);
+    ctx.strokeStyle = gs; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#eef1fa'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, 0, 0.5);
+    ctx.restore();
+    ctx.textBaseline = 'alphabetic';
   }
 
   function drawNodes(ctx, t, dt) {
@@ -885,7 +911,7 @@ function initLab(section, { gsap, ST, reduced }) {
       ctx.font = '700 11px "JetBrains Mono", ui-monospace, monospace';
       ctx.fillStyle = `rgba(${c},${Math.min(1, on * (0.4 + 0.6 * wN))})`;
       ctx.fillText(txt, lx, ly - 6);
-      ctx.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.fillStyle = `rgba(238,241,250,${Math.min(0.85, on * (0.3 + 0.55 * wN))})`;
       ctx.fillText(val.toFixed(3), lx, ly + 7);
     }
@@ -1030,7 +1056,7 @@ function initLab(section, { gsap, ST, reduced }) {
       if (i === 0) meta = `σ ${L.sd.toFixed(3)} · ${visN}×${visN} px`;
       else if (i === 1) meta = `k* ≈ ${L.kStar.toFixed(1)} cycles / lens · ${tranN} samples`;
       else if (i === 2) meta = `|V| ${L.gV} · |E| ${L.gE} · ${L.gC} cluster${L.gC === 1 ? '' : 's'} of N ${gN}`;
-      else meta = `trend ${L.trend >= 0 ? '↗ +' : '↘ '}${L.trend.toFixed(3)}/s · ${trN} samples / 6 s`;
+      else meta = `trend ${L.trend >= 0 ? '↗ +' : '↘ −'}${Math.abs(L.trend).toFixed(3)}/s · ${trN} samples / 6 s`;
       setText(c.meta, meta);
       const d = spark(h);
       if (c.line && c.line.__d !== d) { c.line.setAttribute('d', d); c.area?.setAttribute('d', `${d}L120 34L0 34Z`); c.line.__d = d; }
@@ -1047,7 +1073,8 @@ function initLab(section, { gsap, ST, reduced }) {
   const kick = () => { if (s && (reduced || !s.running)) s.invalidate(); };
   const touch = () => { if (!touched) { touched = true; root.classList.add('is-touched'); } };
   const raise = (L) => { const k = order.indexOf(L.i); if (k >= 0) { order.splice(k, 1); order.push(L.i); } };
-  const home = (i) => (W < 640 ? HOME_NARROW : HOME_WIDE)[i];
+  // a zig-zag for narrow or portrait stages, a wide arc for landscape ones
+  const home = (i) => (W < 640 || W < H * 1.15 ? HOME_NARROW : HOME_WIDE)[i];
   function moveTo(L, x, y) {
     L.tx = clamp(x, R * 0.5, W - R * 0.5);
     L.ty = clamp(y, R * 0.5, H - R * 0.5);
@@ -1181,14 +1208,19 @@ function initLab(section, { gsap, ST, reduced }) {
       tip.show(r.left + r.width / 2, r.top, `<b>${kind}</b><br>loss L = ${Ld[e].toFixed(3)} · ρ² = ${(1 - Ld[e]).toFixed(3)}`);
       kick();
     });
-    cell.addEventListener('pointerleave', () => { focusEdge = -1; focusNode = -1; tip.hide(); kick(); });
+    cell.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') clearCell(); });
   });
+  function clearCell() { if (focusEdge < 0 && focusNode < 0) return; focusEdge = -1; focusNode = -1; tip.hide(); kick(); }
+  const onDocDown = (ev) => { if (ev.pointerType === 'touch' && !ev.target.closest?.('.vmat__c')) clearCell(); };
+  document.addEventListener('pointerdown', onDocDown, { passive: true });
 
   // canvas hover: data nodes and interlinks
   function onPointer(type, p, e) {
+    const tap = e?.pointerType === 'touch';
+    if (type === 'leave' && tap) return;
     if (type === 'leave' || lenses.some((L) => L.drag)) { tip.hide(); return; }
-    if (type !== 'move' || !e) return;
-    let hit = null, bd = 18 * 18;
+    if (!e || !(type === 'move' || (type === 'down' && tap))) return;
+    let hit = null, bd = (tap ? 26 : 18) ** 2;
     for (const L of lenses) {
       const d = (L.nx - p.x) ** 2 + (L.ny - p.y) ** 2;
       if (d < bd) { bd = d; hit = { node: L }; }
@@ -1264,6 +1296,7 @@ function initLab(section, { gsap, ST, reduced }) {
   return {
     destroy() {
       s?.destroy(); introST?.kill(); introTl?.kill(); iris?.scrollTrigger?.kill(); iris?.kill(); clearTimeout(liveTimer); tip.hide();
+      document.removeEventListener('pointerdown', onDocDown);
     },
   };
 }
@@ -1281,7 +1314,7 @@ function initTree(section, { gsap, ST, reduced }) {
   const applyBtn = $('.vtree__apply', root), resetBtn = $('.vtree__reset', root), seg = $('.vtree__seg', root);
   let k = 4, m = 0, userTouched = false;
   const bloom = new Float32Array([1, 0, 0, 0]);
-  let rot = 0, W = 1, H = 1, cx = 0, cy = 0;
+  let rot = 0, W = 1, H = 1, cx = 0, cy = 0, Rfill = 100;
   const radii = [0, 0, 0, 0];
   const MAXN = 1 + 5 + 25 + 125;
   const X = new Float32Array(MAXN), Y = new Float32Array(MAXN);
@@ -1321,6 +1354,9 @@ function initTree(section, { gsap, ST, reduced }) {
         bloom[d] += (target - bloom[d]) * kb;
       }
     }
+    // the camera pulls back as every pass multiplies the nodes: the outermost grown ring always fills the stage
+    const ext = Math.max(1.4, 1 + easeOut3(clamp01(bloom[2])) + easeOut3(clamp01(bloom[3])));
+    for (let d = 1; d < 4; d++) radii[d] = Rfill * Math.min(1.08, 0.1 + (0.9 * d) / ext);
     ctx.clearRect(0, 0, W, H);
     // guide rings
     ctx.setLineDash([2, 6]);
@@ -1411,7 +1447,7 @@ function initTree(section, { gsap, ST, reduced }) {
     for (let d = 1; d < 3; d++) {
       const n = k ** d;
       if (bloom[d] < 0.5 || (d === 2 && n > 25)) continue;
-      ctx.font = d === 1 ? '600 11px "JetBrains Mono", ui-monospace, monospace' : '500 9px "JetBrains Mono", ui-monospace, monospace';
+      ctx.font = d === 1 ? '600 11px "JetBrains Mono", ui-monospace, monospace' : '500 10px "JetBrains Mono", ui-monospace, monospace';
       ctx.fillStyle = `rgba(238,241,250,${(bloom[d] - 0.5) * 2 * (d === 1 ? 0.95 : 0.7)})`;
       for (let q = 0; q < n; q++) {
         const x = X[off[d] + q], y = Y[off[d] + q];
@@ -1423,9 +1459,10 @@ function initTree(section, { gsap, ST, reduced }) {
     ctx.textBaseline = 'alphabetic';
   }
   function onPointer(type, p, e) {
-    if (type === 'leave') { hover = -1; tip.hide(); return; }
-    if (type !== 'move' || !e) return;
-    let best = -1, bd = 14 * 14, bdD = 0, bdQ = 0;
+    const tap = e?.pointerType === 'touch';
+    if (type === 'leave') { if (!tap) { hover = -1; tip.hide(); } return; }
+    if (!e || !(type === 'move' || (type === 'down' && tap))) return;
+    let best = -1, bd = (tap ? 22 : 14) ** 2, bdD = 0, bdQ = 0;
     for (let d = 0; d < 4; d++) {
       if (d > 0 && bloom[d] < 0.6) continue;
       const n = k ** d;
@@ -1445,8 +1482,7 @@ function initTree(section, { gsap, ST, reduced }) {
     W = st.w; H = st.h;
     const hud = W < 640 ? 84 : 40; // keep the tree clear of the HUD
     cx = W / 2; cy = (H - hud) / 2 + 10;
-    const Rm = Math.min(W * 0.92, (H - hud) * 0.98) * 0.42;
-    radii[1] = Rm * 0.36; radii[2] = Rm * 0.68; radii[3] = Rm;
+    Rfill = Math.min(W * 0.92, (H - hud) * 0.98) * 0.42;
   }
   s = createStage(stageEl, { canvas, draw, onResize, onPointer, continuous: true });
 

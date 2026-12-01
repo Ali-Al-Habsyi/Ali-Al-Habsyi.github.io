@@ -422,6 +422,7 @@ function initWalker(root, ctx) {
   let hover = -2; // -2 none, -1 target, 0..7 nodes
   let press = null;
   let tipTimer = 0;
+  let queued = null; // a node, the target (-1) or 'step' chosen while the last hop was still animating
 
   // ---- geometry
   let W = 1, H = 1, cx = 0, cy = 0, rx = 1, ry = 1, nodeR = 9, small = false, orbit = 0, starfield = null;
@@ -605,6 +606,12 @@ function initWalker(root, ctx) {
       default: break;
     }
     show.lossShown += (show.loss - show.lossShown) * Math.min(1, dt * 5);
+    // run a choice made during the previous animation as soon as it has finished
+    if (queued !== null && !playing && !busy()) {
+      const p = queued; queued = null;
+      if (p === 'step') stepOnce(); else manual(p);
+      updateStatus();
+    }
   }
 
   // ---- drawing ---------------------------------------------------------------------
@@ -683,7 +690,7 @@ function initWalker(root, ctx) {
         const ph = (t * 0.6) % 1;
         for (const k of [0, 0.5]) { const [sx, sy] = qpt(x1, y1, qx, qy, x2, y2, (ph + k) % 1); glow(g, spr.magenta, sx, sy, 10, 0.9 * fade); }
         const [lx, ly] = qpt(x1, y1, qx, qy, x2, y2, 0.5);
-        setFont(g, small ? 9 : 10, 600); spacing(g, '0.14em');
+        setFont(g, 11, 600); spacing(g, '0.14em');
         g.fillStyle = rgba(C.magenta, 0.95 * fade); g.textAlign = 'center';
         g.fillText('SYNERGY', lx, ly + 16);
         spacing(g, '0px');
@@ -735,8 +742,8 @@ function initWalker(root, ctx) {
         g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(qx, qy, x2, y2); g.stroke();
         if (hover === a) {
           const [mx, my] = qpt(ax, ay, qx, qy, x2, y2, 0.5);
-          setFont(g, 10, 600); g.textAlign = 'center';
-          g.fillStyle = 'rgba(4,5,10,0.8)'; g.fillRect(mx - 34, my - 15, 68, 18);
+          setFont(g, 11, 600); g.textAlign = 'center';
+          g.fillStyle = 'rgba(4,5,10,0.8)'; g.fillRect(mx - 36, my - 16, 72, 19);
           g.fillStyle = positive ? C.lime : C.red; g.fillText(`Q ${num(q, 3)}`, mx, my - 2);
         }
       }
@@ -750,7 +757,7 @@ function initWalker(root, ctx) {
       g.beginPath(); g.arc(cx, cy, rr, 0, TAU); g.stroke();
       g.setLineDash([]);
       if (gBest === SETTLE) {
-        setFont(g, small ? 9 : 10, 600); spacing(g, '0.14em'); g.textAlign = 'left';
+        setFont(g, 11, 600); spacing(g, '0.14em'); g.textAlign = 'left';
         g.fillStyle = rgba(C.ink, 0.75);
         g.fillText('SETTLE', cx + rr + 6, cy - rr + 6);
         spacing(g, '0px');
@@ -787,7 +794,7 @@ function initWalker(root, ctx) {
       // label outward
       const dx = x - cx, dy = y - cy, dl = Math.hypot(dx, dy) || 1;
       const lx = x + (dx / dl) * (nodeR + (small ? 14 : 18)), ly = y + (dy / dl) * (nodeR + (small ? 12 : 16));
-      setFont(g, small ? 10 : 11.5, 600); g.textAlign = 'center'; g.textBaseline = 'middle';
+      setFont(g, small ? 11 : 12, 600); g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = on ? C.lime : hv ? C.ink : C.ink2;
       g.fillText(NAMES[j], lx, ly);
       g.textBaseline = 'alphabetic';
@@ -807,10 +814,10 @@ function initWalker(root, ctx) {
       g.strokeStyle = C.lime;
       g.beginPath(); g.arc(cx, cy, gr, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(1 - lossV)); g.stroke();
       g.lineCap = 'butt';
-      setFont(g, small ? 10 : 11.5, 700); g.textAlign = 'center';
+      setFont(g, small ? 11 : 12, 700); g.textAlign = 'center';
       g.fillStyle = C.ink;
       g.fillText('D1 · TARGET', cx, cy - gr - (small ? 10 : 14));
-      setFont(g, small ? 10 : 11, 500);
+      setFont(g, small ? 11 : 11.5, 500);
       g.fillStyle = C.lime;
       g.fillText(`LOSS ${lossV.toFixed(3)}`, cx, cy + gr + (small ? 18 : 22));
       if (hover === -1) { g.strokeStyle = rgba(C.ink, 0.7); g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, gr + 8, 0, TAU); g.stroke(); }
@@ -891,7 +898,7 @@ function initWalker(root, ctx) {
     if (reduced && !playing) txt = foundAt >= 0 ? `Optimal optimum · ep ${foundAt}` : 'Static frame';
     else if (!playing) txt = 'Paused · your move';
     else if (foundAt >= 0) txt = `Optimal optimum found · ep ${foundAt}`;
-    else txt = speed === 'watch' ? 'Training · watch every step' : `Training · ${RATE[speed]} ep/s`;
+    else txt = speed === 'watch' ? 'Training · watch every step' : `Training · ${RATE[speed]}\u00a0ep/s`;
     statusEl.innerHTML = `<i></i>${txt}`;
     setText('mode', !playing ? 'your move or Step' : speed === 'watch' ? 'training episode' : 'greedy policy now');
   }
@@ -911,7 +918,7 @@ function initWalker(root, ctx) {
         const w = s.w, h = s.h;
         g.clearRect(0, 0, w, h);
         const R = learner.returns, n = R.length;
-        const pl = 30, pr = 8, pt = 10, pb = 16;
+        const pl = 40, pr = 8, pt = 12, pb = 18;
         const X = Math.max(150, Math.ceil((n + 10) / 50) * 50);
         let lo = Math.min(-0.25, base.random - 0.1), hi = 0.1;
         for (const sg of segments) { lo = Math.min(lo, sg.random - 0.1); hi = Math.max(hi, sg.optimal + 0.12); }
@@ -919,16 +926,17 @@ function initWalker(root, ctx) {
         const xs = (e) => pl + (e / X) * (w - pl - pr);
         const ys = (v) => pt + (1 - (v - lo) / (hi - lo)) * (h - pt - pb);
         // grid
-        setFont(g, 9, 500); g.textAlign = 'right'; g.fillStyle = C.ink4;
+        setFont(g, 11, 500); g.textAlign = 'right'; g.fillStyle = C.ink4;
         g.strokeStyle = 'rgba(160,180,255,0.07)'; g.lineWidth = 1;
         const step = hi - lo > 1.2 ? 0.5 : 0.25;
         for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
           const y = Math.round(ys(v)) + 0.5;
           g.beginPath(); g.moveTo(pl, y); g.lineTo(w - pr, y); g.stroke();
-          g.fillText(v.toFixed(2), pl - 4, y + 3);
+          g.fillText(num(v, 2), pl - 5, y + 4);
         }
+        g.textAlign = 'right';
+        g.fillText(`${X.toLocaleString('en-US')} ep`, w - pr, h - 4);
         g.textAlign = 'left';
-        g.fillText(`${X.toLocaleString('en-US')} ep`, w - pr - 44, h - 4);
         g.fillText('0', pl, h - 4);
         // baselines (step functions over cost changes)
         for (let k = 0; k < segments.length; k++) {
@@ -944,11 +952,11 @@ function initWalker(root, ctx) {
           g.strokeStyle = rgba(C.cyan, 0.4); g.setLineDash([2, 3]);
           g.beginPath(); g.moveTo(x, pt); g.lineTo(x, h - pb); g.stroke();
           g.setLineDash([]);
-          g.fillStyle = rgba(C.cyan, 0.8); setFont(g, 8.5, 500);
-          g.fillText(`c ${mk.c.toFixed(3)}`, x + 3, pt + 8);
+          g.fillStyle = rgba(C.cyan, 0.8); setFont(g, 11, 500);
+          g.fillText(`c ${mk.c.toFixed(3)}`, x + 4, pt + 9);
         }
         if (!n) {
-          setFont(g, 10, 500); g.fillStyle = C.ink3; g.textAlign = 'center';
+          setFont(g, 11, 500); g.fillStyle = C.ink3; g.textAlign = 'center';
           g.fillText('returns appear here as the agent learns', (w + pl) / 2, h / 2 + 3);
           return;
         }
@@ -1008,9 +1016,10 @@ function initWalker(root, ctx) {
     if (e && e.pointerType !== 'mouse') { clearTimeout(tipTimer); tipTimer = setTimeout(() => tip.hide(), 2600); }
   }
   const decisionState = () => (show.phase === 'hop' && show.cur ? show.cur.s : show.set);
+  const busy = () => show.phase === 'hop' || show.phase === 'settle' || show.phase === 'fade';
   function manual(i) {
     if (playing) return false;
-    if (show.phase === 'hop' || show.phase === 'settle' || show.phase === 'fade') return false;
+    if (busy()) { queued = i; return true; }
     if (show.kind !== 'train' || show.holdFinal || learner.state !== show.set) { syncToLearner(); }
     const s = learner.state;
     const a = i === -1 ? SETTLE : i;
@@ -1048,6 +1057,7 @@ function initWalker(root, ctx) {
   // ---- controls -------------------------------------------------------------------------
   function setPlaying(v) {
     playing = v;
+    queued = null;
     if (playBtn) playBtn.setAttribute('aria-pressed', String(v));
     setText('playlabel', reduced ? 'Train ×100' : v ? 'Pause' : 'Play');
     setText('note', v ? 'Pause to take over: click a node to integrate it yourself, or the target D1 to settle.' : 'Paused — click a node to integrate it yourself, the target D1 to settle, or Step to let the agent act.');
@@ -1061,12 +1071,15 @@ function initWalker(root, ctx) {
     }
     setPlaying(!playing);
   });
-  $('[data-act="step"]', wrap)?.addEventListener('click', () => {
-    if (playing) setPlaying(false);
-    if (show.phase === 'hop' || show.phase === 'settle' || show.phase === 'fade') return;
+  function stepOnce() {
     if (show.kind !== 'train' || show.holdFinal || learner.state !== show.set) syncToLearner();
     nextHop();
     if (reduced) stage.invalidate();
+  }
+  $('[data-act="step"]', wrap)?.addEventListener('click', () => {
+    if (playing) setPlaying(false);
+    if (busy()) { queued = 'step'; return; }
+    stepOnce();
   });
   function resetAll(pretrain = false) {
     seedN++;
@@ -1133,6 +1146,11 @@ function initWalker(root, ctx) {
     setPlaying(true);
     renderHud();
   }
+  // read-only probe for automated checks
+  Object.defineProperty(wrap, '__agWalker', {
+    configurable: true,
+    value: () => ({ pos: Array.from(pos), cx, cy, playing, speed, algo, cost, ep: learner.ep, set: show.set, phase: show.phase, kind: show.kind, running: stage.running }),
+  });
 
   return {
     destroy() { stage.destroy(); curve?.destroy(); tip.hide(); clearTimeout(tipTimer); },
@@ -1335,9 +1353,9 @@ function initSimplex(root, ctx) {
       g.textAlign = k === 2 ? 'right' : 'left';
       const lx = k === 0 ? x + 16 : k === 1 ? x - 6 : x + 6;
       const ly = k === 0 ? y + 4 : y + 22;
-      setFont(g, small ? 10.5 : 12, 700); g.fillStyle = C.ink;
+      setFont(g, small ? 11 : 12, 700); g.fillStyle = C.ink;
       g.fillText(`${vlabel[k][0]} · ${vlabel[k][1]}`, lx, ly);
-      setFont(g, small ? 9 : 10, 500); g.fillStyle = C.ink3;
+      setFont(g, 11, 500); g.fillStyle = C.ink3;
       g.fillText(`Loss ${l.toFixed(3)}`, lx, ly + (small ? 13 : 15));
     }
     // lattice + policy arrows
@@ -1377,7 +1395,7 @@ function initSimplex(root, ctx) {
       g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.2; g.setLineDash([3, 3]);
       g.beginPath(); g.arc(ox, oy, 9, 0, TAU); g.stroke(); g.setLineDash([]);
       g.beginPath(); g.moveTo(ox - 14, oy); g.lineTo(ox - 5, oy); g.moveTo(ox + 5, oy); g.lineTo(ox + 14, oy); g.moveTo(ox, oy - 14); g.lineTo(ox, oy - 5); g.moveTo(ox, oy + 5); g.lineTo(ox, oy + 14); g.stroke();
-      setFont(g, small ? 9 : 10, 600); g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,0.9)';
+      setFont(g, 11, 600); g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,0.9)';
       spacing(g, '0.12em'); g.fillText('OPTIMUM', ox - 17, oy + 3.5); spacing(g, '0px');
     }
     // agent path + agent
@@ -1423,7 +1441,7 @@ function initSimplex(root, ctx) {
         const u2 = clamp(show.t / 1.0);
         g.strokeStyle = rgba(C.lime, 1 - u2); g.lineWidth = 1.5;
         g.beginPath(); g.arc(x2, y2, lerp(8, 46, easeOut(u2)), 0, TAU); g.stroke();
-        setFont(g, small ? 9.5 : 10.5, 700); g.textAlign = 'center'; g.fillStyle = rgba(C.lime, 1 - u2 * 0.6);
+        setFont(g, small ? 11 : 11.5, 700); g.textAlign = 'center'; g.fillStyle = rgba(C.lime, 1 - u2 * 0.6);
         g.fillText(`SETTLED · LOSS ${lat.Ls[show.s].toFixed(4)}`, x2, y2 + 34 + u2 * 6);
       }
     }
@@ -1441,7 +1459,7 @@ function initSimplex(root, ctx) {
       g.strokeStyle = rgba(C.ink, act ? 0.6 : 0.35); g.lineWidth = 1; g.setLineDash([2, 3]);
       feet.forEach(([fx2, fy2]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(fx2, fy2); g.stroke(); });
       g.setLineDash([]);
-      setFont(g, small ? 9 : 10, 600); g.textAlign = 'center'; g.fillStyle = rgba(C.ink, act ? 0.95 : 0.6);
+      setFont(g, 11, 600); g.textAlign = 'center'; g.fillStyle = rgba(C.ink, act ? 0.95 : 0.6);
       feet.forEach(([fx2, fy2], k) => {
         const mx = lerp(x, fx2, 0.55), my = lerp(y, fy2, 0.55);
         g.fillText(`τ${'ABC'[k]} ${w[k].toFixed(2)}`, mx + (k === 0 ? 0 : k === 1 ? 4 : -4), my + (k === 0 ? 12 : -4));
@@ -1500,7 +1518,7 @@ function initSimplex(root, ctx) {
       g.beginPath(); for (let i = 0; i < T; i++) { if (i) g.lineTo(xs(i), ys(y[i])); else g.moveTo(xs(i), ys(y[i])); } g.stroke();
       g.strokeStyle = C.lime; g.lineWidth = 1.7;
       g.beginPath(); for (let i = 0; i < T; i++) { if (i) g.lineTo(xs(i), ys(yh[i])); else g.moveTo(xs(i), ys(yh[i])); } g.stroke();
-      setFont(g, 10, 600); g.textAlign = 'right'; g.fillStyle = C.ink;
+      setFont(g, 11, 600); g.textAlign = 'right'; g.fillStyle = C.ink;
       g.fillText(`error in generation · Loss ${(se / T).toFixed(4)}`, w - 4, 12);
     },
   });
@@ -1611,6 +1629,10 @@ function initSimplex(root, ctx) {
   setPlaying(playing);
   if (reduced) { for (let i = 0; i < 900; i++) agent.episode(); staticRollout(nearestLattice([0.04, 0.9, 0.06])); } else { startShowcase(); buildArrows(); }
   renderHud(true);
+  Object.defineProperty(wrap, '__agSimplex', {
+    configurable: true,
+    value: () => ({ V: V.map((v) => v.slice()), N, probe: probe.w.slice(), playing, phase: show.phase, s: show.s, ep: agent.ep ?? null }),
+  });
 
   return { destroy() { stage.destroy(); gen.destroy(); handle.remove(); } };
 }
@@ -1618,18 +1640,18 @@ function initSimplex(root, ctx) {
 /* =============================================================== (C) algorithms */
 const STEP_NOTES = [
   'Environment learning first: state–action–reward tuples (s′, a′, r′) are gathered, for example by exploring starts. In the walker above every episode starts afresh from D1.',
-  'Navigation learning fits the policies (π<sub>A</sub>, π<sub>C</sub>), PPO for example. Training may also be performed by SARSA(λ); both are online reinforcement learning algorithms (p. 4).',
+  'Navigation learning fits the policies (π<sub>A</sub>, π<sub>C</sub>), PPO for example. Training may also be performed by SARSA(λ); both are online reinforcement learning algorithms (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;4</cite>).',
   'Generation: the learned navigation and [CrossDL] for D<sub>f</sub> generate the target. □',
-  'Second preliminary algorithm: the environment is learned again, now with exploring starts over {s², a²}.',
+  'Second preliminary algorithm: the environment is learned again, now with exploring starts over {s<sup>2</sup>, a<sup>2</sup>}.',
   'Generation from a single policy π with [CrossDL]…',
   '…and from the policy pair (π<sub>A</sub>, π<sub>C</sub>).',
-  'Re-define {s², a², r²} and vary over loss-configuration. In the walker above, the acquisition cost c is such a knob — change it and the agent re-learns. □',
+  'Re-define {s<sup>2</sup>, a<sup>2</sup>, r<sup>2</sup>} and vary over loss-configuration. In the walker above, the acquisition cost c is such a knob — change it and the agent re-learns. □',
   'Third preliminary algorithm, the configuror: exploring starts over {s, a, loss-configuration(r, L)} output its environment {s, a, r}.',
   'The configuror learns its navigation {π}, PPO for example.',
   'Target generation from that policy.',
   'Steps 4–6 repeat Algorithm 1 inside the configuror’s loop: {s, a, r} by exploring starts…',
   '…navigation (π<sub>A</sub>, π<sub>C</sub>) by PPO…',
-  '…and generation with [CrossDL]. Iterate until threshold criterion or (near) guaranteed eventual convergence (p. 6). □',
+  '…and generation with [CrossDL]. Iterate until threshold criterion or (near) guaranteed eventual convergence (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;6</cite>). □',
 ];
 
 function initAlgos(root, ctx) {
@@ -1720,16 +1742,33 @@ function initTower(root, ctx) {
   });
   const g = window.gsap;
   if (g && !ctx.reduced && ctx.ScrollTrigger) {
-    const order = ['ce3', 'ce2', 'hyp', 'ce1', 'dlc'].map((id) => boxes.find((b) => b.dataset.box === id)).filter(Boolean);
-    g.set(order, { opacity: 0, y: 14 });
-    g.set(paths, { opacity: 0 });
-    ctx.ScrollTrigger.create({
-      trigger: fig, start: 'top 80%', once: true,
-      onEnter: () => {
-        g.to(order, { opacity: 1, y: 0, duration: 0.8, stagger: 0.14, ease: 'power3.out' });
-        g.to(paths, { opacity: 1, duration: 0.6, stagger: 0.06, delay: 0.35, clearProps: 'opacity' });
-      },
+    // build the tower the way the text does: the system first, then each new agent appears and
+    // draws its configuring arrows to everything above it — "no limit to CompletionExpansionDRL"
+    const order = ['dlc', 'hyp', 'ce1', 'ce2', 'ce3'];
+    const box = (id) => boxes.find((b) => b.dataset.box === id);
+    const etc = $('.ag-tower__etc', fig);
+    g.set(order.map(box).filter(Boolean), { opacity: 0, y: 14 });
+    if (etc) g.set(etc, { opacity: 0 });
+    paths.forEach((p) => {
+      const len = p.getTotalLength?.() || 300;
+      p.__len = len;
+      g.set(p, { opacity: 0, strokeDasharray: `${len} ${len}`, strokeDashoffset: len, animation: 'none', markerEnd: 'none' });
     });
+    const tl = g.timeline({ paused: true });
+    order.forEach((id, k) => {
+      const at = k === 0 ? 0 : 0.35 + (k - 1) * 0.62;
+      const b = box(id);
+      if (b) tl.to(b, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, at);
+      const mine = paths.filter((p) => p.dataset.from === id);
+      if (mine.length) {
+        tl.set(mine, { opacity: 1 }, at + 0.2);
+        tl.to(mine, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut', stagger: 0.06 }, at + 0.2);
+        // hand the arrows back to the stylesheet: dashed, flowing, with arrowheads
+        tl.set(mine, { clearProps: 'strokeDasharray,strokeDashoffset,animation,markerEnd,opacity' }, at + 0.2 + 0.55 + mine.length * 0.06);
+      }
+    });
+    if (etc) tl.to(etc, { opacity: 1, duration: 0.6 }, '>-0.1');
+    ctx.ScrollTrigger.create({ trigger: fig, start: 'top 78%', once: true, onEnter: () => tl.play() });
   }
   return { destroy() { blur(); } };
 }
@@ -1753,10 +1792,14 @@ function initChip(root, ctx) {
   const R = rng(17);
   const scans = MACROS.map(() => Array.from({ length: 5 }, () => [Math.floor(R() * COLS), Math.floor(R() * ROWS)]));
   let W = 1, H = 1, wide = true;
+  // the cycle runs on its own clock, which only advances while the canvas is on screen,
+  // so the placement always starts from an empty chip when the reader arrives
+  let clock = 0;
 
-  function draw(g, t) {
+  function draw(g, t, dt) {
     g.clearRect(0, 0, W, H);
-    const time = reduced ? PERIOD - HOLD : t % PERIOD;
+    clock += dt || 0;
+    const time = reduced ? PERIOD - HOLD : clock % PERIOD;
     const placedF = (k) => clamp((time - LEAD - k * STEP - 0.55) / 0.45);
     wide = W > H * 1.15;
     const pad = W < 520 ? 18 : 28;
@@ -1774,7 +1817,7 @@ function initChip(root, ctx) {
       stack = { x: pad, y: chip.y + cell * ROWS + 74, w: W - pad * 2, h: H - (chip.y + cell * ROWS + 74) - 14 };
     }
     // titles
-    setFont(g, W < 520 ? 9.5 : 10.5, 600); spacing(g, '0.14em'); g.fillStyle = C.ink3; g.textAlign = 'left';
+    setFont(g, 11, 600); spacing(g, '0.14em'); g.fillStyle = C.ink3; g.textAlign = 'left';
     const ty = wide ? Math.min(chip.y, stack.y) - 16 : 0;
     g.fillText('CHIP PLACEMENT · DRL POLICY', chip.x, wide ? ty : chip.y - 14);
     g.fillText('LENS CONSTRUCTION · CNN LAYERS', stack.x + (wide ? 14 : 0), wide ? ty : stack.y - 8);
@@ -1822,7 +1865,7 @@ function initChip(root, ctx) {
         grd.addColorStop(0, rgba(C.lime, 0.35)); grd.addColorStop(1, rgba(C.cyan, 0.15));
         g.fillStyle = grd; g.fillRect(-w / 2 + 2, -h / 2 + 2, w - 4, h - 4);
         g.strokeStyle = rgba(C.lime, 0.9); g.lineWidth = 1.2; g.strokeRect(-w / 2 + 2, -h / 2 + 2, w - 4, h - 4);
-        setFont(g, Math.max(8, Math.min(11, cell * 0.42)), 700); g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+        setFont(g, Math.max(11, Math.min(12, cell * 0.44)), 700); g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(`M${k + 1}`, 0, 0);
         g.textBaseline = 'alphabetic';
         g.restore();
@@ -1841,7 +1884,7 @@ function initChip(root, ctx) {
         lg.addColorStop(1, 'rgba(12,15,30,0.6)');
         g.fillStyle = lg; g.fill();
         g.strokeStyle = rgba(C.lime, 0.75); g.lineWidth = 1; g.stroke();
-        setFont(g, W < 520 ? 9.5 : 11, 600); g.fillStyle = C.ink; g.textAlign = 'left';
+        setFont(g, 11, 600); g.fillStyle = C.ink; g.textAlign = 'left';
         g.fillText(`L${k + 1}  ${LAYERS[k]}`, sb.x + sk + 12 + slide, sb.y + sb.h / 2 + 4);
         g.restore();
         // correspondence link, flashes at placement
@@ -1868,7 +1911,7 @@ function initChip(root, ctx) {
     g.beginPath();
     if (g.roundRect) g.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 12); else g.rect(bx - bw / 2, by - bh / 2, bw, bh);
     g.fill(); g.stroke();
-    setFont(g, 9.5, 600); spacing(g, '0.14em'); g.fillStyle = C.lime; g.textAlign = 'center'; g.textBaseline = 'middle';
+    setFont(g, 11, 600); spacing(g, '0.14em'); g.fillStyle = C.lime; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(label, bx, by + 0.5);
     g.textBaseline = 'alphabetic'; spacing(g, '0px');
   }

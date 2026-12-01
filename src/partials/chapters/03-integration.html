@@ -14,7 +14,7 @@
       <div class="col-text prose ig-intro" data-stagger>
         <p>Page 4 of the core file turns from its 32-node drawing — “learning to the 6th order” — to the plainest use of interlinks: inferring one target, <tex>D_T := D_1</tex>, from a choice of the others. The list climbs from single sources, <span class="ig-nw">D<sub>1</sub> ← D<sub>5</sub></span>, through pairs and triples to the whole star, <span class="ig-nw">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, and closes with an instruction to automate it <span class="ig-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 4</span>.</p>
         <p>Ordered by size, the avenues form a lattice: each one sits above every smaller avenue it contains, one edge for every source it adds. A target in a star of <tex>n</tex> nodes has <tex>2^{n-1}-1</tex> of them — <strong>15</strong> at <tex>n=5</tex>, and <strong>2,147,483,647</strong> for the 32 data-nodes drawn on the same page. Hence the instruction: no hand-written list reaches that far.</p>
-        <p class="ig-legend t-micro">C2P = CREATION_CONSTRUCTION_CYCLE_2_PRIME · Claude-CCycleI-2 · counts derived</p>
+        <p class="ig-legend t-micro">C2P = CREATION_CONSTRUCTION_CYCLE_2_PRIME · <span class="nocase">Claude-CCycleI-2</span> · counts derived</p>
       </div>
 
       <figure class="col-side ig-doc panel panel--pad" data-reveal="up" data-palette="The page-4 list|Thirteen hand-written avenues for D_T := D1 — one printed twice, three never written — replayed in the lattice">
@@ -59,7 +59,7 @@
 
       <div class="ig-lab__grid">
         <div class="stage ig-stage" tabindex="0" aria-describedby="ig-stage-help" data-cursor="none">
-          <canvas class="stage__canvas" role="img" aria-label="Integration lattice: the target data node at the top, its four source nodes at the bottom, and between them all fifteen non-empty subsets of the sources in four ranks — four singles, six pairs, four triples and the full set — with an edge wherever a subset adds one source. Streams climb from the selected subset's sources, fuse at the subset and flow into the target."></canvas>
+          <canvas class="stage__canvas" role="img" aria-label="Integration lattice: the target data node at the top, its four source nodes at the bottom, and between them all fifteen non-empty subsets of the sources in four ranks — four singles, six pairs, four triples and the full set — with an edge wherever a subset adds one source. Streams climb from the selected subset’s sources, fuse at the subset and flow into the target."></canvas>
           <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
           <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
           <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
@@ -72,7 +72,7 @@
             <span>Avenues <b>15</b> <em class="ig-hud__sum">= 4 + 6 + 4 + 1</em></span>
             <span>Visited <b data-hud="visited">0 / 15</b></span>
             <span>Usable <b data-hud="usable">15</b></span>
-            <span class="ig-hud__big">n = 32 → <b>2,147,483,647</b></span>
+            <span class="ig-hud__big"><i class="nocase">n</i> = <span data-ig-n>32</span> → <b data-ig-big>2,147,483,647</b></span>
           </div>
         </div>
 
@@ -237,7 +237,7 @@
             </div>
           </div>
         </div>
-        <p class="ig-routes__src t-micro">Packets, scene sampling and the readout switch animate the method and are illustrative. Numbers: Creation-CCycleI-24-PRIME · <span class="ig-path">results/proposal-fusion/summary.json</span> (runs complete-5-131, complete-5-179) · one-source scene counts from <span class="ig-path">test-errors.csv</span> · route ranking from <span class="ig-path">fits/complete-5-*/readouts.json</span>.</p>
+        <p class="ig-routes__src t-micro">Packets, scene sampling and the readout switch animate the method and are illustrative. Numbers: Creation-CCycleI-24-PRIME · <span class="ig-path">results/proposal-fusion/summary.json</span> (runs <span class="ig-path">complete-5-131</span>, <span class="ig-path">complete-5-179</span>) · one-source scene counts from <span class="ig-path">test-errors.csv</span> · route ranking from <span class="ig-path">fits/complete-5-*/readouts.json</span>.</p>
       </div>
 
       <!-- ============================================================ evidence -->
@@ -260,7 +260,7 @@
               <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>Paired tests · Holm-adjusted</p>
               <h3 class="t-h3"><b class="ig-wall__count" data-ig-wins>36</b> of 36 nominal comparisons won</h3>
             </div>
-            <p class="ig-wall__legend t-micro"><span class="ig-wall__sw" aria-hidden="true"></span><span>Brightness = mean MSE reduction <tex>\widehat d</tex> · 480 paired scenes per cell · Holm <i>p</i> = 0.0030 in every cell</span></p>
+            <p class="ig-wall__legend t-micro"><span class="ig-wall__sw" aria-hidden="true"></span><span>Brightness = mean MSE reduction <tex>\widehat d</tex> · 480 paired scenes per cell · Holm <i class="nocase">p</i> = 0.0030 in every cell</span></p>
           </div>
           <div class="ig-wall__scroll">
             <table class="ig-tbl" data-ig-wall>
@@ -272,11 +272,11 @@
               <tbody></tbody>
             </table>
           </div>
-          <p class="ig-wall__note t-micro">One-sided paired sign-flip tests on identical scenes; 95% intervals from 4,000 paired bootstrap resamples; readouts per fit = 2<sup>k</sup> − 1 for k sources · <span class="ig-path">results/proposal-fusion/summary.json</span> · comparisons</p>
+          <p class="ig-wall__note t-micro">One-sided paired sign-flip tests on identical scenes; 95% intervals from 4,000 paired bootstrap resamples; readouts per fit = 2<sup class="nocase">k</sup> − 1 for <i class="nocase">k</i> sources · <span class="ig-path">results/proposal-fusion/summary.json</span> · comparisons</p>
         </div>
       </div>
 
-      <p class="col-wide ig-sources t-micro">Sources · Claude-CCycleI-2: CREATION_CONSTRUCTION_CYCLE_2_PRIME pp. 4, 7 · FINAL_PROPOSAL (PRIME FILE) p. 16 — Creation-CCycleI-24-PRIME: report/Creation-Construction-Cycle-24-PRIME.pdf (C24, PDF pages) §1.2, §1.4, §2.1–2.2 · README.md · src/creation_prime/fusion.py · results/proposal-fusion/summary.json, test-errors.csv, fits/*/readouts.json · report/figures/18-proposal-graphs.png, 19-inquiry-inference.png</p>
+      <p class="col-wide ig-sources t-micro">Sources · <span class="nocase">Claude-CCycleI-2</span>: CREATION_CONSTRUCTION_CYCLE_2_PRIME pp. 4, 7 · FINAL_PROPOSAL (PRIME FILE) p. 16 — <span class="nocase">Creation-CCycleI-24-PRIME</span>: <span class="ig-path">report/Creation-Construction-Cycle-24-PRIME.pdf</span> (C24, PDF pages) §1.2, §1.4, §2.1–2.2 · <span class="ig-path">README.md</span> · <span class="ig-path">src/creation_prime/fusion.py</span> · <span class="ig-path">results/proposal-fusion/summary.json</span>, <span class="ig-path">test-errors.csv</span>, <span class="ig-path">fits/*/readouts.json</span> · <span class="ig-path">report/figures/18-proposal-graphs.png</span>, <span class="ig-path">19-inquiry-inference.png</span></p>
     </div>
   </div>
 </section>

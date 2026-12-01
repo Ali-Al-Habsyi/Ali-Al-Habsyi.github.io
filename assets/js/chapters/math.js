@@ -126,7 +126,7 @@ const PL = [1 - PH[0], -PH[1], -PH[2], 1 - PH[3]];
 
 const SYSTEMS = {
   hyp: {
-    sub: 'Two · <i class="mx-var">y″ = y</i> · p. 10', label: 'y″ = y, the saddle of case Two', axes: [['y', ''], ['y′', '']],
+    sub: 'Two · <i class="mx-var">y″ = y</i> · <span title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FP · p.&nbsp;10</span>', label: 'y″ = y, the saddle of case Two', axes: [['y', ''], ['y′', '']],
     A: () => [0, 1, 1, 0],
     closed(t, o) { const c = Math.cosh(t), s = Math.sinh(t); o[0] = c; o[1] = s; o[2] = s; o[3] = c; return o; },
     texA: () => 'A=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}',
@@ -134,7 +134,7 @@ const SYSTEMS = {
     plainS: 'e^{tA} = [cosh t, sinh t; sinh t, cosh t]',
   },
   jordan: {
-    sub: 'Three · <i class="mx-var">λI + N</i> · pp. 10–12', label: 'the Jordan block λI + N, a shear', axes: [['x', '1'], ['x', '2']],
+    sub: 'Three · <i class="mx-var">λI + N</i> · <span title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FP · pp.&nbsp;10–12</span>', label: 'the Jordan block λI + N, a shear', axes: [['x', '1'], ['x', '2']],
     A: (l) => [l, 1, 0, l],
     closed(t, o, l) { const e = Math.exp(l * t); o[0] = e; o[1] = e * t; o[2] = 0; o[3] = e; return o; },
     texA: (l) => `A=\\lambda I+N=\\begin{pmatrix}${tn(l, 2)}&1\\\\0&${tn(l, 2)}\\end{pmatrix}`,
@@ -142,7 +142,7 @@ const SYSTEMS = {
     plainS: 'e^{tA} = e^{λt} [1, t; 0, 1]',
   },
   fib: {
-    sub: 'Four · Fibonacci matrix · p. 10', label: 'the Fibonacci matrix, a golden saddle', axes: [['x', '1'], ['x', '2']],
+    sub: 'Four · Fibonacci matrix · <span title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FP · p.&nbsp;10</span>', label: 'the Fibonacci matrix, a golden saddle', axes: [['x', '1'], ['x', '2']],
     A: () => [1, 1, 1, 0],
     closed(t, o) { const a = Math.exp(PHI * t), b = Math.exp(PSI * t); for (let i = 0; i < 4; i++) o[i] = a * PH[i] + b * PL[i]; return o; },
     texA: () => 'A=\\begin{pmatrix}1&1\\\\1&0\\end{pmatrix}',
@@ -187,6 +187,7 @@ export default function init(section, site = {}) {
   initLab(section, reduced, cleanups);
   initJordan(section, reduced, cleanups);
   initFib(section, { reduced, gsap, ST, lenis: site.lenis, cleanups });
+  initErrata(section, reduced, cleanups);
   return { destroy() { cleanups.forEach((f) => f()); } };
 }
 
@@ -265,7 +266,7 @@ function initLab(section, reduced, cleanups) {
     g.moveTo(0, Math.round(V.cy) + 0.5); g.lineTo(s.w, Math.round(V.cy) + 0.5);
     g.moveTo(Math.round(V.cx) + 0.5, 0); g.lineTo(Math.round(V.cx) + 0.5, s.h);
     g.stroke();
-    g.font = `500 10px ${MONO}`; g.fillStyle = 'rgba(125,134,163,0.75)';
+    g.font = `500 11px ${MONO}`; g.fillStyle = 'rgba(125,134,163,0.75)';
     g.textAlign = 'center'; g.textBaseline = 'top';
     for (let k = -nx; k <= nx; k++) if (k) g.fillText(minus(String(k)), px(k), V.cy + 6);
     g.textAlign = 'right'; g.textBaseline = 'middle';
@@ -450,7 +451,7 @@ function initLab(section, reduced, cleanups) {
     g.beginPath(); g.moveTo(V.cx, V.cy); g.lineTo(c1x, c1y); g.stroke(); arrowHead(g, V.cx, V.cy, c1x, c1y, 7);
     g.strokeStyle = LIME; g.fillStyle = LIME;
     g.beginPath(); g.moveTo(V.cx, V.cy); g.lineTo(c2x, c2y); g.stroke(); arrowHead(g, V.cx, V.cy, c2x, c2y, 7);
-    g.font = `500 10px ${MONO}`; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.font = `500 11px ${MONO}`; g.textBaseline = 'middle'; g.textAlign = 'center';
     const lab = (x, y, dx, dy) => [clamp(x + dx, 40, s.w - 40), clamp(y + dy, 84, s.h - 84)];
     let [lx, ly] = lab(c1x, c1y, (c1x >= V.cx ? 1 : -1) * 24, c1y <= V.cy ? 12 : -12);
     g.fillStyle = AMBER; g.fillText('COL 1', lx, ly);
@@ -567,7 +568,7 @@ function initLab(section, reduced, cleanups) {
     g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(X2, Y2); g.stroke();
     if (Math.hypot(X2 - p.x, Y2 - p.y) > 5) arrowHead(g, p.x, p.y, X2, Y2, 5);
     g.beginPath(); g.arc(p.x, p.y, 3, 0, TAU); g.fill();
-    g.font = `500 10px ${MONO}`; g.fillStyle = 'rgba(185,192,214,0.9)'; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = `500 11px ${MONO}`; g.fillStyle = 'rgba(185,192,214,0.9)'; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillText(`(${dn(x, 2)}, ${dn(y, 2)})`, p.x + 10, p.y + 14);
   }
 
@@ -861,7 +862,13 @@ function initJordan(section, reduced, cleanups) {
     return (v < 0 ? '−' : '') + s.replace('e-', 'e−');
   };
   const sup = (k) => (k === 0 ? '' : k === 1 ? ' t' : ` t<sup>${k}</sup>/${k}!`);
-  const restTerm = () => `<b>N<sup>${J.d}</sup> = 0</b> · the series stops after ${J.d} term${J.d > 1 ? 's' : ''} · hover a cell`;
+  const coarse = matchMedia('(hover: none), (pointer: coarse)').matches;
+  const restTerm = () => `<b>N<sup>${J.d}</sup> = 0</b> · the series stops after ${J.d} term${J.d > 1 ? 's' : ''} · ${coarse ? 'tap' : 'hover'} a cell`;
+  // numbers only where a cell is wide enough to hold them at 11 px; the heat colours always show
+  const fitText = () => { const w = grid.clientWidth / J.d; grid.classList.toggle('is-tiny', w > 0 && w < 46); };
+  const ro = new ResizeObserver(fitText);
+  ro.observe(grid);
+  cleanups.push(() => ro.disconnect());
 
   function clearTimers() { J.timers.forEach(clearTimeout); J.timers = []; }
   /** (Re)create the d×d cells; with `hold` they wait invisible for run(). */
@@ -871,6 +878,7 @@ function initJordan(section, reduced, cleanups) {
     grid.textContent = '';
     grid.style.setProperty('--d', String(J.d));
     grid.classList.toggle('is-d2', J.d === 2);
+    fitText();
     J.cells = [];
     for (let i = 0; i < J.d; i++) {
       for (let j = 0; j < J.d; j++) {
@@ -947,7 +955,9 @@ function initJordan(section, reduced, cleanups) {
       : `Superdiagonal ${k}: <b>e<sup>λt</sup>${sup(k)}</b> = ${fmtCell(val(k))}${k === J.d - 1 ? ' · the corner, last term' : ''}`;
   }
   grid.addEventListener('pointerover', (e) => { const c = e.target.closest('.mx-jd__cell'); if (c) showBand(+c.dataset.k); });
-  grid.addEventListener('pointerleave', () => showBand(null));
+  grid.addEventListener('click', (e) => { const c = e.target.closest('.mx-jd__cell'); if (c) showBand(+c.dataset.k); });
+  // a tap fires pointerleave straight away: keep the tapped band on touch screens
+  grid.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') showBand(null); });
 
   const segD = o('segd'), segL = o('segl');
   if (segD) bindSeg(segD, (v) => { J.d = +v; build(!reduced); if (!reduced) run(); });
@@ -1123,7 +1133,7 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
     set('binet', binet >= 1000 ? Math.round(binet).toLocaleString('en-US') : binet.toFixed(3));
     set('sq', F[n + 1].toLocaleString('en-US'));
     set('sqr', (F[n + 1] / F[n]).toFixed(3));
-    set('note', n === 8 ? 'the last power printed on p. 10' : n === 4 ? 'p. 10 prints A<sup>4</sup> as [5 2]<sup>T</sup>[3 2]<sup>T</sup>' : n === 1 ? 'A itself: F<sub>2</sub>, F<sub>1</sub>, F<sub>1</sub>, F<sub>0</sub>' : '');
+    set('note', n === 8 ? 'the last power printed on FP · p.&nbsp;10' : n === 4 ? 'FP · p.&nbsp;10 prints A<sup>4</sup> as [5 2]<sup>⊤</sup>[3 2]<sup>⊤</sup>' : n === 1 ? 'A itself: F<sub>2</sub>, F<sub>1</sub>, F<sub>1</sub>, F<sub>0</sub>' : '');
     if (range && +range.value !== n) { range.value = String(n); paintRange(range); }
     drawPlot();
   }
@@ -1142,7 +1152,7 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
     const xs = (n) => L + ((n - 1) / (N - 1)) * (w - L - R);
     const ys = (lv) => T + (-lv / 14) * (h - T - B);
     g.strokeStyle = 'rgba(160,180,255,0.12)'; g.lineWidth = 1;
-    g.font = `500 9px ${MONO}`; g.fillStyle = 'rgba(125,134,163,0.9)'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.font = `500 11px ${MONO}`; g.fillStyle = 'rgba(125,134,163,0.9)'; g.textAlign = 'right'; g.textBaseline = 'middle';
     for (const lv of [0, -6, -12]) {
       const y = Math.round(ys(lv)) + 0.5;
       g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
@@ -1209,4 +1219,29 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
   cleanups.push(() => { S.tween?.kill(); S.tweenVals?.kill(); });
   setN(reduced ? 8 : 1);
   stage.invalidate();
+}
+
+// ================================================================ printed vs standard: guide the eye
+/** As each card comes into view, the printed (amber) term lights up, then the standard (cyan) one answers. */
+function initErrata(section, reduced, cleanups) {
+  const cards = $$('.mx-err__card', section);
+  if (!cards.length || reduced || !('IntersectionObserver' in window)) return;
+  const light = (c) => {
+    c.classList.toggle('is-lit', false);
+    void c.offsetWidth; // restart the CSS animation
+    c.classList.toggle('is-lit', true);
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { light(e.target); io.unobserve(e.target); } });
+  }, { threshold: 0.6 });
+  cards.forEach((c) => {
+    io.observe(c);
+    let last = 0;
+    c.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || performance.now() - last < 1800) return;
+      last = performance.now();
+      light(c);
+    });
+  });
+  cleanups.push(() => io.disconnect());
 }

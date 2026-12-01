@@ -10,7 +10,7 @@
 #crossdl .cdl-title .t-grad { padding-right: .06em; }
 #crossdl .cdl-ref {
   display: inline-block; margin-left: .15em; padding: .2rem .4rem .18rem; border-radius: 6px;
-  font: 500 .64rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); white-space: nowrap;
+  font: 500 .7rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-3); white-space: nowrap;
   border: 1px solid var(--line); vertical-align: .14em; transition: color .3s, border-color .3s;
 }
 #crossdl .cdl-ref:hover { color: var(--ink); border-color: rgba(var(--violet-rgb), .6); }
@@ -29,7 +29,7 @@
 #crossdl .cdl-sys__eq--verb .katex { font-size: .8em; }
 #crossdl .cdl-sys__tab { width: 100%; border-collapse: collapse; font: 500 .78rem/1.3 var(--f-mono); color: var(--ink-2); }
 #crossdl .cdl-sys__tab th, #crossdl .cdl-sys__tab td { padding: .38rem .4rem; text-align: left; border-bottom: 1px solid var(--line); font-weight: 500; }
-#crossdl .cdl-sys__tab thead th { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+#crossdl .cdl-sys__tab thead th { font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 #crossdl .cdl-sys__tab tbody th { color: var(--ink); font-family: var(--f-body); white-space: nowrap; }
 #crossdl .cdl-sys__tab td:last-child, #crossdl .cdl-sys__tab th:last-child { text-align: right; color: var(--ink); white-space: nowrap; }
 #crossdl .cdl-sys__tab tbody td:nth-child(2) { letter-spacing: .14em; }
@@ -99,7 +99,7 @@
   pointer-events: none;
 }
 #crossdl .cdl-refrain.is-on { opacity: 1; transform: translateY(0); }
-#crossdl .cdl-refrain cite { display: block; margin-top: .25rem; font: 500 .62rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-4); font-style: normal; }
+#crossdl .cdl-refrain cite { display: block; margin-top: .25rem; font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-4); font-style: normal; }
 #crossdl .cdl-refrain b { font-style: normal; color: #e3ffb0; font-weight: 500; }
 #crossdl .cdl-hud { padding-right: 1.4rem; gap: .5rem 1.3rem; justify-content: flex-start; z-index: 2; max-width: calc(100% - var(--cdl-insp-w) - 2rem); }
 #crossdl .cdl-hud b { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
@@ -168,7 +168,7 @@
   background: rgba(6, 8, 18, .6); transition: border-color .2s, background .2s, box-shadow .2s;
 }
 #crossdl .cdl-steps li b { font: 600 .74rem/1 var(--f-display); letter-spacing: -.02em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-#crossdl .cdl-steps li span { font: 500 .58rem/1 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); white-space: nowrap; }
+#crossdl .cdl-steps li span { font: 500 .69rem/1 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); white-space: nowrap; }
 #crossdl .cdl-steps li.is-on { border-color: rgba(var(--cdl-lime-rgb), .8); background: rgba(var(--cdl-lime-rgb), .1); box-shadow: 0 0 16px -4px rgba(var(--cdl-lime-rgb), .8); }
 #crossdl .cdl-steps li.is-on b { color: #efffd0; }
 #crossdl .cdl-steps li.is-unnum b { color: var(--ink-4); }
@@ -177,10 +177,10 @@
 #crossdl .cdl-spark__grid { stroke: rgba(160, 180, 255, .07); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
 #crossdl .cdl-spark__tol { stroke: rgba(var(--cdl-lime-rgb), .55); stroke-dasharray: 3 4; stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
 #crossdl .cdl-spark__line { stroke: var(--violet); stroke-width: 1.6; fill: none; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px rgba(var(--violet-rgb), .9)); }
-#crossdl .cdl-spark .t-micro { font-size: .6rem; }
+#crossdl .cdl-spark .t-micro { font-size: .69rem; }
 #crossdl .cdl-nest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; border-radius: 10px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
 #crossdl .cdl-nest div { display: grid; gap: .3rem; padding: .55rem .6rem; background: rgba(6, 8, 18, .75); }
-#crossdl .cdl-nest dt { font: 500 .58rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+#crossdl .cdl-nest dt { font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 #crossdl .cdl-nest dd { margin: 0; font: 600 1.15rem/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); }
 #crossdl .cdl-nest div:last-child dd { color: #c9bdff; text-shadow: 0 0 14px rgba(var(--violet-rgb), .8); }
 
@@ -190,15 +190,15 @@
   margin-top: 1.4rem; padding: 1.4rem; border-radius: var(--radius); border: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(14, 17, 34, .55), rgba(6, 8, 18, .4));
 }
-#crossdl .cdl-picker__cap { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .55rem; font-size: .62rem; }
+#crossdl .cdl-picker__cap { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .55rem; font-size: .69rem; }
 #crossdl .cdl-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
 #crossdl .cdl-grid__h { display: grid; place-items: center; aspect-ratio: 1; font: 600 .74rem/1 var(--f-display); color: var(--ink-3); }
 #crossdl .cdl-grid__h.is-hot { color: var(--ink); text-shadow: 0 0 12px rgba(var(--violet-rgb), .9); }
-#crossdl .cdl-grid__x { display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; color: var(--ink-4); font: 500 .6rem/1 var(--f-mono); opacity: .5; }
+#crossdl .cdl-grid__x { display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; color: var(--ink-4); font: 500 .69rem/1 var(--f-mono); opacity: .5; }
 #crossdl .cdl-cell {
   position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 7px;
   border: 1px solid rgba(var(--violet-rgb), .35); background: rgba(var(--violet-rgb), .06);
-  font: 600 .6rem/1 var(--f-mono); letter-spacing: .02em; color: var(--ink-2);
+  font: 600 .69rem/1 var(--f-mono); letter-spacing: .02em; color: var(--ink-2);
   transition: color .25s, border-color .25s, background .25s, box-shadow .3s, transform .35s var(--ease-spring);
 }
 #crossdl .cdl-cell.is-sat { border-color: rgba(var(--cyan-rgb), .4); background: rgba(var(--cyan-rgb), .06); }
@@ -223,7 +223,7 @@
 #crossdl .cdl-nota__eqs { display: grid; gap: 1.8rem; min-width: 0; }
 #crossdl .cdl-nota__item { display: grid; gap: .6rem; min-width: 0; }
 #crossdl .cdl-nota__k { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-#crossdl .cdl-nota__k span:first-child { color: var(--ink-2); }
+#crossdl .cdl-nota__k > span:first-child { color: var(--ink-2); }
 #crossdl .cdl-nota__item .eq .katex { font-size: .98em; }
 #crossdl .cdl-nota__t { font-size: .9rem; line-height: 1.6; color: var(--ink-3); max-width: 62ch; }
 #crossdl .cdl-nota__t .katex { color: var(--ink-2); }
@@ -239,7 +239,7 @@
 #crossdl .cdl-anat__doc { display: grid; gap: .9rem; align-content: start; min-width: 0; }
 #crossdl .cdl-anat__name { display: grid; gap: .3rem; }
 #crossdl .cdl-anat__name b { font: 600 1rem/1.2 var(--f-head); letter-spacing: .01em; }
-#crossdl .cdl-anat__name .t-micro { font-size: .6rem; overflow-wrap: anywhere; }
+#crossdl .cdl-anat__name .t-micro { font-size: .69rem; overflow-wrap: anywhere; }
 #crossdl .cdl-anat__bar { display: flex; gap: 3px; height: 34px; }
 #crossdl .cdl-pg {
   --f: 0; position: relative; flex: var(--g) 1 0; min-width: 14px; border-radius: 6px; overflow: hidden;
@@ -251,7 +251,7 @@
   box-shadow: 0 0 18px rgba(var(--violet-rgb), .5);
 }
 #crossdl .cdl-anat__bar--ii .cdl-pg i { background: linear-gradient(90deg, rgba(var(--violet-rgb), .6), rgba(var(--magenta-rgb), .75)); }
-#crossdl .cdl-pg em { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font: 600 .62rem/1 var(--f-mono); font-style: normal; color: var(--ink); mix-blend-mode: screen; }
+#crossdl .cdl-pg em { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font: 600 .69rem/1 var(--f-mono); font-style: normal; color: var(--ink); mix-blend-mode: screen; }
 #crossdl .cdl-pg.is-hot { border-color: rgba(var(--cdl-lime-rgb), .8); box-shadow: 0 0 18px -4px rgba(var(--cdl-lime-rgb), .9); }
 #crossdl .cdl-anat__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 #crossdl .cdl-anat__list li {
@@ -347,7 +347,7 @@
   grid-area: stage; height: clamp(340px, 48vh, 460px); min-height: 0;
   background: radial-gradient(60% 60% at 50% 55%, rgba(var(--violet-rgb), .12), transparent 70%), #05060e;
 }
-#crossdl .cdl-tri__legend { position: absolute; z-index: 2; left: 1.1rem; bottom: .9rem; display: flex; gap: 1rem; flex-wrap: wrap; font-size: .6rem; pointer-events: none; }
+#crossdl .cdl-tri__legend { position: absolute; z-index: 2; left: 1.1rem; bottom: .9rem; display: flex; gap: 1rem; flex-wrap: wrap; font-size: .69rem; pointer-events: none; }
 #crossdl .cdl-tri__legend .f { color: var(--cyan); }
 #crossdl .cdl-tri__legend .x { color: #b7a6ff; }
 #crossdl .cdl-tri__legend .b { color: var(--magenta); }
@@ -392,11 +392,11 @@
   #crossdl .cdl-nota__item .eq .katex, #crossdl .cdl-two__eq .katex, #crossdl .cdl-sys__eq .katex { font-size: .76em; }
   #crossdl .cdl-nota__item .eq, #crossdl .cdl-two__eq { padding-inline: .8rem; }
   #crossdl .cdl-sys__eq--verb .katex { font-size: .66em; }
-  #crossdl .cdl-eq.is-nested .katex-display > .katex { font-size: .66rem; }
+  #crossdl .cdl-eq.is-nested .katex-display > .katex { font-size: .7rem; }
   #crossdl .cdl-hud > [data-hud-k="terms"] { display: none; }
   #crossdl .cdl-insp { padding: .95rem .9rem 1rem; }
   #crossdl .cdl-insp__mat b { font-size: 1.9rem; }
-  #crossdl .cdl-steps li span { font-size: .5rem; }
+  #crossdl .cdl-steps li span { font-size: .69rem; letter-spacing: 0; }
   #crossdl .cdl-rstage { height: 380px; }
   #crossdl .cdl-tstage { height: 320px; }
   #crossdl .cdl-ctrl--m { width: 100%; }
@@ -406,11 +406,55 @@
   #crossdl .cdl-anat__list li > span:last-child { grid-column: 2; }
   #crossdl .cdl-sys__tab tbody td:nth-child(2) { letter-spacing: .06em; }
   #crossdl .cdl-grid { gap: 2px; }
-  #crossdl .cdl-cell { font-size: .52rem; border-radius: 5px; }
+  #crossdl .cdl-cell { font-size: .69rem; letter-spacing: 0; border-radius: 5px; }
 }
 
 /* ------------------------------------------------------------ reduced motion */
 @media (prefers-reduced-motion: reduce) {
   #crossdl .cdl-dot, #crossdl .cdl-hud__live::before, #crossdl .cdl-auto[aria-pressed="true"] .cdl-auto__i { animation: none; }
   #crossdl .cdl-refrain { transition: none; }
+}
+
+/* ------------------------------------------------------------ polish */
+#crossdl .prose .cdl-legend span { display: block; }
+#crossdl .cdl-rhud__ill { margin-left: auto; color: var(--ink-3); }
+#crossdl .cdl-rhud__ill::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .5rem; border-radius: 50%; vertical-align: middle;
+  background: var(--violet); box-shadow: 0 0 10px var(--violet);
+}
+#crossdl .cdl-nw { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1240px) {
+  #crossdl .cdl-count { top: 6rem; }
+}
+@media (max-width: 560px) {
+  #crossdl .cdl-sys__note, #crossdl .cdl-insp__note, #crossdl .cdl-nota__aside, #crossdl .cdl-two__note,
+  #crossdl .cdl-ringside__t, #crossdl .cdl-anat__list li { font-size: .875rem; }
+}
+
+/* notation: scroll focus (pattern, step 1, the loss) and a reading rail */
+#crossdl .cdl-nota__eqs { position: relative; }
+#crossdl .cdl-nota__eqs.is-reading::before, #crossdl .cdl-nota__eqs.is-reading::after {
+  content: ""; position: absolute; left: -1.6rem; top: .4rem; bottom: .4rem; width: 1px; pointer-events: none;
+}
+#crossdl .cdl-nota__eqs.is-reading::before { background: var(--line); }
+#crossdl .cdl-nota__eqs.is-reading::after {
+  background: linear-gradient(180deg, var(--cyan), var(--violet) 55%, var(--magenta));
+  box-shadow: 0 0 12px rgba(var(--violet-rgb), .8); transform-origin: 50% 0; transform: scaleY(var(--p, 0));
+}
+#crossdl .cdl-nota__item .eq, #crossdl .cdl-nota__item .cdl-nota__t, #crossdl .cdl-nota__k > span {
+  transition: opacity .5s var(--ease-out), border-color .5s, box-shadow .6s, color .4s;
+}
+#crossdl .cdl-nota__eqs.has-focus .cdl-nota__item:not(.is-focus) .eq,
+#crossdl .cdl-nota__eqs.has-focus .cdl-nota__item:not(.is-focus) .cdl-nota__t { opacity: .38; }
+#crossdl .cdl-nota__item.is-focus .eq { border-color: rgba(var(--violet-rgb), .55); box-shadow: 0 0 0 1px rgba(var(--violet-rgb), .18), 0 18px 50px -24px rgba(var(--violet-rgb), .9); }
+#crossdl .cdl-nota__item.is-focus .cdl-nota__k > span:first-child { color: #e3ffb0; }
+#crossdl .cdl-nota__item.is-focus .cdl-nota__k > span:first-child::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .55rem; border-radius: 50%; vertical-align: middle;
+  background: var(--lime); box-shadow: 0 0 10px var(--lime);
+}
+@media (min-width: 1101px) {
+  #crossdl .cdl-nota__side { position: sticky; top: calc(var(--nav-h, 64px) + 2.5rem); }
+}
+@media (max-width: 560px) {
+  #crossdl .cdl-nota__eqs.is-reading::before, #crossdl .cdl-nota__eqs.is-reading::after { left: -.62rem; }
 }

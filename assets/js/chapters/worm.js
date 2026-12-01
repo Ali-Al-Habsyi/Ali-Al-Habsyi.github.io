@@ -40,8 +40,9 @@ const VIS = { 1: 1, 32: 3, 512: 5 };
 
 const fmtInt = (v) => Math.round(v).toLocaleString('en-US');
 const fmtCos = (v) => (Number.isFinite(v) ? v.toFixed(4) : '–');
-const fmtRel = (v) => (!Number.isFinite(v) ? '–' : v === 0 ? '0' : v >= 0.1 ? v.toFixed(3) : v >= 1e-3 ? v.toPrecision(3) : v.toExponential(1));
-const fmtE = (v) => (v === 0 ? '0' : v >= 0.01 ? v.toPrecision(3) : v.toExponential(1));
+const expo = (v) => v.toExponential(1).replace('e-', 'e−');
+const fmtRel = (v) => (!Number.isFinite(v) ? '–' : v === 0 ? '0' : v >= 0.1 ? v.toFixed(3) : v >= 1e-3 ? v.toPrecision(3) : expo(v));
+const fmtE = (v) => (v === 0 ? '0' : v >= 0.01 ? v.toPrecision(3) : expo(v));
 const easeOut = (t) => 1 - (1 - t) ** 3;
 const easeBack = (t) => { const c = 1.7; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 
@@ -315,7 +316,7 @@ export default function init(section, site = {}) {
     setText(out('trunc'), S.loopless ? `${fmtE(ex.tr)} · loops removed` : S.infinite ? '0 · unbiased' : fmtE(ex.tr));
     const cert = C.q ** (S.L + 1) * Math.abs(S.res) / (1 - C.q);
     setText(out('cert'), S.loopless ? 'n/a for loopless' : S.infinite ? '0' : fmtE(cert));
-    setText(out('check'), `Δ = ${NDIFF.toExponential(1)}`);
+    setText(out('check'), `Δ = ${expo(NDIFF)}`);
     setText(out('live-label'), n ? `${fmtInt(n)} worms, live` : 'Worms, live');
     setText(hud('worms'), fmtInt(n));
     setText(hud('hops'), fmtInt(S.hops));
@@ -591,17 +592,17 @@ export default function init(section, site = {}) {
       g.setLineDash([]);
       if (hasEst) ringArc(g, x, y, rr, Math.abs(LAMH[i]) / LMAX * sc, LAMH[i] < 0 ? CYA[19] : AMB[19], 2.6 * S.k);
       g.fillStyle = isObj ? '#ffd6f4' : i >= 6 ? WHT[15] : WHT[19];
-      g.font = `600 ${Math.round((i >= 6 ? 9.5 : 12) * S.k)}px "JetBrains Mono", monospace`;
+      g.font = `600 ${Math.max(11, Math.round((i >= 6 ? 9.5 : 12) * S.k))}px "JetBrains Mono", monospace`;
       g.fillText(NAMES[i], x, y + 0.5);
       if (isObj) {
         g.lineWidth = 1.4; g.strokeStyle = MAG[16]; g.beginPath();
         const R = rr + 9 * S.k, a0 = reduced ? 0.4 : t * 0.7;
         for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2; g.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); g.lineTo(x + Math.cos(a) * (R + 6 * S.k), y + Math.sin(a) * (R + 6 * S.k)); }
         g.stroke();
-        g.fillStyle = '#ff9be6'; g.font = `600 ${Math.round(13 * S.k)}px "Space Grotesk", sans-serif`;
+        g.fillStyle = '#ff9be6'; g.font = `600 ${Math.max(14, Math.round(13 * S.k))}px "Space Grotesk", sans-serif`;
         const ly = y - R - 12 * S.k;
         g.fillText('Q', x - 3 * S.k, ly);
-        g.font = `600 ${Math.round(9 * S.k)}px "JetBrains Mono", monospace`; g.fillText(NAMES[i], x + 5 * S.k, ly - 5 * S.k);
+        g.font = `600 ${Math.max(11, Math.round(9 * S.k))}px "JetBrains Mono", monospace`; g.fillText(NAMES[i], x + 4 + 5 * S.k, ly - 5 * S.k);
       }
     }
   }
@@ -667,7 +668,7 @@ export default function init(section, site = {}) {
     CH.ph = (H - CH.t - CH.b - CH.gap) / 2;
     g.clearRect(0, 0, W, H);
     const m = S.loopless ? 1 : 0, xi = chXI(), top2 = CH.t + CH.ph + CH.gap;
-    g.font = '500 9px "JetBrains Mono", monospace'; g.textBaseline = 'middle';
+    g.font = '500 11px "JetBrains Mono", monospace'; g.textBaseline = 'middle';
     // ∞ band + panels
     g.fillStyle = 'rgba(255,181,71,0.05)'; g.fillRect(xi - CH.infW / 2, CH.t - 4, CH.infW, H - CH.t - CH.b + 4);
     g.lineWidth = 1; g.strokeStyle = INK[2]; g.beginPath();
@@ -683,7 +684,7 @@ export default function init(section, site = {}) {
     g.textAlign = 'center'; g.fillStyle = WHT[9];
     for (let k = 0; k <= KMAX; k += 4) g.fillText(String(k), chX(k), H - CH.b + 12);
     g.font = '600 12px "Noto Sans Math", "JetBrains Mono", monospace'; g.fillText('∞', xi, H - CH.b + 12);
-    g.font = '500 9px "JetBrains Mono", monospace';
+    g.font = '500 11px "JetBrains Mono", monospace';
     // axis break between L = 24 and ∞
     g.strokeStyle = WHT[7]; g.beginPath();
     const bx = CH.l + CH.pw + CH.infGap / 2 - 2;
@@ -910,6 +911,12 @@ export default function init(section, site = {}) {
   }, { threshold: 0.3 });
   if (!reduced) ioStage.observe(stageEl);
   ios.push(ioStage);
+  // the kind glyphs only crawl while the cards are on screen
+  const kindsGrid = q('.worm-kinds__grid');
+  if (kindsGrid && !reduced) {
+    const ioKinds = new IntersectionObserver((entries) => { for (const e of entries) kindsGrid.classList.toggle('is-vis', e.isIntersecting); });
+    ioKinds.observe(kindsGrid); ios.push(ioKinds);
+  }
 
   setMath(S.obj);
   buildObjDOM();
@@ -920,7 +927,10 @@ export default function init(section, site = {}) {
   // read-only probe for automated checks
   Object.defineProperty(section, '__worm', {
     configurable: true,
-    value: { state: () => ({ obj: NAMES[S.obj], L: S.L, mode: S.mode, worms: NK[S.mode * NB], live: current(), expected: expected(), q: C.q, rho: C.rho, ndiff: NDIFF }) },
+    value: {
+      state: () => ({ obj: NAMES[S.obj], L: S.L, mode: S.mode, worms: NK[S.mode * NB], live: current(), expected: expected(), q: C.q, rho: C.rho, ndiff: NDIFF, auto: S.auto, multi: S.multi }),
+      nodes: () => Array.from({ length: NN }, (_, i) => ({ i, x: NX[i], y: NY[i], r: NR[i] })),
+    },
   });
 
   return {
