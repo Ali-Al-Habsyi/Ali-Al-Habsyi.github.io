@@ -245,7 +245,8 @@ function initCascade(section, { reduced, touch }) {
   // ---------------------------------------------------------------- layout
   function layout(s) {
     const overlay = getComputedStyle(insp).position === 'absolute';
-    const reserve = overlay ? insp.offsetWidth + 28 : 0;
+    // wide screens: CSS already ends the canvas left of the inspector; reserve only what still lies under it
+    const reserve = overlay ? clamp(s.w - (stageEl.clientWidth - insp.offsetWidth - 28), 0, insp.offsetWidth + 28) : 0;
     const aw = Math.max(200, s.w - reserve), top = s.w < 560 ? 64 : 78, bot = s.h - (s.w < 560 ? 64 : 58);
     S.r = clamp(Math.min(aw, bot - top) * 0.034, 11, 19); S.rs = S.r * 0.74;
     S.R = Math.max(40, Math.min((bot - top - 2 * S.r) / 2.62, (aw - 2 * S.r - 16) / 2.8));

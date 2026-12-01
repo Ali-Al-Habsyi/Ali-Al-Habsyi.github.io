@@ -161,7 +161,7 @@
             <button type="button" class="worm-kind" data-kind="1" aria-pressed="false">
               <span class="worm-kind__name t-micro"><span><i aria-hidden="true">03</i>Finite · loopless</span><svg class="wk-g" viewBox="0 0 64 22" aria-hidden="true" focusable="false"><path class="wk-g__track" d="M4 16C12 4 20 4 26 11S40 19 46 10S53 6 56 7" pathLength="100"/><path class="wk-g__worm" d="M4 16C12 4 20 4 26 11S40 19 46 10S53 6 56 7" pathLength="100"/><circle class="wk-g__end" cx="56" cy="7" r="2.4"/></svg></span>
               <span class="worm-kind__doc">“finite loopless needs [HyperparametricDRL]”</span>
-              <span class="worm-kind__calc">Self-avoiding worms of at most <i>L</i> hops sample simple paths only: cut short and loop-free.</span>
+              <span class="worm-kind__calc">Self-avoiding worms of at most <i>L</i> hops sample simple paths only: cut short and loop-free.<span class="worm-kind__same" data-kind-same hidden> From <i>L</i> = 8 this is card 04: on nine nodes a loopless worm is stuck after at most 8 hops.</span></span>
               <span class="worm-kind__val"><span>Expected rel. err</span><b data-kv="1">–</b></span>
             </button>
             <button type="button" class="worm-kind" data-kind="3" aria-pressed="false">
@@ -210,8 +210,8 @@
         <p class="worm-card__text">After the derivatives of <tex>Q^F</tex>, the file declares “DLCosmos has now officially been solved” and adds: “Training occurs e.g. according to Starpropagation” <span class="worm-ref" title="WORMPROPAGATION_PRIME.pdf">WP · pp. 5–6</span>. Worms first fill in every state from the three corners; then SGD fits all 30 matrices.</p>
         <ol class="worm-algo" aria-label="Algorithm 2: StarPropagation">
           <li class="worm-algo__title"><b>Algorithm 2:</b> StarPropagation</li>
-          <li class="worm-algo__line" data-line="1"><tex>\mathbf{x}_A,\mathbf{x}_B,\mathbf{x}_c,\mathbf{x}_D,\mathbf{x}_E,\mathbf{x}_F=\mathrm{Worm}^2\mathrm{Propagation}(\mathbf{x}_A,\mathbf{x}_C,\mathbf{x}_E)</tex></li>
-          <li class="worm-algo__line" data-line="2"><tex>\mathbf{M}_{AB},\ldots,\mathbf{M}_{AF},\ldots,\mathbf{M}_{FA},\ldots,\mathbf{M}_{FE}=\mathrm{SGD}(\mathbf{x}_A,\mathbf{x}_B,\mathbf{x}_C,\mathbf{x}_D,\mathbf{x}_E,\mathbf{x}_F)</tex></li>
+          <li class="worm-algo__line" data-line="1"><span class="worm-algo__part"><tex>\mathbf{x}_A,\mathbf{x}_B,\mathbf{x}_c,\mathbf{x}_D,\mathbf{x}_E,\mathbf{x}_F</tex></span><span class="worm-algo__part worm-algo__part--rhs"><tex>{}=\mathrm{Worm}^2\mathrm{Propagation}(\mathbf{x}_A,\mathbf{x}_C,\mathbf{x}_E)</tex></span></li>
+          <li class="worm-algo__line" data-line="2"><span class="worm-algo__part"><tex>\mathbf{M}_{AB},\ldots,\mathbf{M}_{AF},\ldots,\mathbf{M}_{FA},\ldots,\mathbf{M}_{FE}</tex></span><span class="worm-algo__part worm-algo__part--rhs"><tex>{}=\mathrm{SGD}(\mathbf{x}_A,\mathbf{x}_B,\mathbf{x}_C,\mathbf{x}_D,\mathbf{x}_E,\mathbf{x}_F)</tex></span></li>
         </ol>
         <svg class="worm-sp" viewBox="0 0 320 254" role="img" aria-labelledby="worm-sp-t">
           <title id="worm-sp-t">StarPropagation on the six-node DLCosmos: worms leave the corner states x_A, x_C and x_E and fill in x_B, x_D and x_F; then all 30 edge matrices are updated by SGD.</title>
@@ -231,14 +231,14 @@
           <h3 class="t-h3">Walks, truncated and sampled, against the direct solve</h3>
           <p class="worm-evid__p">The Cycle 24 diagnostics take a trained equilibrium, sum its adjoint walk by walk up to a depth <i>K</i>, sample walks by importance, and compare both with a direct solve of <span class="worm-nw"><tex>(I-J^\top)\lambda=\nabla_x L</tex>.</span> By depth 16 the walk sum matches the solve to machine precision on the three small graphs.</p>
           <div class="worm-evid__tw">
-            <table class="worm-evid__table">
+            <table class="worm-evid__table" role="table">
               <caption class="sr-only">L1 error of the truncated walk adjoint by depth K, and RMSE of the importance-sampled walk estimate, for four Cycle 24 graphs.</caption>
-              <thead><tr><th scope="col">Graph</th><th scope="col">dim <span class="nocase worm-nt">λ</span></th><th scope="col"><i>K</i> = 4</th><th scope="col"><i>K</i> = 8</th><th scope="col"><i>K</i> = 16</th><th scope="col">Sampled · RMSE</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">ring3</th><td>6</td><td>2.3e-4</td><td>1.8e-8</td><td>1.4e-15</td><td>0.0214</td></tr>
-                <tr class="is-hl"><th scope="row">complete5</th><td>10</td><td>1.2e-4</td><td>1.3e-8</td><td>1.0e-15</td><td>0.0194</td></tr>
-                <tr><th scope="row">mixed8</th><td>16</td><td>1.5e-6</td><td>1.3e-11</td><td>1.9e-15</td><td>0.0130</td></tr>
-                <tr><th scope="row">ring32</th><td>64</td><td>0.025</td><td>3.1e-5</td><td>5.8e-11</td><td>0.0176</td></tr>
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Graph</th><th scope="col" role="columnheader">dim <span class="nocase worm-nt">λ</span></th><th scope="col" role="columnheader"><i>K</i> = 4</th><th scope="col" role="columnheader"><i>K</i> = 8</th><th scope="col" role="columnheader"><i>K</i> = 16</th><th scope="col" role="columnheader">Sampled · RMSE</th></tr></thead>
+              <tbody role="rowgroup">
+                <tr role="row"><th scope="row" role="rowheader">ring3</th><td role="cell" class="worm-evid__dim" data-label="dim λ">6</td><td role="cell" data-label="K = 4">2.3e-4</td><td role="cell" data-label="K = 8">1.8e-8</td><td role="cell" data-label="K = 16">1.4e-15</td><td role="cell" data-label="Sampled RMSE">0.0214</td></tr>
+                <tr role="row" class="is-hl"><th scope="row" role="rowheader">complete5</th><td role="cell" class="worm-evid__dim" data-label="dim λ">10</td><td role="cell" data-label="K = 4">1.2e-4</td><td role="cell" data-label="K = 8">1.3e-8</td><td role="cell" data-label="K = 16">1.0e-15</td><td role="cell" data-label="Sampled RMSE">0.0194</td></tr>
+                <tr role="row"><th scope="row" role="rowheader">mixed8</th><td role="cell" class="worm-evid__dim" data-label="dim λ">16</td><td role="cell" data-label="K = 4">1.5e-6</td><td role="cell" data-label="K = 8">1.3e-11</td><td role="cell" data-label="K = 16">1.9e-15</td><td role="cell" data-label="Sampled RMSE">0.0130</td></tr>
+                <tr role="row"><th scope="row" role="rowheader">ring32</th><td role="cell" class="worm-evid__dim" data-label="dim λ">64</td><td role="cell" data-label="K = 4">0.025</td><td role="cell" data-label="K = 8">3.1e-5</td><td role="cell" data-label="K = 16">5.8e-11</td><td role="cell" data-label="Sampled RMSE">0.0176</td></tr>
               </tbody>
             </table>
           </div>

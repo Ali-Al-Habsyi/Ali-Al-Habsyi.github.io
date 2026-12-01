@@ -923,20 +923,24 @@ function initNabla(section, { reduced }) {
 
   // ---- geometry (computed on resize)
   let Ls = null;
+  // tablets held upright stack the rings above the matrix too (the CSS gives the stage the height for it)
+  const tallQ = window.matchMedia ? window.matchMedia('(max-width: 1100px) and (max-aspect-ratio: 5/6)') : null;
   function geometry(W, Hh) {
-    const narrow = W < 640;
+    const narrow = W < 640, stacked = narrow || (!!tallQ?.matches && Hh > W * 0.75);
     const hudH = narrow ? 76 : 50;
-    const ring = narrow ? { x0: 0, y0: 6, w: W, h: Hh * 0.36 } : { x0: 0, y0: Hh * 0.03, w: W * 0.56, h: Hh * 0.68 };
-    const matTop = narrow ? ring.y0 + ring.h + 26 : Hh * 0.09;
-    const spark = narrow
+    const ring = stacked ? { x0: 0, y0: 6, w: W, h: Hh * 0.36 } : { x0: 0, y0: Hh * 0.03, w: W * 0.56, h: Hh * 0.68 };
+    const matTop = stacked ? ring.y0 + ring.h + 26 : Hh * 0.09;
+    const spark = stacked
       ? { x0: W * 0.06, y0: Hh - hudH - 44, w: W * 0.88, h: 32 }
       : { x0: W * 0.07, y0: Hh - hudH - 66, w: W * 0.42, h: 46 };
-    const matBottom = narrow ? spark.y0 - 34 : Hh - hudH - 34;
-    // narrow: leave a 22 px margin on the left of the matrix for the row labels X1 … D8
-    const mat = narrow ? { x0: W * 0.05 + 22, y0: matTop, w: W * 0.9 - 22, h: matBottom - matTop } : { x0: W * 0.585, y0: matTop, w: W * 0.39, h: matBottom - matTop };
+    const matBottom = stacked ? spark.y0 - 34 : Hh - hudH - 34;
+    // stacked: leave a 22 px margin on the left of the matrix for the row labels X1 … D8
+    const mat = stacked ? { x0: W * 0.05 + 22, y0: matTop, w: W * 0.9 - 22, h: matBottom - matTop } : { x0: W * 0.585, y0: matTop, w: W * 0.39, h: matBottom - matTop };
     // the exploded layout needs (N + 1.7) rows; the x̂ column needs ~4.5 more columns
     const cs = Math.max(7, Math.min(mat.w / (N + 1.7 + 4.6), mat.h / (N + 1.7), 26));
-    const r1 = Math.min(ring.w * (narrow ? 0.155 : 0.14), ring.h * (narrow ? 0.33 : 0.3));
+    // stacked and height-bound (tablets): centre the matrix and its x̂ column under the rings
+    if (stacked) mat.x0 += Math.max(0, mat.w - (N + 1.7 + 4.6) * cs) / 2;
+    const r1 = Math.min(ring.w * (stacked ? 0.155 : 0.14), ring.h * (stacked ? 0.33 : 0.3));
     const r2 = r1 * 1.22;
     const cy = ring.y0 + ring.h * 0.52;
     const mid = ring.x0 + ring.w * 0.5;
@@ -1185,17 +1189,18 @@ function initNabla(section, { reduced }) {
       g.fillText(NAME(i), RLX[i], RLY[i] + 0.5);
     }
     g.textBaseline = 'alphabetic';
-    // each estimate leaves a fading thread from the node on its ring to the row it solves
+    // each estimate throws a short-lived thread from the node on its ring to the row it solves:
+    // one bright thread per loop with a brief tail, so the sweep reads as a single moving beam
     if (!reduced) {
-      g.lineWidth = 1;
+      g.lineWidth = 1.1;
       for (let i = 0; i < N; i++) {
         const age = t - lastStep[i];
-        if (age < 0 || age > 0.45) continue;
-        const a = 1 - age / 0.45, col = i < K1 ? C1 : C2;
+        if (age < 0 || age > 0.22) continue;
+        const a = (1 - age / 0.22) ** 1.5, col = i < K1 ? C1 : C2;
         const tx = RLX[i] - (Ls.narrow ? 17 : 19), ty = RLY[i];
         const dx = tx - NX[i], dy = ty - NY[i], L = Math.hypot(dx, dy) || 1;
         const sx = NX[i] + (dx / L) * 12, sy = NY[i] + (dy / L) * 12, mx = (sx + tx) / 2;
-        g.strokeStyle = rgbStr(col, 0.42 * a);
+        g.strokeStyle = rgbStr(col, 0.55 * a);
         g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(mx, sy, mx, ty, tx, ty); g.stroke();
         g.fillStyle = rgbStr(col, 0.9 * a); g.beginPath(); g.arc(tx, ty, 2, 0, TAU); g.fill();
       }
@@ -1233,13 +1238,15 @@ function initNabla(section, { reduced }) {
       g.fillText('1e-6', sp2.x0 + sp2.w, yOf(-6) - 4);
       g.textAlign = 'left'; g.fillText('RESIDUAL · LOG', sp2.x0, sp2.y0 - 4);
       if (n > 1) {
+        // the time axis stretches with the run (16 sweeps at first, at most 48), so a fresh run already spans the chart
+        const span = Math.max(16, n - 1);
         g.strokeStyle = 'rgba(255,79,216,0.9)'; g.lineWidth = 1.5;
         g.beginPath();
-        for (let k = 0; k < n; k++) { const px = sp2.x0 + (k / 47) * sp2.w, py = yOf(history[k]); if (k) g.lineTo(px, py); else g.moveTo(px, py); }
+        for (let k = 0; k < n; k++) { const px = sp2.x0 + (k / span) * sp2.w, py = yOf(history[k]); if (k) g.lineTo(px, py); else g.moveTo(px, py); }
         g.stroke();
-        g.lineTo(sp2.x0 + ((n - 1) / 47) * sp2.w, sp2.y0 + sp2.h); g.lineTo(sp2.x0, sp2.y0 + sp2.h); g.closePath();
+        g.lineTo(sp2.x0 + ((n - 1) / span) * sp2.w, sp2.y0 + sp2.h); g.lineTo(sp2.x0, sp2.y0 + sp2.h); g.closePath();
         g.fillStyle = 'rgba(255,79,216,0.07)'; g.fill();
-        const px = sp2.x0 + ((n - 1) / 47) * sp2.w, py = yOf(history[n - 1]);
+        const px = sp2.x0 + ((n - 1) / span) * sp2.w, py = yOf(history[n - 1]);
         g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 2.4, 0, TAU); g.fill();
       }
     }

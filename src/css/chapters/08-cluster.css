@@ -236,7 +236,12 @@
 #cluster .cl-sub h3 { max-width: 16ch; }
 
 /* ------------------------------------------------------------------ ▽ panel */
-#cluster .cl-nabla { padding: clamp(1rem, 2vw, 1.6rem); display: grid; gap: 1rem; }
+#cluster .cl-nabla {
+  padding: clamp(1rem, 2vw, 1.6rem); display: grid; gap: 1rem;
+  /* the card holds a live canvas: a glass blur would be recomputed every frame; an opaque fill looks the same here */
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(20, 24, 46, .9), rgba(9, 11, 24, .93));
+}
 #cluster .cl-nabla__bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.6rem; }
 #cluster .cl-nabla__title { display: grid; gap: .45rem; }
 #cluster .cl-nabla__formula { font: 600 clamp(1.2rem, 2.1vw, 1.85rem)/1.2 var(--f-display); letter-spacing: -.025em; color: var(--ink); min-height: 1.2em; }
@@ -324,6 +329,8 @@
   #cluster .cl-hud { padding: .95rem var(--gutter); font-size: var(--fs-micro); }
   #cluster .cl-hud > span:nth-child(2) { display: inline; }
   #cluster .cl-hud__sel { min-height: 0; }
+  /* ▽ panel: rings above the matrix (cluster.js stacks the canvas layout on the same query) */
+  #cluster .cl-nabla__stage { min-height: clamp(760px, 66vh, 900px); }
 }
 @media (max-width: 760px) {
   #cluster .cl-nabla__stage { min-height: 660px; }

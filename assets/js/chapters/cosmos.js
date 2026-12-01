@@ -99,6 +99,7 @@ export default function init(section, site = {}) {
   const stageEl = q$('.cos-stage');
   const canvas = q$('.cos-stage canvas');
   const insp = q$('.cos-insp');
+  const keyEl = q$('.cos-stage__key');
   if (!stageEl || !canvas || !insp) return {};
 
   // ---------------------------------------------------------------- model state
@@ -365,11 +366,15 @@ export default function init(section, site = {}) {
     const inspW = overlay ? (insp.offsetWidth || 318) + 26 : 0;
     const ax0 = small ? 10 : 18, ax1 = s.w - inspW - (small ? 10 : 18);
     // keep the top node clear of the label and hint when the graph area is narrow
-    const ay0 = small ? 50 : ax1 - ax0 < 820 ? 60 : 22, ay1 = s.h - (small ? 74 : 38);
+    const ay0 = small ? 50 : ax1 - ax0 < 820 ? 60 : 22;
+    let ay1 = s.h - (small ? 74 : 38);
+    // single-column layouts put the key at the foot of the stage (two rows on phones): keep the terminals above it
+    if (keyEl && keyEl.offsetParent === stageEl && keyEl.offsetHeight > 0 && keyEl.offsetTop > s.h * 0.5) ay1 = Math.min(ay1, keyEl.offsetTop - 6);
     const umin = -0.035, umax = 1.035, vmin = -0.215, vmax = 1.075;
     let pad = 34;
     let rw = Math.min((ax1 - ax0 - 2 * pad) / (umax - umin), (ay1 - ay0 - 2 * pad) / (ASPECT * (vmax - vmin)));
-    const r = clamp(rw * 0.035, 13, 30);
+    // the dials carry the concept (needle = state, ○ = fixed point, arc = residual): large enough to read
+    const r = clamp(rw * 0.044, 14, 32);
     pad = r + 10;
     rw = Math.max(60, Math.min((ax1 - ax0 - 2 * pad) / (umax - umin), (ay1 - ay0 - 2 * pad) / (ASPECT * (vmax - vmin))));
     G.rw = rw;
@@ -424,13 +429,13 @@ export default function init(section, site = {}) {
   function update(dt) {
     S.time += dt;
     if (S.introOn && S.intro < 1) {
-      S.intro = Math.min(1, S.intro + dt / 2.6);
+      S.intro = Math.min(1, S.intro + dt / 2.1);
       for (let k = 0; k < N; k++) {
         const nd = nodes[INTRO_ORDER[k]];
         nd.pop = backOut(clamp((S.intro - 0.18 - k * 0.055) / 0.22));
       }
       S.sketchA = S.intro < 0.3 ? S.intro / 0.3 * 0.85 : lerp(0.85, 0.1, clamp((S.intro - 0.55) / 0.45));
-      if (S.intro >= 1 && S.auto && !S.userTouched) { S.auto = false; startRun('picard', true); }
+      if (S.intro >= 1) { S.domDirty = true; if (S.auto && !S.userTouched) { S.auto = false; startRun('picard', true); } }
     }
     if (S.tw) {
       S.tw.t += dt;
@@ -766,6 +771,7 @@ export default function init(section, site = {}) {
   btn('solve')?.addEventListener('click', solveClick);
   btn('step')?.addEventListener('click', stepClick);
   btn('reset')?.addEventListener('click', resetClick);
+  btn('try-newton')?.addEventListener('click', () => { if (R.solver !== 'newton') solverSeg?.select('newton'); });
   btn('drive')?.addEventListener('click', () => {
     M.seed = (M.seed % 997) + 1 + Math.floor(Math.random() * 50);
     makeDrive(M.seed); M.ver++;
@@ -780,9 +786,17 @@ export default function init(section, site = {}) {
   const statusBox = q$('.cos-insp__status');
   const newtonPanel = C('newton-panel');
   const phaseEls = $$('[data-ph]', section);
+  // Cycle 24 on the same nine-node graph (results/dlcosmos/summary.json): steps and map calls per batch;
+  // a Newton row forms one Jacobian per step, at most 4 (jacobian_rows / rows = 3.5–4)
+  const C24REF = {
+    picard: { steps: 'C24 ' + LEDGER[9].picard[0], calls: 'C24 ' + LEDGER[9].picard[1], jac: 'C24 0' },
+    newton: { steps: 'C24 ' + LEDGER[9].newton[0], calls: 'C24 ' + LEDGER[9].newton[1], jac: 'C24 ≤ 4' },
+  };
+  const refEls = $$('[data-c24]', section);
   const set = (node, html) => { if (node && node.innerHTML !== html) node.innerHTML = html; };
   const STATUS = {
     idle: ['Ready', () => 'Press Solve: every needle starts at zero.'],
+    intro: ['Assembling', () => 'The p. 1 drawing becomes the engine. A Picard solve starts from zero once every link is in place.'],
     run: ['Iterating', () => (R.solver === 'picard' ? 'x ← F(x): every node re-reads its neighbours’ messages.' : 'Build J(x), solve once, then test the step against Picard’s.') + (R.cold ? '' : ' · warm start')],
     paused: ['Paused', () => 'Step through it, or press Resume.'],
     certified: ['Certified', () => `‖x − x<sup>⋆</sup>‖<sub>∞</sub> ≤ ${sci(lastRes() / (1 - M.q))} after ${R.k} step${R.k === 1 ? '' : 's'}, ${R.calls} map calls.`],
@@ -793,9 +807,9 @@ export default function init(section, site = {}) {
   };
   const lastRes = () => R.res[R.res.length - 1];
   function renderDOM() {
-    const st = R.active ? (R.playing || R.inflight ? 'run' : 'paused') : R.res.length ? R.status : 'idle';
-    if (statusBox) { statusBox.dataset.state = st === 'paused' ? 'run' : st; statusBox.dataset.regime = M.q >= 1 ? 'over' : 'under'; }
-    set(C('mode'), R.solver === 'picard' ? 'Picard · <span class="cos-math">x ← F(x)</span>' : 'Newton · <span class="cos-math">(I − J)Δ = F(x) − x</span>');
+    const st = R.active ? (R.playing || R.inflight ? 'run' : 'paused') : R.res.length ? R.status : S.introOn && S.intro < 1 && S.auto && !S.userTouched ? 'intro' : 'idle';
+    if (statusBox) { statusBox.dataset.state = st === 'paused' || st === 'intro' ? 'run' : st; statusBox.dataset.regime = M.q >= 1 ? 'over' : 'under'; }
+    set(C('mode'), R.solver === 'picard' ? 'Picard · <span class="cos-math">x ← F(x)</span>' : 'Safeguarded Newton');
     set(C('regime'), M.q >= 1 ? 'q ≥ 1 · no certificate' : 'contraction');
     const [title, sub] = STATUS[st] || STATUS.idle;
     set(C('status'), title);
@@ -813,9 +827,8 @@ export default function init(section, site = {}) {
     set(hud('res'), r == null ? '—' : sci(r));
     alphaText();
     newtonPanel?.classList.toggle('is-idle', R.solver !== 'newton');
-    set(C('newton-note'), R.solver === 'newton'
-      ? 'Built at the current x, solved by Gaussian elimination with partial pivoting, kept only if its residual is no larger than the Picard step’s.'
-      : 'Picard never forms <i>J</i>: one map call per step. Switch to Newton to build and solve it.');
+    const ref = C24REF[R.solver] || C24REF.picard;
+    refEls.forEach((n) => set(n, ref[n.dataset.c24] || ''));
     const sb = btn('solve');
     if (sb) {
       const playing = R.active && R.playing;
@@ -1075,8 +1088,8 @@ export default function init(section, site = {}) {
   // the engine assembles from the drawing when it is well in view, then solves once
   if (!reduced) {
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { S.introOn = true; io.disconnect(); }
-    }, { threshold: 0.3 });
+      if (e.isIntersecting) { S.introOn = true; S.domDirty = true; io.disconnect(); }
+    }, { threshold: 0.2 });
     io.observe(stageEl); ios.push(io);
   }
 

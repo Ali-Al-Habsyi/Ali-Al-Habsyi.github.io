@@ -184,7 +184,9 @@ function cloudStage(s, V, E, A, dir) {
   const bi = births.map((p, i) => [byAng(p), i]).sort((p, q) => p[0] - q[0]);
   const ti = Array.from({ length: N }, (_, i) => [Math.atan2(py[i], px[i]), i]).sort((p, q) => p[0] - q[0]);
   for (let k = 0; k < N; k++) { const p = births[bi[k][1]]; bx[ti[k][1]] = p[0]; by[ti[k][1]] = p[1]; }
-  return { s, V, E, cloud: true, N, px, py, bx, by };
+  const h = new Float32Array(N);
+  for (let i = 0; i < N; i++) h[i] = hash(i);
+  return { s, V, E, cloud: true, N, px, py, bx, by, h };
 }
 
 function sprite(c) {
@@ -219,8 +221,8 @@ export default function init(section, site = {}) {
 
   const S = {
     n: 5, dir: false, pos: 0, tw: null, drag: false, hover: -1, boot: reduced ? 1 : 0, booted: reduced, form: 1,
-    rot: 0, rotT: 0, shown: -1, cx: 0, cy: 0, R: 1, cs: 1, sn: 0, w: 1, h: 1, gen: 0, silent: false, tipT: 0,
-    touched: false, autoT: 0, autoDone: reduced, autoRun: false,
+    rot: 0, rotT: 0, frame: '', shown: -1, cx: 0, cy: 0, R: 1, cs: 1, sn: 0, w: 1, h: 1, gen: 0, silent: false, tipT: 0,
+    touched: false, autoT: 0, autoDone: reduced, autoRun: false, ms: 0, lb: 0,
   };
   let stages = [], rows = counts(S.n, S.dir);
   const timers = new Set();
@@ -269,14 +271,21 @@ export default function init(section, site = {}) {
   const lineW = (E) => (E < 60 ? 1.4 : E < 400 ? 1.05 : E < 2000 ? 0.8 : 0.6);
 
   function draw(g, t, dt) {
+    const t0 = performance.now();
     step(dt);
-    g.clearRect(0, 0, S.w, S.h);
     const sI = Math.min(SMAX, Math.floor(S.pos + 1e-4)), u = S.pos - sI;
-    const A = getStage(sI);
-    if (u < 1e-3 || sI >= SMAX) drawStatic(g, A, t);
+    const A = getStage(sI), still = u < 1e-3 || sI >= SMAX;
+    // a settled stage held entirely in the cached layer, with nothing live on top, is left as drawn
+    const key = still && quiet(A) ? `${S.gen}|${A.s}|${S.rot}|${S.hover}|${canvas.width}x${canvas.height}` : '';
+    if (key && key === S.frame) { syncLive(); return; }
+    g.clearRect(0, 0, S.w, S.h);
+    if (still) drawStatic(g, A, t);
     else drawMorph(g, A, getStage(sI + 1), u, t);
+    S.frame = key && S.rot === layerRot(A) ? key : '';
     syncLive();
+    S.ms += (performance.now() - t0 - S.ms) * 0.1; // draw cost, read by automated checks
   }
+  const quiet = (A) => !reduced && !A.empty && !A.cloud && A.V > LIVE_V && A.E > PULSE_E && S.boot >= 1 && S.form >= 1;
 
   function step(dt) {
     if (S.tw) {
@@ -293,39 +302,103 @@ export default function init(section, site = {}) {
       else if (S.autoT > 1.1) { S.autoDone = true; S.autoRun = true; goTo(1, 0.7); }
     }
     if (S.form < 1) S.form = Math.min(1, S.form + dt / 0.7);
-    S.rot = reduced ? 0 : damp(S.rot, S.rotT, 3, dt);
+    // the scroll-linked tilt eases in and snaps once it is close, so a settled stage stops changing
+    if (reduced) S.rot = 0;
+    else { S.rot = damp(S.rot, S.rotT, 3, dt); if (Math.abs(S.rot - S.rotT) < 4e-4) S.rot = S.rotT; }
     S.cs = Math.cos(S.rot); S.sn = Math.sin(S.rot);
+  }
+
+  // ------------------------------------------------------------- static layer
+  // A settled stage from CACHE_E links up is rendered once into an offscreen layer — its links, the
+  // nodes of graphs above LIVE_V nodes, or the whole particle cloud — and blitted under the live parts
+  // (pulses, breathing nodes, labels, hover, sparkles). While the scroll-linked tilt moves, the layer
+  // is turned as a bitmap; it is rendered again once the tilt settles. Two slots: the two ends of a swap.
+  const LIVE_V = 150, PULSE_E = 1500, CACHE_E = 60, MORPH_E = 1000;
+  const LX = new Float32Array(CAP_V), LY = new Float32Array(CAP_V);
+  const layers = [{ cv: null, key: '', rot: 0, used: 0 }, { cv: null, key: '', rot: 0, used: 0 }];
+  let layerUse = 0, cur = null;
+  const layerKey = (A) => `${S.gen}|${A.s}|${canvas.width}x${canvas.height}`;
+  const layerRot = (A) => { const k = layerKey(A), L = layers.find((l) => l.key === k); return L ? L.rot : NaN; };
+  function ensureLayer(A) {
+    if (A.empty || (!A.cloud && A.E < CACHE_E)) return null;
+    const key = layerKey(A);
+    let L = layers.find((l) => l.key === key);
+    if (L && (L.rot === S.rot || S.rot !== S.rotT)) { L.used = ++layerUse; cur = L; return L; } // a stale tilt is turned until it settles
+    if (!L) L = layers[0].used <= layers[1].used ? layers[0] : layers[1];
+    if (!L.cv) L.cv = document.createElement('canvas');
+    const cv = L.cv;
+    if (cv.width !== canvas.width || cv.height !== canvas.height) { cv.width = canvas.width; cv.height = canvas.height; }
+    const c = cv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    c.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0); c.globalAlpha = 1;
+    if (A.cloud) { cloudHaze(c, A, 1); cloudDots(c, A, 1, 1, 0, 1, false); }
+    else {
+      for (let i = 0; i < A.V; i++) { LX[i] = px(A.x[i], A.y[i]); LY[i] = py(A.x[i], A.y[i]); }
+      strokeEdges(c, A, LX, LY, edgeA(A.E), 0, null);
+      if (A.V > LIVE_V) {
+        const R = nodeR(A.V) * 3.1, spr = SPR[Math.min(5, A.s)];
+        c.globalAlpha = 1;
+        for (let i = 0; i < A.V; i++) c.drawImage(spr, LX[i] - R, LY[i] - R, 2 * R, 2 * R);
+      }
+    }
+    L.key = key; L.rot = S.rot; L.used = ++layerUse; cur = L; S.lb++;
+    return L;
+  }
+  function blitLayer(g, alpha) {
+    if (!cur || alpha <= 0.002) return;
+    g.globalAlpha = Math.min(1, alpha);
+    const d = S.rot - cur.rot;
+    if (d === 0) g.drawImage(cur.cv, 0, 0, S.w, S.h);
+    else {
+      g.save(); g.translate(S.cx, S.cy); g.rotate(d); g.translate(-S.cx, -S.cy);
+      g.drawImage(cur.cv, 0, 0, S.w, S.h);
+      g.restore();
+    }
+    g.globalAlpha = 1;
   }
 
   // ------------------------------------------------------------- static stage
   function drawStatic(g, A, t) {
     if (A.empty) { drawEmpty(g, 1); return; }
-    if (A.cloud) { drawCloud(g, A, 1, 1, t); return; }
+    if (A.cloud) {
+      if (ensureLayer(A)) blitLayer(g, 1);
+      if (!reduced) sparkles(g, A, t);
+      return;
+    }
     const f = sstep(0, 1, S.form), boot = A.s === 0 ? S.boot : 1, sc = 0.86 + 0.14 * f;
     for (let i = 0; i < A.V; i++) {
       const bi = boot >= 1 ? 1 : backOut(clamp(boot * 1.7 - i * 0.09));
       SX[i] = px(A.x[i] * sc * bi, A.y[i] * sc * bi); SY[i] = py(A.x[i] * sc * bi, A.y[i] * sc * bi);
     }
-    g.globalAlpha = f;
-    const grow = boot >= 1 ? null : (e) => clamp(boot * 1.9 - 0.55 - (e * 0.5) / A.E);
-    if (A.E > 300 && !grow && S.form >= 1) cachedEdges(g, A, f * (S.hover >= 0 ? 0.45 : 1));
-    else strokeEdges(g, A, edgeA(A.E) * (S.hover >= 0 ? 0.45 : 1), 0, grow);
+    const dim = S.hover >= 0 ? 0.45 : 1;
+    const cached = boot >= 1 && S.form >= 1 && !!ensureLayer(A);
+    if (cached) blitLayer(g, dim);
+    else {
+      g.globalAlpha = f;
+      const grow = boot >= 1 ? null : (e) => clamp(boot * 1.9 - 0.55 - (e * 0.5) / A.E);
+      strokeEdges(g, A, SX, SY, edgeA(A.E) * dim, 0, grow);
+    }
     if (S.hover >= 0 && S.hover < A.V) hoverEdges(g, A, S.hover);
-    if (!reduced && boot >= 1 && A.E <= 1500) pulses(g, A, t);
+    if (!reduced && boot >= 1 && A.E <= PULSE_E) pulses(g, A, t);
+    const r = nodeR(A.V), spr = SPR[Math.min(5, A.s)];
     g.globalAlpha = f;
-    const r = nodeR(A.V), spr = SPR[A.s];
-    for (let i = 0; i < A.V; i++) {
-      const bi = boot >= 1 ? 1 : backOut(clamp(boot * 1.7 - i * 0.09));
-      const br = reduced ? 1 : 1 + 0.07 * Math.sin(t * 1.7 + i * 1.3);
-      const R = r * 3.1 * br * bi * (i === S.hover ? 1.6 : 1);
-      if (R > 0.2) g.drawImage(i === S.hover ? SPR_W : spr, SX[i] - R, SY[i] - R, 2 * R, 2 * R);
+    if (!cached || A.V <= LIVE_V) {
+      for (let i = 0; i < A.V; i++) {
+        const bi = boot >= 1 ? 1 : backOut(clamp(boot * 1.7 - i * 0.09));
+        const br = reduced ? 1 : 1 + 0.07 * Math.sin(t * 1.7 + i * 1.3);
+        const R = r * 3.1 * br * bi * (i === S.hover ? 1.6 : 1);
+        if (R > 0.2) g.drawImage(i === S.hover ? SPR_W : spr, SX[i] - R, SY[i] - R, 2 * R, 2 * R);
+      }
+    } else if (S.hover >= 0 && S.hover < A.V) {
+      const R = r * 3.1 * 1.6;
+      g.drawImage(SPR_W, SX[S.hover] - R, SY[S.hover] - R, 2 * R, 2 * R);
     }
     labels(g, A, r);
     g.globalAlpha = 1;
   }
 
-  /** Stroke A's edges by colour bucket; contraction a pulls both ends toward the edge's midpoint/apex. */
-  function strokeEdges(g, A, alpha, a, grow, stride = 1) {
+  /** Stroke A's edges (ends at X, Y) by colour bucket; contraction a pulls both ends toward the edge's midpoint/apex. */
+  function strokeEdges(g, A, X, Y, alpha, a, grow, stride = 1) {
     if (!A.E) return;
     g.globalCompositeOperation = 'lighter';
     g.lineWidth = lineW(A.E) * (1 + a * 0.8);
@@ -337,7 +410,7 @@ export default function init(section, site = {}) {
       g.beginPath();
       for (let k = A.bs[b]; k < A.bs[b + 1]; k += stride) {
         const e = A.ord[k], ia = A.ea[e], ib = A.eb[e];
-        let x1 = SX[ia], y1 = SY[ia], x2 = SX[ib], y2 = SY[ib];
+        let x1 = X[ia], y1 = Y[ia], x2 = X[ib], y2 = Y[ib];
         if (grow) { const gr = grow(e); if (gr <= 0) continue; x2 = lerp(x1, x2, gr); y2 = lerp(y1, y2, gr); }
         if (S.dir) {
           const cx = (x1 + x2) / 2 - (y2 - y1) * BEND, cy = (y1 + y2) / 2 + (x2 - x1) * BEND;
@@ -350,24 +423,8 @@ export default function init(section, site = {}) {
       }
       g.stroke();
     }
-    if (S.dir && A.E <= 160 && a === 0 && !grow) arrows(g, A, base);
+    if (S.dir && A.E <= 160 && a === 0 && !grow) arrows(g, A, X, Y, base);
     g.globalCompositeOperation = 'source-over';
-  }
-  /** Heavy static stages: render the edge layer once per (stage, rotation, size) and blit it. */
-  let ecache = null, ekey = '';
-  function cachedEdges(g, A, alpha) {
-    const key = `${S.gen}|${A.s}|${Math.round(S.rot * 3000)}|${canvas.width}x${canvas.height}`;
-    if (!ecache) ecache = document.createElement('canvas');
-    if (key !== ekey) {
-      if (ecache.width !== canvas.width || ecache.height !== canvas.height) { ecache.width = canvas.width; ecache.height = canvas.height; }
-      const c = ecache.getContext('2d');
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ecache.width, ecache.height);
-      c.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0); c.globalAlpha = 1;
-      strokeEdges(c, A, edgeA(A.E), 0, null);
-      ekey = key;
-    }
-    g.globalAlpha = alpha;
-    g.drawImage(ecache, 0, 0, S.w, S.h);
   }
   function subCurve(g, x1, y1, cx, cy, x2, y2, t0, t1) {
     const P = (t) => { const u = 1 - t; return [u * u * x1 + 2 * u * t * cx + t * t * x2, u * u * y1 + 2 * u * t * cy + t * t * y2]; };
@@ -375,13 +432,13 @@ export default function init(section, site = {}) {
     const p0 = P(t0), p1 = P(t1), d0 = D(t0), h = (t1 - t0) / 2;
     g.moveTo(p0[0], p0[1]); g.quadraticCurveTo(p0[0] + d0[0] * h, p0[1] + d0[1] * h, p1[0], p1[1]);
   }
-  function arrows(g, A, alpha) {
+  function arrows(g, A, X, Y, alpha) {
     g.globalAlpha = Math.min(1, alpha * 1.6);
     g.strokeStyle = A.s === 0 ? rgb(ORGB[0]) : 'rgba(238,241,250,0.8)';
     g.lineWidth = 1.1;
     g.beginPath();
     for (let e = 0; e < A.E; e++) {
-      const x1 = SX[A.ea[e]], y1 = SY[A.ea[e]], x2 = SX[A.eb[e]], y2 = SY[A.eb[e]];
+      const x1 = X[A.ea[e]], y1 = Y[A.ea[e]], x2 = X[A.eb[e]], y2 = Y[A.eb[e]];
       const cx = (x1 + x2) / 2 - (y2 - y1) * BEND, cy = (y1 + y2) / 2 + (x2 - x1) * BEND, t = 0.8, u = 0.2;
       const hx = u * u * x1 + 2 * u * t * cx + t * t * x2, hy = u * u * y1 + 2 * u * t * cy + t * t * y2;
       const ang = Math.atan2(2 * u * (cx - x1) + 2 * t * (x2 - cx), 2 * u * (cy - y1) + 2 * t * (y2 - cy));
@@ -444,37 +501,41 @@ export default function init(section, site = {}) {
   }
 
   // ------------------------------------------------------------- the swap
+  // Heavy swaps draw at most MORPH_E links per frame (alpha-compensated); at either end the live
+  // drawing cross-fades with the cached layer of the settled stage, so nothing pops.
   function drawMorph(g, A, B, u, t) {
     const a = sstep(0, 0.42, u), b = sstep(0.26, 0.76, u), c = sstep(0.56, 1, u);
     if (A.empty) { drawEmpty(g, 1); return; }
-    if (A.cloud) { drawCloud(g, B, 1, c, t, sstep(0.1, 0.9, b)); return; }
+    if (A.cloud) { cloudMorph(g, B, 1, c, t, sstep(0.1, 0.9, b)); return; }
     for (let i = 0; i < A.V; i++) { SX[i] = px(A.x[i], A.y[i]); SY[i] = py(A.x[i], A.y[i]); }
     // (a) every edge contracts into its midpoint — the birth place of a node
-    g.globalAlpha = 1;
-    const sa = A.E > 2400 ? 2 : 1;
-    strokeEdges(g, A, (edgeA(A.E) * (1 - 0.85 * a) + 0.3 * Math.sin(Math.PI * a) * (1 - c)) * Math.sqrt(sa), a, null, sa);
+    const sa = Math.max(1, Math.ceil(A.E / MORPH_E)), k0 = sa > 1 ? 1 - sstep(0, 0.12, u) : 0;
+    if (k0 > 0 && ensureLayer(A)) blitLayer(g, k0);
+    g.globalAlpha = 1 - k0;
+    strokeEdges(g, A, SX, SY, (edgeA(A.E) * (1 - 0.85 * a) + 0.3 * Math.sin(Math.PI * a) * (1 - c)) * Math.sqrt(sa), a, null, sa);
     // (b) every vertex dissolves into the clique of its edges
-    const rA = nodeR(A.V);
+    const rA = nodeR(A.V), cachedA = k0 > 0 && A.V > LIVE_V;
     for (let i = 0; i < A.V; i++) {
-      const fade = 1 - sstep(A.rank[i] * 0.45, A.rank[i] * 0.45 + 0.5, b);
+      const fade = (1 - sstep(A.rank[i] * 0.45, A.rank[i] * 0.45 + 0.5, b)) * (cachedA ? 1 - k0 : 1);
       if (fade <= 0.01) continue;
       g.globalAlpha = fade;
       const R = rA * 3.1 * (1 + 0.5 * (1 - fade));
-      g.drawImage(SPR[A.s], SX[i] - R, SY[i] - R, 2 * R, 2 * R);
+      g.drawImage(SPR[Math.min(5, A.s)], SX[i] - R, SY[i] - R, 2 * R, 2 * R);
     }
     g.globalAlpha = 1;
     if (B.empty) { drawEmpty(g, c); return; }
-    if (B.cloud) { drawCloud(g, B, a, c, t, b); return; }
+    if (B.cloud) { cloudMorph(g, B, a, c, t, b); return; }
     const pop = backOut(a), rB = nodeR(B.V);
     for (let i = 0; i < B.V; i++) {
       const x = lerp(B.bx[i], B.x[i], c), y = lerp(B.by[i], B.y[i], c);
       TX[i] = px(x, y); TY[i] = py(x, y);
     }
-    if (B.E) {
+    // the final layout takes over from the live drawing over the last stretch of the relaxation
+    const sb = Math.max(1, Math.ceil(B.E / MORPH_E)), k1 = sb > 1 ? sstep(0.8, 1, c) : 0;
+    if (B.E && k1 < 1) {
       g.globalCompositeOperation = 'lighter';
-      const sb = B.E > 2400 && c < 0.9 ? 2 : 1;
       g.lineWidth = lineW(B.E);
-      g.globalAlpha = edgeA(B.E) * sstep(0, 0.3, b) * Math.sqrt(sb);
+      g.globalAlpha = edgeA(B.E) * sstep(0, 0.3, b) * Math.sqrt(sb) * (1 - k1);
       for (let k = 0; k < NB; k++) {
         if (B.bs[k] === B.bs[k + 1]) continue;
         g.strokeStyle = BCOL[k];
@@ -490,30 +551,56 @@ export default function init(section, site = {}) {
       }
       g.globalCompositeOperation = 'source-over';
     }
-    g.globalAlpha = 1;
-    for (let i = 0; i < B.V; i++) {
+    if (k1 > 0 && ensureLayer(B)) blitLayer(g, k1);
+    const nodeA = k1 > 0 && B.V > LIVE_V ? 1 - k1 : 1;
+    g.globalAlpha = nodeA;
+    for (let i = 0; i < B.V && nodeA > 0.01; i++) {
       const R = rB * 3.1 * pop * (1 + 0.6 * Math.sin(Math.PI * a));
       if (R > 0.2) g.drawImage(SPR[Math.min(5, B.s)], TX[i] - R, TY[i] - R, 2 * R, 2 * R);
     }
+    g.globalAlpha = 1;
   }
 
-  function drawCloud(g, C, alpha, c, t, haze = 1) {
+  // ------------------------------------------------------------- the cloud
+  const cloudR = (C) => clamp(2.6 * Math.sqrt(600 / C.N), 1.4, 3.4) * clamp(S.R / 250, 0.75, 1.1);
+  function cloudHaze(g, C, haze) {
+    if (haze <= 0.01) return;
     const col = ORGB[Math.min(5, C.s)];
     const hz = g.createRadialGradient(S.cx, S.cy, 0, S.cx, S.cy, S.R * 1.15);
     hz.addColorStop(0, rgb(col, 0.16 * haze)); hz.addColorStop(0.6, rgb(col, 0.06 * haze)); hz.addColorStop(1, rgb(col, 0));
     g.globalAlpha = 1; g.fillStyle = hz;
     g.beginPath(); g.arc(S.cx, S.cy, S.R * 1.15, 0, TAU); g.fill();
+  }
+  /** Cloud particles on their way from birth (c = 0) to the spiral (c = 1); live ones twinkle. */
+  function cloudDots(g, C, alpha, c, t, stride, live) {
     g.globalCompositeOperation = 'lighter';
-    const r = clamp(2.6 * Math.sqrt(600 / C.N), 1.4, 3.4) * clamp(S.R / 250, 0.75, 1.1), spr = SPR[Math.min(5, C.s)];
-    for (let i = 0; i < C.N; i++) {
+    const R = cloudR(C) * 2.4 * (0.7 + 0.3 * alpha), spr = SPR[Math.min(5, C.s)], comp = Math.sqrt(stride);
+    for (let i = 0; i < C.N; i += stride) {
       const x = lerp(C.bx[i], C.px[i], c), y = lerp(C.by[i], C.py[i], c);
-      const tw = reduced ? 0.8 : 0.55 + 0.45 * Math.sin(t * 1.4 + hash(i) * TAU);
-      g.globalAlpha = alpha * tw;
-      const R = r * 2.4 * (0.7 + 0.3 * alpha);
+      const tw = reduced ? 0.8 : !live ? 0.55 : 0.55 + 0.45 * Math.sin(t * 1.4 + C.h[i] * TAU);
+      g.globalAlpha = Math.min(1, alpha * tw * comp);
       g.drawImage(spr, px(x, y) - R, py(x, y) - R, 2 * R, 2 * R);
     }
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
+  }
+  /** A settled cloud: the cached layer, with a travelling glitter of brighter particles. */
+  function sparkles(g, C, t) {
+    g.globalCompositeOperation = 'lighter';
+    const R = cloudR(C) * 2.4 * 1.25, spr = SPR[Math.min(5, C.s)];
+    for (let i = 0; i < C.N; i++) {
+      const ph = fract(t * 0.22 + C.h[i]);
+      if (ph > 0.16) continue;
+      g.globalAlpha = Math.sin((Math.PI * ph) / 0.16) * 0.75;
+      g.drawImage(spr, px(C.px[i], C.py[i]) - R, py(C.px[i], C.py[i]) - R, 2 * R, 2 * R);
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+  }
+  function cloudMorph(g, C, alpha, c, t, haze) {
+    const k = sstep(0.8, 1, c);
+    if (k < 1) { cloudHaze(g, C, haze * (1 - k)); cloudDots(g, C, alpha * (1 - k), c, t, C.N > 700 ? 2 : 1, true); }
+    if (k > 0 && ensureLayer(C)) blitLayer(g, k);
   }
   function drawEmpty(g, alpha) {
     if (alpha <= 0.01) return;
@@ -878,7 +965,8 @@ export default function init(section, site = {}) {
   // read-only probe for automated checks
   Object.defineProperty(section, '__orders', {
     configurable: true,
-    value: { state: () => ({ n: S.n, dir: S.dir, pos: S.pos, rows }), goTo, counts },
+    value: { state: () => ({ n: S.n, dir: S.dir, pos: S.pos, rows, ms: S.ms, lb: S.lb, rot: S.rot, rotT: S.rotT }), goTo, counts,
+      bench: (k = 30, force = false) => { const g = stage.ctx; const t0 = performance.now(); for (let i = 0; i < k; i++) { if (force) S.frame = ''; g.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0); draw(g, 10 + i / 60, 1 / 60); g.getImageData(0, 0, 1, 1); } return (performance.now() - t0) / k; } },
   });
 
   return {

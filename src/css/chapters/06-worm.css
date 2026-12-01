@@ -5,7 +5,8 @@
    StarPropagation (Algorithm 2) and the Cycle 24 walk diagnostics.
    ========================================================================== */
 
-#worm { --insp-w: 372px; --w-a: var(--amber); --w-a-rgb: var(--amber-rgb); --w-hot: #ff7a59; }
+#worm { --insp-w: 372px; --w-a: var(--amber); --w-a-rgb: var(--amber-rgb); --w-hot: #ff7a59; --stage-h: clamp(540px, calc(100vh - 332px), 760px); }
+@supports (height: 100svh) { #worm { --stage-h: clamp(540px, calc(100svh - 332px), 760px); } }
 
 #worm .worm-grad {
   background: linear-gradient(100deg, #ffd27a 0%, #ffb547 32%, #ff7a59 68%, #ff4fd8 100%);
@@ -66,10 +67,19 @@
 #worm .worm-body-garden { margin-top: clamp(4rem, 11vh, 8rem); }
 #worm .worm-garden__head {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.4rem 2.4rem;
-  margin-bottom: 1.4rem; padding-bottom: 1.4rem; border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line);
 }
-#worm .worm-garden__title h3 { font-size: clamp(1.7rem, 3vw, 2.9rem); }
+#worm .worm-garden__title h3 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
 #worm .worm-garden__sub { margin-top: .9rem; max-width: 62ch; color: var(--ink-2); font-size: .98rem; line-height: 1.6; }
+@media (min-width: 1181px) {
+  /* title and controls share the first row; the explanation runs under both in two lines */
+  #worm .worm-garden__head { grid-template-areas: "eye ctrl" "title ctrl" "sub sub"; row-gap: 0; }
+  #worm .worm-garden__title { display: contents; }
+  #worm .worm-garden__title .worm-eyebrow { grid-area: eye; justify-self: start; }
+  #worm .worm-garden__title h3 { grid-area: title; }
+  #worm .worm-garden__sub { grid-area: sub; max-width: 112ch; margin-top: .75rem; }
+  #worm .worm-controls { grid-area: ctrl; }
+}
 #worm .worm-controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-end; gap: 1rem 1.6rem; }
 #worm .worm-ctrl { min-width: 0; }
 #worm .worm-ctrl--len { width: 230px; }
@@ -86,7 +96,7 @@
 /* ------------------------------------------------------------ garden: stage */
 #worm .worm-viewport { display: grid; grid-template-columns: minmax(0, 1fr) var(--insp-w); gap: 1rem; align-items: stretch; }
 #worm .worm-stage {
-  height: clamp(540px, 74vh, 760px); min-height: 0;
+  height: var(--stage-h); min-height: 0;
   background:
     radial-gradient(55% 60% at 42% 58%, rgba(var(--w-a-rgb), .09), transparent 70%),
     radial-gradient(40% 40% at 100% 0%, rgba(var(--magenta-rgb), .05), transparent 60%),
@@ -120,7 +130,7 @@
 
 /* ------------------------------------------------------------ garden: inspector + chart */
 #worm .worm-insp {
-  display: flex; flex-direction: column; gap: .9rem; min-width: 0; padding: 1.1rem 1.15rem 1.15rem;
+  display: flex; flex-direction: column; gap: .9rem; min-width: 0; height: var(--stage-h); padding: 1.1rem 1.15rem 1.15rem;
   border-radius: var(--radius); border: 1px solid var(--line);
   background:
     radial-gradient(120% 50% at 100% 0%, rgba(var(--w-a-rgb), .09), transparent 60%),
@@ -132,7 +142,7 @@
 #worm .worm-keys li { display: inline-flex; align-items: center; gap: .5rem; }
 #worm .worm-key { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--amber); }
 #worm .worm-key--exp { border-top: 1.5px dashed rgba(185, 192, 214, .8); }
-#worm .worm-chart { position: relative; height: clamp(250px, 34vh, 320px); margin-inline: -.25rem; }
+#worm .worm-chart { position: relative; flex: 1 1 auto; height: auto; min-height: 190px; margin-inline: -.25rem; }
 #worm .worm-chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 #worm .worm-read { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding-top: .9rem; border-top: 1px solid var(--line); }
 #worm .worm-read__stat { display: grid; gap: .35rem; min-width: 0; }
@@ -185,6 +195,7 @@
 #worm .worm-kind__doc { font: 500 clamp(1rem, 1.2vw, 1.12rem)/1.35 var(--f-head); color: var(--ink); }
 #worm .worm-kind__calc { font-size: .86rem; line-height: 1.55; color: var(--ink-3); }
 #worm .worm-kind__calc sub, #worm .worm-kind__calc sup { font-size: .72em; }
+#worm .worm-kind__same { color: var(--ink-2); }
 #worm .worm-kind__val { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding-top: .7rem; border-top: 1px solid var(--line); font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); }
 #worm .worm-kind__val b { font: 600 1rem/1 var(--f-mono); letter-spacing: .02em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 #worm .worm-kind[aria-pressed="true"] .worm-kind__val b { color: #ffd38a; }
@@ -220,6 +231,7 @@
 }
 #worm .worm-algo__line::before { content: counter(alg); position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font: 500 .69rem/1 var(--f-mono); color: var(--ink-4); }
 #worm .worm-algo__line .katex { font-size: .86em; }
+#worm .worm-algo__part { display: inline-block; }
 #worm .worm-algo__line.is-on { background: rgba(var(--w-a-rgb), .1); box-shadow: inset 2px 0 0 var(--amber); }
 #worm .worm-algo__line.is-on::before { color: var(--amber); }
 
@@ -283,7 +295,8 @@
   #worm .worm-viewport { display: contents; }
   #worm .worm-stage { order: 1; }
   #worm .worm-bar { order: 2; }
-  #worm .worm-insp { order: 3; margin-top: 1.4rem; }
+  #worm .worm-insp { order: 3; margin-top: 1.4rem; height: auto; }
+  #worm .worm-chart { flex: none; height: clamp(250px, 34vh, 320px); }
   #worm .worm-kinds { order: 4; }
   #worm .worm-garden__fine { order: 5; }
   #worm .worm-insp { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem 1.6rem; align-items: start; }
@@ -327,6 +340,50 @@
   #worm .worm-evid__table th, #worm .worm-evid__table td { padding: .5rem .5rem; }
   #worm .worm-algo__line .katex { font-size: .8em; }
 }
+/* phones: the garden follows its title and explanation directly; length and loop controls sit under the release bar */
+@media (max-width: 560px) {
+  #worm .worm-garden__head { display: contents; }
+  #worm .worm-garden__title { order: 0; margin-bottom: 1rem; }
+  #worm .worm-stage { order: 1; }
+  #worm .worm-bar { order: 2; }
+  #worm .worm-controls { order: 3; margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  #worm .worm-insp { order: 4; }
+  #worm .worm-kinds { order: 5; }
+  #worm .worm-garden__fine { order: 6; }
+}
+@media (min-width: 700px) and (max-width: 860px) {
+  /* the worm-directive figure: drawing on the left, crawl / backpropagate and the chain on the right */
+  #worm .worm-dir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 2.2rem; align-items: center; }
+  #worm .worm-dir__tag { grid-column: 1 / -1; }
+  #worm .worm-dir__svg { grid-column: 1; grid-row: 2 / span 3; max-width: 400px; justify-self: center; }
+  #worm .worm-dir__ctrl, #worm .worm-dir__read, #worm .worm-dir figcaption { grid-column: 2; }
+}
+@media (min-width: 561px) and (max-width: 860px) {
+  #worm .worm-controls { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .75fr); gap: 1rem 1.4rem; align-items: end; }
+  #worm .worm-controls .ctrl, #worm .worm-ctrl--len { width: auto; }
+}
+@media (max-width: 640px) {
+  #worm .worm-algo { overflow: visible; padding: .8rem .75rem; }
+  #worm .worm-algo__line { white-space: normal; padding: .4rem .35rem .45rem 1.75rem; }
+  #worm .worm-algo__line::before { top: .78rem; transform: none; }
+  #worm .worm-algo__part--rhs { display: block; padding-left: 1.2em; margin-top: .15rem; }
+}
+@media (max-width: 560px) {
+  /* the walk diagnostics: one card per graph instead of a table that scrolls sideways */
+  #worm .worm-evid__tw { position: relative; overflow: visible; border: 0; border-radius: 0; }
+  #worm .worm-evid__table, #worm .worm-evid__table tbody { display: block; width: 100%; }
+  #worm .worm-evid__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #worm .worm-evid__table tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: .6rem .5rem; padding: .7rem .8rem .75rem; border: 1px solid var(--line); border-radius: var(--radius-s); }
+  #worm .worm-evid__table tr + tr { margin-top: .45rem; }
+  #worm .worm-evid__table tr.is-hl { background: rgba(var(--w-a-rgb), .06); border-color: rgba(var(--w-a-rgb), .32); }
+  #worm .worm-evid__table tr.is-hl > * { background: none; }
+  #worm .worm-evid__table tbody th, #worm .worm-evid__table td { padding: 0; border: 0; }
+  #worm .worm-evid__table tbody th { grid-column: 1 / span 3; grid-row: 1; align-self: center; font-size: .84rem; }
+  #worm .worm-evid__table td { display: grid; gap: .3rem; text-align: left; white-space: normal; font-size: .8rem; color: var(--ink); }
+  #worm .worm-evid__table td::before { content: attr(data-label); font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); }
+  #worm .worm-evid__table td.worm-evid__dim { grid-column: 4; grid-row: 1; display: flex; justify-content: flex-end; align-items: baseline; gap: .4rem; align-self: center; color: var(--ink-2); }
+  #worm .worm-evid__table td.worm-evid__dim::before { text-transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   #worm .ev-line--err { stroke-dashoffset: 0; }
   #worm .ev-line--bound, #worm .ev-dot, #worm .ev-lab { opacity: 1; }
@@ -359,4 +416,12 @@
 @keyframes wk-crawl { from { stroke-dashoffset: 18; } to { stroke-dashoffset: -104; } }
 @media (prefers-reduced-motion: reduce) {
   #worm .worm-kinds__grid.is-vis .worm-kind .wk-g__worm { animation: none; }
+}
+/* the narrowest phones (320 px): the stacked equations still fit their boxes */
+@media (max-width: 360px) {
+  #worm .worm-eq .katex { font-size: .8em; }
+}
+/* portrait tablets: a taller stage, so the graph is not squeezed into a wide, low strip */
+@media (min-width: 561px) and (max-width: 860px) and (min-height: 700px) {
+  #worm .worm-stage { height: clamp(480px, 60vh, 620px); }
 }

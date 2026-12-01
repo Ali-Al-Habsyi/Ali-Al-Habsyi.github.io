@@ -230,6 +230,12 @@
 #library .lib-card__open:hover { background: var(--lib-m); border-color: var(--lib-m); color: #08070e; box-shadow: 0 0 24px -4px rgba(var(--lib-m-rgb), .9); }
 #library .lib-card__open:hover span { transform: translate(2px, -2px); }
 #library .lib-deck__foot { margin-top: 1.3rem; max-width: 118ch; font: 500 .7rem/1.7 var(--f-mono); letter-spacing: .02em; color: var(--ink-4); }
+/* phones: position in the shelf of documents */
+#library .lib-shelf { display: none; align-items: center; gap: .9rem; margin-top: .1rem; }
+#library .lib-shelf__k { flex: none; color: var(--ink-3); }
+#library .lib-shelf__k b { color: var(--ink); font-weight: 600; }
+#library .lib-shelf__bar { position: relative; flex: 1; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+#library .lib-shelf__bar b { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, .09)); background: linear-gradient(90deg, var(--lib-a), var(--lib-m)); box-shadow: 0 0 10px rgba(var(--lib-m-rgb), .8); }
 
 /* ------------------------------------------------------------ code panel */
 #library .lib-code {
@@ -399,23 +405,35 @@
   #library .lib-stage__cap { top: 2.3rem; left: 1rem; right: 1rem; max-width: none; line-height: 1.5; }
   #library .lib-hud { gap: .25rem .9rem; padding: .7rem .9rem; font-size: .7rem; }
   #library .lib-hud__live { display: none; }
+  #library .lib-hud__focus { flex-basis: 100%; min-width: 0; }
+  #library .lib-hud__focus b { max-width: calc(100% - 5.5em); }
   #library .lib-legend { gap: .45rem 1rem; font-size: .7rem; }
   #library .lib-lang__legend, #library .lib-dirs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #library { --gmax: 120px; }
 }
 @media (max-width: 600px) {
-  #library .lib-deck { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
-  #library .lib-card__inner { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: .9rem; padding: .65rem; border-radius: 16px; }
-  #library .lib-card__cover { aspect-ratio: 480 / 678; margin: 0; align-self: start; }
-  #library .lib-card__sheet { border-radius: 8px; }
-  #library .lib-card[data-repos="A B"]:not([data-doc="fp"]) .lib-card__cover::before { border-radius: 8px; transform: translate(3px, -3px); }
-  #library .lib-card__sheet--back { transform: translate(4px, -4px) rotate(2deg); }
-  #library .lib-card__pp { left: .4rem; bottom: .35rem; font-size: 1.05rem; }
-  #library .lib-card__pp small { font-size: .64rem; }
-  #library .lib-card__ed { display: none; }
-  #library .lib-card__body { gap: .4rem; padding: 0; }
-  #library .lib-card__title { font-size: .92rem; }
-  #library .lib-card__desc { font-size: .82rem; }
+  /* phones: the deck becomes a shelf to swipe through (the map above is its index), so eleven
+     documents no longer stack into a 4,700 px column */
+  #library .lib-deck {
+    display: flex; gap: .75rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter)); padding: .8rem var(--gutter) 1rem;
+  }
+  #library .lib-deck::-webkit-scrollbar { display: none; }
+  #library .lib-card, #library .lib-more { flex: 0 0 min(300px, calc(100% - 3.6rem)); scroll-snap-align: start; }
+  #library .lib-card__inner { padding: .6rem; border-radius: 16px; }
+  #library .lib-card__cover { aspect-ratio: 480 / 290; margin-bottom: .8rem; }
+  #library .lib-card__sheet { border-radius: 10px; }
+  #library .lib-card__pp { font-size: 1.35rem; }
+  #library .lib-card__ed { font-size: .64rem; padding: .28rem .45rem; }
+  #library .lib-card__body { gap: .45rem; padding: 0 .2rem .1rem; }
+  #library .lib-card__title { font-size: .95rem; }
+  #library .lib-card__desc { font-size: .84rem; }
+  #library .lib-more__inner { padding: 1.2rem 1.1rem; }
+  #library .lib-shelf { display: flex; }
+  #library .lib-deck__foot { margin-top: .9rem; }
+  /* the language sum repeats the legend above it, and the model's certificate is chapter 13's: shown on wider screens only */
+  #library .lib-code__col--a > .lib-eq, #library .lib-model .lib-eq { display: none; }
   #library .lib-total b { font-size: 2.5rem; }
   #library .lib-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .8rem; }
   #library .lib-legend li { align-items: flex-start; line-height: 1.35; }

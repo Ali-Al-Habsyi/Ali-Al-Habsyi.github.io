@@ -22,13 +22,14 @@ const N = 5;
 const HOLD = 0.17;                      // part of every segment that holds a card at the centre
 const NS = 'http://www.w3.org/2000/svg';
 
-// HUD values per stop · report covers, results/*-inventory.json, README
+// HUD values per stop · PDF pages; results/source-, integration-, cycle23- and cycle24-inventory.json
+// (tracked lines, languages, pinned upstream revisions); website/data/checkpoints
 const STOPS = [
-  { name: 'Core files', title: 'CREATION: CONSTRUCTION-CYCLE 2', sub: 'Project Progress-Essay, Research Proposal. (Formalize later)', rgb: [243, 227, 192], report: '5 PDFs · 246 pp.', lines: null, lang: '', ckpt: null, repos: null },
-  { name: 'Cycle PRIME', title: 'Cycle PRIME', sub: 'Configurable equilibrium graphs', rgb: [255, 181, 71], report: '17 pp.', lines: 10012, lang: 'Python only', ckpt: null, repos: null },
-  { name: 'Cycle 22', title: 'Cycle 22 PRIME', sub: 'Configurable graphs and browser inference', rgb: [77, 243, 255], report: '20 pp.', lines: 15806, lang: '', ckpt: 25, repos: 2 },
-  { name: 'Cycle 23', title: 'Cycle 23 PRIME', sub: 'Adapting trained graphs after structural edits', rgb: [140, 107, 255], report: '25 pp.', lines: 16970, lang: '', ckpt: 61, repos: 3 },
-  { name: 'Cycle 24', title: 'Cycle 24 PRIME', sub: 'Multi-domain inference and certified equilibria', rgb: [255, 79, 216], report: '32 pp.', lines: 18152, lang: '', ckpt: 61, repos: 4 },
+  { name: 'Core files', title: 'CREATION: CONSTRUCTION-CYCLE 2', sub: 'Project Progress-Essay, Research Proposal. (Formalize later)', rgb: [243, 227, 192], report: '246', lines: null, lang: '', ckpt: null, repos: null },
+  { name: 'Cycle PRIME', title: 'Cycle PRIME', sub: 'Configurable equilibrium graphs', rgb: [255, 181, 71], report: '17', lines: 10012, lang: 'Python only', ckpt: null, repos: null },
+  { name: 'Cycle 22', title: 'Cycle 22 PRIME', sub: 'Configurable graphs and browser inference', rgb: [77, 243, 255], report: '20', lines: 15806, lang: 'six languages', ckpt: 25, repos: 2 },
+  { name: 'Cycle 23', title: 'Cycle 23 PRIME', sub: 'Adapting trained graphs after structural edits', rgb: [140, 107, 255], report: '25', lines: 16970, lang: 'six languages', ckpt: 61, repos: 3 },
+  { name: 'Cycle 24', title: 'Cycle 24 PRIME', sub: 'Multi-domain inference and certified equilibria', rgb: [255, 79, 216], report: '32', lines: 18152, lang: 'six languages', ckpt: 61, repos: 4 },
 ];
 const MAX = { lines: 18152, ckpt: 61 };
 
@@ -284,17 +285,22 @@ export default function init(section, site = {}) {
     placeHL();
   }
 
-  // a pinned card has the height of the viewport: drop optional parts, one level at a time, until its text fits
+  // a pinned card has the height of the viewport: drop optional parts, one level at a time, until its text fits.
+  // Level 1 tightens the spacing; when any card needs more, the cover kickers leave every card at once (the five
+  // cards keep one header layout), and only then does each card drop its own optional parts (data-drop="2"…)
   const FIT = ['is-c1', 'is-c2', 'is-c3', 'is-c4', 'is-c5'];
   function fitCards() {
-    for (const c of cards) {
-      c.classList.remove(...FIT);
-      if (S.mode !== 'track') continue;
+    ledger.classList.remove('is-tight');
+    cards.forEach((c) => c.classList.remove(...FIT));
+    if (S.mode !== 'track') return;
+    const over = (c) => {
       const body = $('.cy-card__body', c), text = $('.cy-card__text', c);
-      if (!body || !text) continue;
-      const over = () => Math.max(body.scrollHeight - body.clientHeight, text.scrollHeight - text.clientHeight) > 1;
-      for (let k = 0; k < FIT.length && over(); k++) c.classList.add(FIT[k]);
-    }
+      return !!body && !!text && Math.max(body.scrollHeight - body.clientHeight, text.scrollHeight - text.clientHeight) > 1;
+    };
+    cards.forEach((c) => { if (over(c)) c.classList.add(FIT[0]); });
+    if (!cards.some(over)) return;
+    ledger.classList.add('is-tight');
+    cards.forEach((c) => { for (let k = 1; k < FIT.length && over(c); k++) c.classList.add(FIT[k]); });
   }
 
   function applyTrack(force) {
@@ -352,7 +358,7 @@ export default function init(section, site = {}) {
     applyTrack(true);
     return () => {
       st?.kill(); st = null;
-      ledger.classList.remove('is-track', 'is-dragging');
+      ledger.classList.remove('is-track', 'is-dragging', 'is-tight');
       track.style.transform = ''; view.style.backgroundPosition = ''; track.style.removeProperty('--cy-pad');
       cards.forEach((c, i) => { c.style.opacity = ''; c.style.transform = ''; nums[i].style.transform = ''; numB[i].style.backgroundSize = ''; });
       glows.forEach((gl) => { gl.style.opacity = ''; });
@@ -629,8 +635,9 @@ export default function init(section, site = {}) {
     const box = q('[data-anat-chart]'), readout = q('[data-anat-readout]');
     if (!box) return null;
     const keys = $$('.cy-key[data-layer]', section);
-    const A = { k: armed ? 0 : 4, pinned: null, hover: null, w: 0, rows: [], ribs: [], svg: null };
-    let tween = null, trig = null;
+    const A = { k: armed ? 0 : 4, pinned: null, hover: null, guide: null, touched: false, w: 0, rows: [], ribs: [], svg: null };
+    let tween = null, trig = null, guideT = 0;
+    const touch = () => { A.touched = true; if (A.guide) { A.guide = null; clearTimeout(guideT); } };
 
     const mk = (tag, attrs = {}, parent) => {
       const n = document.createElementNS(NS, tag);
@@ -699,9 +706,9 @@ export default function init(section, site = {}) {
         });
       }
       A.svg = svg;
-      svg.addEventListener('pointerover', (e) => { const s = e.target.closest?.('.an-seg'); if (s) { A.hover = s.dataset.layer; paintHL(); } });
+      svg.addEventListener('pointerover', (e) => { const s = e.target.closest?.('.an-seg'); if (s) { touch(); A.hover = s.dataset.layer; paintHL(); } });
       svg.addEventListener('pointerleave', () => { A.hover = null; paintHL(); });
-      svg.addEventListener('click', (e) => { const s = e.target.closest?.('.an-seg'); setPinned(s && A.pinned !== s.dataset.layer ? s.dataset.layer : null); });
+      svg.addEventListener('click', (e) => { const s = e.target.closest?.('.an-seg'); touch(); setPinned(s && A.pinned !== s.dataset.layer ? s.dataset.layer : null); });
       render();
       paintHL();
     }
@@ -728,7 +735,8 @@ export default function init(section, site = {}) {
     }
 
     function paintHL() {
-      const L = A.hover || A.pinned;
+      const L = A.hover || A.pinned || A.guide;
+      keys.forEach((k) => k.classList.toggle('is-hl', k.dataset.layer === L));
       if (!A.svg) return;
       if (L) A.svg.setAttribute('data-hl', L); else A.svg.removeAttribute('data-hl');
       A.rows.forEach((row) => row.segs.forEach((s) => s.g.classList.toggle('is-hl', LAYER[s.id].group === L)));
@@ -741,20 +749,27 @@ export default function init(section, site = {}) {
       paintHL();
     }
     keys.forEach((k) => {
-      k.addEventListener('click', () => setPinned(A.pinned === k.dataset.layer ? null : k.dataset.layer));
-      k.addEventListener('pointerenter', () => { A.hover = k.dataset.layer; paintHL(); });
+      k.addEventListener('click', () => { touch(); setPinned(A.pinned === k.dataset.layer ? null : k.dataset.layer); });
+      k.addEventListener('pointerenter', () => { touch(); A.hover = k.dataset.layer; paintHL(); });
       k.addEventListener('pointerleave', () => { A.hover = null; paintHL(); });
     });
 
     build();
     const ro = new ResizeObserver(debounce(() => build(), 160));
     ro.observe(box);
+    // once the four reports have assembled, follow the reprinted Cycle PRIME layer through them for a moment
+    // (the chapter's point: each report carries the last one), unless the visitor is already exploring
+    function guide() {
+      if (A.touched) return;
+      A.guide = 'P'; paintHL();
+      guideT = setTimeout(() => { A.guide = null; paintHL(); }, 3400);
+    }
     if (armed && ST) {
       trig = ST.create({
-        trigger: box, start: 'top 80%', once: true,
-        onEnter: () => { tween = gsap.to(A, { k: 4, duration: 3.6, delay: 0.35, ease: 'power1.inOut', onUpdate: render }); },
+        trigger: box, start: 'top 88%', once: true,
+        onEnter: () => { tween = gsap.to(A, { k: 4, duration: 2.6, delay: 0.15, ease: 'power2.inOut', onUpdate: render, onComplete: guide }); },
       });
     } else { A.k = 4; render(); }
-    return { destroy() { ro.disconnect(); trig?.kill(); tween?.kill(); } };
+    return { destroy() { ro.disconnect(); trig?.kill(); tween?.kill(); clearTimeout(guideT); } };
   }
 }

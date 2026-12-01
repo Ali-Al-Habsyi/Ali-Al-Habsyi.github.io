@@ -381,9 +381,48 @@ export default function init(section, site = {}) {
     const flash = () => { card.classList.remove('is-flash'); void card.offsetWidth; card.classList.add('is-flash'); };
     const lenis = site.lenis || window.__site?.lenis;
     if (lenis) lenis.scrollTo(card, { offset: -120, duration: 1.3 });
-    else card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    else card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+    shelfTo(card);
     timers.push(setTimeout(flash, reduced ? 30 : 900));
   }
+
+  // ---------------------------------------------------------------- phones: the deck is a shelf to swipe through
+  const shelfMQ = window.matchMedia('(max-width: 600px)');
+  const shelfOn = () => shelfMQ.matches;
+  const posEl = q('[data-lib-pos]'), cntEl = q('[data-lib-cnt]'), barEl = q('[data-lib-bar]');
+  const pad2 = (n) => String(n).padStart(2, '0');
+  let shelfRaf = 0;
+  function shelfTo(card, smooth = !reduced) {
+    if (!shelfOn() || !card || card.hidden) return;
+    const first = cards.find((c) => !c.hidden);
+    if (first) deck.scrollTo({ left: card.offsetLeft - first.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  // the position readout follows the swipe: which document sits at the snap line, and how far along the shelf
+  function shelfUpdate() {
+    shelfRaf = 0;
+    if (!shelfOn()) return;
+    const vis = cards.filter((c) => !c.hidden);
+    if (!vis.length) return;
+    const x = deck.scrollLeft, max = Math.max(1, deck.scrollWidth - deck.clientWidth), o = vis[0].offsetLeft;
+    let k = 0, best = Infinity;
+    vis.forEach((c, i) => { const d = Math.abs(c.offsetLeft - o - x); if (d < best) { best = d; k = i; } });
+    if (x >= max - 2) k = vis.length - 1;
+    const n = vis.length, txt = pad2(k + 1), cnt = pad2(n);
+    if (posEl && posEl.textContent !== txt) posEl.textContent = txt;
+    if (cntEl && cntEl.textContent !== cnt) cntEl.textContent = cnt;
+    barEl?.style.setProperty('--p', clamp(1 / n + (1 - 1 / n) * (x / max), 0, 1).toFixed(4));
+  }
+  const onShelfScroll = () => { if (!shelfRaf) shelfRaf = requestAnimationFrame(shelfUpdate); };
+  deck.addEventListener('scroll', onShelfScroll, { passive: true });
+  const onShelfMQ = () => { if (shelfOn()) { deck.scrollLeft = 0; onShelfScroll(); } };
+  shelfMQ.addEventListener?.('change', onShelfMQ);
+  // a card flashed from elsewhere (the ⌘K palette) is brought into the shelf too — only when the
+  // flash starts: the class stays afterwards, and other class changes (is-linked) must not move the shelf
+  const hadFlash = /(^|\s)is-flash(\s|$)/;
+  const flashObs = new MutationObserver((list) => {
+    for (const m of list) if (m.target.classList.contains('is-flash') && !hadFlash.test(m.oldValue || '')) shelfTo(m.target);
+  });
+  cards.forEach((c) => flashObs.observe(c, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }));
 
   function updateHud() {
     const shown = cards.filter((c) => matches(c.dataset.doc)).length;
@@ -393,7 +432,9 @@ export default function init(section, site = {}) {
     set('pages', fmtInt(pages));
     const st = S.hover >= 0 ? STAR[S.hover] : null;
     const d = S.focusDoc ? DOC[S.focusDoc] : null;
-    set('focus', d ? `${d.key} · ${d.pages} pp.${st?.note ? ` · ${st.note}` : ''}` : '—');
+    // narrow maps name the document by its short label: a long file name would be cut to a few letters
+    const name = S.tall ? (st || STAR.find((x) => x.doc === S.focusDoc))?.label : d?.key;
+    set('focus', d ? `${name || d.key} · ${d.pages} pp.${st?.note ? ` · ${st.note}` : ''}` : '—');
   }
 
   // ---------------------------------------------------------------- edge labels: placed once per focus, clear of covers and labels
@@ -478,13 +519,21 @@ export default function init(section, site = {}) {
     userActive();
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
     revealAll();
-    const animate = !reduced && gsap && Flip;
+    const shelf = shelfOn();
+    const animate = !reduced && gsap && Flip && !shelf;
     const state = animate ? Flip.getState(moreEl ? [...cards, moreEl] : cards) : null;
     cards.forEach((c) => { c.hidden = !matches(c.dataset.doc); });
     if (moreEl) moreEl.hidden = f !== 'all';
     const vis = cards.filter((c) => !c.hidden);
     const pages = vis.reduce((t, c) => t + (+c.dataset.pages || 0), 0);
-    if (state) {
+    if (shelf) {
+      // the shelf restarts at its first document, and the new set slides in from the right
+      flipTween?.kill(); flipTween = null;
+      deck.scrollLeft = 0;
+      if (!reduced && gsap) gsap.fromTo(vis.slice(0, 3), { opacity: 0, x: 48 }, { opacity: 1, x: 0, duration: 0.55, stagger: 0.06, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity' });
+      onShelfScroll();
+      scheduleRefresh();
+    } else if (state) {
       flipTween?.kill();
       flipTween = Flip.from(state, {
         duration: 0.75, ease: 'power3.inOut', absolute: true, stagger: 0.02,
@@ -1127,6 +1176,10 @@ export default function init(section, site = {}) {
       tip.hide();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onWinResize);
+      deck.removeEventListener('scroll', onShelfScroll);
+      shelfMQ.removeEventListener?.('change', onShelfMQ);
+      flashObs.disconnect();
+      cancelAnimationFrame(shelfRaf);
       triggers.forEach((t) => t?.kill?.());
       ios.forEach((o) => o.disconnect());
       timers.forEach((t) => clearTimeout(t));

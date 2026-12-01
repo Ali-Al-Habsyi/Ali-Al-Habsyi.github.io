@@ -83,7 +83,7 @@
             </div>
           </div>
 
-          <aside class="cos-insp" aria-label="Solver inspector">
+          <aside class="cos-insp" aria-label="Solver inspector" data-lenis-prevent>
             <div class="cos-insp__status" data-state="idle">
               <p class="cos-insp__k"><span class="t-micro" data-c="mode">Picard · <span class="cos-math">x ← F(x)</span></span><b class="cos-chip" data-c="regime">contraction</b></p>
               <p class="cos-insp__st" data-c="status">Ready</p>
@@ -91,25 +91,27 @@
             </div>
 
             <div class="cos-insp__chart">
-              <p class="cos-insp__k"><span class="t-micro">Residual · log scale</span><span class="cos-legend-l"><i class="cos-sw cos-sw--p"></i>Picard <i class="cos-sw cos-sw--n"></i>Newton</span></p>
+              <p class="cos-insp__k"><span class="t-micro">Residual · log</span><span class="cos-legend-l"><i class="cos-sw cos-sw--p"></i>Picard <i class="cos-sw cos-sw--n"></i>Newton</span></p>
               <div class="cos-chart"><canvas class="cos-chart__cv" role="img" aria-label="Residual of the fixed-point equation against the step number on a logarithmic axis, with the certified error bound and the 1e-10 certificate target." data-cos-chart></canvas></div>
-              <dl class="cos-count">
-                <div><dt>Steps</dt><dd data-c="k">0</dd></div>
-                <div><dt>Map calls</dt><dd data-c="calls">0</dd></div>
-                <div><dt>Jacobians</dt><dd data-c="jac">0</dd></div>
-                <div class="cos-count--wide"><dt class="cos-math">‖F(x) − x‖<sub>∞</sub></dt><dd data-c="res">—</dd></div>
-                <div class="cos-count--wide"><dt class="cos-math">‖x − x<sup>⋆</sup>‖<sub>∞</sub> ≤ r ⁄ (1 − q)</dt><dd data-c="bound">—</dd></div>
+              <dl class="cos-count" title="Live counts of this page’s engine; below each, Cycle 24’s measurement on the same nine-node graph (results/dlcosmos/summary.json)">
+                <div><dt>Steps</dt><dd data-c="k">0</dd><dd class="cos-count__ref" data-c24="steps">C24 15–16</dd></div>
+                <div><dt>Map calls</dt><dd data-c="calls">0</dd><dd class="cos-count__ref" data-c24="calls">C24 16–17</dd></div>
+                <div><dt>Jacobians</dt><dd data-c="jac">0</dd><dd class="cos-count__ref" data-c24="jac">C24 0</dd></div>
+                <div class="cos-count--res"><dt class="cos-math"><i>r</i> = ‖F(x) − x‖<sub>∞</sub></dt><dd data-c="res">—</dd></div>
+                <div class="cos-count--bound"><dt class="cos-math">‖x − x<sup>⋆</sup>‖<sub>∞</sub> ≤ <i>r</i> ⁄ (1 − <i>q</i>)</dt><dd data-c="bound">—</dd></div>
               </dl>
             </div>
 
-            <div class="cos-insp__newton" data-c="newton-panel">
-              <p class="cos-insp__k"><span class="t-micro">Newton step · 18 × 18 dense solve</span><b data-c="alpha">—</b></p>
-              <div class="cos-mat"><canvas class="cos-mat__cv" role="img" aria-label="The matrix I minus J for the current state, 18 by 18, beside the Newton step Delta and the residual F of x minus x." data-cos-mat></canvas></div>
-              <p class="cos-phases" aria-hidden="true"><span data-ph="j"><i></i><span class="cos-math">J(x)</span></span><span data-ph="s"><i></i><span class="cos-math">(I − J)Δ = F(x) − x</span></span><span data-ph="a"><i></i>test <span class="cos-math">z</span> vs <span class="cos-math">p</span></span></p>
-              <p class="cos-insp__note" data-c="newton-note">Picard never forms <i>J</i>: one map call per step. Newton builds it, solves, and keeps the step only if its residual is no larger than the Picard step’s.</p>
+            <div class="cos-insp__newton is-idle" data-c="newton-panel">
+              <p class="cos-insp__k"><span class="t-micro">Newton step · 18 × 18</span><b data-c="alpha">—</b></p>
+              <div class="cos-insp__nbody">
+                <div class="cos-insp__ninner">
+                  <div class="cos-mat"><canvas class="cos-mat__cv" role="img" aria-label="The matrix I minus J for the current state, 18 by 18, beside the Newton step Delta and the residual F of x minus x." data-cos-mat></canvas></div>
+                  <ol class="cos-phases" aria-hidden="true"><li data-ph="j"><i></i><span>build <span class="cos-math">J(x)</span></span></li><li data-ph="s"><i></i><span>solve <span class="cos-math">(I − J)Δ = F(x) − x</span></span></li><li data-ph="a"><i></i><span>keep <span class="cos-math">z</span> if no worse than <span class="cos-math">p</span></span></li></ol>
+                </div>
+              </div>
+              <p class="cos-insp__note">Picard never forms <i>J</i>: one map call per step. <button type="button" class="cos-try" data-act="try-newton">Switch to Newton <span aria-hidden="true">→</span></button></p>
             </div>
-
-            <p class="cos-insp__c24 t-micro">Cycle 24, same 9-node graph · Picard <b>15–16</b> steps, <b>16–17</b> map calls · Newton <b>4</b> steps, <b>9</b> map calls</p>
           </aside>
         </div>
 
@@ -171,7 +173,7 @@
         <ol class="cos-rail__list" role="list">
           <li class="cos-step" data-step="1">
             <p class="cos-step__k"><b>01</b><span>System of equations · <span class="cos-math">σ</span> neglected</span><span class="cos-step__src" title="WORMPROPAGATION_PRIME.pdf">WP · p. 1</span></p>
-            <div class="eq cos-eq"><span class="eq__tag">(0.1)–(0.6)</span><tex display>\begin{aligned}\mathbf{x}_A &amp;= \mathbf{M}_{BA}\mathbf{x}_B \oplus \mathbf{M}_{CA}\mathbf{x}_C \oplus \mathbf{M}_{DA}\mathbf{x}_D \oplus \mathbf{M}_{EA}\mathbf{x}_E \oplus \mathbf{M}_{FA}\mathbf{x}_F\\[-2pt] &amp;\;\;\vdots\\[-2pt] \mathbf{x}_F &amp;= \mathbf{M}_{AF}\mathbf{x}_A \oplus \mathbf{M}_{BF}\mathbf{x}_B \oplus \mathbf{M}_{CF}\mathbf{x}_C \oplus \mathbf{M}_{DF}\mathbf{x}_D \oplus \mathbf{M}_{EF}\mathbf{x}_E\end{aligned}</tex></div>
+            <div class="eq cos-eq"><span class="eq__tag">(0.1)–(0.6)</span><div class="eqv eqv--wide"><tex display>\begin{aligned}\mathbf{x}_A &amp;= \mathbf{M}_{BA}\mathbf{x}_B \oplus \mathbf{M}_{CA}\mathbf{x}_C \oplus \mathbf{M}_{DA}\mathbf{x}_D \oplus \mathbf{M}_{EA}\mathbf{x}_E \oplus \mathbf{M}_{FA}\mathbf{x}_F\\[-2pt] &amp;\;\;\vdots\\[-2pt] \mathbf{x}_F &amp;= \mathbf{M}_{AF}\mathbf{x}_A \oplus \mathbf{M}_{BF}\mathbf{x}_B \oplus \mathbf{M}_{CF}\mathbf{x}_C \oplus \mathbf{M}_{DF}\mathbf{x}_D \oplus \mathbf{M}_{EF}\mathbf{x}_E\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}\mathbf{x}_A &amp;= \mathbf{M}_{BA}\mathbf{x}_B \oplus \mathbf{M}_{CA}\mathbf{x}_C \oplus \mathbf{M}_{DA}\mathbf{x}_D\\ &amp;\quad\oplus \mathbf{M}_{EA}\mathbf{x}_E \oplus \mathbf{M}_{FA}\mathbf{x}_F\\[-2pt] &amp;\;\;\vdots\\[-2pt] \mathbf{x}_F &amp;= \mathbf{M}_{AF}\mathbf{x}_A \oplus \mathbf{M}_{BF}\mathbf{x}_B \oplus \mathbf{M}_{CF}\mathbf{x}_C\\ &amp;\quad\oplus \mathbf{M}_{DF}\mathbf{x}_D \oplus \mathbf{M}_{EF}\mathbf{x}_E\end{aligned}</tex></div></div>
             <p class="cos-step__t">Thirty matrices, one per directed link. Every state appears on the right of five other equations: the system has no first line.</p>
           </li>
           <li class="cos-step" data-step="2">
@@ -202,7 +204,7 @@
           </li>
           <li class="cos-step cos-step--c24" data-step="6">
             <p class="cos-step__k"><b>06</b><span>Cycle 24 · finite, bounded, certified</span><span class="cos-step__src" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 6</span></p>
-            <div class="eq cos-eq"><tex display>\begin{aligned}x^\star_i &amp;= [F_\theta(x^\star; u)]_i = \phi_i\big(u_i,\ \mathcal{A}_i(\{M_{ji}(x^\star_j)\}_{j\to i})\big)\\ \lVert x - x^\star\rVert_\infty &amp;\le \frac{\lVert F(x) - x\rVert_\infty}{1-q}\end{aligned}</tex></div>
+            <div class="eq cos-eq"><div class="eqv eqv--wide"><tex display>\begin{aligned}x^\star_i &amp;= [F_\theta(x^\star; u)]_i = \phi_i\big(u_i,\ \mathcal{A}_i(\{M_{ji}(x^\star_j)\}_{j\to i})\big)\\ \lVert x - x^\star\rVert_\infty &amp;\le \frac{\lVert F(x) - x\rVert_\infty}{1-q}\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}x^\star_i &amp;= [F_\theta(x^\star; u)]_i\\ &amp;= \phi_i\big(u_i,\ \mathcal{A}_i(\{M_{ji}(x^\star_j)\}_{j\to i})\big)\\[4pt] \lVert x - x^\star\rVert_\infty &amp;\le \frac{\lVert F(x) - x\rVert_\infty}{1-q}\end{aligned}</tex></div></div>
             <div class="eq cos-eq"><span class="eq__tag">safeguarded Newton</span><div class="eqv eqv--wide"><tex display>\begin{aligned}(I - J_F(x))\,\Delta &amp;= F(x) - x,\qquad z = x + \alpha\Delta,\quad \alpha \in \{1, \tfrac12, \tfrac14\}\\ z \text{ is accepted if }\ \lVert F(z) - z\rVert_\infty &amp;\le \lVert F(p) - p\rVert_\infty,\qquad p = x + \beta\,(F(x) - x)\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}(I - J_F(x))\,\Delta &amp;= F(x) - x\\ z &amp;= x + \alpha\Delta,\quad \alpha \in \{1, \tfrac12, \tfrac14\}\\ p &amp;= x + \beta\,(F(x) - x)\\[6pt] z \text{ is accepted if } &amp;\\ \lVert F(z) - z\rVert_\infty &amp;\le \lVert F(p) - p\rVert_\infty\end{aligned}</tex></div></div>
             <p class="cos-step__t">Drives <tex>u</tex>, interlink maps <tex>M_{ji}</tex>, aggregation <tex>\mathcal{A}_i</tex>, local functions <tex>\phi_i</tex>. With <tex>c</tex> core nodes and <tex>s</tex> satellites the graph has <tex>c(c-1)+2s</tex> links. The certificate needs only the current residual: “add and subtract <i>F</i>(<i>x</i>), use the contraction inequality, and rearrange.”</p>
           </li>

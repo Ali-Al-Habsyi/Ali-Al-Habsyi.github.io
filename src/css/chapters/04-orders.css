@@ -67,11 +67,11 @@
 
 /* ------------------------------------------------------------ machine: grid */
 #orders .od-machine__grid {
-  display: grid; grid-template-columns: minmax(0, 1fr) var(--od-side);
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--od-side); grid-template-rows: auto 1fr;
   grid-template-areas: "stage side" "deck side"; gap: 1rem 1.2rem; align-items: start;
 }
 #orders .od-stage {
-  grid-area: stage; height: clamp(520px, 70vh, 740px); min-height: 0;
+  grid-area: stage; height: clamp(480px, 62vh, 680px); min-height: 0;
   background:
     radial-gradient(55% 60% at 50% 48%, rgba(var(--od-rgb), .08), transparent 70%),
     radial-gradient(60% 50% at 100% 100%, rgba(var(--cyan-rgb), .05), transparent 60%),
@@ -113,11 +113,11 @@
 
 /* ------------------------------------------------------------ machine: deck */
 #orders .od-deck {
-  grid-area: deck; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem 1.8rem;
+  grid-area: deck; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.8rem;
   padding: 1rem 1.3rem 1.05rem; border: 1px solid var(--line); border-radius: var(--radius);
   background: linear-gradient(180deg, rgba(22, 27, 50, .55), rgba(8, 10, 20, .62));
 }
-#orders .od-deck__btns { display: flex; align-items: center; gap: .55rem; }
+#orders .od-deck__btns { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: .55rem; }
 #orders .btn[disabled] { opacity: .38; pointer-events: none; }
 #orders .od-swap {
   --b: rgba(var(--od-rgb), .7); padding: .42rem 1.25rem .42rem .45rem; gap: .75rem;
@@ -136,7 +136,8 @@
 #orders .od-swap__txt b { font: 600 1.02rem/1 var(--f-display); letter-spacing: -.02em; color: inherit; }
 #orders .od-swap__txt small { font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); transition: color .35s; white-space: nowrap; }
 #orders .od-swap:hover .od-swap__txt small { color: rgba(16, 23, 10, .75); }
-#orders .od-time { position: relative; min-width: 0; padding: 0 0 2.6rem; }
+/* the five tick labels need about 540px side by side; below that the timeline takes a row of its own */
+#orders .od-time { position: relative; flex: 1 1 540px; min-width: 0; padding: 0 0 2.6rem; }
 #orders .od-time input[type="range"] { display: block; }
 #orders .od-time__ticks { position: absolute; left: 8px; right: 8px; top: 30px; height: 2.4rem; }
 #orders .od-time__ticks button {
@@ -206,7 +207,7 @@
 #orders .od-plot .mk { fill: #05070f; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 5px rgba(195, 255, 74, .9)); }
 
 @media (max-width: 1100px) {
-  #orders .od-machine__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "deck" "side"; }
+  #orders .od-machine__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "stage" "deck" "side"; }
   #orders .od-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.6rem; }
   #orders .od-now, #orders .od-table, #orders .od-table__key { grid-column: 1; }
   #orders .od-formula, #orders .od-plot { grid-column: 2; }
@@ -217,12 +218,12 @@
   #orders .od-stage { height: min(560px, 118vw); }
   #orders .od-stage__label { max-width: calc(100% - 2.4rem); }
   #orders .od-stage__hint { display: none; }
-  #orders .od-status { top: auto; right: auto; left: .9rem; bottom: 4.9rem; }
-  #orders .od-cap { bottom: 7.6rem; }
+  #orders .od-status { top: 2.5rem; right: auto; left: .9rem; padding: .32rem .65rem; }
+  #orders .od-cap { bottom: 4.6rem; }
   #orders .od-hud { gap: .25rem .9rem; padding: .7rem .9rem; }
   #orders .od-hud__opt, #orders .od-hud__live { display: none; }
-  #orders .od-deck { grid-template-columns: minmax(0, 1fr); padding: .9rem 1rem 1rem; }
-  #orders .od-deck__btns { justify-content: space-between; }
+  #orders .od-deck { padding: .9rem 1rem 1rem; }
+  #orders .od-deck__btns { flex: 1 1 100%; justify-content: space-between; }
   #orders .od-time__ticks button span { display: none; }
   #orders .od-time__ticks button.is-on span { display: block; }
   #orders .od-time { padding-bottom: 2.9rem; }
@@ -248,8 +249,11 @@
 #orders .od-v__verdict.is-warn i { background: transparent; border: 1.5px solid var(--amber); box-shadow: 0 0 10px rgba(var(--amber-rgb), .6); }
 #orders .od-v .btn { align-self: flex-start; margin-top: auto; }
 #orders .od-math { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
-#orders .od-math .eq { padding-top: 1.9rem; min-width: 0; }
-#orders .od-math .eq__tag { left: 1.3rem; right: auto; top: .75rem; color: var(--ink-3); }
+#orders .od-math .eq { min-width: 0; }
+#orders .od-math .eq__tag { position: static; display: block; margin-bottom: .45rem; color: var(--ink-3); line-height: 1.45; }
+#orders .od-eq__row { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 2.2rem; }
+#orders .od-eq__row .math-display { flex: 0 1 auto; max-width: 100%; overflow: visible; }
+#orders .od-eq__row + .od-eq__row { margin-top: .4rem; padding-top: .5rem; border-top: 1px dashed var(--line); }
 #orders .od-fine { margin-top: 1.3rem; color: var(--ink-4); max-width: 120ch; line-height: 1.75; letter-spacing: .06em; }
 #orders .od-fine i { text-transform: none; }
 @media (max-width: 1100px) { #orders .od-verdicts { grid-template-columns: minmax(0, 1fr); } }
@@ -380,3 +384,34 @@
 }
 @media (prefers-reduced-motion: reduce) { #orders .od-swap.is-invite { animation: none; } }
 #orders .t-micro .katex, #orders .stage__hud .katex, #orders .od-evid__t th i { text-transform: none; }
+
+/* ------------------------------------------------------------------ phones: one rhythm, no repeats */
+#orders .od-v__lead { display: none; }
+@media (max-width: 640px) {
+  #orders .od-machine { margin-top: 3.6rem; }
+  #orders .od-marquee, #orders .od-lower { margin-top: 3.2rem; }
+  #orders .od-stats { margin-top: 2.8rem; }
+  #orders .od-evid, #orders .od-close { margin-top: 2.6rem; }
+  #orders .od-ladder__q { margin-top: 1.8rem; }
+  /* the order already reads in the HUD, on the timeline and in the table */
+  #orders .od-now { display: none; }
+  #orders .od-table tbody th { white-space: normal; }
+  #orders .od-table tbody th span { display: inline-block; white-space: nowrap; margin: 0 0 0 .5rem; }
+  #orders .od-table th, #orders .od-table td { padding: .5rem .25rem; }
+  /* long notes in sentence case: easier to read, a third shorter */
+  #orders .od-fine, #orders .od-legend, #orders .od-ladder__fig > figcaption, #orders .od-evid__src {
+    text-transform: none; letter-spacing: .02em; font-size: .75rem; line-height: 1.6;
+  }
+  #orders .od-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #orders .od-stats > .stat { padding: 1rem .85rem 1.1rem; }
+  #orders .od-stats .stat__value { font-size: clamp(1.15rem, 6vw, 1.5rem); }
+  #orders .od-stats .stat__label { text-transform: none; letter-spacing: .02em; font-size: .72rem; max-width: none; }
+  #orders .od-v { padding: 1.1rem 1.1rem 1.2rem; gap: .65rem; }
+  #orders .od-v__q { font-size: .96rem; }
+  #orders .od-math .eq { padding: .9rem 1rem .8rem; }
+  #orders .od-eq__row { column-gap: 1.4rem; }
+  /* the pull quote returns in full as the first claim below, where it is tested */
+  #orders .od-big { display: none; }
+  #orders .od-v__lead { display: inline; }
+  #orders .od-v__ell { display: none; }
+}

@@ -109,6 +109,7 @@ export default function init(section, site = {}) {
   const canvas = q('.worm-stage canvas');
   const chartBox = q('.worm-chart');
   const chartCanvas = q('.worm-chart canvas');
+  const keyEl = q('.worm-stage__key');
   if (!garden || !stageEl || !canvas || !chartBox || !chartCanvas) return {};
 
   const C = buildCosmos();
@@ -286,6 +287,7 @@ export default function init(section, site = {}) {
   const liveEl = q('[data-worm-live]');
   const kindBtns = $$('.worm-kind', section);
   const kindVals = $$('[data-kv]', section);
+  const sameEl = q('[data-kind-same]');
   const lenCtrl = q('.worm-ctrl--len');
   const relBtn = q('[data-act="release"]');
   const autoBtn = q('[data-act="auto"]');
@@ -324,6 +326,8 @@ export default function init(section, site = {}) {
     setText(hud('rel'), fmtRel(r));
     const vals = [EXP[0].rel[S.L], EXP[1].rel[S.L], 0, INF[1].rel];
     kindVals.forEach((node) => { const i = +node.dataset.kv; setText(node, i === 2 ? '0 · unbiased' : fmtRel(vals[i])); });
+    // a self-avoiding worm on NN nodes is stuck after at most NN − 1 hops: from there finite loopless = ∞ loopless
+    if (sameEl && sameEl.hidden !== S.L < NN - 1) sameEl.hidden = S.L < NN - 1;
   }
 
   // ---------------------------------------------------------------- canvas assets
@@ -351,13 +355,17 @@ export default function init(section, site = {}) {
 
   function layout(s) {
     S.w = s.w; S.h = s.h; S.small = s.w < 560;
-    const top = S.small ? 72 : 66, bot = S.small ? 116 : 62;
+    // single-column layouts put the key at the foot of the stage: keep the graph (G, H, I included) above it
+    let keyGap = 0;
+    if (keyEl && keyEl.offsetParent === stageEl && keyEl.offsetHeight > 0 && keyEl.offsetTop > s.h * 0.5) keyGap = s.h - keyEl.offsetTop + 14;
+    const top = S.small ? 72 : 66, bot = Math.max(S.small ? 116 : 62, keyGap);
     const availH = Math.max(140, s.h - top - bot), availW = s.w - (S.small ? 20 : 70);
     S.sc = Math.min(availW / 2.36, availH / 2.02);
     S.ax = clamp(availW / 2.36 / S.sc, 1, 1.24);
     S.cx = s.w / 2; S.cy = top + availH / 2 + 0.07 * S.sc;
     S.k = clamp(S.sc / 230, 0.62, 1.18);
     positions(S.simT);
+    for (const wm of worms) if (wm.on) retrail(wm);
   }
   function positions(t) {
     const ca = Math.cos(S.tilt), sa = Math.sin(S.tilt);
@@ -427,6 +435,13 @@ export default function init(section, site = {}) {
     for (let s = 0; s <= wm.len; s += 0.125) { const p = headAt(wm, s); pushTrail(wm, p.x, p.y, true); }
     wm.arrived = wm.len;
   }
+  /** Redraw a worm's trail on the current geometry: the whole route for a static worm, the last two hops otherwise. */
+  function retrail(wm) {
+    wm.tn = 0; wm.th = -1;
+    if (wm.state === 2) { staticTrail(wm); return; }
+    const end = Math.min(wm.sp, wm.len);
+    for (let s = Math.max(0, end - 2); s <= end + 1e-9; s += 0.125) { const p = headAt(wm, s); pushTrail(wm, p.x, p.y, true); }
+  }
   function flash(node, sgn, mag, stuck = false) {
     if (reduced) return;
     const f = flashes.find((x) => !x.on) || flashes[0];
@@ -436,8 +451,9 @@ export default function init(section, site = {}) {
   function step(dt, t) {
     S.simT += dt;
     if (!S.introGo) return;
-    S.intro = Math.min(1, S.intro + dt / 1.6);
-    if (S.intro >= 1 && !S.started) { S.started = true; release(); }
+    S.intro = Math.min(1, S.intro + dt / 1.3);
+    // the first worms set off while the interlinks are still being drawn: they carve the routes
+    if (S.intro >= 0.5 && !S.started) { S.started = true; release(); }
     S.tilt = lerp(S.tilt, S.tiltT, 1 - Math.exp(-dt * 3));
     positions(S.simT);
     commitDue();
@@ -832,8 +848,9 @@ export default function init(section, site = {}) {
     if (reduced || !gsap) { finalState(); $$('[data-dir]', dir).forEach((b) => b.addEventListener('click', finalState)); return null; }
     const st = { p: 0, b: 1 };
     let tl = null;
+    const clearRun = () => { worm.style.opacity = '0'; back.style.opacity = '0'; nodes.forEach((g) => g.classList.remove('is-hit', 'is-hit-b')); };
     const fwd = () => {
-      tl?.kill(); st.p = 0;
+      tl?.kill(); st.p = 0; clearRun();
       labs.forEach((l) => l.classList.remove('is-on', 'is-back')); heads.forEach((h) => h.classList.remove('is-on', 'is-back'));
       rows.fwd?.classList.remove('is-on'); rows.bwd?.classList.remove('is-on'); rows.f?.classList.remove('is-on');
       worm.style.opacity = '1';
@@ -852,7 +869,7 @@ export default function init(section, site = {}) {
       return tl;
     };
     const bwd = () => {
-      tl?.kill(); st.b = 1;
+      tl?.kill(); st.b = 1; clearRun();
       trail.style.strokeDashoffset = '0';
       back.style.opacity = '1';
       tl = gsap.timeline();
@@ -908,7 +925,7 @@ export default function init(section, site = {}) {
   const ios = [];
   const ioStage = new IntersectionObserver((entries) => {
     if (entries.some((e) => e.isIntersecting)) { S.introGo = true; ioStage.disconnect(); }
-  }, { threshold: 0.3 });
+  }, { threshold: 0.15 });
   if (!reduced) ioStage.observe(stageEl);
   ios.push(ioStage);
   // the kind glyphs only crawl while the cards are on screen

@@ -126,7 +126,7 @@
 #cycles .cy-built .katex { font-size: 1em; }
 #cycles .cy-pg { margin-left: .3em; font: 500 .6875rem/1 var(--f-mono); letter-spacing: .05em; color: var(--ink-4); white-space: nowrap; }
 
-#cycles .cy-sig { margin-top: auto; padding: .65rem .9rem .5rem; border-radius: 12px; border: 1px solid rgba(var(--c), .18); background: rgba(5, 7, 16, .62); overflow-x: auto; overflow-y: hidden; }
+#cycles .cy-sig { flex: none; margin-top: auto; padding: .65rem .9rem .5rem; border-radius: 12px; border: 1px solid rgba(var(--c), .18); background: rgba(5, 7, 16, .62); overflow-x: auto; overflow-y: hidden; }
 #cycles .cy-sig__k { display: block; color: var(--ink-3); }
 #cycles .cy-sig .katex-display { margin: .25rem 0 .1rem; }
 #cycles .cy-sig .katex { font-size: 1em; }
@@ -137,7 +137,7 @@
 #cycles .cy-mbars li.is-best i { background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); }
 #cycles .cy-mbars b { text-align: right; color: var(--ink); font-weight: 500; letter-spacing: .02em; }
 
-#cycles .cy-files { list-style: none; margin: auto 0 0; padding: .7rem .9rem; border-radius: 12px; border: 1px solid rgba(var(--c), .16); background: rgba(5, 7, 16, .6); display: grid; gap: .34rem; }
+#cycles .cy-files { flex: none; list-style: none; margin: auto 0 0; padding: .7rem .9rem; border-radius: 12px; border: 1px solid rgba(var(--c), .16); background: rgba(5, 7, 16, .6); display: grid; gap: .34rem; }
 #cycles .cy-files li { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 2.2rem; align-items: center; gap: .7rem; font: 500 .6875rem/1.2 var(--f-mono); letter-spacing: .03em; color: var(--ink-3); }
 #cycles .cy-files span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #cycles .cy-files i { display: block; height: 5px; width: calc(var(--p) / 114 * 100%); border-radius: 3px; background: linear-gradient(90deg, rgba(var(--c), .95), rgba(var(--c), .45)); transform-origin: 0 50%; transition: transform 1s var(--ease-out) .3s; }
@@ -225,6 +225,12 @@
 }
 #cycles .cy-hud b { margin-left: .4rem; color: var(--ink); font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 #cycles .cy-hud small { margin-left: .45rem; font-size: .6875rem; letter-spacing: .1em; color: var(--ink-4); }
+#cycles .cy-hud b[data-hud] { display: inline-block; }
+#cycles .cy-hud b[data-hud="cycle"] { min-width: 11.8ch; }
+#cycles .cy-hud b[data-hud="report"] { min-width: 3.3ch; }
+#cycles .cy-hud b[data-hud="lines"] { min-width: 6.5ch; }
+#cycles .cy-hud b[data-hud="ckpt"] { min-width: 2.2ch; }
+#cycles .cy-hud b[data-hud="repos"] { min-width: 1.1ch; }
 #cycles .cy-hud__live { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink-2); }
 #cycles .cy-hud__live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulse 1.6s infinite; }
 #cycles .cy-hud__live > span { grid-area: 1 / 1; transition: opacity .6s, transform .6s var(--ease-out); }
@@ -270,15 +276,19 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #cycles .cy-ledger.is-track .cy-rail { height: 86px; }
 #cycles .cy-ledger.is-track .cy-mark__t { display: block; }
 #cycles .cy-ledger.is-track .cy-mark { width: 84px; margin-left: -42px; }
-#cycles .cy-ledger.is-track .cy-hud { font-size: var(--fs-micro); }
+#cycles .cy-ledger.is-track .cy-hud { font-size: var(--fs-micro); flex-wrap: nowrap; white-space: nowrap; overflow: hidden; gap: 1.1rem; }
+#cycles .cy-ledger.is-track .cy-hud small { display: none; }
+@media (max-width: 1279px) { #cycles .cy-ledger.is-track .cy-hud__rp { display: none; } }
+@media (max-width: 1119px) { #cycles .cy-ledger.is-track .cy-hud__pp { display: none; } }
 /* fit levels, set per card by the module when its text would overflow the pinned card */
 #cycles .cy-ledger.is-track .cy-card.is-c1 .cy-card__in { gap: .7rem; }
 #cycles .cy-ledger.is-track .cy-card.is-c1 .cy-card__text { gap: .6rem; }
 #cycles .cy-ledger.is-track .cy-card.is-c1 .cy-built { gap: .4rem; }
 #cycles .cy-ledger.is-track .cy-card.is-c1 .cy-files { padding: .5rem .8rem; gap: .2rem; }
 #cycles .cy-ledger.is-track .cy-card.is-c1 .cy-sig { padding: .45rem .8rem .35rem; }
-#cycles .cy-ledger.is-track .cy-card.is-c2 .cy-sig { display: none; }
-#cycles .cy-ledger.is-track .cy-card.is-c3 :is(.cy-files, .cy-card__kicker) { display: none; }
+#cycles .cy-ledger.is-track.is-tight .cy-card__kicker,
+#cycles .cy-ledger.is-track .cy-card.is-c2 [data-drop="2"],
+#cycles .cy-ledger.is-track .cy-card.is-c3 [data-drop="3"] { display: none; }
 #cycles .cy-ledger.is-track .cy-card.is-c4 .cy-built { gap: .3rem; }
 #cycles .cy-ledger.is-track .cy-card.is-c4 .cy-built li { font-size: .84rem; line-height: 1.42; }
 #cycles .cy-ledger.is-track .cy-card.is-c5 .cy-card__text { overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent); mask-image: linear-gradient(180deg, #000 82%, transparent); }
@@ -329,6 +339,7 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #cycles .cy-key i { width: 10px; height: 10px; border-radius: 3px; background: var(--k); flex: none; }
 #cycles button.cy-key:hover { color: var(--ink); border-color: var(--k); }
 #cycles .cy-key[aria-pressed="true"] { color: var(--ink); border-color: var(--k); background: rgba(255, 255, 255, .04); box-shadow: 0 0 20px -6px var(--k); }
+#cycles .cy-key.is-hl { color: var(--ink); border-color: var(--k); }
 #cycles .cy-key--static { border-style: dashed; color: var(--ink-3); }
 #cycles .cy-key i.is-hatch { background: repeating-linear-gradient(135deg, rgba(238, 241, 250, .8) 0 2px, transparent 2px 4px); }
 #cycles .cy-key i.is-front { background: #3a4058; }

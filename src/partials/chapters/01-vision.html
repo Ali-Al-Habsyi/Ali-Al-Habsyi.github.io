@@ -85,10 +85,11 @@
           <div class="vlab__intro">
             <p class="t-micro vlab__eyebrow"><span class="vlab__live" aria-hidden="true"></span>Interactive · illustrative simulation</p>
             <h3 class="t-h2 vlab__title">Four lenses, one field</h3>
-            <p class="vlab__how">Four lenses look at the same hidden field <tex>\mathcal{D}_f</tex>. Drag them, or focus one and use the arrow keys. Each lens renders what it sees in its own modality and emits a data node; the interlinks brighten as one observation comes to predict another. Stack two lenses on one spot: both now read the same patch, and their interlink loss tends to fall.</p>
+            <p class="vlab__how">Four lenses look at the same hidden field <tex>\mathcal{D}_f</tex>. Drag them, or focus one and use the arrow keys. Each lens renders what it sees in its own modality and emits a data node; the interlinks brighten as one observation comes to predict another. Stack two lenses on one spot (or press <b>Stack D4 on D1</b>): both now read the same patch, and their interlink loss tends to fall.</p>
           </div>
           <div class="vlab__controls" role="group" aria-label="Lens laboratory controls">
             <button class="btn btn--sm vlab__reveal" type="button" aria-pressed="false" data-cursor="hold">Hold to reveal&nbsp;<tex>\mathcal{D}_f</tex></button>
+            <button class="btn btn--sm vlab__stack" type="button" aria-pressed="false" data-cursor="stack">Stack D4 on D1</button>
             <label class="ctrl vlab__sharp">
               <span class="ctrl__label">Lens sharpness <output>3 / 5</output></span>
               <input type="range" min="1" max="5" step="1" value="3" aria-label="Lens sharpness">
@@ -109,7 +110,7 @@
           <p class="stage__label t-micro vlab__label"><tex>\mathcal{D}_f</tex>&nbsp;· hidden reality field <span class="t-dim" data-v="sense">· sensing</span></p>
           <div class="vlab__legend" role="group" aria-label="Highlight part of the star system">
             <button class="chip" type="button" data-hl="lens" aria-pressed="false"><i></i>Lens</button>
-            <button class="chip" type="button" data-hl="node" aria-pressed="false"><i></i>Data node</button>
+            <button class="chip" type="button" data-hl="node" aria-pressed="false"><i></i><span class="vlab__lgx">Data </span>node</button>
             <button class="chip" type="button" data-hl="inter" aria-pressed="false"><i></i>Interlink</button>
             <button class="chip" type="button" data-hl="intra" aria-pressed="false"><i></i>Intralink</button>
           </div>
