@@ -651,3 +651,37 @@ html.has-cursor input[type="range"] { cursor: none; }
 
 /* abbreviated document names reveal the full file name on hover */
 abbr[title] { text-decoration: underline dotted rgba(238, 241, 250, .35); text-underline-offset: .2em; cursor: help; }
+
+/* ------------------------------------------------------------------ result cards
+   A concept chapter's link to the Claude-CCycleI-2-Result1 experiment that tests it:
+   <a class="r1-card" href="#experiments" data-exp="E07">
+     <span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span>
+     <span class="r1-card__claim">…</span><span class="r1-card__num"><b>1.0000</b>…</span></a>
+   A click scrolls to #experiments and opens that experiment (core/motion.js, event "creation:experiment"). */
+.r1-card {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .35rem 1.3rem;
+  padding: 1.1rem 1.35rem 1.1rem 1.5rem; border-radius: 16px; border: 1px solid var(--line-strong); color: var(--ink);
+  background: linear-gradient(115deg, rgba(var(--magenta-rgb), .08), rgba(var(--violet-rgb), .05) 45%, rgba(4, 5, 10, .45));
+  overflow: hidden; isolation: isolate; text-decoration: none;
+  transition: border-color .4s, transform .6s var(--ease-out), box-shadow .6s var(--ease-out);
+}
+.r1-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--grad-signal); }
+.r1-card::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .07) 50%, transparent 70%);
+  transform: translateX(-110%); transition: transform 1s var(--ease-out);
+}
+.r1-card:hover, .r1-card:focus-visible { border-color: rgba(var(--magenta-rgb), .55); transform: translateY(-2px); box-shadow: 0 18px 50px -24px rgba(var(--magenta-rgb), .45); }
+.r1-card:hover::after, .r1-card:focus-visible::after { transform: translateX(110%); }
+.r1-card__id { grid-row: span 2; font: 600 clamp(1.5rem, 2.6vw, 2.1rem)/1 var(--f-display); letter-spacing: -.03em; background: var(--grad-signal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.r1-card__repo { font: 500 var(--fs-micro)/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.r1-card__repo::after { content: "  →"; letter-spacing: 0; color: rgba(var(--magenta-rgb), .9); display: inline-block; transition: transform .5s var(--ease-out); }
+.r1-card:hover .r1-card__repo::after { transform: translateX(4px); }
+.r1-card__claim { grid-column: 2; font: 500 1rem/1.4 var(--f-head); color: var(--ink); }
+.r1-card__num { grid-column: 3; grid-row: 1 / span 2; text-align: right; font: 500 var(--fs-micro)/1.45 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); max-width: 22ch; }
+.r1-card__num b { display: block; font: 600 clamp(1.25rem, 2.1vw, 1.75rem)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); margin-bottom: .15rem; }
+.r1-cards { display: grid; gap: .8rem; }
+@media (max-width: 600px) {
+  .r1-card { grid-template-columns: auto minmax(0, 1fr); }
+  .r1-card__num { grid-column: 1 / -1; grid-row: auto; text-align: left; max-width: none; }
+}

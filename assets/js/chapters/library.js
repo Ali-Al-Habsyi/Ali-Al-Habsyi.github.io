@@ -1,4 +1,4 @@
-// Chapter 14 — Library · the document constellation, the code panel and the closing orbit.
+// Chapter 17 — Library · the document constellation, the code panel and the closing orbit.
 //
 // Constellation: every PDF of the two source repositories drawn as a real
 // cover on a star map. Two repository orbits overlap like a Venn diagram:

@@ -5,10 +5,11 @@
 An interactive, dark, high-technology website about the research programme **Creation**:
 DL-StarSystems of data nodes and interlinks, interlink orders, the DLCosmos equilibrium,
 WormPropagation, CrossDL derivatives, cluster systems, DRL agents, the mathematical
-technicality checks, the construction cycles and their evidence, and a live in-browser
-explorer of the Cycle-24 checkpoints.
+technicality checks, the construction cycles and their evidence, a live in-browser
+explorer of the Cycle-24 checkpoints, and a from-scratch reconstruction of the core files
+put to twenty-two experiments against a synthetic reality with known answers.
 
-The content is based on two repositories:
+The content is based on three repositories:
 
 * [Claude-CCycleI-2](https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2): the core files
   (Final Proposal, Creation: Construction-Cycle 2 and its PRIME version, WormPropagation PRIME,
@@ -16,6 +17,10 @@ The content is based on two repositories:
 * [Creation-CCycleI-24-PRIME](https://github.com/Ali-Al-Habsyi/Creation-CCycleI-24-PRIME):
   the Cycle 24 implementation, reports (Cycles PRIME, 22, 23, 24), results, CrossDL Derivatives II,
   the Creation Notes and the exported browser checkpoints.
+* [Claude-CCycleI-2-Result1](https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1):
+  an implementation of the core files from first principles (a numpy autodiff engine included,
+  13,215 lines of Python), its synthetic reality, and the 22 experiments E00–E20 and E07b with
+  their results, figures, REPORT.md and REPORT.pdf.
 
 <!-- chapters:start -->
 ## Chapters

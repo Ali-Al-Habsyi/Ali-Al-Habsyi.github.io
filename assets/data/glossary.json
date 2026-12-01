@@ -370,5 +370,65 @@
   "definition": "Choose activation parameters Θ̄ so that the derivative of the update (activation slope times the weights) has norm below 1. Then fixed-point iteration converges.",
   "chapter": "cosmos",
   "source": "creation-notes · p. 19–20"
+ },
+ {
+  "term": "Synthetic reality (Claude-CCycleI-2-Result1)",
+  "chapter": "reality",
+  "source": "R1 · E01",
+  "definition": "A generated stand-in for the reality D_f: six scalar latent factor groups g0…g5, and five data nodes that each observe three of them through a nonlinear, high-dimensional lens (image, spectrogram, time series, vector, graph; 3,584 dimensions in all), so the irreducible error of every inference is known."
+ },
+ {
+  "term": "Bayes floor",
+  "chapter": "reality",
+  "source": "R1 · Reading guide",
+  "definition": "The irreducible error of an inference D_T ← S: the Sobol total-effect share of the latent factors of D_T that no node in S observes, plus the observation-noise share. No estimator can beat it."
+ },
+ {
+  "term": "NMSE",
+  "chapter": "experiments",
+  "source": "R1 · Reading guide",
+  "definition": "Normalised mean squared error, Σ‖x̂ − x‖² / Σ‖x − x̄‖²: 0 is perfect, 1 is predicting the mean; measured on held-out test data unless stated otherwise."
+ },
+ {
+  "term": "Sobol total-effect share",
+  "chapter": "reality",
+  "source": "R1 · E01",
+  "definition": "How much of a data node's variance depends on one latent factor group, interactions included; a node's shares can sum to more than 1 because its objects interact."
+ },
+ {
+  "term": "Entanglement ε",
+  "chapter": "reality",
+  "source": "R1 · E01",
+  "definition": "Every latent group drives one object of each sensor that sees it and leaks into the sensor's other objects with strength ε; the synthetic reality uses ε = 0.25."
+ },
+ {
+  "term": "Learnability calibration (E00)",
+  "chapter": "reality",
+  "source": "R1 · E00",
+  "definition": "Nine design iterations that made the synthetic reality learnable without making it trivial, probed on D1 ← (D2, D5); the final design reaches test NMSE 0.0450 against a Bayes floor of 0.0245."
+ },
+ {
+  "term": "Amortised (masked) fusion",
+  "chapter": "experiments",
+  "source": "R1 · E05",
+  "definition": "One integration network trained over all 2^(N−1) − 1 source subsets at once, replacing the exponentially many subset-specific models."
+ },
+ {
+  "term": "FIML (full-information maximum likelihood)",
+  "chapter": "findings",
+  "source": "R1 · E11",
+  "definition": "Structure estimation that includes log|det(I − A)| of the cyclic system. On the cyclic star system OLS stays biased (error 0.0472 at 20k samples, DAG 0.0049); FIML repairs it (0.0055)."
+ },
+ {
+  "term": "CKA of sampled brains (E12)",
+  "chapter": "findings",
+  "source": "R1 · E12",
+  "definition": "Centred kernel alignment between intralinks trained with different optimisers and seeds: mean 0.984, so sampled brains compute nearly the same function up to an affine map."
+ },
+ {
+  "term": "Parameter audit (E20)",
+  "chapter": "experiments",
+  "source": "R1 · E20",
+  "definition": "A check that every trained parameter tensor actually moved: 4,657 tensors and 73,804,046 parameters, none unchanged, 99.983% of entries moved."
  }
 ]

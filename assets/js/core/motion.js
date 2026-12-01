@@ -44,7 +44,12 @@ export function initMotion() {
     const target = document.querySelector(id);
     if (!target) return;
     e.preventDefault();
-    scrollToTarget(target);
+    // result cards (data-exp="E07") also open their experiment in the #experiments chapter
+    const exp = a.dataset.exp;
+    if (exp) site.pendingExperiment = exp;
+    scrollToTarget(target).then(() => {
+      if (exp) window.dispatchEvent(new CustomEvent('creation:experiment', { detail: { id: exp } }));
+    });
     history.replaceState(null, '', id);
   });
 

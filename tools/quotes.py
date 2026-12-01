@@ -68,7 +68,11 @@ for f in sorted(TXT.glob('*.txt')):
     corpus[f.stem] = [(p, squash(' '.join(lines))) for p, lines in sorted(pages.items())]
 
 
-REPOS = [Path('/home/user/ali-al-habsyi/claude-ccyclei-2'), Path('/home/user/ali-al-habsyi/creation-ccyclei-24-prime')]
+REPOS = [Path('/home/user/ali-al-habsyi/claude-ccyclei-2'), Path('/home/user/ali-al-habsyi/creation-ccyclei-24-prime'),
+         Path('/home/user/claude-ccyclei-2-result1')]
+R1 = Path('/home/user/claude-ccyclei-2-result1')
+if (R1 / 'REPORT.md').exists():  # Claude-CCycleI-2-Result1's report, cited as "R1 · E07"
+    corpus['R1:REPORT'] = [(0, squash((R1 / 'REPORT.md').read_text(errors='ignore')))]
 for r in REPOS:
     readme = r / 'README.md'
     if readme.exists():
@@ -146,6 +150,8 @@ def parse_cite(text):
     entries = []
     if 'README' in text:
         entries.append({'key': 'README', 'docs': [k for k in corpus if k.startswith('README:')], 'pages': (0, 0)})
+    if re.search(r'\bR1\b', text):
+        entries.append({'key': 'R1', 'docs': [k for k in corpus if k == 'R1:REPORT' or k.endswith('claude-ccyclei-2-result1')], 'pages': (0, 0)})
     for m in CITE_RE.finditer(text):
         key = m.group(1).strip()
         lo = int(m.group(2))

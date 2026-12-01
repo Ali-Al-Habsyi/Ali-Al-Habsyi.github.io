@@ -177,3 +177,25 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
   canvas that leaves and re-enters the viewport quickly never stays paused. In your own
   `IntersectionObserver` callbacks, read `entries[entries.length - 1]`, not `([e])`.
 * **Film grain** is static; the only page-wide per-frame work is Lenis/GSAP's ticker and the cursor.
+
+## Act V and the third repository (Claude-CCycleI-2-Result1)
+
+* **Source**: `/home/user/claude-ccyclei-2-result1` (GitHub `Ali-Al-Habsyi/Claude-CCycleI-2-Result1`):
+  an implementation of the five core files from first principles (numpy autodiff engine, package
+  `creation/`, 13,215 lines of Python), a synthetic reality with known Bayes floors, and 22 experiments
+  (E00–E20, E07b): scripts `experiments/eXX_*.py`, numbers `results/eXX_*.json`, figures
+  `figures/*.png` (white background), the full write-up `REPORT.md` (+ `REPORT.pdf`) and `README.md`.
+  Every number on the site must come from `REPORT.md`/`README.md` or a `results/*.json` file.
+* **Citations**: cite it as `R1 · E07` (experiment id) or `R1 · README`, with
+  `title="Claude-CCycleI-2-Result1 · REPORT.md § E07"`, linking (when a link helps) to
+  `https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e07_cosmos.json` or the
+  matching `experiments/…py` / `REPORT.md`. Quotations from REPORT.md are checked by `tools/quotes.py`.
+* **Result cards** (core component, `src/css/base.css`): a concept chapter links to the experiment that
+  tests it with
+  `<a class="r1-card" href="#experiments" data-exp="E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">…</span><span class="r1-card__num"><b>1.0000</b>…</span></a>`
+  (wrap several in `.r1-cards`). A click scrolls to `#experiments`, sets `window.__site.pendingExperiment`
+  and dispatches `window` event `creation:experiment` with `detail.id` ("E07", "E07b", …).
+  The experiments chapter opens that experiment (reading `pendingExperiment` on init as well).
+* **Chapter order** (17 chapters, 5 acts + coda): Act I 01 vision · 02 star · 03 integration · 04 orders —
+  Act II 05 cosmos · 06 worm · 07 crossdl · 08 cluster — Act III 09 agents · 10 math — Act IV 11 cycles ·
+  12 evidence · 13 explorer — Act V 14 reality · 15 experiments · 16 findings — Coda 17 library.
