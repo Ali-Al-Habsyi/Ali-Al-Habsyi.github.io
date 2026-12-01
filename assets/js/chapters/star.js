@@ -1373,7 +1373,7 @@ export default function init(section, site = {}) {
   // card diagrams only animate while visible
   const duo = q('.star-duo');
   if (duo) {
-    const ioDuo = new IntersectionObserver(([e]) => duo.classList.toggle('is-live', e.isIntersecting), { rootMargin: '80px 0px' });
+    const ioDuo = new IntersectionObserver((es) => duo.classList.toggle('is-live', es[es.length - 1].isIntersecting), { rootMargin: '80px 0px' });
     ioDuo.observe(duo);
     ios.push(ioDuo);
   }

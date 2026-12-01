@@ -172,3 +172,8 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
 * **`bindSeg(...).select(v)`** always fires the change handler; guard re-entrancy yourself.
 * **check.cjs** names `--reduced` screenshots `…-desktop-reduced-…` / `…-mobile-reduced-…`, and its
   overflow list ignores content clipped by an ancestor (`node tools/overflow.cjs` finds the culprit).
+* **Stage lifecycle (core)**: a stage redraws synchronously after every resize (not after the first
+  sizing inside `createStage`), and its visibility observer reads the latest entry of a batch, so a
+  canvas that leaves and re-enters the viewport quickly never stays paused. In your own
+  `IntersectionObserver` callbacks, read `entries[entries.length - 1]`, not `([e])`.
+* **Film grain** is static; the only page-wide per-frame work is Lenis/GSAP's ticker and the cursor.

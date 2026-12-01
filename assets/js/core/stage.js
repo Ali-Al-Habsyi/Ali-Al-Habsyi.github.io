@@ -24,7 +24,7 @@ export function createStage(container, opts = {}) {
     invalidate() { dirty = true; if (!s.running) requestAnimationFrame(oneShot); },
     destroy,
   };
-  let dirty = true, raf = 0, last = 0, start = performance.now();
+  let dirty = true, raf = 0, last = 0, start = performance.now(), ready = false;
 
   function resize() {
     // layout size (clientWidth/Height) is immune to CSS transforms such as reveal scales
@@ -35,6 +35,9 @@ export function createStage(container, opts = {}) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     onResize?.(s);
+    // resizing cleared the bitmap: redraw now, not on the next frame (no blank flash). Skipped for the
+    // first sizing inside createStage, when the module's own variables may not exist yet.
+    if (ready && s.visible) { try { render(performance.now()); } catch (err) { console.error(err); } }
     s.invalidate();
   }
 
@@ -100,6 +103,7 @@ export function createStage(container, opts = {}) {
     window.removeEventListener('pointerup', pu); canvas.removeEventListener('pointerleave', pl);
   }
   resize();
+  ready = true;
   return s;
 }
 
