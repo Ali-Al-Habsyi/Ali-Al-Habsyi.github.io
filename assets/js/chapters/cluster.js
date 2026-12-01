@@ -61,7 +61,7 @@ export default function init(section, ctx = {}) {
 function initAside(section, { reduced }) {
   const aside = $('.cl-aside', section);
   if (!aside || reduced || !('IntersectionObserver' in window)) return null;
-  const io = new IntersectionObserver(([en]) => aside.classList.toggle('is-live', en.isIntersecting), { rootMargin: '0px 0px -10% 0px' });
+  const io = new IntersectionObserver((ens) => aside.classList.toggle('is-live', ens[ens.length - 1].isIntersecting), { rootMargin: '0px 0px -10% 0px' });
   io.observe(aside);
   return { destroy() { io.disconnect(); aside.classList.remove('is-live'); } };
 }
@@ -1293,7 +1293,7 @@ function initNabla(section, { reduced }) {
   // invite the first merge: a soft pulse on the ▽ button while the panel is on screen, until any control is used
   let inviteIO = null;
   if (btnMerge && 'IntersectionObserver' in window) {
-    inviteIO = new IntersectionObserver(([en]) => btnMerge.classList.toggle('is-invite', en.isIntersecting), { threshold: 0.35 });
+    inviteIO = new IntersectionObserver((ens) => btnMerge.classList.toggle('is-invite', ens[ens.length - 1].isIntersecting), { threshold: 0.35 });
     inviteIO.observe(panel);
     const stopInvite = () => { inviteIO?.disconnect(); inviteIO = null; btnMerge.classList.remove('is-invite'); };
     [btnMerge, btnLinks, btnReseed, seg].forEach((n) => n?.addEventListener('click', stopInvite, { once: true }));

@@ -1081,17 +1081,25 @@ export default function init(section, site = {}) {
   if (ledger) {
     if (reduced) ledger.classList.add('is-in');
     else {
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { ledger.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 });
+      const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { ledger.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 });
       io.observe(ledger); ios.push(io);
     }
   }
   // the engine assembles from the drawing when it is well in view, then solves once
   if (!reduced) {
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { S.introOn = true; S.domDirty = true; io.disconnect(); }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { S.introOn = true; S.domDirty = true; io.disconnect(); }
     }, { threshold: 0.2 });
     io.observe(stageEl); ios.push(io);
   }
+  // createStage (core) reads only the first IntersectionObserver entry of a batch: when the stage leaves and re-enters
+  // the viewport between two deliveries (a fast scroll jump, a resize) it can stay paused on screen, a solve frozen
+  // mid-step. One frame after any visibility change, check the real geometry and resume or pause to match.
+  const ioWake = new IntersectionObserver(() => requestAnimationFrame(() => {
+    const r = canvas.getBoundingClientRect(), vis = r.width > 0 && r.bottom > -120 && r.top < innerHeight + 120;
+    if (vis && !stage.running) { stage.visible = true; stage.play(); } else if (!vis && stage.visible) { stage.visible = false; stage.pause(); }
+  }), { rootMargin: '120px 0px' });
+  ioWake.observe(canvas); ios.push(ioWake);
 
   // ---------------------------------------------------------------- initial state
   if (reduced) {
@@ -1107,7 +1115,8 @@ export default function init(section, site = {}) {
   Object.defineProperty(section, '__cosmos', {
     configurable: true,
     value: {
-      state: () => ({ q: M.q, sig: M.sig, solver: R.solver, k: R.k, calls: R.calls, status: R.active ? 'run' : R.status, playing: R.playing, res: R.res.length ? lastRes() : null, clamp: Array.from(M.clamp) }),
+      state: () => ({ q: M.q, sig: M.sig, solver: R.solver, k: R.k, calls: R.calls, status: R.active ? 'run' : R.status, playing: R.playing, res: R.res.length ? lastRes() : null, clamp: Array.from(M.clamp),
+        inflight: R.inflight, t: R.t, T: R.T, tw: !!S.tw, running: stage.running, visible: stage.visible }),
       nodes: () => nodes.map((nd) => ({ i: nd.i, x: nd.x, y: nd.y, r: nd.r })),
     },
   });

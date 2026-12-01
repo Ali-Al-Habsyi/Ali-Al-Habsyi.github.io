@@ -129,7 +129,7 @@ export default function init(section, site = {}) {
   const S = {
     n: 5, target: 0, family: 'cnnrnn', view: 'links',
     assembled: false, presetting: false, inquiry: false, playing: !reduced,
-    hover: -1, focus: -1, pin: -1, pinUntil: 0, down: null, lens: -1,
+    hover: -1, focus: -1, focusIn: false, pin: -1, pinUntil: 0, down: null, lens: -1,
     subs: [], subIdx: 0, subT: 0, src: [], srcPos: new Int8Array(MAXN),
     routes: null, routeIdx: 0, route: null, routeU: 0, routeHold: 0, routeArrived: false,
     rot: 0, rotT: 0, bend: FAMILIES.cnnrnn.bend, base: 0.15, wave: 1, time: 0,
@@ -444,6 +444,19 @@ export default function init(section, site = {}) {
     chipList.addEventListener('focusout', (e) => focusChip(e, false));
     chipList.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') focusChip(e, true); });
     chipList.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse') focusChip(e, false); });
+  }
+  // the inspector's incoming interlinks: hovering one lights that interlink (and its source) on the stage
+  const inList = out('in-list');
+  if (inList) {
+    const overIn = (e, on) => {
+      const c = e.target.closest?.('.star-ichip');
+      if (!c || e.pointerType !== 'mouse') return;
+      S.focus = on ? +c.dataset.i : -1; S.focusIn = on;
+      c.classList.toggle('is-hover', on);
+      stage.invalidate();
+    };
+    inList.addEventListener('pointerover', (e) => overIn(e, true));
+    inList.addEventListener('pointerout', (e) => overIn(e, false));
   }
 
   // ---------------------------------------------------------------- pointer on the canvas
@@ -1184,10 +1197,11 @@ export default function init(section, site = {}) {
     if (cnt) cnt.textContent = String(S.n - 1);
     const list = out('in-list');
     if (list) {
+      if (S.focusIn) { S.focus = -1; S.focusIn = false; } // the hovered chip is about to be replaced
       list.textContent = '';
       S.src.forEach((i, k) => {
         const c = mix(S.n > 1 ? i / (S.n - 1) : 0, [0, 0, 0]);
-        const chip = el('span', { class: 'star-ichip' }, [el('i', { 'aria-hidden': 'true' }), `${name(i)} → ${name(T)}`]);
+        const chip = el('span', { class: 'star-ichip', 'data-i': String(i) }, [el('i', { 'aria-hidden': 'true' }), `${name(i)} → ${name(T)}`]);
         chip.style.setProperty('--c', rgbStr(c));
         chip.style.setProperty('--k', String(k));
         list.append(chip);
@@ -1340,6 +1354,15 @@ export default function init(section, site = {}) {
       .to(fh, { opacity: 1, stagger: 0.03, duration: 0.08 }, 0.5);
   }
 
+  // the long C2P p. 3 formula scrolls sideways on phones: its fade follows the side that has more to read
+  const longEq = q('.star-nota__eq--long .math-display');
+  const onEqScroll = () => {
+    const max = longEq.scrollWidth - longEq.clientWidth, x = longEq.scrollLeft;
+    longEq.classList.toggle('is-mid', max > 2 && x > 2 && x < max - 2);
+    longEq.classList.toggle('is-end', max > 2 && x >= max - 2);
+  };
+  longEq?.addEventListener('scroll', onEqScroll, { passive: true });
+
   const ios = [];
   // assemble the star when the stage is well in view
   const ioStage = new IntersectionObserver((entries) => {
@@ -1375,6 +1398,7 @@ export default function init(section, site = {}) {
       triggers.forEach((t) => t.kill());
       figTl?.scrollTrigger?.kill();
       figTl?.kill();
+      longEq?.removeEventListener('scroll', onEqScroll);
       ios.forEach((o) => o.disconnect());
     },
   };

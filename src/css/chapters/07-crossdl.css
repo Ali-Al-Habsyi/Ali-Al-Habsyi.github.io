@@ -510,3 +510,5 @@
 @media (max-width: 560px) and (prefers-reduced-motion: reduce) {
   #crossdl .cdl-hint-s .cdl-dot, #crossdl .cdl-anat__more::after { animation: none; transition: none; }
 }
+/* file names such as CREATION_CONSTRUCTION_CYCLE_2_PRIME have no break opportunity: let them wrap on the narrowest phones */
+#crossdl cite, #crossdl figcaption, #crossdl .t-micro, #crossdl [title$=".pdf"] { overflow-wrap: anywhere; }

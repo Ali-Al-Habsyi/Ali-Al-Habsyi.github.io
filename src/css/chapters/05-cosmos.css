@@ -92,6 +92,9 @@
 #cosmos .cos-gain__scale > span:first-child { text-align: right; padding-right: .6rem; }
 #cosmos .cos-gain__scale > span:last-child { padding-left: .6rem; color: rgba(var(--cos-red-rgb), .75); white-space: nowrap; }
 #cosmos .cos-gain__one { position: relative; width: 0; overflow: visible; color: var(--ink-2); text-indent: -.2em; }
+/* "no certificate" runs past the end of the slider: with the controls flush right, keep it inside the content edge
+   (it used to sit in the gutter, touching the window edge, and widened the page at 1181–1280 px) */
+@media (min-width: 1181px) { #cosmos .cos-gain { margin-right: 2.8rem; } }
 @media (max-width: 1180px) {
   #cosmos .cos-engine__head { grid-template-columns: 1fr; }
   #cosmos .cos-controls { justify-content: flex-start; }

@@ -505,8 +505,9 @@ html.has-cursor input[type="range"] { cursor: none; }
 
 /* ------------------------------------------------------------------ overlays */
 .grain {
-  position: fixed; inset: -15%; z-index: var(--z-grain); pointer-events: none; opacity: .055; will-change: transform;
-  background-size: 220px 220px; animation: grain 1.1s steps(6) infinite;
+  /* static film grain: animating it re-composited the whole viewport every frame */
+  position: fixed; inset: 0; z-index: var(--z-grain); pointer-events: none; opacity: .055;
+  background-size: 220px 220px;
 }
 .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, .55) 100%); }
 @keyframes grain {

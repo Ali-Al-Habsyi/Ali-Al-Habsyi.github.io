@@ -345,3 +345,5 @@
   #cluster .cl-word > span { transform: none; }
   #cluster .cl-word:not(.is-on) { display: none; }
 }
+/* file names such as CREATION_CONSTRUCTION_CYCLE_2_PRIME have no break opportunity: let them wrap on the narrowest phones */
+#cluster cite, #cluster figcaption, #cluster .t-micro, #cluster [title$=".pdf"] { overflow-wrap: anywhere; }

@@ -237,7 +237,8 @@ function initMarquee(m, reduced) {
     track.style.transform = `translate3d(${x.toFixed(2)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
   };
   let active = false;
-  const io = new IntersectionObserver(([e]) => {
+  const io = new IntersectionObserver((entries) => {
+    const e = entries[entries.length - 1];
     if (e.isIntersecting && !active) { gsap.ticker.add(onTick); active = true; }
     else if (!e.isIntersecting && active) { gsap.ticker.remove(onTick); active = false; }
   });

@@ -28,7 +28,7 @@ const SHARP = {
   trace: [28, 48, 80, 120, 170], // trace samples over the 6 s window
   noise: [1.15, 0.62, 0.34, 0.16, 0.05], // sensor noise (relative)
 };
-const K_HIST = 40; // node history length
+const K_HIST = 60; // node history length (9 s: long enough that chance correlations between distant lenses stay rare)
 const H_DT = 0.15; // history sampling step (s)
 const LAG = 2; // δ = LAG · H_DT = 0.3 s
 const TRACE_T = 6; // trace window (s)
@@ -339,21 +339,21 @@ function initLab(section, { gsap, ST, reduced }) {
   const DISK = sunflower(19);
   const GSUB = sunflower(24);
   const SPOT = sunflower(7);
+  // the trace lens reads the mean over its central spot (half the lens radius): stacked on the vision lens
+  // it then shares most of that lens's patch, and their interlink loss falls reliably
   const spot = (x, y) => {
     let sum = 0;
-    const rr = R * 0.35;
+    const rr = R * 0.5;
     for (let q = 0; q < SPOT.n; q++) sum += field.f(x + SPOT.x[q] * rr, y + SPOT.y[q] * rr);
     return sum / SPOT.n;
   };
 
   // ---- per-sharpness buffers
   let visN = 0, visC = null, visX = null, visImg = null;
-  const wfPos = new Float32Array(2).fill(NaN);
   let wfIdx = null, wfMag = null;
   let tranN = 0, bins = 0, binsV = 0, tran = null, hann = null, cosT = null, sinT = null, mag = null, rowMag = null, wfC = null, wfX = null, wfImg = null, wfPeak = 0.05;
   let gN = 0, gpts = null, gval = null, gact = null, gpairs = null, gpar = null;
   let trN = 0, trv = null, trIdx = null, trVal = null;
-  const trPos = new Float32Array(2).fill(NaN);
   function rebuild() {
     const lvl = sharp - 1;
     visN = SHARP.grid[lvl];
@@ -374,7 +374,7 @@ function initLab(section, { gsap, ST, reduced }) {
     }
     gpairs = Uint16Array.from(pairs);
     trN = SHARP.trace[lvl]; trv = new Float32Array(trN);
-    trIdx = new Int32Array(trN).fill(NONE); trVal = new Float32Array(trN); trPos.fill(NaN);
+    trIdx = new Int32Array(trN).fill(NONE); trVal = new Float32Array(trN);
   }
   rebuild();
 
@@ -439,7 +439,10 @@ function initLab(section, { gsap, ST, reduced }) {
   // node histories are cached per absolute time index; only new samples (or a moved lens) cost field evaluations
   const hIdx = [0, 1, 2, 3].map(() => new Int32Array(K_HIST).fill(NONE));
   const hVal = [0, 1, 2, 3].map(() => new Float32Array(K_HIST));
-  const hPos = new Float32Array(8).fill(NaN);
+  // where each history was computed (far away at first, so the first pass fills it; NaN would never compare
+  // as "moved"): a lens that moves gets its whole window recomputed at the new place, so a link's loss
+  // answers a move at once instead of drifting over the 6 s window
+  const hPos = new Float32Array(8).fill(-1e9);
   function computeHistories() {
     const base = Math.floor(simT / H_DT);
     for (let i = 0; i < 4; i++) {
@@ -509,7 +512,6 @@ function initLab(section, { gsap, ST, reduced }) {
   function drawSpectral(ctx, L, r) {
     const N = tranN, B = bins, BV = binsV, img = wfImg.data, B1 = B + 1;
     const x0 = L.x - R * 0.9, dx = (1.8 * R) / (N - 1);
-    if (Math.abs(L.x - wfPos[0]) > 0.2 || Math.abs(L.y - wfPos[1]) > 0.2) { wfIdx.fill(NONE); wfPos[0] = L.x; wfPos[1] = L.y; }
     const nz = SHARP.noise[sharp - 1] * 0.06;
     const base = Math.floor(simT / WF_DT);
     const qm = (N - 1) / 2;
@@ -629,7 +631,6 @@ function initLab(section, { gsap, ST, reduced }) {
     const n = trN, step = TRACE_T / (n - 1);
     const base = Math.floor(simT / step);
     const nz = SHARP.noise[sharp - 1] * 0.05;
-    if (Math.abs(L.x - trPos[0]) > 0.2 || Math.abs(L.y - trPos[1]) > 0.2) { trIdx.fill(NONE); trPos[0] = L.x; trPos[1] = L.y; }
     let timeMoved = false;
     for (let k = 0; k < n; k++) {
       const idx = base - (n - 1 - k), slot = ((idx % n) + n) % n, last = k === n - 1;
@@ -712,23 +713,25 @@ function initLab(section, { gsap, ST, reduced }) {
       if (sample) { hAcc %= TDT; hHead = (hHead + 1) % TK; }
       for (let i = 0; i < NP; i++) {
         pl[i] -= dt;
-        if (pl[i] <= 0) {
-          // expired (or left the stage): stand still while the tail drains, then respawn
-          if (pl[i] < -TK * TDT) { spawn(i); continue; }
-          if (sample && hn[i]) { const o = i * TK + hHead; hx[o] = px[i]; hy[o] = py[i]; }
-          continue;
+        // expired (or left the stage): it stands still while its tail drains into it, then respawns
+        if (pl[i] < -TK * TDT) { spawn(i); continue; }
+        if (pl[i] > 0) {
+          const x = px[i], y = py[i];
+          const f0 = field.g(x, y), gx = field.g(x + 3, y) - f0, gy = field.g(x, y + 3) - f0;
+          const m = Math.hypot(gx, gy);
+          let vx = 0, vy = 0;
+          if (m > 1e-7) { vx = -gy / m; vy = gx / m; }
+          const speed = 22 + 90 * f0;
+          const nx = x + vx * speed * dt, ny = y + vy * speed * dt;
+          if (nx < -4 || ny < -4 || nx > W + 4 || ny > H + 4) pl[i] = 0;
+          else { px[i] = nx; py[i] = ny; pb[i] = f0 < 0.25 ? 0 : f0 < 0.45 ? 1 : f0 < 0.65 ? 2 : 3; }
         }
-        const x = px[i], y = py[i];
-        const f0 = field.g(x, y), gx = field.g(x + 3, y) - f0, gy = field.g(x, y + 3) - f0;
-        const m = Math.hypot(gx, gy);
-        let vx = 0, vy = 0;
-        if (m > 1e-7) { vx = -gy / m; vy = gx / m; }
-        const speed = 22 + 90 * f0;
-        const nx = x + vx * speed * dt, ny = y + vy * speed * dt;
-        if (nx < -4 || ny < -4 || nx > W + 4 || ny > H + 4) { pl[i] = 0; continue; }
-        px[i] = nx; py[i] = ny;
-        if (sample) { const o = i * TK + hHead; hx[o] = nx; hy[o] = ny; if (hn[i] < TK) hn[i]++; }
-        pb[i] = f0 < 0.25 ? 0 : f0 < 0.45 ? 1 : f0 < 0.65 ? 2 : 3;
+        // every sample tick writes every slot it owns (a stale slot would draw a stray line across the stage)
+        if (sample && (pl[i] > 0 || hn[i])) {
+          const o = i * TK + hHead;
+          hx[o] = px[i]; hy[o] = py[i];
+          if (pl[i] > 0 && hn[i] < TK) hn[i]++;
+        }
       }
     }
     // stream lines, one stroke per brightness band and age bucket, every segment drawn once
@@ -841,7 +844,19 @@ function initLab(section, { gsap, ST, reduced }) {
     }
     return linkGrad[e];
   }
-  let callA = 0, callE = -1, callG = null, callGk = '';
+  let callA = 0, callE = -1, callG = null, callGk = '', callX = 0, callY = 0, callPE = -1, kGlide = 1;
+  // does a label box (centre x, y; size tw × th) cover a data node or its two-line reading?
+  function callHits(x, y, tw, th) {
+    for (const L of lenses) {
+      if (L.nodeOn < 0.5) continue;
+      if (Math.abs(x - L.nx) < tw / 2 + 9 && Math.abs(y - L.ny) < th / 2 + 9) return true;
+      const ca = Math.cos(L.ang), sa = Math.sin(L.ang), side = ca >= 0 ? 1 : -1;
+      if (Math.abs(x - (L.nx - sa * 24 * side)) < tw / 2 + 19 && Math.abs(y - (L.ny + ca * 24 * side)) < th / 2 + 13) return true;
+    }
+    return false;
+  }
+  const CALL_DY = [0];
+  for (let k = 1; k <= 11; k++) CALL_DY.push(-9 * k, 9 * k);
   function drawLinks(ctx) {
     const p = intro.link;
     if (p <= 0.01) return;
@@ -901,7 +916,19 @@ function initLab(section, { gsap, ST, reduced }) {
     const txt = `${A.id}→${B.id}  L ${Ld[callE].toFixed(2)}`;
     ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
     const tw = Math.round(ctx.measureText(txt).width + 18), th = 22;
-    const bx = clamp(mid[callE * 2], tw / 2 + 8, W - tw / 2 - 8), by = clamp(mid[callE * 2 + 1] - 16, th + 30, H - th - 50);
+    // at the link's midpoint, or the nearest place above / below (then beside) it that keeps every data
+    // node and its reading clear; the label glides there instead of jumping
+    const mx = mid[callE * 2], my = mid[callE * 2 + 1] - 16;
+    let px = clamp(mx, tw / 2 + 8, W - tw / 2 - 8), py = clamp(my, th + 30, H - th - 50);
+    search: for (const dx of [0, -(tw / 2 + 26), tw / 2 + 26]) {
+      for (const dy of CALL_DY) {
+        const x = clamp(mx + dx, tw / 2 + 8, W - tw / 2 - 8), y = clamp(my + dy, th + 30, H - th - 50);
+        if (!callHits(x, y, tw, th)) { px = x; py = y; break search; }
+      }
+    }
+    if (callE !== callPE) { callX = px; callY = py; callPE = callE; }
+    callX += (px - callX) * kGlide; callY += (py - callY) * kGlide;
+    const bx = callX, by = callY;
     const sc = 0.85 + 0.15 * easeOut3(callA);
     const gk = `${callE}|${tw}`;
     if (gk !== callGk) {
@@ -999,6 +1026,7 @@ function initLab(section, { gsap, ST, reduced }) {
     field.setTime(simT);
     const kd = reduced ? 1 : 1 - Math.exp(-dt * 16);
     const kh = reduced ? 1 : 1 - Math.exp(-dt * 10);
+    kGlide = reduced ? 1 : 1 - Math.exp(-dt * 9);
     const ka = reduced ? 1 : 1 - Math.exp(-dt * 6);
     const cx = W * 0.5, cy = H * 0.5;
     for (const L of lenses) {
@@ -1407,7 +1435,9 @@ function initLab(section, { gsap, ST, reduced }) {
       L.lastTf = '';
     });
     allocField();
-    hPos.fill(NaN); wfPos.fill(NaN); trPos.fill(NaN);
+    // new geometry: recompute the node histories; the waterfall and the trace (recordings of what their
+    // lens actually saw, so a moved lens leaves a visible seam in them) start over
+    hPos.fill(-1e9); wfIdx.fill(NONE); trIdx.fill(NONE);
     histDirty = true;
   }
   // touch screens (phones, tablets) render this busy, soft-edged stage at 1.5x: 44 % fewer pixels per

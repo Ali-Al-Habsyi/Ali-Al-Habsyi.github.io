@@ -928,6 +928,14 @@ export default function init(section, site = {}) {
   }, { threshold: 0.15 });
   if (!reduced) ioStage.observe(stageEl);
   ios.push(ioStage);
+  // createStage (core) reads only the first IntersectionObserver entry of a batch: when the garden leaves and re-enters
+  // the viewport between two deliveries (a fast scroll jump, a resize) it can stay paused on screen, worms frozen.
+  // One frame after any visibility change, check the real geometry and resume or pause to match.
+  const ioWake = new IntersectionObserver(() => requestAnimationFrame(() => {
+    const r = canvas.getBoundingClientRect(), vis = r.width > 0 && r.bottom > -120 && r.top < innerHeight + 120;
+    if (vis && !stage.running) { stage.visible = true; stage.play(); } else if (!vis && stage.visible) { stage.visible = false; stage.pause(); }
+  }), { rootMargin: '120px 0px' });
+  ioWake.observe(canvas); ios.push(ioWake);
   // the kind glyphs only crawl while the cards are on screen
   const kindsGrid = q('.worm-kinds__grid');
   if (kindsGrid && !reduced) {

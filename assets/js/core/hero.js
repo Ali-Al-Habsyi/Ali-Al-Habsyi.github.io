@@ -349,7 +349,7 @@ export function initHero(section, { onReady, onTarget } = {}) {
     running = true; last = performance.now(); raf = requestAnimationFrame(loop);
   }
   function pause() { running = false; cancelAnimationFrame(raf); }
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? play() : pause(); });
+  const io = new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; visible ? play() : pause(); });
   io.observe(section);
   const onVis = () => (document.hidden ? pause() : play());
   document.addEventListener('visibilitychange', onVis);

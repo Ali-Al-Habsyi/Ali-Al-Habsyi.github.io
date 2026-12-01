@@ -66,7 +66,9 @@ export function createStage(container, opts = {}) {
 
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
-  const io = new IntersectionObserver(([e]) => {
+  // one batch can hold several entries for the same canvas (left and re-entered): the last one is current
+  const io = new IntersectionObserver((entries) => {
+    const e = entries[entries.length - 1];
     s.visible = e.isIntersecting;
     if (s.visible) play(); else pause();
   }, { rootMargin: '120px 0px' });

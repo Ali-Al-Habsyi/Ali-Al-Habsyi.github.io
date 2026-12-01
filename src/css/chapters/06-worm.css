@@ -225,13 +225,14 @@
 }
 #worm .worm-algo__title { font: 500 .78rem/1.4 var(--f-mono); letter-spacing: .04em; color: var(--ink-2); padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
 #worm .worm-algo__title b { color: var(--ink); }
+/* a line that does not fit breaks after its left-hand side, "= …" hanging under it: the box never scrolls sideways */
 #worm .worm-algo__line {
-  position: relative; padding: .35rem .5rem .35rem 2rem; border-radius: 6px; white-space: nowrap; counter-increment: alg;
+  position: relative; padding: .35rem .5rem .35rem calc(2rem + 1.2em); text-indent: -1.2em; border-radius: 6px; white-space: normal; counter-increment: alg;
   transition: background .45s, box-shadow .45s;
 }
-#worm .worm-algo__line::before { content: counter(alg); position: absolute; left: .55rem; top: 50%; transform: translateY(-50%); font: 500 .69rem/1 var(--f-mono); color: var(--ink-4); }
+#worm .worm-algo__line::before { content: counter(alg); position: absolute; left: .55rem; top: 1.1rem; transform: translateY(-50%); text-indent: 0; font: 500 .69rem/1 var(--f-mono); color: var(--ink-4); }
 #worm .worm-algo__line .katex { font-size: .86em; }
-#worm .worm-algo__part { display: inline-block; }
+#worm .worm-algo__part { display: inline-block; text-indent: 0; }
 #worm .worm-algo__line.is-on { background: rgba(var(--w-a-rgb), .1); box-shadow: inset 2px 0 0 var(--amber); }
 #worm .worm-algo__line.is-on::before { color: var(--amber); }
 
@@ -364,7 +365,7 @@
 }
 @media (max-width: 640px) {
   #worm .worm-algo { overflow: visible; padding: .8rem .75rem; }
-  #worm .worm-algo__line { white-space: normal; padding: .4rem .35rem .45rem 1.75rem; }
+  #worm .worm-algo__line { white-space: normal; padding: .4rem .35rem .45rem 1.75rem; text-indent: 0; }
   #worm .worm-algo__line::before { top: .78rem; transform: none; }
   #worm .worm-algo__part--rhs { display: block; padding-left: 1.2em; margin-top: .15rem; }
 }
