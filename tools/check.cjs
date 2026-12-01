@@ -94,15 +94,17 @@ async function main() {
     const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const s = performance.now(); const f = () => { n++; if (performance.now() - s < 1000) requestAnimationFrame(f); else res(n); }; requestAnimationFrame(f); }));
     await page.screenshot({ path: path.join(OUT, `${tag}-${String(i + 1).padStart(2, '0')}-${id}.png`) });
     for (let k = 1; k <= DEEP; k++) {
-      const more = await page.evaluate(([cid, k]) => {
+      const more = await page.evaluate(([cid, k, n]) => {
         const el = document.getElementById(cid);
         const top = el.getBoundingClientRect().top + window.scrollY;
-        const y = top + k * innerHeight * 0.85;
+        // spread the N deep shots over the whole chapter (at least 0.85 viewport apart)
+        const step = Math.max(innerHeight * 0.85, (el.getBoundingClientRect().height - innerHeight * 0.7) / n);
+        const y = top + k * step;
         if (y > top + el.getBoundingClientRect().height - innerHeight * 0.3) return false;
         const l = window.__site?.lenis;
         if (l) l.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
         return true;
-      }, [id, k]);
+      }, [id, k, DEEP]);
       if (!more) break;
       await page.waitForTimeout(1100);
       await page.screenshot({ path: path.join(OUT, `${tag}-${String(i + 1).padStart(2, '0')}-${id}-${k}.png`) });
