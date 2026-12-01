@@ -274,7 +274,8 @@ function initLab(section, reduced, cleanups) {
     const [ax, ay] = SYSTEMS[S.sys].axes;
     g.fillStyle = 'rgba(238,241,250,0.7)'; g.font = `500 12px ${MONO}`;
     subText(g, ax, s.w - 18, V.cy - 14, 'right');
-    subText(g, ay, V.cx + 10, 18, 'left');
+    // on narrow stages the figure label and the hint occupy the top band: drop the y-axis name below them
+    subText(g, ay, V.cx + 10, s.w < 560 ? 124 : 18, 'left');
   }
   function subText(g, [base, sub], x, y, align) {
     g.textBaseline = 'middle';
@@ -614,6 +615,13 @@ function initLab(section, reduced, cleanups) {
     },
   });
   cleanups.push(() => stage.destroy());
+  // the HUD wraps to two lines on narrower stages: keep the hint above it whatever its height
+  const hudEl = q('.mx-hud');
+  if (hudEl && window.ResizeObserver) {
+    const ro = new ResizeObserver(() => stageEl.style.setProperty('--mx-hud-h', `${Math.round(hudEl.offsetHeight)}px`));
+    ro.observe(hudEl);
+    cleanups.push(() => ro.disconnect());
+  }
 
   // ---------------------------------------------------------------- DOM sync
   canvas.addEventListener('pointercancel', () => { S.down = null; });
@@ -1148,7 +1156,7 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
     const g = plot.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    const L = 30, R = 6, T = 8, B = 16;
+    const L = 42, R = 6, T = 8, B = 16;
     const xs = (n) => L + ((n - 1) / (N - 1)) * (w - L - R);
     const ys = (lv) => T + (-lv / 14) * (h - T - B);
     g.strokeStyle = 'rgba(160,180,255,0.12)'; g.lineWidth = 1;
@@ -1158,8 +1166,9 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
       g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
       g.fillText(lv ? `1e${minus(String(lv))}` : '1', L - 5, y);
     }
-    g.textAlign = 'center'; g.textBaseline = 'top';
-    for (const n of [1, 10, 20, 30]) g.fillText(`n ${n}`, xs(n), h - B + 4);
+    g.textBaseline = 'top';
+    // the end labels align inwards so they are never cut by the canvas edge
+    for (const n of [1, 10, 20, 30]) { g.textAlign = n === 1 ? 'left' : n === N ? 'right' : 'center'; g.fillText(`n ${n}`, n === N ? w - R : xs(n), h - B + 4); }
     g.strokeStyle = 'rgba(238,241,250,0.25)';
     g.beginPath();
     for (let n = 1; n <= N; n++) { const lv = Math.log10(Math.abs(PSI ** n / F[n])); if (n === 1) g.moveTo(xs(n), ys(lv)); else g.lineTo(xs(n), ys(lv)); }

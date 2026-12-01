@@ -164,6 +164,10 @@
 #cluster .cl-hud__sel sup { font-size: .75em; line-height: 0; }
 #cluster .cl-hud__sel b { color: var(--magenta); }
 #cluster .cl-hint-touch { display: none; }
+#cluster .cl-hint-ill { display: none; color: var(--ink-3); }
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 5/6) {
+  #cluster .cl-hint-ill { display: inline; }
+}
 @media (hover: none), (pointer: coarse) {
   #cluster .cl-hint-touch { display: inline; }
   #cluster .cl-hint-fine { display: none; }
@@ -273,7 +277,9 @@
   #cluster .cl-eqs { grid-template-columns: 1fr; }
   #cluster .cl-side--sticky { position: static; }
 }
-@media (max-width: 760px) {
+/* phones, and tablets held upright: type on top, the tree in the middle, controls below
+   (cluster.js measures the same query, so the canvas layout follows) */
+@media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 5/6) {
   #cluster .cl-pin { margin-block: 2.5rem 1.5rem; }
   #cluster .cl-stage { min-height: 620px; }
   #cluster .cl-scrim {
@@ -303,6 +309,23 @@
   #cluster .cl-hud { gap: .3rem 1rem; padding: .75rem var(--gutter); font-size: .69rem; }
   #cluster .cl-hud > span:nth-child(2) { display: none; }
   #cluster .cl-hud__sel { margin-left: 0; flex-basis: 100%; max-width: none; white-space: normal; min-height: 2.6em; }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (max-aspect-ratio: 5/6) {
+  #cluster .cl-pin { margin-block: clamp(3.5rem, 6vh, 5rem) clamp(2rem, 4vh, 3rem); }
+  #cluster .cl-type { top: calc(var(--nav-h) + 1.4rem); column-gap: 1.6rem; row-gap: .8rem; }
+  #cluster .cl-order { font-size: 7.5rem; }
+  #cluster .cl-words { font-size: 1.3rem; padding-bottom: 1rem; }
+  #cluster .cl-level { padding-left: 1rem; max-width: 62ch; }
+  #cluster .cl-level__title { font-size: 1.02rem; }
+  #cluster .cl-level__text { font-size: .94rem; line-height: 1.55; }
+  #cluster .cl-ui { bottom: 5rem; justify-content: flex-start; gap: 1rem 2.4rem; }
+  #cluster .cl-step { width: 2.5rem; height: 2.5rem; font-size: .8rem; }
+  #cluster .cl-steps__row::before, #cluster .cl-steps__fill { left: 1.25rem; right: 1.25rem; }
+  #cluster .cl-hud { padding: .95rem var(--gutter); font-size: var(--fs-micro); }
+  #cluster .cl-hud > span:nth-child(2) { display: inline; }
+  #cluster .cl-hud__sel { min-height: 0; }
+}
+@media (max-width: 760px) {
   #cluster .cl-nabla__stage { min-height: 660px; }
   #cluster .cl-nabla__controls { width: 100%; }
   #cluster .cl-nabla__hud { font-size: .69rem; gap: .25rem .9rem; }

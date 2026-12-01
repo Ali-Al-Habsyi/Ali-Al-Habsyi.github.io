@@ -79,10 +79,11 @@
               <h3 class="t-h3 ev-panel__h" id="ev-chart-h">Every study against the line</h3>
             </div>
             <div class="ev-panel__ctrls">
+              <div class="ev-ctl"><span class="ev-ctl__k" aria-hidden="true">Studies</span>
               <div class="seg ev-seg" role="group" aria-label="Studies shown" data-ev-scope>
                 <button type="button" data-value="c24" aria-pressed="true">Cycle 24</button>
                 <button type="button" data-value="all" aria-pressed="false">All cycles</button>
-              </div>
+              </div></div>
               <button type="button" class="btn btn--sm ev-toggle" aria-pressed="false" data-ev-controls data-cursor="controls"><span class="ev-toggle__sw" aria-hidden="true"></span>Controls</button>
             </div>
           </div>
@@ -128,24 +129,28 @@
               <h3 class="t-h3 ev-panel__h" id="ev-race-h">Fewer steps, <span class="t-grad">longer clock</span></h3>
             </div>
             <div class="ev-panel__ctrls ev-race__ctrls">
+              <div class="ev-ctl"><span class="ev-ctl__k" aria-hidden="true">Race in</span>
               <div class="seg ev-seg" role="group" aria-label="Race in" data-ev-unit>
                 <button type="button" data-value="steps" aria-pressed="true">Steps</button>
                 <button type="button" data-value="calls" aria-pressed="false">Map calls</button>
                 <button type="button" data-value="ms" aria-pressed="false">CPU time</button>
-              </div>
-              <div class="seg ev-seg" role="group" aria-label="Graph size" data-ev-size>
+              </div></div>
+              <div class="ev-ctl"><span class="ev-ctl__k" aria-hidden="true">Nodes · links</span>
+              <div class="seg ev-seg" role="group" aria-label="Graph size: nodes and links" data-ev-size>
                 <button type="button" data-value="0" aria-pressed="true">6 · 16</button>
                 <button type="button" data-value="1" aria-pressed="false">9 · 36</button>
                 <button type="button" data-value="2" aria-pressed="false">12 · 64</button>
-              </div>
+              </div></div>
+              <div class="ev-ctl"><span class="ev-ctl__k" aria-hidden="true">Seed</span>
               <div class="seg ev-seg" role="group" aria-label="Seed" data-ev-seed>
                 <button type="button" data-value="113" aria-pressed="true">113</button>
                 <button type="button" data-value="227" aria-pressed="false">227</button>
-              </div>
-              <div class="seg ev-seg" role="group" aria-label="States" data-ev-cond>
+              </div></div>
+              <div class="ev-ctl"><span class="ev-ctl__k" aria-hidden="true">Condition</span>
+              <div class="seg ev-seg" role="group" aria-label="Condition: free or clamped states" data-ev-cond>
                 <button type="button" data-value="free" aria-pressed="true">Free</button>
                 <button type="button" data-value="clamped" aria-pressed="false">Clamped</button>
-              </div>
+              </div></div>
             </div>
           </div>
           <div class="stage ev-race" data-cursor="none">

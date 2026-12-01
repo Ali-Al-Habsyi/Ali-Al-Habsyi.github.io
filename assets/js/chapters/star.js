@@ -659,17 +659,23 @@ export default function init(section, site = {}) {
 
   // ---------------------------------------------------------------- render
   function draw(g, t, dt) {
+    const PF0 = window.__vprof;
+    if (PF0 && PF0.flush) { const t0 = performance.now(); draw2(g, t, dt); g.getImageData(0, 0, 1, 1); (PF0.ms ||= []).push(performance.now() - t0); return; }
+    draw2(g, t, dt);
+  }
+  function draw2(g, t, dt) {
     step(reduced ? 0 : dt, t);
+    const PF = window.__vprof || {};
     g.clearRect(0, 0, S.w, S.h);
-    drawBackdrop(g, t);
+    if (!PF.noBack) drawBackdrop(g, t);
     if (!S.assembled) return;
-    drawEdges(g, t);
+    if (!PF.noEdges) drawEdges(g, t);
     drawRoute(g);
-    drawPulses(g, t);
+    if (!PF.noPulses) drawPulses(g, t);
     drawWave(g);
     drawShocks(g, t);
-    drawNodes(g, t);
-    drawLabels(g);
+    if (!PF.noNodes) drawNodes(g, t);
+    if (!PF.noLabels) drawLabels(g);
     drawCount(g, t);
     drawLens(g, t);
   }

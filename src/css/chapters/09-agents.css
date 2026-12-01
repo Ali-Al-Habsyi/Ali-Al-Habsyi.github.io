@@ -310,6 +310,9 @@
 }
 #agents .ag-nb { white-space: nowrap; }
 
+/* phones: the long system name of the OOE chain fits the column without a scrollbar */
+@media (max-width: 480px) { #agents .ag-eq-ooe .katex-display > .katex { font-size: .94em; } }
+
 /* phones: let the tower use the full width so its labels stay at 11 px or more */
 @media (max-width: 560px) {
   #agents .ag-tower__frame { margin-inline: calc(-1 * var(--gutter) + .35rem); padding: .55rem .45rem 2rem; }

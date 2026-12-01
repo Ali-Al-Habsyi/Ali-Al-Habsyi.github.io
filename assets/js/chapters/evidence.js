@@ -210,7 +210,7 @@ export default async function init(section, site = {}) {
   const hudPt = q('[data-hud="pt"]'), hudUp = q('[data-hud="up"]'), hudRows = q('[data-hud="rows"]');
   const hint = q('[data-ev-hint]');
   if (hint && touch) hint.textContent = 'Drag sideways on the chart to move τ · tap a row or a fit';
-  const A = { scope: 'c24', ctl: false, tau: TARGET, intro: reduced ? 1 : 0, introDone: reduced, hot: -1, hotFit: -1, drag: null, ptr: 'mouse', w: 0, h: 0, x0: 0, x1: 0, small: false, top: 40, rowH: 60 };
+  const A = { scope: 'c24', ctl: false, tau: TARGET, judged: true, intro: reduced ? 1 : 0, introDone: reduced, hot: -1, hotFit: -1, drag: null, ptr: 'mouse', w: 0, h: 0, x0: 0, x1: 0, small: false, top: 40, rowH: 60 };
   const S = svg('svg', { class: 'ev-chart__svg', role: 'group', 'aria-label': 'Held-out NRMSE by study against the 0.15 target' }, chartEl);
   const defs = svg('defs', null, S);
   const grad = svg('linearGradient', { id: 'ev-grad-pass', gradientUnits: 'userSpaceOnUse', x1: 0, x2: 100, y1: 0, y2: 0 }, defs);
@@ -342,18 +342,23 @@ export default async function init(section, site = {}) {
   }
   const layoutAll = () => rows.forEach((r) => r.show && layoutRow(r));
 
+  const UNJUDGED = 'rgba(125,134,163,.72)';
   function paintChart() {
-    const tau = A.tau;
+    const tau = A.tau, judged = A.judged, over = judged ? C.red : UNJUDGED;
     const f = clamp(tau / DMAX);
     gStops[1].setAttribute('offset', f); gStops[2].setAttribute('offset', f);
     gStops[1].setAttribute('stop-color', signal(clamp(tau / TARGET) * 0.5 + 0.02));
-    const x = xOf(tau), axY = A.h - 28, flip = x > A.w - 90;
+    gStops[2].setAttribute('stop-color', over); gStops[3].setAttribute('stop-color', over);
+    const x = xOf(tau), axY = A.h - 28, flip = x > A.w - 90, bx = flip ? x - 80 : x + 9;
     setA(pHalo, { x1: x, x2: x, y1: A.top - 30, y2: axY });
     setA(pLine, { x1: x, x2: x, y1: A.top - 30, y2: axY });
     setA(pKnob, { cx: x, cy: A.top - 30 });
     pText.textContent = `τ ${tau.toFixed(3)}`;
-    setA(pBox, { x: flip ? x - 80 : x + 9, y: A.top - 39 });
-    setA(pText, { x: flip ? x - 73 : x + 16, y: A.top - 26 });
+    setA(pBox, { x: bx, y: A.top - 39 });
+    setA(pText, { x: bx + 7, y: A.top - 26 });
+    // the probe's value box slides over the "TARGET 0.15" label: let the label step back while they overlap
+    const tx = xOf(TARGET);
+    tText.style.opacity = bx < tx - 8 && bx + 70 > tx - 96 ? '0.12' : '';
     let pt = 0, up = 0, n = 0, clean = 0, nr = 0;
     for (const r of rows) {
       if (!r.show) continue;
@@ -362,7 +367,7 @@ export default async function init(section, site = {}) {
       for (const ft of r.fits) {
         const ok = ft.f.v <= tau;
         pass += ok; pt += ok; up += ft.f.ci[1] <= tau; n++;
-        ft.dot.setAttribute('fill', ok ? C.ink : C.red);
+        ft.dot.setAttribute('fill', ok ? C.ink : over);
         for (const c of ft.ctl) {
           const better = c.v >= ft.f.v; // the model beats this control
           c.link.setAttribute('stroke', better ? 'rgba(195,255,74,.3)' : 'rgba(255,93,108,.95)');
@@ -372,7 +377,7 @@ export default async function init(section, site = {}) {
       const k = r.fits.length;
       clean += pass === k;
       r.stat.textContent = `${pass}/${k} ≤ τ`;
-      r.stat.setAttribute('class', `ev-row__stat ${pass === k ? 'is-pass' : pass ? 'is-part' : 'is-fail'}`);
+      r.stat.setAttribute('class', `ev-row__stat${pass === k ? ' is-pass' : !judged ? '' : pass ? ' is-part' : ' is-fail'}`);
     }
     if (hudPt) hudPt.textContent = `${pt} / ${n}`;
     if (hudUp) hudUp.textContent = `${up} / ${n}`;
@@ -385,7 +390,7 @@ export default async function init(section, site = {}) {
   let applyTau = null;
   function setTau(v, user = true) {
     A.tau = clamp(Math.round(v * 1000) / 1000, 0.005, DMAX);
-    if (user) { scanTl?.kill(); scanTl = null; chartEl.classList.add('is-used'); }
+    if (user) { scanTl?.kill(); scanTl = null; A.judged = true; gProbe.style.opacity = ''; chartEl.classList.add('is-used'); }
     if (tauIn && Math.abs(+tauIn.value - A.tau) > 1e-9) { tauIn.value = A.tau; applyTau?.(); }
     if (tauOut) tauOut.textContent = A.tau.toFixed(3);
     paintChart();
@@ -509,25 +514,30 @@ export default async function init(section, site = {}) {
     respread();
   });
   on(q('[data-ev-reset]'), 'click', () => {
-    scanTl?.kill(); scanTl = null;
+    scanTl?.kill(); scanTl = null; A.judged = true; gProbe.style.opacity = '';
     if (gsap && !reduced) { const o = { v: A.tau }; tw(gsap.to(o, { v: TARGET, duration: 0.8, ease: 'power3.inOut', onUpdate: () => setTau(o.v, false) })); } else setTau(TARGET, false);
   });
 
   const roChart = new ResizeObserver(() => layoutChart());
   roChart.observe(chartEl);
   layoutChart();
-  setTau(reduced ? TARGET : 0.005, false);
+  setTau(TARGET, false);                       // the board's resting truth until the chart plays its intro
+  if (!reduced && gsap) gProbe.style.opacity = '0';
+  // intro: the fits fly in unjudged while the probe scans from 0 up to the 0.15 line, judging each fit as it
+  // passes (the counters count along); on 0.15 the fits left above the line turn red and ring
   function introChart() {
     if (reduced || !gsap) { A.intro = 1; A.introDone = true; layoutChart(); setTau(TARGET, false); return; }
+    A.judged = false;
+    setTau(0.005, false);
     tw(gsap.to(A, {
       intro: 1, duration: 1.7, ease: 'none', onUpdate: layoutAll,
       onComplete: () => { A.introDone = true; rows.forEach((r) => { r.g.style.opacity = ''; }); layoutAll(); },
     }));
+    tw(gsap.to(gProbe, { opacity: 1, duration: 0.5, delay: 0.7, clearProps: 'opacity' }));
     const o = { v: 0.005 };
-    scanTl = tw(gsap.timeline({ delay: 1.1 })
-      .to(o, { v: DMAX, duration: 2.1, ease: 'power1.inOut', onUpdate: () => setTau(o.v, false) })
-      .to(o, { v: TARGET, duration: 1.1, ease: 'power3.inOut', onUpdate: () => setTau(o.v, false) })
-      .call(pingFails));
+    scanTl = tw(gsap.timeline({ delay: 0.9 })
+      .to(o, { v: TARGET, duration: 1.9, ease: 'power2.inOut', onUpdate: () => setTau(o.v, false) })
+      .call(() => { A.judged = true; setTau(TARGET, false); pingFails(); }));
   }
   // as the probe lands on 0.15, every fit above the line rings once, in reading order:
   // the condition that fails is the first thing the settled board points at
@@ -553,7 +563,7 @@ export default async function init(section, site = {}) {
     const panel = q('.ev-panel--chart');
     if (!panel) return;
     if (A.scope !== 'c24') scopeSeg?.querySelector('[data-value="c24"]')?.click();
-    scanTl?.kill(); scanTl = null;
+    scanTl?.kill(); scanTl = null; A.judged = true; gsap?.killTweensOf(gProbe); gProbe.style.opacity = '';
     if (!A.introDone) { gsap?.killTweensOf(A); A.intro = 1; A.introDone = true; rows.forEach((r) => { r.g.style.opacity = ''; }); layoutAll(); }
     if (site.lenis) site.lenis.scrollTo(panel, { offset: -90, duration: 1.2 });
     else panel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -598,6 +608,7 @@ export default async function init(section, site = {}) {
     R.running = !reduced; R.bursts.length = 0;
     R.done = racers.map(() => reduced);
     renderScore();
+    raceStage?.play();           // the stage loop runs only while the race (or a finish burst) is moving
     raceStage?.invalidate();
   }
   function renderScore() {
@@ -701,7 +712,7 @@ export default async function init(section, site = {}) {
     g.strokeStyle = 'rgba(255,181,71,.13)'; g.lineWidth = 6;
     g.beginPath(); g.moveTo(fx, axY + 6); g.lineTo(fx, s.h - 18); g.stroke();
     g.save();
-    g.setLineDash([5, 5]); g.lineDashOffset = reduced ? 0 : -t * 10;
+    g.setLineDash([5, 5]); g.lineDashOffset = -(R.clock / (R.umax || 1)) * 30; // marches with the race clock, rests when it ends
     g.strokeStyle = C.amber; g.lineWidth = 1.2;
     g.beginPath(); g.moveTo(fx, axY + 6); g.lineTo(fx, s.h - 18); g.stroke();
     g.restore();
@@ -756,14 +767,17 @@ export default async function init(section, site = {}) {
       g.fillStyle = R.done[i] ? (rc.rank === 0 ? C.lime : `rgba(238,241,250,${dim})`) : `rgba(125,134,163,${dim})`;
       g.fillText(txt, x1, y - 11);
     });
-    for (const b of R.bursts) {
+    for (let k = R.bursts.length - 1; k >= 0; k--) {
+      const b = R.bursts[k];
       b.t += dt;
       const p = b.t / 0.9;
-      if (p >= 1) continue;
+      if (p >= 1) { R.bursts.splice(k, 1); continue; }
       const rc = racers[b.i];
       g.strokeStyle = rgbaA(rc.rgb, (1 - p) * 0.9); g.lineWidth = 1.5;
       g.beginPath(); g.arc(rxOf(racerPos(rc).L), laneY(b.i), 6 + easeOut(p) * 26, 0, Math.PI * 2); g.stroke();
     }
+    // a finished race is a still picture: stop the loop (hover and controls redraw it on demand)
+    if (s.running && !R.running && !R.bursts.length) s.pause();
   }
   function raceTip(i) {
     const rc = racers[i];
@@ -837,7 +851,7 @@ export default async function init(section, site = {}) {
   }
   const minT = tensors.reduce((a, b) => (b.min < a.min ? b : a));
   const minC = coefs.reduce((a, b) => (Math.abs(b.v) < Math.abs(a.v) ? b : a));
-  const P = { cs: 3, d: 2, H: 1, pad: 12, top: 22, cols: 1, w: 0, dpr: 1, tau: 1e-8, sweep: reduced ? 1 : 0, swept: reduced, hover: -1, find: null, findT: 0, layerOk: false };
+  const P = { cs: 3, d: 2, H: 1, pad: 12, top: 22, cols: 1, w: 0, dpr: 1, tau: 1e-8, sweep: reduced ? 1 : 0, swept: reduced, sweeping: false, hover: -1, find: null, findT: 0, layerOk: false };
   let colOf = null, rowOf = null, gridIdx = null, colCum = null, tenCol = null, coefCol = null;
   const base = document.createElement('canvas'), lit = document.createElement('canvas');
   const bctx = base.getContext('2d'), lctx = lit.getContext('2d');
@@ -968,11 +982,6 @@ export default async function init(section, site = {}) {
       }
     } else g.drawImage(lit, 0, 0, s.w, s.h);
     const d = P.d;
-    if (!reduced && P.swept) { // a few scalars flash, as if re-checked
-      const r = rng(Math.floor(t * 6) + 1);
-      g.fillStyle = 'rgba(255,255,255,.92)';
-      for (let k = 0; k < 28; k++) { const i = Math.floor(r() * nDots); if (thr[i] > P.tau) g.fillRect(dotX(i) - 0.5, dotY(i) - 0.5, d + 1, d + 1); }
-    }
     const mark = (i, color, pulse) => {
       const [a, n] = cellsOf(i);
       g.fillStyle = color;
@@ -993,6 +1002,8 @@ export default async function init(section, site = {}) {
       if (P.findT > 6 && !reduced) P.find = null;
     }
     if (P.hover >= 0) mark(P.hover, '#fff', null);
+    // once swept, the field is a still picture: stop the loop until the next sweep frame, find pulse, hover or τ change
+    if (s.running && !P.sweeping && !(P.find && !reduced)) s.pause();
   }
   const auditStage = auditEl ? createStage(auditEl, {
     canvas: $('canvas', auditEl), draw: drawAudit,
@@ -1020,7 +1031,7 @@ export default async function init(section, site = {}) {
     }
   }
   let sweepTw = null, litRaf = 0, thrReady = false;
-  const finishSweep = () => { if (P.swept) return; sweepTw?.kill(); P.sweep = 1; P.swept = true; renderAuditHud(); };
+  const finishSweep = () => { if (P.swept) return; sweepTw?.kill(); P.sweep = 1; P.swept = true; P.sweeping = false; renderAuditHud(); };
   if (thrIn) bindRange(thrIn, null, (v) => {
     P.tau = 10 ** v;
     if (thrOut) thrOut.innerHTML = sci(P.tau, 1);
@@ -1038,12 +1049,15 @@ export default async function init(section, site = {}) {
     const b = auditEl.getBoundingClientRect(), k = b.width / (P.w || 1);
     tip.show(tipX(b.left + (dotX(i) + P.d / 2) * k), b.top + dotY(i) * k - 14, `${auditTip(i)}<br><b>${kind === 'move' ? 'The smallest move of all 32,380 scalars' : 'The smallest of all 1,806 coefficients'}</b>`, 'top');
     tipTouch = true;
+    auditStage?.play();
     auditStage?.invalidate();
   }
   $$('[data-ev-find]', section).forEach((b) => on(b, 'click', () => find(b.dataset.evFind)));
   function startSweep() {
     if (reduced || !gsap) { finishSweep(); auditStage?.invalidate(); return; }
-    sweepTw = tw(gsap.to(P, { sweep: 1, duration: 3.2, ease: 'power1.inOut', onUpdate: renderAuditHud, onComplete: () => { P.swept = true; renderAuditHud(); } }));
+    P.sweeping = true;
+    auditStage?.play();
+    sweepTw = tw(gsap.to(P, { sweep: 1, duration: 3.2, ease: 'power1.inOut', onUpdate: renderAuditHud, onComplete: () => { P.swept = true; P.sweeping = false; renderAuditHud(); auditStage?.invalidate(); } }));
   }
   renderAuditHud();
   once(auditEl, startSweep, 0.35);

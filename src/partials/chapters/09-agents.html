@@ -23,13 +23,13 @@
       </figure>
 
       <!-- centrepiece: Agents on the star -------------------------------------- -->
-      <div class="col-wide ag-lab" data-ag="walker">
+      <div class="col-wide ag-lab" data-ag="walker" data-palette="Agents on the star|Watch a WalkerDRL learn which data nodes to integrate, or pause and integrate them yourself">
         <div class="ag-lab__bar" data-reveal="up">
           <div class="ag-lab__title">
             <span class="t-micro ag-eyebrow">Centrepiece · live</span>
             <h3 class="t-h2">Agents on the star</h3>
           </div>
-          <p class="ag-lab__intro">A WalkerDRL over a nine-node DL-StarSystem, with the state tuples and the “simplest loss-configuration” of <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;7</cite>. Each episode it starts at the target <b>D1</b>, chooses which node to integrate next or to settle, and is paid the loss it removes minus the cost of acquiring the node. Two of the nodes only help together.</p>
+          <p class="ag-lab__intro">A WalkerDRL over a nine-node DL-StarSystem, with the state tuples and the “simplest loss-configuration” of <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;7</cite>. Each episode it starts at the target <b>D1</b>, chooses which node to integrate next or to settle, and is paid the loss it removes minus the cost of acquiring the node. The arc around each node shows what it removes on its own: two of the nodes only help together.</p>
         </div>
 
         <div class="ag-lab__grid">
@@ -101,7 +101,7 @@
             <div class="ag-how__body">
               <p>An illustrative environment, computed in your browser. Eight candidate nodes D2–D9 and the target D1 are synthetic series: D2 and D3 carry direct signal, D5 is a noisy copy of D2, D6 is weak, D8 and D9 are noise, and the target contains the product of D4 and D7, so those two are useless alone and valuable together. For every one of the 2<sup>8</sup> = 256 states <tex>s=(D_{m_i})</tex> the loss <tex>L_s</tex> is the held-out error of a ridge regression on the “CombPer” features of the integrated nodes (each node and every pairwise product), normalised so that <span class="ag-nb"><tex>L_\varnothing = 1</tex>.</span></p>
               <p>An action integrates one more node (states one index apart, as in the documents) or settles. The reward is the documents’ simplest loss-configuration <tex>\tilde r_i = L_{s_{i-1}} - L_{s_i}</tex> minus an acquisition cost <span class="ag-nb"><tex>c</tex>;</span> the Cycle 24 code’s WalkerDRL reward likewise subtracts move and focus costs (<code>src/crossdl/walker.py</code>). The learner is tabular Q-learning or SARSA(λ) with ε-greedy exploration and step sizes that shrink with visits — the documents name TD(λ), SARSA(λ) and Q-learners for this role (<cite class="ag-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p.&nbsp;17</cite>). The greedy baseline takes the best one-step reward and stops when none is positive.</p>
-              <div class="eq"><span class="eq__tag">simulation</span><tex display>Q(s_i,a_i)\leftarrow Q(s_i,a_i)+\alpha\big[r_i+\gamma\max_{a}Q(s_{i+1},a)-Q(s_i,a_i)\big]</tex></div>
+              <div class="eq"><span class="eq__tag">simulation</span><tex display>\begin{aligned}Q(s_i,a_i)\leftarrow{}&amp;Q(s_i,a_i)+\alpha\big[r_i\\ &amp;+\gamma\max_{a}Q(s_{i+1},a)-Q(s_i,a_i)\big]\end{aligned}</tex></div>
             </div>
           </details>
         </div>
@@ -119,7 +119,7 @@
       </div>
 
       <!-- secondary: HypersimplecticDRL ----------------------------------------- -->
-      <div class="col-wide ag-hs" data-ag="simplex">
+      <div class="col-wide ag-hs" data-ag="simplex" data-palette="HypersimplecticDRL|Drag a mixture of three avenues of inference over the loss surface while an agent learns the way to its optimum">
         <div class="ag-hs__copy">
           <p class="t-micro ag-eyebrow" data-reveal="up">Secondary interactive · HypersimplecticDRL</p>
           <h3 class="t-h1 ag-hs__title" data-split="lines">Mixing the avenues of&nbsp;inference</h3>
@@ -158,7 +158,7 @@
       </div>
 
       <!-- algorithms 1-3 ------------------------------------------------------------ -->
-      <div class="col-wide ag-algos" data-ag="algos">
+      <div class="col-wide ag-algos" data-ag="algos" data-palette="Algorithms 1–3|Learners, then configurors of learners: the three preliminary algorithms of C2, step by step">
         <div class="ag-algos__sticky">
           <div class="ag-algos__head">
             <div>
@@ -205,7 +205,7 @@
       </div>
 
       <!-- configurors: CompletionExpansionDRL tower -------------------------------- -->
-      <figure class="col-text ag-tower" data-reveal="up">
+      <figure class="col-text ag-tower" data-reveal="up" data-palette="CompletionExpansionDRL|Which agent configures which: the tower of C2 p. 21, built box by box">
         <div class="ag-tower__frame panel">
           <svg class="ag-tower__svg" viewBox="0 0 460 436" role="img" aria-labelledby="ag-tower-title">
             <title id="ag-tower-title">Schematic from CREATION__CONSTRUCTION_CYCLE_2 page 21: HypersimplecticDRL feeds the DLClusterSystem; CompletionExpansionDRL feeds both; CompletionExpansionDRL II and III feed every component above them.</title>
@@ -243,7 +243,7 @@
       </div>
 
       <!-- AlphaChip analogy ---------------------------------------------------------- -->
-      <div class="col-wide ag-chip" data-ag="chip">
+      <div class="col-wide ag-chip" data-ag="chip" data-palette="AlphaChip analogy|Chip placement and CNN construction by deep reinforcement learning, step for step">
         <div class="ag-chip__copy">
           <blockquote class="pull ag-chip__quote" data-reveal="up">Convolutional Neural Network construction by Deep Reinforcement Learning and Chip-placement by Deep Reinforcement Learning are one-to-one translatable.<cite title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;1</cite></blockquote>
           <div class="prose" data-reveal="up">

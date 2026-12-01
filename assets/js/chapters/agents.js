@@ -552,6 +552,11 @@ function initWalker(root, ctx, world) {
     if (kind === 'replay') {
       const ro = learner.rollout();
       const trivial = ro.trs.length < 2;
+      // the very first display: train until there is an exploring episode that integrates something
+      for (let k = 0; trivial && k < 8 && !(trails.length && trails[trails.length - 1].path.length); k++) {
+        const t = learner.episode();
+        if (t) onEpisodeDone(t);
+      }
       const ex = (trivial || (learner.eps() > 0.4 && !show.lastExplore)) ? exploringTrs() : null;
       show.exploring = Boolean(ex);
       show.lastExplore = show.exploring;

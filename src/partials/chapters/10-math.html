@@ -22,7 +22,8 @@
           <tex display>\begin{aligned}
 x'(t) &amp;= A\,x(t),\qquad x(0)=x_0\\
 x(t) &amp;= e^{tA}x_0=\sum_{k\ge 0}\frac{t^k}{k!}\,A^k x_0\\
-&amp;= C\operatorname{diag}\!\big(e^{\lambda_j t}\big)C^{-1}x_0=\sum_{j=1}^{m} v_j\,e^{\lambda_j t}\,c_j
+&amp;= C\operatorname{diag}\!\big(e^{\lambda_j t}\big)C^{-1}x_0\\
+&amp;=\sum_{j=1}^{m} v_j\,e^{\lambda_j t}\,c_j
 \end{aligned}</tex>
           <p class="mx-eq__note"><tex>v_j = Ce_j</tex> are the eigenvectors; the weight <span class="mx-nb"><tex>c_j</tex>,</span> printed as <span class="mx-nb"><tex>C^{-1}x_0e_j</tex>,</span> is the <tex>j</tex>-th entry of <span class="mx-nb"><tex>C^{-1}x_0</tex>.</span></p>
         </div>
@@ -317,7 +318,7 @@ e^{tA} &amp;= e^{\mu_+ t}P_+ + e^{\mu_- t}P_-
         <article class="mx-err__card">
           <header class="mx-err__head"><b>Two · y″ − y = 0 as a system</b><span class="t-micro" title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FP · p.&nbsp;10</span></header>
           <div class="mx-err__pair">
-            <div class="mx-err__cell"><span class="t-micro">As printed</span><tex display>\begin{gathered}\partial x/\partial t=\textcolor{#ffb547}{A^{-1}B}\,x(t)\\ A=[1\ 0]^\top[-1\ 1]^\top,\ B=[-1\ 0]^\top[1\ 1]^\top\end{gathered}</tex></div>
+            <div class="mx-err__cell"><span class="t-micro">As printed</span><tex display>\begin{aligned}&amp;\partial x/\partial t=\textcolor{#ffb547}{A^{-1}B}\,x(t)\\ &amp;A=[1\ 0]^\top[-1\ 1]^\top\\ &amp;B=[-1\ 0]^\top[1\ 1]^\top\end{aligned}</tex></div>
             <div class="mx-err__cell is-co"><span class="t-micro">Standard form</span><tex display>\begin{gathered}x'=\textcolor{#4df3ff}{\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}}x\\ e^{tA}=\begin{pmatrix}\cosh t&amp;\sinh t\\ \sinh t&amp;\cosh t\end{pmatrix}\end{gathered}</tex></div>
           </div>
           <p class="mx-err__note">From <tex>A'x'+B'x=0</tex> the system reads <span class="mx-nb"><tex>x'=-A^{-1}Bx</tex>.</span> The illustrative extensions give a matrix with the right eigenvalues, <span class="mx-nb"><tex>\pm1</tex>,</span> that does not act on <span class="mx-nb"><tex>x=(y,y')</tex>;</span> the rows <tex>y'=y'</tex> and <tex>y''=y</tex> give the matrix on the right.</p>
@@ -349,8 +350,8 @@ e^{tA} &amp;= e^{\mu_+ t}P_+ + e^{\mu_- t}P_-
         <article class="mx-err__card mx-err__card--wide">
           <header class="mx-err__head"><b>Four · Fibonacci eigenpairs</b><span class="t-micro" title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FP · p.&nbsp;10</span></header>
           <div class="mx-err__pair">
-            <div class="mx-err__cell"><span class="t-micro">As printed</span><tex display>v_1=[+\phi\ 1]^\top,\ v_1=[-\phi\ 1]^\top,\ \lambda_1=\phi,\ \lambda_2=\textcolor{#ffb547}{\phi};\quad e^{\phi t},\ \textcolor{#ffb547}{e^{-\phi t}}</tex></div>
-            <div class="mx-err__cell is-co"><span class="t-micro">Standard form</span><tex display>v_1=[\phi\ 1]^\top,\ \lambda_1=\phi;\quad v_2=[\psi\ 1]^\top,\ \lambda_2=\textcolor{#4df3ff}{\psi=-1/\phi};\quad e^{\phi t},\ \textcolor{#4df3ff}{e^{\psi t}}</tex></div>
+            <div class="mx-err__cell"><span class="t-micro">As printed</span><tex display>\begin{aligned}&amp;v_1=[+\phi\ 1]^\top,\ v_1=[-\phi\ 1]^\top\\ &amp;\lambda_1=\phi,\ \lambda_2=\textcolor{#ffb547}{\phi}\\ &amp;e^{\phi t},\ \textcolor{#ffb547}{e^{-\phi t}}\end{aligned}</tex></div>
+            <div class="mx-err__cell is-co"><span class="t-micro">Standard form</span><tex display>\begin{aligned}&amp;v_1=[\phi\ 1]^\top,\ v_2=[\psi\ 1]^\top\\ &amp;\lambda_1=\phi,\ \lambda_2=\textcolor{#4df3ff}{\psi=-1/\phi}\\ &amp;e^{\phi t},\ \textcolor{#4df3ff}{e^{\psi t}}\end{aligned}</tex></div>
           </div>
           <p class="mx-err__note">With <tex>x(0)=[1\ 0]^\top</tex> the weights are <span class="mx-nb"><tex>c_1=-c_2=1/\sqrt5</tex>,</span> constant in <span class="mx-nb"><tex>t</tex>.</span> The printed list of powers also reads <tex>[5\ 2]^\top[3\ 2]^\top</tex> where <span class="mx-nb"><tex>A^4=[5\ 3]^\top[3\ 2]^\top</tex>.</span></p>
         </article>

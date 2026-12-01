@@ -83,7 +83,7 @@
 #math .mx-handle:focus-visible { outline: none; }
 
 #math .mx-hint {
-  position: absolute; left: 1.2rem; bottom: 3.3rem; z-index: 2; max-width: calc(100% - 2.4rem);
+  position: absolute; left: 1.2rem; bottom: calc(var(--mx-hud-h, 2.6rem) + .45rem); z-index: 2; max-width: calc(100% - 2.4rem);
   padding: .4rem .7rem; border-radius: 8px; background: rgba(4, 5, 10, .6); border: 1px solid var(--line);
   color: var(--ink-2); pointer-events: none; transition: opacity .6s, transform .6s var(--ease-out);
 }
@@ -149,7 +149,7 @@
 #math .mx-ticks span.is-on { height: 9px; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
 #math .mx-ticks__cap { margin-top: .35rem; color: var(--ink-4); letter-spacing: .08em; }
 
-#math .mx-layers { display: flex; flex-wrap: wrap; gap: .4rem; }
+#math .mx-layers { display: flex; flex-wrap: wrap; gap: .4rem; align-content: center; align-items: center; }
 #math .mx-chip {
   display: inline-flex; align-items: center; gap: .45rem; padding: .36rem .7rem; border-radius: 999px; border: 1px solid var(--line-strong);
   font: 500 .6875rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3);
