@@ -1,0 +1,283 @@
+<section class="chapter" id="orders" data-module="orders" data-accent="lime" data-title="Interlink orders"
+         data-preview="Swap every interlink of a complete graph for a node, order after order, and count exactly what vanishes, holds or explodes.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Interlink orders · the vertex–edge swap</p>
+        <h2 class="t-display od-title" data-split="lines">Every link becomes a <span class="od-grad">node</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Turn each interlink of a star into a node of its own, and join two new nodes wherever their links met. That is the vertex–edge swap. Each swap is one order deeper — and for a complete bidirectional graph of three or more data nodes it never runs out.</p>
+    </header>
+
+    <div class="chapter__body od-intro">
+      <div class="col-text prose od-prose" data-stagger>
+        <p>Creation’s star systems are complete bidirectional graphs, and the core file draws a consequence straight from graph theory: “all theories on CBG’s carry oer to the theoryt of DLStarSystem” <span class="od-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 2</span>. Its one illustration is the <strong>vertex–edge swap</strong>. Every edge becomes a vertex, and two new vertices are joined whenever their edges met at a vertex — the <em>line graph</em> <tex>L(G)</tex> of graph theory. Applied to a star, the interlinks become data nodes, and the links between them are interlinks of interlinks.</p>
+        <p>Orders count the swaps. Nodes of order <tex>-1</tex> are the observations “in their purest forms”; an order-0 node is the bidirectional link of two of them, <span class="od-nw"><tex>D^{(0)}_1 \mathrel{:\overset{\sim}{=}} [D^{-1}_1 \leftrightarrow D^{-1}_2]</tex>,</span> and an order-1 node links two order-0 nodes — the ladder further down unfolds them rung by rung. The order is a dial like the node count: “Interlink-order, Intralink-order, etc., no MAGIC-NUMBERS, but hyperparameters” <span class="od-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 6</span>.</p>
+        <p>Whether the swap grows, holds or vanishes depends only on where it starts. The files state the threshold twice, and both statements are exact, for two readings of an edge: the machine below runs either, and its verdicts test each claim. Past the threshold every swap multiplies — the opposite motion to <a href="#cluster">learning to the 6th order</a>, where thirty-two nodes merge pair by pair into one root.</p>
+        <p class="od-legend t-micro">C2 = CREATION__CONSTRUCTION_CYCLE_2 · C2P = CREATION_CONSTRUCTION_CYCLE_2_PRIME · WP = WORMPROPAGATION_PRIME · FP = FINAL_PROPOSAL (PRIME FILE) · all in <span class="nocase">Claude-CCycleI-2</span></p>
+      </div>
+
+      <aside class="col-side od-three panel panel--pad" data-reveal="up" data-palette="Three meanings of order|The order of a star, of a node and of learning, side by side">
+        <p class="t-micro od-eyebrow"><span class="od-dot" aria-hidden="true"></span>One word, three orders</p>
+        <ol class="od-three__list" role="list">
+          <li>
+            <span class="od-three__k" aria-hidden="true">01</span>
+            <div>
+              <h3 class="od-three__h">Order of a star</h3>
+              <p>Its node count. <q>Call the above, Starlink Order 5. Starlink Orders 1, . . . 5 work. Generalization to higher orders would but require a heavier computer.</q></p>
+              <cite title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FINAL_PROPOSAL · p. 16</cite>
+            </div>
+          </li>
+          <li>
+            <span class="od-three__k" aria-hidden="true">02</span>
+            <div>
+              <h3 class="od-three__h">Order of a node</h3>
+              <p>Its interlink depth <tex>D^{(k)}_i</tex>, from the observations at <tex>-1</tex> upward. <q>Continue interlink-construction to order I, this is a hyperparameter in DL-StarSystem.</q></p>
+              <cite title="WORMPROPAGATION_PRIME.pdf">WORMPROPAGATION_PRIME · p. 26</cite>
+            </div>
+          </li>
+          <li>
+            <span class="od-three__k" aria-hidden="true">03</span>
+            <div>
+              <h3 class="od-three__h">Order of learning</h3>
+              <p>Training an interlink <q>is to learn learning</q>; stacked, it is learning to the n’th order. <a class="link" href="#cluster">See the H-tree →</a></p>
+              <cite title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 5</cite>
+            </div>
+          </li>
+        </ol>
+        <p class="od-three__foot">The swap ties the first two together: it raises every node’s order by one, and the star’s order becomes its number of links.</p>
+      </aside>
+    </div>
+
+    <figure class="od-big">
+      <blockquote class="pull od-big__q" data-reveal="up">One single illustration lies in the fact that infinitely hyperinterlinking is only possible for CBG’s of order ≥ 3, since the vertex-edge-swap brings rise to dual CBG’s of higher orders only if the original CBG is of order ≥ 3.<cite title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 2</cite></blockquote>
+    </figure>
+
+    <!-- ===================================================== the swap machine -->
+    <div class="od-machine" id="orders-machine" data-palette="Vertex–edge swap machine|Swap every edge of a complete graph for a node, order after order, with exact counts">
+      <div class="od-machine__head">
+        <div class="od-machine__title">
+          <p class="t-micro od-eyebrow"><span class="od-dot" aria-hidden="true"></span>Vertex–edge swap machine · exact counts, illustrative layout</p>
+          <h3 class="t-h2">Swap a <span class="od-grad" data-o="ordinal">fifth</span>-order star</h3>
+        </div>
+        <div class="od-controls" aria-label="Swap machine controls">
+          <div class="ctrl od-ctrl">
+            <span class="ctrl__label" id="od-n-l">Data nodes <output data-o="n-out">5</output></span>
+            <div class="seg od-seg" data-od-n role="group" aria-labelledby="od-n-l">
+              <button type="button" data-value="2" aria-pressed="false">2</button>
+              <button type="button" data-value="3" aria-pressed="false">3</button>
+              <button type="button" data-value="4" aria-pressed="false">4</button>
+              <button type="button" data-value="5" aria-pressed="true">5</button>
+              <button type="button" data-value="6" aria-pressed="false">6</button>
+              <button type="button" data-value="7" aria-pressed="false">7</button>
+            </div>
+          </div>
+          <div class="ctrl od-ctrl">
+            <span class="ctrl__label" id="od-read-l">Each pair carries</span>
+            <div class="seg od-seg" data-od-read role="group" aria-labelledby="od-read-l">
+              <button type="button" data-value="und" aria-pressed="true">One edge</button>
+              <button type="button" data-value="dir" aria-pressed="false">Two interlinks</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="od-machine__grid">
+        <div class="stage od-stage" data-cursor="none">
+          <canvas class="stage__canvas" role="img" aria-label="Vertex–edge swap of K5, one edge per pair, interlink order 0: 5 nodes and 10 links, a complete graph."></canvas>
+          <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+          <div class="stage__label od-stage__label t-micro" aria-hidden="true"><b data-o="sig">L<sup>0</sup>(K<sub>5</sub>)</b> <span data-o="read-label">one edge per pair</span></div>
+          <p class="od-stage__hint t-micro" aria-hidden="true">Press <b>Swap</b> or drag the timeline · hover a node for its parentage</p>
+          <p class="od-status t-micro" data-o="status" data-kind="grow" aria-hidden="true"><i></i><span data-o="status-text">Grows · ×2 nodes at the next swap</span></p>
+          <p class="od-cap" data-o="cap" hidden></p>
+          <div class="stage__hud od-hud" aria-hidden="true">
+            <span class="od-hud__live">Live · exact counts</span>
+            <span>Order <b data-hud="order">0</b></span>
+            <span>Nodes <b data-hud="nodes">5</b></span>
+            <span>Links <b data-hud="links">10</b></span>
+            <span>Degree <b data-hud="deg">4</b></span>
+            <span class="od-hud__opt">Density <b data-hud="density">1.000</b></span>
+            <span>Complete <b data-hud="complete">yes</b></span>
+          </div>
+        </div>
+
+        <div class="od-deck">
+          <div class="od-deck__btns">
+            <button type="button" class="btn btn--sm od-back" data-act="back" aria-label="Swap back one order" disabled><span aria-hidden="true">‹</span> Back</button>
+            <button type="button" class="btn od-swap" data-act="swap" data-magnetic="0.25" data-cursor="swap">
+              <span class="od-swap__dial" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle class="od-swap__p" cx="20" cy="20" r="17" pathLength="1"/></svg><i>⇄</i></span>
+              <span class="od-swap__txt"><b>Swap</b><small data-o="swap-sub">order 0 → 1</small></span>
+            </button>
+            <button type="button" class="btn btn--sm btn--ghost od-reset" data-act="reset" disabled>Reset</button>
+          </div>
+          <div class="od-time">
+            <label class="sr-only" for="od-scrub">Interlink order, from 0 to 4</label>
+            <input type="range" id="od-scrub" min="0" max="4" step="0.01" value="0" aria-valuetext="Order 0: data nodes">
+            <div class="od-time__ticks" data-od-ticks>
+              <button type="button" data-s="0" style="--x:0" class="is-on"><b>0</b><span>data nodes</span></button>
+              <button type="button" data-s="1" style="--x:.25"><b>1</b><span>interlinks</span></button>
+              <button type="button" data-s="2" style="--x:.5"><b>2</b><span>interinterlinks</span></button>
+              <button type="button" data-s="3" style="--x:.75"><b>3</b><span>inter<sup>3</sup>links</span></button>
+              <button type="button" data-s="4" style="--x:1"><b>4</b><span>inter<sup>4</sup>links</span></button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="od-side" aria-label="Exact counts per order">
+          <div class="od-now">
+            <span class="t-micro">Interlink order</span>
+            <div class="od-now__row"><b class="od-now__n" data-o="now-n">0</b><span class="od-now__name" data-o="now-name">data nodes</span></div>
+          </div>
+          <table class="od-table">
+            <caption class="sr-only">Exact node and link counts of the iterated vertex–edge swap, per interlink order</caption>
+            <thead><tr><th scope="col">Order</th><th scope="col">Nodes</th><th scope="col" data-o="th-links">Links</th><th scope="col"><abbr title="complete graph">Compl.</abbr></th></tr></thead>
+            <tbody data-o="rows">
+              <tr data-s="0" class="is-on" style="--c:rgba(195,255,74,1)"><th scope="row"><i aria-hidden="true"></i>0<span>data nodes</span></th><td>5</td><td>10</td><td class="od-yes">✓</td></tr>
+              <tr data-s="1" style="--c:rgba(77,243,255,1)"><th scope="row"><i aria-hidden="true"></i>1<span>interlinks</span></th><td>10</td><td>30</td><td class="od-no">—</td></tr>
+              <tr data-s="2" style="--c:rgba(140,107,255,1)"><th scope="row"><i aria-hidden="true"></i>2<span>interinterlinks</span></th><td>30</td><td>150</td><td class="od-no">—</td></tr>
+              <tr data-s="3" style="--c:rgba(255,79,216,1)"><th scope="row"><i aria-hidden="true"></i>3<span>inter<sup>3</sup>links</span></th><td>150</td><td>1,350</td><td class="od-no">—</td></tr>
+              <tr data-s="4" class="is-cloud" style="--c:rgba(255,181,71,1)"><th scope="row"><i aria-hidden="true"></i>4<span>inter<sup>4</sup>links</span></th><td>1,350</td><td>22,950</td><td class="od-no">—</td></tr>
+              <tr data-s="5" class="is-cloud is-beyond" style="--c:rgba(255,93,108,1)"><th scope="row"><i aria-hidden="true"></i>5<span>inter<sup>5</sup>links</span></th><td>22,950</td><td>757,350</td><td class="od-no">—</td></tr>
+            </tbody>
+          </table>
+          <p class="od-table__key t-micro"><span><i></i>drawn</span><span><i class="is-ring"></i>drawn as a cloud · counted</span></p>
+          <div class="od-formula">
+            <p class="t-micro od-formula__k" data-o="f-k">Next swap · order 0 → 1</p>
+            <p class="od-formula__l" data-read="und"><tex>|V(L(G))| = |E(G)|</tex><span class="od-formula__eq">=</span><b data-o="f1">10</b></p>
+            <p class="od-formula__l" data-read="und"><tex>|E(L(G))| = \textstyle\sum_v \binom{\deg v}{2}</tex><span class="od-formula__eq">=</span><b data-o="f2">5 × C(4, 2) = 30</b></p>
+            <p class="od-formula__l" data-read="dir" hidden><tex>|V(L(D))| = |A(D)|</tex><span class="od-formula__eq">=</span><b data-o="f1">20</b></p>
+            <p class="od-formula__l" data-read="dir" hidden><tex>|A(L(D))| = \textstyle\sum_v \deg^{-}\!v\,\deg^{+}\!v</tex><span class="od-formula__eq">=</span><b data-o="f2">5 × 4 × 4 = 80</b></p>
+          </div>
+          <figure class="od-plot">
+            <svg class="od-plot__svg" viewBox="0 0 320 190" role="img" aria-label="Nodes per interlink order on a log scale, one line per data-node count from 2 to 7"></svg>
+            <figcaption class="t-micro">Nodes per order · log scale · one line per <i class="nocase">n</i> — click to load</figcaption>
+          </figure>
+        </aside>
+      </div>
+      <p class="sr-only" aria-live="polite" data-o="live"></p>
+
+      <div class="od-verdicts" data-stagger="0.1">
+        <article class="od-v">
+          <p class="t-micro od-v__k">Claim · <span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 2</span></p>
+          <blockquote class="od-v__q">“<span class="od-v__lead">One single illustration lies in the fact that infinitely hyperinterlinking is only possible for CBG’s of order ≥ 3, since </span><span class="od-v__ell">…</span>the vertex-edge-swap brings rise to dual CBG’s of higher orders only if the original CBG is of order ≥ 3.”</blockquote>
+          <p class="od-v__read"><b>Two interlinks per pair</b>, as in Figure 1 of the final proposal <span class="od-ref" title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FP · p. 16</span>. <tex>n</tex> nodes swap into <tex>n(n-1)</tex> — more than <tex>n</tex> exactly when <tex>n \ge 3</tex>. Two nodes swap into two, forever.</p>
+          <p class="od-v__verdict is-ok"><i aria-hidden="true"></i>Exact</p>
+          <button type="button" class="btn btn--sm" data-act="demo" data-n="3" data-read="dir" data-to="3">Run n = 3, two interlinks <span aria-hidden="true">↑</span></button>
+        </article>
+        <article class="od-v">
+          <p class="t-micro od-v__k">Claim · <span title="WORMPROPAGATION_PRIME.pdf">WP · p. 26</span></p>
+          <blockquote class="od-v__q">“That more than 3 data-nodes mean infinite growth of the StarLink through creation of hyperinterlinks (This is a mathematical result!)”</blockquote>
+          <p class="od-v__read"><b>One edge per pair.</b> <tex>n</tex> nodes swap into <tex>\binom{n}{2}</tex> — more than <tex>n</tex> exactly when <tex>n \ge 4</tex>. <tex>K_3</tex> swaps into <tex>K_3</tex> forever; <tex>K_2</tex> shrinks to <tex>K_1</tex> and vanishes.</p>
+          <p class="od-v__verdict is-ok"><i aria-hidden="true"></i>Exact</p>
+          <button type="button" class="btn btn--sm" data-act="demo" data-n="3" data-read="und" data-to="3">Run n = 3, one edge <span aria-hidden="true">↑</span></button>
+        </article>
+        <article class="od-v">
+          <p class="t-micro od-v__k">Claim · <span title="WORMPROPAGATION_PRIME.pdf">WP · p. 27</span></p>
+          <blockquote class="od-v__q">“Now Vertex-edge-WAP and give the dual complete biderictional graph of each of the latter graphs.”</blockquote>
+          <p class="od-v__read">The swapped graph is complete only where it cannot grow: <tex>K_3</tex> with one edge per pair, two nodes with two interlinks. Every growing swap thins out — for <tex>K_5</tex> the density falls 1 → 0.67 → 0.34 → 0.12. The earlier file says as much: “Interlinking does not give CBG → Graph-theoretic computational analysis” <span class="od-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p. 25</span>.</p>
+          <p class="od-v__verdict is-warn"><i aria-hidden="true"></i>Complete only if every pair is re-linked</p>
+          <button type="button" class="btn btn--sm" data-act="demo" data-n="5" data-read="und" data-to="3">Run n = 5 to order 3 <span aria-hidden="true">↑</span></button>
+        </article>
+      </div>
+
+      <div class="od-math" data-stagger="0.08">
+        <div class="eq"><span class="eq__tag">One edge per pair · line graph, then from K<sub>n</sub> with degree d<sub>s</sub></span><div class="od-eq__row"><tex display>|V(L(G))| = |E(G)|,</tex><tex display>|E(L(G))| = \sum_{v\in V(G)} \binom{\deg v}{2}</tex></div><div class="od-eq__row"><tex display>d_s = 2 + 2^{s}(n-3),</tex><tex display>|V_{s+1}| = \tfrac{1}{2}\,|V_s|\,d_s</tex></div></div>
+        <div class="eq"><span class="eq__tag">Two interlinks per pair · line digraph, then from K<sub>n</sub></span><div class="od-eq__row"><tex display>|V(L(D))| = |A(D)|,</tex><tex display>|A(L(D))| = \sum_{v\in V(D)} \deg^{-}(v)\,\deg^{+}(v)</tex></div><div class="od-eq__row"><tex display>|V_s| = n\,(n-1)^{s},</tex><tex display>|A_s| = n\,(n-1)^{s+1}</tex></div></div>
+      </div>
+      <p class="od-fine t-micro">Node positions come from an illustrative force-directed relaxation. With two interlinks per pair, a node of order <i>s</i> is a route of <i>s</i> interlinks — D1 → D2 → D5 of the star’s inquiry is a node of order 2. Task One of C2 asks for this drawing <span class="od-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p. 24</span>: “Draw the first interlink-order of … of node-order (-1) with Starlink-order 1 for data-environment-count 2,3,4,5,6 and 7.”</p>
+    </div>
+  </div>
+
+  <div class="marquee od-marquee" data-speed="40" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item">Data</span>
+      <span class="marquee__item"><span class="t-outline">interlink</span></span>
+      <span class="marquee__item">artificial data</span>
+      <span class="marquee__item"><span class="t-outline">deeper interlink</span></span>
+      <span class="marquee__item">artificial data</span>
+      <span class="marquee__item"><span class="t-outline">deeper interlink</span></span>
+      <span class="marquee__item">etc.</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="chapter__body od-lower">
+      <!-- ===================================================== the order ladder -->
+      <div class="od-ladder col-wide" data-palette="The order ladder|Observations of order −1 up to deeper interlinks, unfolded bracket by bracket">
+        <div class="od-ladder__text">
+          <p class="t-micro od-eyebrow"><span class="od-dot" aria-hidden="true"></span>The order ladder · <span title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 6</span></p>
+          <h3 class="t-h2" data-split="lines">Observations below, deeper interlinks above</h3>
+          <p class="od-ladder__p">The core file prints the first rungs with neighbouring indices — three order-0 nodes, then <tex>D^{(1)}_1</tex> and <tex>D^{(1)}_2</tex> — and stops at “etc.”. Continued, every rung rests on the one below, and every bracket opens onto two older ones. Select a node to unfold it down to the observations it is built from.</p>
+          <blockquote class="pull od-ladder__q" data-reveal="up">This should be the logical order. Higher orders define deeper interlinks, which are constructible through NN-link-hyperparametric variability for infininterlinking or are constructible through data-hyperparametric interlinking semi-infininterlinking.<cite title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 6</cite></blockquote>
+        </div>
+        <figure class="od-ladder__fig">
+          <div class="od-lad">
+            <div class="od-lad__rail" aria-hidden="true"><span>3</span><span>2</span><span>1</span><span>0</span><span>−1</span></div>
+            <svg class="od-lad__svg" viewBox="0 0 400 460" role="group" aria-labelledby="od-lad-t"><title id="od-lad-t">The order ladder: five observations of order minus 1 at the bottom; every node above links two neighbours of the order below, up to one node of order 3.</title><g class="od-lad__links"><path class="od-ll" data-r="1" data-i="0" data-c="0" pathLength="1" d="M48 401C48 364 86 372 86 335"/><path class="od-ll" data-r="1" data-i="0" data-c="1" pathLength="1" d="M124 401C124 364 86 372 86 335"/><path class="od-ll" data-r="1" data-i="1" data-c="1" pathLength="1" d="M124 401C124 364 162 372 162 335"/><path class="od-ll" data-r="1" data-i="1" data-c="2" pathLength="1" d="M200 401C200 364 162 372 162 335"/><path class="od-ll" data-r="1" data-i="2" data-c="2" pathLength="1" d="M200 401C200 364 238 372 238 335"/><path class="od-ll" data-r="1" data-i="2" data-c="3" pathLength="1" d="M276 401C276 364 238 372 238 335"/><path class="od-ll" data-r="1" data-i="3" data-c="3" pathLength="1" d="M276 401C276 364 314 372 314 335"/><path class="od-ll" data-r="1" data-i="3" data-c="4" pathLength="1" d="M352 401C352 364 314 372 314 335"/><path class="od-ll" data-r="2" data-i="0" data-c="0" pathLength="1" d="M86 309C86 272 124 280 124 243"/><path class="od-ll" data-r="2" data-i="0" data-c="1" pathLength="1" d="M162 309C162 272 124 280 124 243"/><path class="od-ll" data-r="2" data-i="1" data-c="1" pathLength="1" d="M162 309C162 272 200 280 200 243"/><path class="od-ll" data-r="2" data-i="1" data-c="2" pathLength="1" d="M238 309C238 272 200 280 200 243"/><path class="od-ll" data-r="2" data-i="2" data-c="2" pathLength="1" d="M238 309C238 272 276 280 276 243"/><path class="od-ll" data-r="2" data-i="2" data-c="3" pathLength="1" d="M314 309C314 272 276 280 276 243"/><path class="od-ll" data-r="3" data-i="0" data-c="0" pathLength="1" d="M124 217C124 180 162 188 162 151"/><path class="od-ll" data-r="3" data-i="0" data-c="1" pathLength="1" d="M200 217C200 180 162 188 162 151"/><path class="od-ll" data-r="3" data-i="1" data-c="1" pathLength="1" d="M200 217C200 180 238 188 238 151"/><path class="od-ll" data-r="3" data-i="1" data-c="2" pathLength="1" d="M276 217C276 180 238 188 238 151"/><path class="od-ll" data-r="4" data-i="0" data-c="0" pathLength="1" d="M162 125C162 88 200 96 200 59"/><path class="od-ll" data-r="4" data-i="0" data-c="1" pathLength="1" d="M238 125C238 88 200 96 200 59"/></g><g class="od-lad__nodes"><g class="od-ln" data-cursor="none" data-r="0" data-i="0" transform="translate(48 414)" tabindex="0" role="button" aria-label="D 1 at order minus 1, an observation"><circle class="od-ln__halo" r="21"/><circle class="od-ln__body" r="12"/><path class="od-ln__wave" d="M-6.5 1L-4 -3.5L-1.5 4L1 -4.5L3.5 3L6 -1"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">−1</tspan><tspan class="sub" dy="8">1</tspan></text></g><g class="od-ln" data-cursor="none" data-r="0" data-i="1" transform="translate(124 414)" tabindex="0" role="button" aria-label="D 2 at order minus 1, an observation"><circle class="od-ln__halo" r="21"/><circle class="od-ln__body" r="12"/><path class="od-ln__wave" d="M-6.5 1L-4 -3.5L-1.5 4L1 -4.5L3.5 3L6 -1"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">−1</tspan><tspan class="sub" dy="8">2</tspan></text></g><g class="od-ln" data-cursor="none" data-r="0" data-i="2" transform="translate(200 414)" tabindex="0" role="button" aria-label="D 3 at order minus 1, an observation"><circle class="od-ln__halo" r="21"/><circle class="od-ln__body" r="12"/><path class="od-ln__wave" d="M-6.5 1L-4 -3.5L-1.5 4L1 -4.5L3.5 3L6 -1"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">−1</tspan><tspan class="sub" dy="8">3</tspan></text></g><g class="od-ln" data-cursor="none" data-r="0" data-i="3" transform="translate(276 414)" tabindex="0" role="button" aria-label="D 4 at order minus 1, an observation"><circle class="od-ln__halo" r="21"/><circle class="od-ln__body" r="12"/><path class="od-ln__wave" d="M-6.5 1L-4 -3.5L-1.5 4L1 -4.5L3.5 3L6 -1"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">−1</tspan><tspan class="sub" dy="8">4</tspan></text></g><g class="od-ln" data-cursor="none" data-r="0" data-i="4" transform="translate(352 414)" tabindex="0" role="button" aria-label="D 5 at order minus 1, an observation"><circle class="od-ln__halo" r="21"/><circle class="od-ln__body" r="12"/><path class="od-ln__wave" d="M-6.5 1L-4 -3.5L-1.5 4L1 -4.5L3.5 3L6 -1"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">−1</tspan><tspan class="sub" dy="8">5</tspan></text></g><g class="od-ln" data-cursor="none" data-r="1" data-i="0" transform="translate(86 322)" tabindex="0" role="button" aria-label="D 1 at order 0"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(0)</tspan><tspan class="sub" dy="8">1</tspan></text></g><g class="od-ln" data-cursor="none" data-r="1" data-i="1" transform="translate(162 322)" tabindex="0" role="button" aria-label="D 2 at order 0"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(0)</tspan><tspan class="sub" dy="8">2</tspan></text></g><g class="od-ln" data-cursor="none" data-r="1" data-i="2" transform="translate(238 322)" tabindex="0" role="button" aria-label="D 3 at order 0"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(0)</tspan><tspan class="sub" dy="8">3</tspan></text></g><g class="od-ln" data-cursor="none" data-r="1" data-i="3" transform="translate(314 322)" tabindex="0" role="button" aria-label="D 4 at order 0"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(0)</tspan><tspan class="sub" dy="8">4</tspan></text></g><g class="od-ln" data-cursor="none" data-r="2" data-i="0" transform="translate(124 230)" tabindex="0" role="button" aria-label="D 1 at order 1"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(1)</tspan><tspan class="sub" dy="8">1</tspan></text></g><g class="od-ln" data-cursor="none" data-r="2" data-i="1" transform="translate(200 230)" tabindex="0" role="button" aria-label="D 2 at order 1"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(1)</tspan><tspan class="sub" dy="8">2</tspan></text></g><g class="od-ln" data-cursor="none" data-r="2" data-i="2" transform="translate(276 230)" tabindex="0" role="button" aria-label="D 3 at order 1"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(1)</tspan><tspan class="sub" dy="8">3</tspan></text></g><g class="od-ln" data-cursor="none" data-r="3" data-i="0" transform="translate(162 138)" tabindex="0" role="button" aria-label="D 1 at order 2"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(2)</tspan><tspan class="sub" dy="8">1</tspan></text></g><g class="od-ln" data-cursor="none" data-r="3" data-i="1" transform="translate(238 138)" tabindex="0" role="button" aria-label="D 2 at order 2"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(2)</tspan><tspan class="sub" dy="8">2</tspan></text></g><g class="od-ln" data-cursor="none" data-r="4" data-i="0" transform="translate(200 46)" tabindex="0" role="button" aria-label="D 1 at order 3"><circle class="od-ln__halo" r="21"/><rect class="od-ln__body" x="-9" y="-9" width="18" height="18" rx="3" transform="rotate(45)"/><circle class="od-ln__core" r="2.6"/><text class="od-ln__t" x="17" y="4">D<tspan class="sup" dy="-5">(3)</tspan><tspan class="sub" dy="8">1</tspan></text></g></g></svg>
+            <ol class="od-lad__rungs" role="list">
+              <li data-r="4"><b>deeper interlink · etc.</b><span class="od-lad__f"><tex>D^{(3)}_1 \mathrel{:\overset{\sim}{=}} [D^{(2)}_1 \leftrightarrow D^{(2)}_2]</tex></span></li>
+              <li data-r="3"><b>inter3link</b><span class="od-lad__f"><tex>D^{(2)}_i \mathrel{:\overset{\sim}{=}} [D^{(1)}_i \leftrightarrow D^{(1)}_{i+1}]</tex></span></li>
+              <li data-r="2"><b>interinterlink <em>printed</em></b><span class="od-lad__f"><tex>D^{(1)}_i \mathrel{:\overset{\sim}{=}} [D^{(0)}_i \leftrightarrow D^{(0)}_{i+1}]</tex></span></li>
+              <li data-r="1"><b>interlink <em>printed</em></b><span class="od-lad__f"><tex>D^{(0)}_i \mathrel{:\overset{\sim}{=}} [D^{-1}_i \leftrightarrow D^{-1}_{i+1}]</tex></span></li>
+              <li data-r="0"><b>observation</b><span class="od-lad__f">“the bservations in their purest forms”</span></li>
+            </ol>
+          </div>
+          <div class="od-lad__out" aria-live="polite">
+            <p class="od-lad__sel"><b data-o="lad-name">D<sup>(1)</sup><sub>1</sub></b><span data-o="lad-meta">order 1 · interinterlink · printed on p. 6</span></p>
+            <p class="od-lad__def" data-o="lad-def">:≅ [D<sup>(0)</sup><sub>1</sub> ↔ D<sup>(0)</sup><sub>2</sub>]</p>
+            <p class="od-lad__exp" data-o="lad-exp"></p>
+            <p class="od-lad__stats t-micro" data-o="lad-stats">rests on 3 observations · 4 references · bracket depth 2</p>
+          </div>
+          <figcaption class="t-micro">Rung names after <span title="WORMPROPAGATION_PRIME.pdf">WORMPROPAGATION_PRIME · p. 26</span>: “intralink and interlink, interinterlink inter3link etc.” Link every pair of observations, then every two links that meet, instead of neighbours only, and the rungs hold the machine’s counts: 5 → 10 → 30 → 150.</figcaption>
+        </figure>
+      </div>
+
+      <div class="stats od-stats col-wide" data-stagger="0.08">
+        <div class="stat"><span class="stat__value" data-count="1000">1,000</span><span class="stat__label">“e.g.” 0th-order interlink and intralink nodes to backpropagate to with first-order bidirectional interlinks · <span title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p. 24</span></span></div>
+        <div class="stat"><span class="stat__value" data-count="1000000">1,000,000</span><span class="stat__label">“2st order” interlink and intralink nodes to backpropagate to with second-order bidirectional interlinks · <span title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p. 24</span></span></div>
+        <div class="stat"><span class="stat__value">3</span><span class="stat__label">pages of matrix algebra for the link-emergence of a Starlink of order 3 of the first order · <span title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p. 24</span></span></div>
+        <div class="stat"><span class="stat__value">10–100</span><span class="stat__label">pages of matrix algebra for a higher-order link-emergence of a higher-order Starlink · <span title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p. 24</span></span></div>
+      </div>
+
+      <!-- ===================================================== evidence -->
+      <aside class="od-evid panel panel--pad" data-reveal="up" data-palette="Interlink lift · Cycle PRIME|The swap run in code: complete graphs of 4, 5 and 6 nodes lifted to 12, 20 and 30 interlink nodes">
+        <p class="t-micro od-eyebrow"><span class="od-dot" aria-hidden="true"></span>Evidence · Construction Cycle PRIME</p>
+        <h3 class="t-h3">The swap, run in code</h3>
+        <p class="od-evid__p">The implementation’s <code>promote</code> step turns a graph inside out — “Create one data node per directed interlink, using incidence or complete connectivity,” says its docstring <span class="od-ref" title="src/creation_prime/topology.py (Creation-CCycleI-24-PRIME)">topology.py</span>. Its interlink-lift study promoted complete bidirectional graphs of 4, 5 and 6 data nodes by incidence — the machine’s two-interlink counts at order 1 <span class="od-ref" title="Creation-Construction-Cycle-PRIME.pdf">CPRIME · pp. 5, 10</span>.</p>
+        <table class="od-evid__t">
+          <thead><tr><th scope="col">Data nodes <i class="nocase">n</i></th><th scope="col">Lifted nodes <tex>n(n-1)</tex></th><th scope="col">Second-order links <tex>n(n-1)^2</tex></th></tr></thead>
+          <tbody><tr><td>4</td><td>12</td><td>36</td></tr><tr><td>5</td><td>20</td><td>80</td></tr><tr><td>6</td><td>30</td><td>150</td></tr></tbody>
+        </table>
+        <p class="od-evid__k t-micro">Predicting a withheld interlink from 3 measured ones · prediction MSE · 300 test networks per size</p>
+        <ul class="od-bars" role="list">
+          <li class="od-bars__g"><span class="od-bars__n">n = 4</span>
+            <span class="od-bar is-best" style="--v:.561;--d:0"><em>active</em><span class="od-bar__tr"><i></i></span><b>0.00314</b></span>
+            <span class="od-bar" style="--v:.563;--d:.06"><em>nearest</em><span class="od-bar__tr"><i></i></span><b>0.00315</b></span>
+            <span class="od-bar" style="--v:.784;--d:.12"><em>random</em><span class="od-bar__tr"><i></i></span><b>0.00439</b></span>
+          </li>
+          <li class="od-bars__g"><span class="od-bars__n">n = 5</span>
+            <span class="od-bar is-best" style="--v:.519;--d:.2"><em>active</em><span class="od-bar__tr"><i></i></span><b>0.00291</b></span>
+            <span class="od-bar" style="--v:.709;--d:.26"><em>nearest</em><span class="od-bar__tr"><i></i></span><b>0.00397</b></span>
+            <span class="od-bar" style="--v:.955;--d:.32"><em>random</em><span class="od-bar__tr"><i></i></span><b>0.00535</b></span>
+          </li>
+          <li class="od-bars__g"><span class="od-bars__n">n = 6</span>
+            <span class="od-bar is-best" style="--v:.621;--d:.4"><em>active</em><span class="od-bar__tr"><i></i></span><b>0.00348</b></span>
+            <span class="od-bar" style="--v:.948;--d:.46"><em>nearest</em><span class="od-bar__tr"><i></i></span><b>0.00531</b></span>
+            <span class="od-bar" style="--v:.824;--d:.52"><em>random</em><span class="od-bar__tr"><i></i></span><b>0.00462</b></span>
+          </li>
+        </ul>
+        <p class="od-evid__p">Each lifted node holds an interlink’s fitted coefficients; second-order links say which interlinks may inform each other. Choosing the three measurements actively beats random choice at every size and matches the nearest-link baseline at <i>n</i> = 4. With no measurement at all the error is 0.149–0.212.</p>
+        <button type="button" class="btn btn--sm od-evid__btn" data-act="demo" data-n="5" data-read="dir" data-to="1" data-magnetic data-cursor="load">Load n = 5, two interlinks, order 1 <span aria-hidden="true">↑</span></button>
+        <p class="od-evid__src t-micro"><span class="nocase">Creation-CCycleI-24-PRIME</span> · <span class="nocase">report/Creation-Construction-Cycle-PRIME.pdf</span> (CPRIME) · <span class="nocase">report/REPORT.md</span> · <span class="nocase">results/lift/summary.json</span> · <span class="nocase">src/creation_prime/topology.py</span>, <span class="nocase">higher_order.py</span></p>
+      </aside>
+
+      <figure class="od-close">
+        <blockquote class="pull od-close__q" data-reveal="up">The manner of interlinkage is dependent on the DUAL based on the vertex-edge-SWAP and Mathematics dictates endless interlink at Node-count ≥ 3. Therefore do CBD’s of lower order matter litle. A graph can be dense and cloud-like, and data-space is dense and cloudlike.<cite title="WORMPROPAGATION_PRIME.pdf">WORMPROPAGATION_PRIME · p. 27</cite></blockquote>
+      </figure>
+    </div>
+  </div>
+</section>

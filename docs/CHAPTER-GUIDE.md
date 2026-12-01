@@ -1,0 +1,179 @@
+# Chapter guide — how a chapter of the CREATION site is built
+
+The site is a static GitHub Pages site (no build server): `index.html` is assembled by
+`node tools/build.mjs` from partials, and every chapter is an independent unit made of
+**exactly three files** (plus optional data/images):
+
+| File | Purpose |
+| --- | --- |
+| `src/partials/chapters/NN-<id>.html` | the chapter markup (one `<section>`), copy, equations, controls |
+| `src/css/chapters/NN-<id>.css` | styles scoped to `#<id>` (prefix every selector with `#<id>`) |
+| `assets/js/chapters/<id>.js` | the interactive module, lazy-loaded when the chapter nears the viewport |
+| `assets/data/<id>/…`, `assets/img/<id>/…` | optional data / images owned by the chapter |
+
+Never edit files outside your chapter (core JS, `src/css/base.css`, other chapters, `index.html`
+by hand). If you need a core change, describe it in your final report instead.
+
+## Section contract
+
+```html
+<section class="chapter" id="<id>" data-module="<id>" data-title="Short title"
+         data-preview="One sentence shown in the menu." data-accent="cyan|violet|magenta|lime|amber">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Kicker</p>
+        <h2 class="t-display" data-split="lines">Title</h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Lede…</p>
+    </header>
+    <div class="chapter__body"> … </div>
+  </div>
+</section>
+```
+
+`{{N}}` is replaced by the chapter number at build time. Omit `data-module` only if the chapter
+has no script. `data-accent` recolours the global accent (`--accent`, `--accent-rgb`) while the
+chapter is on screen.
+
+## JavaScript module contract
+
+```js
+// assets/js/chapters/<id>.js
+import { createStage } from '../core/stage.js';
+import { C, rgba, signal, clamp, lerp, rng, bindRange, bindSeg, tip, fmt, el, $, $$ } from '../core/utils.js';
+export default function init(section, ctx) {
+  // ctx = { gsap, ScrollTrigger, lenis, reduced, initReveals }
+  // build interactions; return { destroy() {} } (optional)
+}
+```
+
+* **Canvas stages**: `createStage(container, { draw(ctx2d, t, dt, s) {}, onResize(s) {}, onPointer(type, p, e) {}, continuous })`
+  gives a HiDPI 2D canvas (`s.w`, `s.h` in CSS px, `s.pointer`), resizes itself and only animates
+  while on screen and the tab is visible. Use `continuous: false` + `s.invalidate()` for static
+  diagrams. Also exported: `glowDot`, `curvedEdge`, `qPoint`.
+* **WebGL**: `import * as THREE from 'three'` (and `'three-addons'`: EffectComposer, RenderPass,
+  UnrealBloomPass, OutputPass, ShaderPass, AfterimagePass, OrbitControls, Line2/LineMaterial/
+  LineGeometry, LineSegments2, mergeGeometries) works through the import map. At most one WebGL
+  context per chapter, and only where 3D really adds something; 2D canvas/SVG is preferred. Pause it
+  when off screen (IntersectionObserver), cap devicePixelRatio at 1.75.
+* **GSAP** (`window.gsap`, `ScrollTrigger`, `Flip`, `DrawSVGPlugin`, `MotionPathPlugin`, `SplitText`,
+  `ScrambleTextPlugin`, `Observer`) and **Lenis** (`ctx.lenis`, may be null) are global. Scroll-linked
+  effects: `ctx.ScrollTrigger.create({ trigger: section, … })`; pinned sections are allowed (use
+  `pin: true`, `anticipatePin: 1`), keep pin durations reasonable (≤ 250vh).
+* **Reduced motion** (`ctx.reduced` true): no autoplaying loops; render a meaningful static frame;
+  interactions still work.
+* **Mobile**: everything must work at 390 px width with touch (pointer events); no horizontal page
+  overflow; canvases must not trap vertical scrolling (CSS `touch-action: pan-y` is set on canvas;
+  only set `touch-action: none` on an element if you implement dragging on it and it is small).
+* **No errors**: zero console errors/warnings from your module, defensive against missing data.
+* **Performance**: 60 fps target; no per-frame allocations in hot loops where avoidable; no
+  layout reads inside rAF loops; throttle expensive recomputation.
+
+## Design language
+
+Dark, high-technology, editorial. Tokens (see `src/css/base.css`): background `--bg #04050a`,
+ink `--ink #eef1fa`, `--ink-2..4` for secondary text; signal colours `--cyan #4df3ff`,
+`--violet #8c6bff`, `--magenta #ff4fd8`, `--lime #c3ff4a`, `--amber #ffb547`, `--red #ff5d6c`;
+gradient `--grad-signal` (cyan → violet → magenta). Canvas palette: `C` in `core/utils.js`,
+`signal(t, alpha)` interpolates the gradient. Fonts: `--f-display` Unbounded (big titles, numbers),
+`--f-head` Space Grotesk (UI, ledes), `--f-body` Inter (copy), `--f-mono` JetBrains Mono (labels,
+data, HUDs — uppercase, letter-spaced, small).
+
+Reusable classes: layout `.wrap`, `.chapter__body` (12-col grid) with `.col-text`, `.col-side`,
+`.col-main`, `.col-wide`; typography `.t-display .t-h1 .t-h2 .t-h3 .t-lede .t-mono .t-micro .t-grad
+.t-outline .t-dim`; `.prose`; components `.panel` (glass card, `.panel--pad`), `.stage` (dark canvas
+frame; add `.stage__corner--tl/tr/bl/br` corners, `.stage__hud` bottom bar, `.stage__label`),
+`.controls`, `.ctrl` + `.ctrl__label` (with `<output>`), `input[type=range]` (call `bindRange`),
+`.btn`, `.btn--sm`, `.btn--ghost`, `.seg` (segmented control, call `bindSeg`), `.chip`, `.stats` +
+`.stat` + `.stat__value` + `.stat__label`, `.pull` (quote with `<cite>`), `.eq` (+ `.eq__tag`),
+`.figure`, `.marquee > .marquee__track > .marquee__item`, `.tip` (via `tip.show/hide`).
+
+Declarative motion hooks (handled globally — just add attributes): `data-split="lines|words|chars"`,
+`data-reveal="up|fade|scale|left|right|clip"` (+ `data-delay`), `data-stagger` (children cascade),
+`data-scramble`, `data-count="1234"` (+ `data-decimals`, `data-prefix`, `data-suffix`),
+`data-parallax="0.15"`, `data-magnetic`, `data-cursor="label"` (custom cursor label on hover).
+
+Quality bar: an awwwards "Site of the Day". Every chapter needs a strong, beautiful, *explanatory*
+interactive centrepiece with plenty of purposeful motion (things that flow, pulse, converge, grow),
+rich hover/press micro-interactions, a clear HUD with live numbers, and impeccable typography and
+spacing. Motion must explain the concept, not decorate it.
+
+## Content rules
+
+* Base every statement on the two source repositories:
+  `/home/user/ali-al-habsyi/claude-ccyclei-2` (Claude-CCycleI-2) and
+  `/home/user/ali-al-habsyi/creation-ccyclei-24-prime` (Creation-CCycleI-24-PRIME). Read the relevant
+  pages yourself (`pdftotext -layout "<pdf>" - | grep -n -i "<term>"`, then read around the hits;
+  render pages with `pdftoppm -png -r 70 -f N -l N` and view them for diagrams/maths).
+* Quotes are verbatim (keep the author's spelling) and cite document + page, e.g.
+  `<cite>WORMPROPAGATION_PRIME · p. 7</cite>`. Numbers carry their source file.
+* Mathematics in `<tex>…</tex>` (inline) or `<tex display>…</tex>` (display); escape `<`, `>`, `&`
+  inside as `&lt;`, `&gt;`, `&amp;`. KaTeX renders at build time; build fails on invalid TeX.
+* Use the documents' own terminology and notation. No invented claims; when the site simulates
+  something (an illustrative model running in the browser), say so in the HUD or caption
+  ("illustrative simulation").
+
+## Checking your chapter
+
+```bash
+node tools/build.mjs --only <id>            # writes _dev-<id>.html (your chapter alone)
+node tools/check.cjs --page _dev-<id>.html --out .tmp/<id>            # desktop 1440×900
+node tools/check.cjs --page _dev-<id>.html --out .tmp/<id> --mobile   # 390×844 touch
+node tools/check.cjs --page _dev-<id>.html --out .tmp/<id> --reduced  # reduced motion
+```
+
+```bash
+python3 tools/quotes.py                     # every quotation on the site vs. the PDF text
+```
+
+`tools/quotes.py` reads the per-page PDF text in `.tmp/research/txt` and reports quotations that are
+not verbatim, or that sit on another page or in another document than their citation says
+(matching ignores case, punctuation and PDF layout noise, so a flagged quote is a real mismatch).
+
+Look at the screenshots (Read tool) and iterate until it is excellent and error-free. Also run
+`node tools/build.mjs` (full build) once at the end to make sure the whole page still builds.
+
+## Lessons from the first chapters (read these)
+
+* **Sticky inside the 12-column grid**: a `position: sticky` item in `.chapter__body` sticks across
+  the whole grid, not its row. Give each sticky row its own `.chapter__body`.
+* **Pins**: pinned ScrollTriggers created by lazy modules are sorted and refreshed by the core; all
+  modules are also loaded in idle time right after boot. Do not call `ScrollTrigger.refresh()` in
+  loops; one call after creating your pins is enough.
+* **Canvas stages**: `createStage` measures the layout box, so reveal scales no longer blur it — but
+  avoid `backdrop-filter` panels on top of animated canvases (expensive).
+* **Tooltips**: `tip.show(x, y, html, placement)` with placement `top|bottom|left|right`.
+* **`[hidden]`** always wins (`display: none !important`).
+* **Symbols**: arrows (←, →, ↔, ⇄), ▽, ∇, ⊕, ≡ and Greek letters render in Noto Sans Math, which
+  matches the type well; superscript/subscript digits (⁰, ₁) fall back to system fonts — prefer
+  `<sup>`/`<sub>` or `<tex>`.
+* **Command palette**: add `data-palette="Label|One-line description"` to notable sub-sections or
+  interactive panels so the ⌘K palette can jump to them.
+* **Tooltips (core)**: `tip.show` now keeps the tooltip inside the viewport (flips top↔bottom,
+  left↔right, clamps x/y) and hides it when the page scrolls — no per-chapter clamping needed.
+* **Touch and `'leave'`**: on touch screens the canvas fires `pointerleave` right after every tap.
+  If a tap should keep a tooltip or selection, ignore `'leave'` when `e.pointerType === 'touch'`.
+* **`'up'`** is reported for a pointer release anywhere in the window; track whether the press
+  started on your canvas yourself if it matters.
+* **`createStage` calls `onResize` synchronously** (before it returns), so the callback must not
+  use the returned stage object or `const`s declared after the call.
+* **Uppercase UI text** (`.t-micro`, `.ctrl__label`, `.stage__hud`, `.chip`, `.btn--sm`) turns ϕ
+  into Φ, λ into Λ: wrap symbols in `<span class="nocase">…</span>` (or use `<tex>`).
+* **`.sr-only` on a `<table>`** widens the page (tables ignore the 1 px width): wrap the table in a
+  `<div class="sr-only">` instead.
+* **No CSS `transition: transform`** on an element that also uses `data-reveal`/`data-stagger`:
+  it fights the reveal tween and leaves the element stuck part-way.
+* **`.marquee__item`** is `inline-flex` with a 3rem gap: wrap mixed content (e.g. `D<sub>1</sub>`)
+  in one `<span>` so it does not split apart.
+* **`data-cursor` on a canvas** turns the cursor into a large disc that hides canvas targets; use
+  `data-cursor="none"` there.
+* **`bindSeg(...).select(v)`** always fires the change handler; guard re-entrancy yourself.
+* **check.cjs** names `--reduced` screenshots `…-desktop-reduced-…` / `…-mobile-reduced-…`, and its
+  overflow list ignores content clipped by an ancestor (`node tools/overflow.cjs` finds the culprit).
+* **Stage lifecycle (core)**: a stage redraws synchronously after every resize (not after the first
+  sizing inside `createStage`), and its visibility observer reads the latest entry of a batch, so a
+  canvas that leaves and re-enters the viewport quickly never stays paused. In your own
+  `IntersectionObserver` callbacks, read `entries[entries.length - 1]`, not `([e])`.
+* **Film grain** is static; the only page-wide per-frame work is Lenis/GSAP's ticker and the cursor.

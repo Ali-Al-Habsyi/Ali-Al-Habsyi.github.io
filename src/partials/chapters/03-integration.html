@@ -1,0 +1,283 @@
+<section class="chapter" id="integration" data-module="integration" data-accent="magenta" data-title="Combinatoric integration"
+         data-preview="Pick a target and climb the lattice of all fifteen source subsets; then watch Cycle 24 fuse four routes from D1 and D2 into D5, with sources seen or withheld.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>Combinatoric integration · the Cycle 24 inquiry</p>
+        <h2 class="t-display ig-title" data-split="lines">Fifteen avenues <span class="t-grad">into one node</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">Make one data node the target <tex>D_T</tex> and every non-empty set of the others becomes an avenue of inference: four singles, six pairs, four triples and the full set. The core file asks for the combinatorics to be automated; Cycle 24 fits one calibrated readout per subset and reports how well they infer.</p>
+    </header>
+
+    <div class="chapter__body ig-row1">
+      <div class="col-text prose ig-intro" data-stagger>
+        <p>Page 4 of the core file turns from its 32-node drawing — “learning to the 6th order” — to the plainest use of interlinks: inferring one target, <tex>D_T := D_1</tex>, from a choice of the others, written out by hand from single sources to the whole star and closed by an instruction to automate it <span class="ig-ref" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P · p. 4</span>.</p>
+        <p>Ordered by size, the avenues form a lattice: each one sits above every smaller avenue it contains, one edge for every source it adds. A target in a star of <tex>n</tex> nodes has <tex>2^{n-1}-1</tex> of them — <strong>15</strong> at <tex>n=5</tex>, and <strong>2,147,483,647</strong> for the 32 data-nodes drawn on the same page. Hence the instruction: no hand-written list reaches that far.</p>
+        <p class="ig-legend t-micro">C2P = CREATION_CONSTRUCTION_CYCLE_2_PRIME · <span class="nocase">Claude-CCycleI-2</span> · counts derived</p>
+      </div>
+
+      <figure class="col-side ig-doc panel panel--pad" data-reveal="up" data-palette="The page-4 list|Thirteen hand-written avenues for D_T := D1 — one printed twice, three never written — replayed in the lattice">
+        <p class="ig-doc__tag t-micro"><span>Core file · page 4</span><span class="ig-doc__dt"><tex>D_T := D_1</tex></span></p>
+        <blockquote class="ig-doc__quote" data-ig-excerpt>
+          <p>Interlinks can be useful. Inferring D<sub>T</sub> := D<sub>1</sub> can e.g. occurs as follow: <span class="ig-li" data-li="0" role="button" tabindex="0">D<sub>1</sub> ← D<sub>5</sub></span>, <span class="ig-li" data-li="1" role="button" tabindex="0">D<sub>1</sub> ← D<sub>4</sub></span>, <span class="ig-li" data-li="2" role="button" tabindex="0">D<sub>1</sub> ← D<sub>2</sub></span>, <span class="ig-li" data-li="3" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>)</span>, <span class="ig-li" data-li="4" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>4</sub>)</span>, <span class="ig-li" data-li="5" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="6" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>4</sub>)</span>, <span class="ig-li" data-li="7" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="8" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>)</span>, <span class="ig-li" data-li="9" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="10" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="11" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>, <span class="ig-li" data-li="12" role="button" tabindex="0">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span>.</p>
+          <p class="ig-doc__auto">Automate combinatoric integration for higher order DLStarSystems.</p>
+        </blockquote>
+        <figcaption>
+          <dl class="ig-tally">
+            <div><dt>Printed</dt><dd>13</dd></div>
+            <div><dt>Distinct</dt><dd>12</dd></div>
+            <div><dt>Not written</dt><dd class="is-add">3</dd></div>
+          </dl>
+          <p class="ig-doc__note">Offered as examples — “e.g.” — the list repeats <span class="ig-nw">(D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span> and leaves out <span class="ig-nw">D<sub>1</sub> ← D<sub>3</sub></span>, <span class="ig-nw">(D<sub>4</sub>, D<sub>5</sub>)</span> and <span class="ig-nw">(D<sub>2</sub>, D<sub>3</sub>, D<sub>5</sub>)</span>. The lattice completes it.</p>
+          <div class="ig-doc__foot">
+            <cite class="ig-cite" title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 4</cite>
+            <button type="button" class="btn btn--sm" data-act="play-p4" data-cursor="play">Play it in the lattice <span aria-hidden="true">↓</span></button>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+
+    <!-- ============================================================ integration lattice -->
+    <div class="ig-lab" id="ig-lab" data-palette="Integration lattice|Choose D_T, then hover any of the 15 source subsets and watch its sources fuse into the target">
+      <div class="ig-lab__head">
+        <div class="ig-lab__title">
+          <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>Integration lattice · interactive</p>
+          <h3 class="t-h2">One avenue for every <span class="t-grad">subset of sources</span></h3>
+        </div>
+        <div class="ig-pick">
+          <span class="ctrl__label" id="ig-target-l">Target <span class="ig-dt">D<sub>T</sub></span></span>
+          <div class="ig-chips" role="group" aria-labelledby="ig-target-l" data-ig-targets>
+            <button type="button" class="ig-chip" data-target="0" aria-pressed="true" style="--c:#4df3ff"><i aria-hidden="true"></i>D<sub>1</sub></button>
+            <button type="button" class="ig-chip" data-target="1" aria-pressed="false" style="--c:#8c6bff"><i aria-hidden="true"></i>D<sub>2</sub></button>
+            <button type="button" class="ig-chip" data-target="2" aria-pressed="false" style="--c:#ff4fd8"><i aria-hidden="true"></i>D<sub>3</sub></button>
+            <button type="button" class="ig-chip" data-target="3" aria-pressed="false" style="--c:#c3ff4a"><i aria-hidden="true"></i>D<sub>4</sub></button>
+            <button type="button" class="ig-chip" data-target="4" aria-pressed="false" style="--c:#ffb547"><i aria-hidden="true"></i>D<sub>5</sub></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ig-lab__grid">
+        <div class="stage ig-stage" tabindex="0" aria-describedby="ig-stage-help" data-cursor="none">
+          <canvas class="stage__canvas" role="img" aria-label="Integration lattice: the target data node at the top, its four source nodes at the bottom, and between them all fifteen non-empty subsets of the sources in four ranks — four singles, six pairs, four triples and the full set — with an edge wherever a subset adds one source. Streams climb from the selected subset’s sources, fuse at the subset and flow into the target."></canvas>
+          <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+          <div class="stage__label ig-stage__label t-micro" aria-hidden="true"><b>Hasse lattice</b> <span data-ig-sig>4 sources · 15 avenues</span></div>
+          <p class="ig-now" aria-hidden="true"><span class="ig-now__nota" data-ig-now></span><span class="ig-now__st t-micro" data-ig-now-st></span></p>
+          <p class="ig-hint t-micro" aria-hidden="true"><span class="ig-hint--fine">Hover an avenue<br>click a source to cut it</span><span class="ig-hint--touch">Tap an avenue<br>tap a source to cut it</span></p>
+          <p id="ig-stage-help" class="sr-only">Arrow keys step through the fifteen avenues in the order of the automated loop; the selected avenue is announced below.</p>
+          <div class="stage__hud ig-hud" aria-hidden="true">
+            <span class="ig-hud__live">Counts exact · streams illustrative</span>
+            <span>Avenues <b>15</b> <em class="ig-hud__sum">= 4 + 6 + 4 + 1</em></span>
+            <span>Visited <b data-hud="visited">0 / 15</b></span>
+            <span>Usable <b data-hud="usable">15</b></span>
+            <span class="ig-hud__big"><i class="nocase">n</i> = <span data-ig-n>32</span> → <b data-ig-big>2,147,483,647</b></span>
+          </div>
+        </div>
+
+        <aside class="ig-insp panel" aria-label="Avenue inspector">
+          <div class="ig-insp__sec ig-insp__avenue">
+            <p class="ig-insp__k"><span class="t-micro">Avenue</span><b class="t-micro" data-ig-o="idx">15 / 15</b></p>
+            <p class="ig-nota" data-ig-o="nota">D1 ← (D2, D3, D4, D5)</p>
+            <dl class="ig-meta">
+              <div><dt>Sources</dt><dd data-ig-o="size">4</dd></div>
+              <div><dt>Of this size</dt><dd data-ig-o="rank">1 of 1</dd></div>
+              <div><dt>Contains</dt><dd data-ig-o="contains">15</dd></div>
+            </dl>
+            <p class="ig-state t-micro" data-ig-o="state"><i aria-hidden="true"></i><span>Printed on p. 4</span></p>
+            <p class="sr-only" aria-live="polite" data-ig-live></p>
+          </div>
+
+          <div class="ig-insp__sec ig-trace">
+            <p class="ig-insp__k"><span class="t-micro">Automated · Cycle 24</span><span class="t-micro ig-trace__path">fusion.py</span></p>
+            <pre class="ig-code" aria-label="Excerpt of MaskedFusion.fit in src/creation_prime/fusion.py"><code><span class="ig-code__l" data-l="1"><span class="k">for</span> width <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="f">len</span>(sources) + <span class="n">1</span>):</span>
+<span class="ig-code__l" data-l="2">    <span class="k">for</span> subset <span class="k">in</span> <span class="f">combinations</span>(sources, width):</span>
+<span class="ig-code__l ig-code__l--dim">        ⋮</span>
+<span class="ig-code__l" data-l="3">        result[subset] = <span class="f">WeightedReadout</span>(…)</span></code></pre>
+            <p class="ig-watch t-micro"><span>width <b data-ig-o="w">4</b></span><span>subset <b data-ig-o="sub">('D2', 'D3', 'D4', 'D5')</b></span></p>
+            <div class="ig-actions">
+              <button type="button" class="btn btn--sm ig-btn-auto" data-act="auto" aria-pressed="true" data-cursor="loop"><span class="ig-auto-ico" aria-hidden="true"></span>Automate</button>
+              <button type="button" class="btn btn--sm ig-btn-play" data-act="play-p4" data-cursor="play"><span class="ig-play-ico" aria-hidden="true"></span>Play the p. 4 list</button>
+            </div>
+            <ol class="ig-strip" data-ig-strip aria-hidden="true"></ol>
+            <p class="ig-strip__k t-micro" data-ig-strip-k>13 printed · 1 repeat · 3 added = 15</p>
+          </div>
+
+          <div class="ig-insp__sec">
+            <p class="ig-insp__k"><span class="t-micro" id="ig-access-l">Sources with access</span><b class="t-micro" data-ig-o="access">4 / 4</b></p>
+            <div class="ig-chips ig-chips--access" role="group" aria-labelledby="ig-access-l" data-ig-access></div>
+            <p class="ig-insp__note">Cut a source and only the avenues without it remain usable. The inquiry then answers with the top of the smaller lattice — the readout for <em>whatever remains</em>, as Cycle 24 does when a source is withheld.</p>
+          </div>
+        </aside>
+      </div>
+      <p class="ig-hint-m t-micro" aria-hidden="true">Tap an avenue to fuse it into D<sub>T</sub> · tap a source node to cut its access</p>
+    </div>
+
+    <blockquote class="pull ig-pullbig" data-reveal="up">Permutative Integration gives various avenues of inference of D<sub>T</sub>, so vary avenue of inference by Traversal over permutative integration configurations.<cite title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 7</cite></blockquote>
+  </div>
+
+  <div class="marquee ig-marquee" data-speed="34" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item"><span>D<sub>1</sub> ← D<sub>5</sub></span></span>
+      <span class="marquee__item"><span class="t-outline">D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>)</span></span>
+      <span class="marquee__item"><span>D<sub>1</sub> ← (D<sub>2</sub>, D<sub>3</sub>, D<sub>4</sub>, D<sub>5</sub>)</span></span>
+      <span class="marquee__item"><span class="t-outline">2<sup>n−1</sup> − 1 avenues</span></span>
+      <span class="marquee__item">3 · 7 · 15 readouts</span>
+      <span class="marquee__item"><span class="t-outline">T<sub>2→5</sub>(T<sub>1→2</sub>(z<sub>1</sub>))</span></span>
+      <span class="marquee__item">36 / 36</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="chapter__body ig-body2">
+      <div class="col-text prose ig-c24" data-stagger>
+        <p class="t-micro ig-eyebrow ig-eyebrow--prose"><span class="ig-dot" aria-hidden="true"></span>Cycle 24 · the D1/D2-to-D5 inquiry</p>
+        <p>Cycle 24 builds the final proposal’s five-node example — an inquiry towards D5 with access to D1 and D2 — as a complete graph with <tex>n(n-1) = 20</tex> directed interlinks. Four routes carry the sources to the target: two direct, <tex>T_{1\to5}(z_1)</tex> and <tex>T_{2\to5}(z_2)</tex>, and two composed, each applying two fitted translators to the original source. “Measured D2 values never enter the route that starts at D1 and passes through D2.” <span class="ig-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 5</span></p>
+        <p>The integration happens in the readout. On a separate 920-row calibration partition the fusion code runs the lattice literally — every width, every combination — and solves one ridge readout <tex>\widehat B_S</tex> per observed-source subset <tex>S</tex>: 3 for two sources, 7 for three, 15 for four. Whichever sources a scene withholds, the readout of the remaining subset answers; an absent source contributes no features.</p>
+      </div>
+
+      <aside class="col-side ig-side">
+        <blockquote class="pull ig-side__quote" data-reveal="up">Start rudimentarily with 5 nodes. Implement and report performance.<cite title="FINAL_PROPOSAL__PRIME_FILE_.pdf">FINAL_PROPOSAL (PRIME FILE) · p. 16</cite></blockquote>
+        <dl class="ig-spec panel panel--pad" data-reveal="up" data-delay="0.1">
+          <div class="ig-spec__dup"><dt>Target</dt><dd>D<sub>5</sub></dd></div>
+          <div class="ig-spec__dup"><dt>Access</dt><dd>D<sub>1</sub>, D<sub>2</sub></dd></div>
+          <div class="ig-spec__dup"><dt>Interlinks</dt><dd>20 <span>n(n − 1) at n = 5</span></dd></div>
+          <div class="ig-spec__dup"><dt>Routes</dt><dd>4 <span>2 direct · 2 composed</span></dd></div>
+          <div><dt>Translators fit on</dt><dd>1,520 <span>synchronized rows</span></dd></div>
+          <div><dt>Validation</dt><dd>360 <span>rows rank the routes</span></dd></div>
+          <div><dt>Calibration</dt><dd>920 <span>rows fit each <tex>\widehat B_S</tex></span></dd></div>
+          <div><dt>Held out</dt><dd>480 <span>scenes per fit</span></dd></div>
+          <div class="ig-spec__src t-micro" title="Creation-Construction-Cycle-24-PRIME.pdf">Creation-Construction-Cycle-24-PRIME · §1.2 · p. 5</div>
+        </dl>
+      </aside>
+
+      <div class="col-wide ig-eqs" data-stagger="0.1">
+        <div class="eq ig-eq"><span class="eq__tag" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · §1.2 · p. 5</span><p class="ig-eq__k t-micro">Route</p><tex display>\begin{gathered}T_{i\rightsquigarrow j}=T_{i_{k-1}\to j}\circ\cdots\circ T_{i\to i_1}\\ T_{1\rightsquigarrow5}(z_1)=T_{2\to5}(T_{1\to2}(z_1))\end{gathered}</tex><p class="ig-eq__c">A route composes fitted translations of the original source, hop by hop.</p></div>
+        <div class="eq ig-eq"><span class="eq__tag" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · §1.2 · p. 5</span><p class="ig-eq__k t-micro">Readout</p><tex display>\begin{gathered}\widehat B_S=(Z_S^\top Z_S+m\lambda I)^{-1}Z_S^\top Y_c\\ \widehat y_S=\overline y+z_S^\top\widehat B_S,\quad m=920,\ \lambda=10^{-3}\end{gathered}</tex><p class="ig-eq__c">One ridge readout per observed-source subset <tex>S</tex> — one per avenue.</p></div>
+        <div class="eq ig-eq"><span class="eq__tag" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · §1.4 · p. 7</span><p class="ig-eq__k t-micro">Score</p><tex display>\begin{gathered}\operatorname{NRMSE}_m=\sqrt{\frac{\sum_i e_m(i)}{\sum_i e_{\overline y_{\text{train}}}(i)}}\\ \widehat d=\frac1N\sum_{i=1}^{N}\bigl(e_{\text{control}}(i)-e_m(i)\bigr)\end{gathered}</tex><p class="ig-eq__c">Error relative to the training-mean predictor, and the paired gain over a control.</p></div>
+      </div>
+
+      <!-- ============================================================ the four routes -->
+      <div class="col-wide ig-routes" id="ig-routes" data-palette="The four routes|D1 and D2 infer D5 along four routes; withhold a source and watch the readout switch">
+        <div class="ig-routes__head">
+          <div class="ig-routes__title">
+            <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>The four routes · D1 &amp; D2 → D5</p>
+            <h3 class="t-h2">Two sources, four routes, <span class="t-grad">one readout</span></h3>
+          </div>
+          <div class="ig-routes__ctrls">
+            <div class="ctrl ig-ctrl">
+              <span class="ctrl__label" id="ig-vis-l">Sources</span>
+              <div class="seg ig-seg" role="group" aria-labelledby="ig-vis-l" data-ig-vis>
+                <button type="button" data-value="all" aria-pressed="true">Both seen</button>
+                <button type="button" data-value="missing" aria-pressed="false">Withheld</button>
+              </div>
+            </div>
+            <div class="ctrl ig-ctrl">
+              <span class="ctrl__label" id="ig-seed-l">Fitted seed</span>
+              <div class="seg ig-seg" role="group" aria-labelledby="ig-seed-l" data-ig-seed>
+                <button type="button" data-value="131" aria-pressed="true">131</button>
+                <button type="button" data-value="179" aria-pressed="false">179</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ig-routes__grid">
+          <div class="stage ig-rstage" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="The five-node inquiry: data nodes D1 to D5 joined by twenty directed interlinks. Four routes from D1 and D2 into D5 — two direct, two passing through the other source — carry packets coloured by their original source into a bank of three readouts at D5, one per non-empty subset of the two sources."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label ig-stage__label t-micro" aria-hidden="true"><b>Inquiry towards D5</b> <span>5 nodes · 20 interlinks</span></div>
+            <div class="stage__hud ig-hud ig-rhud" aria-hidden="true">
+              <span class="ig-hud__live">Scenes illustrative</span>
+              <span>Scene <b data-r="scene">1</b></span>
+              <span>Seen <b data-r="seen">D1, D2</b></span>
+              <span>Readout <b data-r="readout">B̂{1,2}</b></span>
+              <span class="ig-rhud__one">One-source scenes <b data-r="one">0 / 480</b></span>
+            </div>
+          </div>
+
+          <div class="ig-routes__side">
+            <div class="ig-block">
+              <p class="ig-block__k"><span class="t-micro">Each route alone · hover to trace</span><span class="t-micro">held-out MSE</span></p>
+              <ol class="ig-rlist" data-ig-rlist>
+                <li class="ig-route" data-route="0" tabindex="0" style="--c:#4df3ff" data-cursor="trace">
+                  <span class="ig-route__name">D1 → D5</span><span class="ig-route__tex"><tex>T_{1\to5}(z_1)</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.005153</b>
+                </li>
+                <li class="ig-route" data-route="1" tabindex="0" style="--c:#8c6bff" data-cursor="trace">
+                  <span class="ig-route__name">D2 → D5</span><span class="ig-route__tex"><tex>T_{2\to5}(z_2)</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.006169</b>
+                </li>
+                <li class="ig-route" data-route="2" tabindex="0" style="--c:#4df3ff" data-cursor="trace">
+                  <span class="ig-route__name">D1 → D2 → D5</span><span class="ig-route__tex"><tex>T_{2\to5}(T_{1\to2}(z_1))</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.011016</b>
+                </li>
+                <li class="ig-route" data-route="3" tabindex="0" style="--c:#8c6bff" data-cursor="trace">
+                  <span class="ig-route__name">D2 → D1 → D5</span><span class="ig-route__tex"><tex>T_{1\to5}(T_{2\to1}(z_2))</tex></span>
+                  <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.010968</b>
+                </li>
+              </ol>
+              <p class="ig-block__note">Composed routes chain two fitted maps and carry more error: “A route across multiple nodes can accumulate approximation error.” <span class="ig-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 20</span></p>
+            </div>
+
+            <div class="ig-block ig-fuse">
+              <p class="ig-block__k"><span class="t-micro">Fused · held-out NRMSE</span><span class="t-micro" data-ig-fuse-n>480 scenes · both seen</span></p>
+              <ul class="ig-fuse__rows" role="list" data-ig-fuse>
+                <li class="ig-fuse__row is-main" data-k="0" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab"><span>Calibrated readout <tex>\widehat B_S</tex></span><small>all four routes</small></span><span class="ig-fuse__bar"><i></i><em class="ig-fuse__ci" aria-hidden="true"></em></span><b data-v>0.0669</b></li>
+                <li class="ig-fuse__row" data-k="1" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab">Best single route<small>chosen on validation</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0991</b></li>
+                <li class="ig-fuse__row" data-k="2" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab">Equal averaging<small>top route per source</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0886</b></li>
+                <li class="ig-fuse__row" data-k="3" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab">Inverse-MSE weighting<small>top route per source</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0882</b></li>
+              </ul>
+              <div class="ig-fuse__axis" aria-hidden="true"><span>0</span><span>0.05</span><span>0.10</span><span class="ig-fuse__target">0.15<i> goal</i></span></div>
+              <p class="ig-block__note" data-ig-fuse-note>Controls see exactly the sources the readout sees. Readout 95% interval <span data-ig-ci>0.0634–0.0707</span>; NRMSE 1 = the training-mean predictor.</p>
+            </div>
+          </div>
+        </div>
+        <p class="ig-routes__src t-micro">Packets, scene sampling and the readout switch animate the method and are illustrative. Numbers: Creation-CCycleI-24-PRIME · <span class="ig-path">results/proposal-fusion/summary.json</span> (runs <span class="ig-path">complete-5-131</span>, <span class="ig-path">complete-5-179</span>) · one-source scene counts from <span class="ig-path">test-errors.csv</span> · held-out route MSEs from <span class="ig-path">fits/complete-5-*/run.json</span>, route ranking from <span class="ig-path">readouts.json</span>.</p>
+      </div>
+
+      <!-- ============================================================ evidence -->
+      <div class="col-wide ig-proof" data-palette="36 of 36 comparisons|The calibrated readout beat the best single route, equal averaging and inverse-MSE weighting in every nominal paired test">
+        <div class="ig-proof__stats">
+          <div class="stat ig-stat">
+            <span class="stat__value"><span class="ig-stat__pre">0.0639–</span><span data-count="0.0669" data-decimals="4">0.0669</span></span>
+            <span class="stat__label">Held-out NRMSE · D1 &amp; D2 → D5 · both sources seen</span>
+          </div>
+          <div class="stat ig-stat">
+            <span class="stat__value"><span class="ig-stat__pre">0.0794–</span><span data-count="0.0821" data-decimals="4">0.0821</span></span>
+            <span class="stat__label">Same fitted graphs · sources withheld at random</span>
+          </div>
+          <p class="ig-proof__note">Each source is dropped with probability 0.24 and a scene never loses both. Across the 8- and 14-node extensions the readout scores 0.0953–0.1390 with all sources; under sensor stress all six estimates exceed 0.15, and in both eight-node fits equal averaging has the lower stress error. The systems are synthetic. <span class="ig-ref" title="Creation-Construction-Cycle-24-PRIME.pdf · README.md (Creation-CCycleI-24-PRIME)">C24 · pp. 5, 9 · README.md</span></p>
+        </div>
+
+        <div class="ig-wall panel panel--pad" data-reveal="up">
+          <div class="ig-wall__head">
+            <div>
+              <p class="t-micro ig-eyebrow"><span class="ig-dot" aria-hidden="true"></span>Paired tests · Holm-adjusted</p>
+              <h3 class="t-h3"><b class="ig-wall__count" data-ig-wins>36</b> of 36 nominal comparisons won</h3>
+            </div>
+            <p class="ig-wall__legend t-micro"><span class="ig-wall__sw" aria-hidden="true"></span><span>Brightness = mean MSE reduction <tex>\widehat d</tex> · 480 paired scenes per cell · Holm <i class="nocase">p</i> = 0.0030 in every cell</span></p>
+          </div>
+          <div class="ig-wall__scroll">
+            <table class="ig-tbl" data-ig-wall>
+              <caption class="sr-only">Mean reduction in held-out mean squared error of the calibrated readout against three controls, for six inquiry fits and two visibility conditions. All 36 comparisons won after Holm correction.</caption>
+              <thead>
+                <tr><td class="ig-tbl__corner"></td><th scope="colgroup" colspan="3">Both sources seen</th><th scope="colgroup" colspan="3">Sources withheld</th></tr>
+                <tr><th scope="col" class="ig-tbl__fit">Fit</th><th scope="col">Single</th><th scope="col">Equal</th><th scope="col">Inv-MSE</th><th scope="col">Single</th><th scope="col">Equal</th><th scope="col">Inv-MSE</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="ig-wall__note t-micro">One-sided paired sign-flip tests on identical scenes; 95% intervals from 4,000 paired bootstrap resamples; readouts per fit = 2<sup class="nocase">k</sup> − 1 for <i class="nocase">k</i> sources · <span class="ig-path">results/proposal-fusion/summary.json</span> · comparisons</p>
+        </div>
+      </div>
+
+      <p class="col-wide ig-sources t-micro">Sources · <span class="nocase">Claude-CCycleI-2</span>: CREATION_CONSTRUCTION_CYCLE_2_PRIME pp. 4, 7 · FINAL_PROPOSAL (PRIME FILE) p. 16 — <span class="nocase">Creation-CCycleI-24-PRIME</span>: <span class="ig-path">report/Creation-Construction-Cycle-24-PRIME.pdf</span> (C24, PDF pages) §1.2, §1.4, §2.1–2.2 · <span class="ig-path">README.md</span> · <span class="ig-path">src/creation_prime/fusion.py</span> · <span class="ig-path">results/proposal-fusion/summary.json</span>, <span class="ig-path">test-errors.csv</span>, <span class="ig-path">fits/*/run.json</span>, <span class="ig-path">readouts.json</span> · <span class="ig-path">report/figures/18-proposal-graphs.png</span>, <span class="ig-path">19-inquiry-inference.png</span></p>
+    </div>
+  </div>
+</section>

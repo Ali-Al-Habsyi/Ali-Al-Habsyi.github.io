@@ -1,0 +1,472 @@
+/* ==========================================================================
+   Chapter 05 — DLCosmos equilibrium (#cosmos, accent cyan)
+   Intro + the p. 1 hand drawing, the equilibrium engine (canvas + solver
+   inspector + dock), marquee, the derivation rail, the Cycle 24 ledger and
+   the closing pair of quotes.
+   ========================================================================== */
+
+#cosmos {
+  --cos-insp-w: 318px;
+  --cos-data: var(--cyan); --cos-data-rgb: var(--cyan-rgb);
+  --cos-latent: var(--violet); --cos-latent-rgb: var(--violet-rgb);
+  --cos-term: var(--magenta); --cos-term-rgb: var(--magenta-rgb);
+  --cos-clamp: var(--lime); --cos-clamp-rgb: var(--lime-rgb);
+  --cos-red-rgb: 255, 93, 108;
+}
+
+#cosmos .cos-title .t-grad { padding-right: .06em; }
+#cosmos .cos-nw { white-space: nowrap; }
+#cosmos .cos-math { text-transform: none; letter-spacing: .02em; font-style: normal; }
+#cosmos .cos-math i { font-style: italic; }
+#cosmos .cos-count dt.cos-math { text-transform: none; letter-spacing: .04em; font-size: .72rem; }
+#cosmos .cos-ref {
+  display: inline-block; margin-left: .15em; padding: .2rem .4rem .18rem; border-radius: 6px;
+  font: 500 .69rem/1 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); white-space: nowrap;
+  border: 1px solid var(--line); vertical-align: .12em; transition: color .3s, border-color .3s;
+}
+#cosmos .cos-ref:hover { color: var(--ink); border-color: rgba(var(--cos-data-rgb), .6); }
+#cosmos .cos-intro { align-self: start; }
+#cosmos .cos-intro .katex { font-size: 1.02em; }
+#cosmos .prose .cos-legend { margin-top: 1.8rem; color: var(--ink-4); line-height: 1.6; }
+#cosmos .cos-eyebrow { display: inline-flex; align-items: center; gap: .6rem; margin-bottom: .8rem; }
+#cosmos .cos-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: pulse 1.6s infinite; flex: none; }
+
+/* ------------------------------------------------------------ the hand drawing */
+#cosmos .cos-hand { align-self: start; margin: 0; display: grid; gap: .8rem; }
+#cosmos .cos-hand__tag { display: flex; justify-content: space-between; gap: 1rem; }
+#cosmos .cos-hand__tag span:last-child { color: var(--cyan); }
+#cosmos .cos-hand__img {
+  position: relative; overflow: hidden; border-radius: var(--radius-s); padding: 7% 5% 6%;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(80% 70% at 50% 45%, rgba(var(--cos-data-rgb), .10), transparent 70%),
+    linear-gradient(180deg, rgba(10, 13, 28, .9), rgba(5, 7, 15, .95));
+}
+#cosmos .cos-hand__img::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(77, 243, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(77, 243, 255, .05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+#cosmos .cos-hand__img::after {             /* scan line */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(var(--cos-data-rgb), .16) 70%, rgba(var(--cos-data-rgb), .5) 99%, transparent);
+  transform: translateY(-100%);
+}
+#cosmos .cos-hand:hover .cos-hand__img::after { opacity: 1; animation: cos-scan 2.2s var(--ease-in-out) infinite; }
+@keyframes cos-scan { to { transform: translateY(340%); } }
+#cosmos .cos-hand__img img {
+  position: relative; width: 100%; height: auto; border: 0; border-radius: 0; background: none;
+  filter: drop-shadow(0 0 6px rgba(var(--cos-data-rgb), .45));
+  transition: transform .9s var(--ease-out), filter .6s;
+}
+#cosmos .cos-hand:hover .cos-hand__img img { transform: scale(1.03); filter: drop-shadow(0 0 9px rgba(var(--cos-data-rgb), .75)); }
+#cosmos .cos-hand figcaption { font: 500 var(--fs-micro)/1.6 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); }
+#cosmos .cos-hand figcaption span { display: block; margin-top: .35rem; color: var(--ink-4); letter-spacing: .12em; text-transform: uppercase; }
+
+/* ------------------------------------------------------------ engine: head + controls */
+#cosmos .cos-engine-row { margin-top: clamp(4.5rem, 12vh, 8rem); }
+#cosmos .cos-engine { min-width: 0; }
+#cosmos .cos-engine__head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.4rem 2.4rem;
+  margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line);
+}
+#cosmos .cos-engine__title h3 { font-size: clamp(1.55rem, 2.2vw, 2.3rem); }
+#cosmos .cos-engine__title .cos-eyebrow { margin-bottom: .55rem; }
+#cosmos .cos-controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-end; gap: 1rem 1.6rem; }
+#cosmos .cos-ctrl { min-width: 0; }
+#cosmos .cos-seg button { padding: .55rem .78rem; }
+#cosmos .cos-seg button:not([aria-pressed="true"]):hover { color: var(--ink); }
+#cosmos .cos-seg.is-nudge { animation: cos-nudge 1.4s var(--ease-out) 3; }
+@keyframes cos-nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--cos-data-rgb), 0); } 35% { box-shadow: 0 0 0 6px rgba(var(--cos-data-rgb), .28); } }
+#cosmos .cos-gain { width: 236px; }
+#cosmos .cos-gain output { font-family: var(--f-display); font-size: .95rem; letter-spacing: -.02em; color: var(--cyan); transition: color .3s; }
+#cosmos .cos-gain.is-over output { color: var(--red); }
+#cosmos .cos-gain input[type="range"]::-webkit-slider-runnable-track {
+  background:
+    linear-gradient(90deg, transparent calc(70% - 1px), rgba(238, 241, 250, .9) calc(70% - 1px) calc(70% + 1px), transparent calc(70% + 1px)),
+    linear-gradient(90deg, transparent 0 var(--pct), #1b2036 var(--pct) 100%),
+    linear-gradient(90deg, var(--cyan) 0 70%, var(--red) 70% 100%);
+}
+#cosmos .cos-gain.is-over input[type="range"]::-webkit-slider-thumb { border-color: var(--red); box-shadow: 0 0 0 4px rgba(var(--cos-red-rgb), .18), 0 0 18px rgba(var(--cos-red-rgb), .7); }
+#cosmos .cos-gain__scale { display: grid; grid-template-columns: 70% 0 1fr; font-size: .69rem; letter-spacing: .08em; color: var(--ink-4); margin-top: -.15rem; }
+#cosmos .cos-gain__scale > span:first-child { text-align: right; padding-right: .6rem; }
+#cosmos .cos-gain__scale > span:last-child { padding-left: .6rem; color: rgba(var(--cos-red-rgb), .75); white-space: nowrap; }
+#cosmos .cos-gain__one { position: relative; width: 0; overflow: visible; color: var(--ink-2); text-indent: -.2em; }
+/* "no certificate" runs past the end of the slider: with the controls flush right, keep it inside the content edge
+   (it used to sit in the gutter, touching the window edge, and widened the page at 1181–1280 px) */
+@media (min-width: 1181px) { #cosmos .cos-gain { margin-right: 2.8rem; } }
+@media (max-width: 1180px) {
+  #cosmos .cos-engine__head { grid-template-columns: 1fr; }
+  #cosmos .cos-controls { justify-content: flex-start; }
+}
+
+/* ------------------------------------------------------------ engine: stage */
+#cosmos .cos-viewport { position: relative; }
+#cosmos .cos-stage {
+  height: clamp(600px, calc(100vh - 258px), 780px); height: clamp(600px, calc(100svh - 258px), 780px); min-height: 0;
+  background:
+    radial-gradient(55% 65% at 36% 52%, rgba(var(--cos-data-rgb), .10), transparent 70%),
+    radial-gradient(45% 50% at 100% 0%, rgba(var(--violet-rgb), .08), transparent 60%),
+    #04060d;
+}
+#cosmos .cos-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle at center, rgba(77, 243, 255, .09) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(70% 70% at 36% 52%, #000 10%, transparent 78%);
+  mask-image: radial-gradient(70% 70% at 36% 52%, #000 10%, transparent 78%);
+}
+#cosmos .cos-stage__label { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; max-width: calc(100% - var(--cos-insp-w) - 4rem); }
+#cosmos .cos-stage__label b { color: var(--ink); font-weight: 500; }
+#cosmos .cos-stage__hint {
+  position: absolute; z-index: 2; left: 1.4rem; top: 2.5rem; margin: 0; color: var(--ink-4);
+  max-width: calc(100% - var(--cos-insp-w) - 4rem); transition: color .4s;
+}
+#cosmos .cos-stage__hint b { color: var(--ink-2); font-weight: 500; }
+#cosmos .cos-stage__hint.is-flash { color: var(--lime); animation: none; }
+#cosmos .cos-stage__key {
+  position: absolute; z-index: 2; top: 1rem; right: calc(var(--cos-insp-w) + 2.4rem); margin: 0;
+  display: flex; flex-direction: column; align-items: flex-end; gap: .45rem; color: var(--ink-3); pointer-events: none;
+}
+#cosmos .cos-stage__key > span { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+#cosmos .cos-stage__key svg { width: 14px; height: 14px; flex: none; color: var(--cyan); overflow: visible; }
+#cosmos .cos-stage__key .cos-math { color: var(--ink-2); }
+#cosmos .cos-stage__key sub, #cosmos .cos-stage__key sup { font-size: .75em; line-height: 0; }
+#cosmos .cos-hud { padding-right: calc(var(--cos-insp-w) + 2.2rem); gap: .5rem 1.4rem; justify-content: flex-start; z-index: 2; }
+#cosmos .cos-hud b { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+#cosmos .cos-hud sub { font-size: .7em; vertical-align: -.2em; }
+#cosmos .cos-hud__live { color: var(--ink-2); }
+#cosmos .cos-hud__live::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-right: .5rem; border-radius: 50%; vertical-align: middle;
+  background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: pulse 1.6s infinite;
+}
+
+/* ------------------------------------------------------------ engine: inspector */
+#cosmos .cos-insp {
+  position: absolute; z-index: 3; top: 1rem; right: 1rem; bottom: 1rem; width: var(--cos-insp-w);
+  display: flex; flex-direction: column; gap: .6rem; padding: 1rem 1.05rem 1.05rem; overflow: auto;
+  border-radius: 14px; border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(var(--cos-data-rgb), .10), transparent 60%),
+    linear-gradient(180deg, rgba(16, 21, 40, .96), rgba(7, 9, 20, .97));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 30px 60px -30px rgba(0, 0, 0, .8);
+  scrollbar-width: thin;
+}
+#cosmos .cos-insp > * + * { padding-top: .6rem; border-top: 1px solid var(--line); }
+#cosmos .cos-insp__status, #cosmos .cos-insp__newton { flex: none; }
+#cosmos .cos-insp__chart { flex: 1 1 auto; display: flex; flex-direction: column; }
+#cosmos .cos-insp__k { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; margin: 0; }
+#cosmos .cos-insp__k > span { min-width: 0; }
+#cosmos .cos-insp__k b { font: 500 .74rem/1 var(--f-mono); color: var(--ink); letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#cosmos .cos-chip {
+  padding: .28rem .5rem; border-radius: 999px; border: 1px solid rgba(var(--cos-data-rgb), .45);
+  font: 500 .69rem/1 var(--f-mono) !important; letter-spacing: .1em !important; text-transform: uppercase; color: var(--cyan) !important;
+  background: rgba(var(--cos-data-rgb), .08); transition: color .3s, border-color .3s, background .3s;
+}
+#cosmos .cos-insp__status[data-regime="over"] .cos-chip { color: var(--red) !important; border-color: rgba(var(--cos-red-rgb), .55); background: rgba(var(--cos-red-rgb), .1); }
+#cosmos .cos-insp__status { display: grid; gap: .3rem; }
+#cosmos .cos-insp__st {
+  margin: .2rem 0 0; font: 600 1.6rem/1.05 var(--f-display); letter-spacing: -.04em; color: var(--ink);
+  transition: color .4s, text-shadow .4s;
+}
+#cosmos .cos-insp__status[data-state="run"] .cos-insp__st { color: #bdf9ff; }
+#cosmos .cos-insp__status[data-state="certified"] .cos-insp__st { color: var(--cyan); text-shadow: 0 0 24px rgba(var(--cos-data-rgb), .7); }
+#cosmos .cos-insp__status[data-state="fixed"] .cos-insp__st,
+#cosmos .cos-insp__status[data-state="slow"] .cos-insp__st { color: var(--amber); text-shadow: 0 0 22px rgba(var(--amber-rgb), .55); }
+#cosmos .cos-insp__status[data-state="diverged"] .cos-insp__st,
+#cosmos .cos-insp__status[data-state="stalled"] .cos-insp__st { color: var(--red); text-shadow: 0 0 22px rgba(var(--cos-red-rgb), .55); }
+#cosmos .cos-insp__sub { margin: 0; font-size: .84rem; line-height: 1.5; color: var(--ink-3); min-height: 2.4em; }
+#cosmos .cos-insp__sub sup { font-size: .7em; }
+#cosmos .cos-legend-l { display: inline-flex; align-items: center; gap: .35rem; font: 500 .69rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+#cosmos .cos-sw { display: inline-block; width: 12px; height: 2px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); vertical-align: middle; }
+#cosmos .cos-legend-l .cos-sw + .cos-sw, #cosmos .cos-legend-l .cos-sw--n { margin-left: .3rem; }
+#cosmos .cos-sw--n { background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+#cosmos .cos-sw--a { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+#cosmos .cos-chart { position: relative; flex: 1 1 auto; height: auto; min-height: 80px; margin-top: .55rem; border-radius: 10px; overflow: hidden; background: rgba(4, 6, 13, .65); border: 1px solid var(--line); }
+#cosmos .cos-chart__cv, #cosmos .cos-mat__cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+#cosmos .cos-count { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: .7rem 0 0; border-radius: 10px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
+#cosmos .cos-count { flex: none; }
+#cosmos .cos-count > div { display: grid; align-content: start; gap: .25rem; padding: .45rem .55rem; background: rgba(6, 8, 18, .78); min-width: 0; }
+#cosmos .cos-count .cos-count--res, #cosmos .cos-count .cos-count--bound { grid-column: span 3; display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding-block: .4rem; }
+#cosmos .cos-count .cos-count__ref { font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .04em; color: var(--ink-4); text-transform: uppercase; white-space: nowrap; }
+#cosmos .cos-count dt { font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+#cosmos .cos-count dt sub, #cosmos .cos-count dt sup { font-size: .8em; text-transform: none; }
+#cosmos .cos-count dd { margin: 0; font: 600 1.05rem/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#cosmos .cos-count--res dd, #cosmos .cos-count--bound dd { font: 500 .8rem/1 var(--f-mono); letter-spacing: .02em; }
+#cosmos .cos-count dd sup { font-size: .72em; vertical-align: .45em; line-height: 0; }
+#cosmos .cos-count dd.is-good { color: var(--cyan); text-shadow: 0 0 12px rgba(var(--cos-data-rgb), .6); }
+#cosmos .cos-count dd.is-bad { color: var(--red); }
+#cosmos .cos-insp__newton { display: flex; flex-direction: column; }
+#cosmos .cos-insp__nbody { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .6s var(--ease-out), opacity .5s .1s; }
+#cosmos .cos-insp__newton.is-idle .cos-insp__nbody { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--ease-out), opacity .25s; }
+#cosmos .cos-insp__ninner { min-height: 0; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .9rem; }
+#cosmos .cos-mat { position: relative; width: 146px; height: 126px; margin-top: .55rem; }
+@media (min-width: 861px) and (max-height: 860px) { #cosmos .cos-mat { width: 128px; height: 110px; } }
+#cosmos .cos-phases { list-style: none; display: grid; gap: .6rem; margin: .55rem 0 0; padding: 0; font: 500 .69rem/1.35 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-4); }
+#cosmos .cos-phases li { display: grid; grid-template-columns: 6px minmax(0, 1fr); align-items: baseline; gap: .5rem; transition: color .25s; }
+#cosmos .cos-phases i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid currentColor; transform: translateY(-1px); transition: background .25s, box-shadow .25s; }
+#cosmos .cos-phases li.is-on { color: var(--ink); }
+#cosmos .cos-phases li.is-on i { background: var(--magenta); border-color: var(--magenta); box-shadow: 0 0 10px var(--magenta); }
+#cosmos .cos-insp__note { margin: .45rem 0 0; font-size: .82rem; line-height: 1.5; color: var(--ink-3); }
+#cosmos .cos-insp__newton:not(.is-idle) .cos-insp__note { display: none; }
+#cosmos .cos-try {
+  display: inline-flex; align-items: center; gap: .35rem; margin-left: .15rem; padding: .18rem 0; border: 0; background: none; cursor: pointer;
+  font: 500 .74rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--magenta);
+  border-bottom: 1px solid rgba(var(--cos-term-rgb), .45); transition: color .3s, border-color .3s;
+}
+#cosmos .cos-try span { display: inline-block; transition: transform .4s var(--ease-spring); }
+#cosmos .cos-try:hover { color: #ff9be6; border-color: var(--magenta); }
+#cosmos .cos-try:hover span { transform: translateX(3px); }
+
+/* ------------------------------------------------------------ engine: dock + foot */
+#cosmos .cos-dock { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-top: 1rem; }
+#cosmos .cos-acts { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+#cosmos .cos-btn--solve { padding: .8rem 1.35rem; border-color: rgba(var(--cos-data-rgb), .7); background: rgba(var(--cos-data-rgb), .1); box-shadow: 0 0 26px -8px rgba(var(--cos-data-rgb), .8); }
+#cosmos .cos-btn--solve svg { width: .85em; height: .85em; transition: transform .4s var(--ease-spring); }
+#cosmos .cos-btn--solve:hover svg { transform: scale(1.2); }
+#cosmos .cos-btn--solve.is-playing svg { display: none; }
+#cosmos .cos-btn i { font-style: italic; text-transform: none; }
+#cosmos .cos-clamps { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+#cosmos .cos-clamps__list { display: flex; flex-wrap: wrap; gap: .4rem; }
+#cosmos .cos-node-chip {
+  --c: var(--cyan); --c-rgb: var(--cyan-rgb);
+  display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .7rem; border-radius: 999px; border: 1px solid var(--line-strong);
+  font: 600 .74rem/1 var(--f-mono); letter-spacing: .08em; color: var(--ink-2); background: rgba(255, 255, 255, .02);
+  transition: border-color .3s, color .3s, background .3s, box-shadow .3s, transform .3s var(--ease-spring);
+}
+#cosmos .cos-node-chip[data-kind="term"] { --c: var(--magenta); --c-rgb: var(--magenta-rgb); }
+#cosmos .cos-node-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); transition: background .3s, border-radius .3s; }
+#cosmos .cos-node-chip:hover { color: var(--ink); border-color: rgba(var(--c-rgb), .7); transform: translateY(-1px); }
+#cosmos .cos-node-chip:active { transform: scale(.96); }
+#cosmos .cos-node-chip[aria-pressed="true"] { color: #05060c; background: var(--lime); border-color: var(--lime); box-shadow: 0 0 22px -4px rgba(var(--cos-clamp-rgb), .8); }
+#cosmos .cos-node-chip[aria-pressed="true"] i { background: #05060c; box-shadow: none; border-radius: 2px; }
+
+#cosmos .cos-engine__foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.6rem 3rem; margin-top: 2.4rem; align-items: start; }
+#cosmos .cos-key { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; line-height: 1.55; color: var(--ink-3); letter-spacing: .06em; }
+#cosmos .cos-key li { display: grid; grid-template-columns: 14px 1fr; gap: .6rem; align-items: baseline; }
+#cosmos .cos-key b { color: var(--ink); font-weight: 500; }
+#cosmos .cos-key sub, #cosmos .cos-key sup { font-size: .75em; text-transform: none; }
+#cosmos .cos-k { width: 10px; height: 10px; border-radius: 50%; transform: translateY(1px); }
+#cosmos .cos-k--data { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+#cosmos .cos-k--latent { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+#cosmos .cos-k--term { background: var(--magenta); box-shadow: 0 0 10px var(--magenta); }
+#cosmos .cos-pull--clamp { grid-column: 1; font-size: clamp(1.05rem, 1.35vw, 1.3rem); margin-top: 1.4rem; }
+#cosmos .cos-fine { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: .8rem; padding: 1.2rem 1.3rem; border-radius: var(--radius); border: 1px solid var(--line); background: rgba(8, 10, 22, .55); }
+#cosmos .cos-fine p { margin: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--ink-3); }
+#cosmos .cos-fine p.t-micro { color: var(--ink-2); font-size: var(--fs-micro); }
+#cosmos .cos-eq--model { margin: 0; }
+
+/* ------------------------------------------------------------ marquee */
+#cosmos .cos-marquee { margin-top: clamp(4rem, 10vh, 7rem); }
+#cosmos .cos-marquee .marquee__item { font-size: clamp(1.15rem, 2.2vw, 2rem); }
+
+/* ------------------------------------------------------------ derivation rail */
+#cosmos .cos-body2 { margin-top: clamp(4.5rem, 12vh, 8rem); align-items: start; }
+#cosmos .cos-rail { grid-column: 1 / span 7; min-width: 0; }
+#cosmos .cos-eyebrow--plain { margin-bottom: 1rem; }
+#cosmos .cos-rail__title { margin-bottom: 2.2rem; }
+#cosmos .cos-rail__list { position: relative; list-style: none; margin: 0; padding: 0 0 0 2.2rem; display: grid; gap: 2.2rem; }
+#cosmos .cos-rail__list::before, #cosmos .cos-rail__list::after {
+  content: ""; position: absolute; left: .45rem; top: .4rem; bottom: .4rem; width: 1px; background: var(--line-strong);
+}
+#cosmos .cos-rail__list::after {
+  background: linear-gradient(180deg, var(--cyan), var(--violet)); box-shadow: 0 0 12px rgba(var(--cos-data-rgb), .7);
+  transform-origin: 50% 0; transform: scaleY(var(--rail, 1));
+}
+#cosmos .cos-step { position: relative; display: grid; gap: .7rem; min-width: 0; }
+#cosmos .cos-step::before {
+  content: ""; position: absolute; left: calc(-2.2rem + .45rem - 5px); top: .3rem; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--line-strong); transition: background .5s, border-color .5s, box-shadow .5s;
+}
+#cosmos .cos-step.is-on::before { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+#cosmos .cos-step__k { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; margin: 0; font: 500 var(--fs-micro)/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+#cosmos .cos-step__k b { font: 600 1rem/1 var(--f-display); letter-spacing: -.02em; color: var(--ink-4); transition: color .5s; }
+#cosmos .cos-step.is-on .cos-step__k b { color: var(--cyan); }
+#cosmos .cos-step__k span:nth-child(2) { color: var(--ink-2); }
+#cosmos .cos-step__src { margin-left: auto; color: var(--ink-4); }
+#cosmos .cos-eq { margin: 0; transition: border-color .6s, box-shadow .6s; }
+#cosmos .cos-step.is-on .cos-eq { border-color: rgba(var(--cos-data-rgb), .28); box-shadow: 0 0 40px -22px rgba(var(--cos-data-rgb), .6); }
+#cosmos .cos-eq .katex { font-size: 1.02em; }
+#cosmos .cos-step__t { margin: 0; font-size: var(--fs-small); line-height: 1.6; color: var(--ink-2); max-width: 62ch; }
+#cosmos .cos-step__t .katex { font-size: 1em; }
+#cosmos .cos-step--c24 .cos-eq + .cos-eq { margin-top: -.2rem; }
+
+/* block partition mini-visual (step 03) */
+#cosmos .cos-blocks { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font: 600 .78rem/1 var(--f-mono); color: var(--ink-2); padding: .2rem 0; }
+#cosmos .cos-blocks__m { margin-right: .3rem; color: var(--ink); }
+#cosmos .cos-blocks__m sub, #cosmos .cos-blocks__h sub { font-size: .7em; }
+#cosmos .cos-blocks__b {
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 6px; border: 1px solid rgba(var(--cos-data-rgb), .45);
+  background: rgba(var(--cos-data-rgb), .07); color: var(--cyan);
+  transition: transform .7s var(--ease-out) calc(var(--i) * 70ms), background .6s, border-color .6s, color .6s;
+}
+#cosmos .cos-blocks__b--z { border-color: rgba(var(--cos-term-rgb), .55); background: rgba(var(--cos-term-rgb), .08); color: var(--magenta); }
+#cosmos .cos-blocks__to { margin: 0 .3rem; color: var(--ink-4); }
+#cosmos .cos-blocks__g, #cosmos .cos-blocks__h { padding: .45rem .6rem; border-radius: 6px; border: 1px dashed var(--line-strong); transition: border-color .6s, color .6s, box-shadow .6s; }
+#cosmos .cos-blocks__plus { color: var(--ink-4); }
+#cosmos .cos-step.is-on .cos-blocks__b { transform: translateY(-3px); }
+#cosmos .cos-step.is-on .cos-blocks__b--z { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 16px -2px rgba(var(--cos-term-rgb), .7); }
+#cosmos .cos-step.is-on .cos-blocks__g { border-style: solid; border-color: rgba(var(--cos-data-rgb), .6); color: var(--cyan); }
+#cosmos .cos-step.is-on .cos-blocks__h { border-style: solid; border-color: rgba(var(--cos-term-rgb), .6); color: var(--magenta); box-shadow: 0 0 18px -6px rgba(var(--cos-term-rgb), .8); }
+
+/* ------------------------------------------------------------ Cycle 24 ledger */
+#cosmos .cos-ledger { grid-column: 8 / span 5; position: sticky; top: calc(var(--nav-h) + 1.2rem); display: grid; gap: .75rem; min-width: 0; }
+@media (max-height: 860px) { #cosmos .cos-ledger { position: relative; top: auto; } }
+#cosmos .cos-ledger .cos-eyebrow { margin-bottom: 0; }
+#cosmos .cos-ledger__title { margin: 0; }
+#cosmos .cos-ledger__seg { justify-self: start; }
+#cosmos .cos-ledger__graph { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1rem; align-items: center; }
+#cosmos .cos-mini { width: 100%; height: auto; overflow: visible; }
+#cosmos .cos-mini .l { stroke: rgba(var(--cos-data-rgb), .32); stroke-width: .8; fill: none; }
+#cosmos .cos-mini .l--s { stroke: rgba(var(--cos-term-rgb), .7); stroke-width: 1.1; }
+#cosmos .cos-mini .n { fill: #070913; stroke: var(--cyan); stroke-width: 1.2; }
+#cosmos .cos-mini .n--s { stroke: var(--magenta); }
+#cosmos .cos-mini .g-in { animation: cos-pop .7s var(--ease-out) both; }
+@keyframes cos-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+#cosmos .cos-mini g { transform-origin: 80px 66px; }
+#cosmos .cos-ledger__facts { display: grid; gap: .55rem; margin: 0; }
+#cosmos .cos-ledger__facts div { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; border-bottom: 1px solid var(--line); padding-bottom: .45rem; }
+#cosmos .cos-ledger__facts dt { font: 500 .69rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+#cosmos .cos-ledger__facts dd { margin: 0; font: 600 1.15rem/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#cosmos .cos-ledger__k { margin: .3rem 0 0; }
+#cosmos .cos-ledger__nrmse { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: baseline; gap: .2rem .6rem; margin: 0; }
+#cosmos .cos-ledger__nrmse b { font: 600 clamp(1.45rem, 2vw, 1.9rem)/1 var(--f-display); letter-spacing: -.04em; color: var(--cyan); text-shadow: 0 0 18px rgba(var(--cos-data-rgb), .5); font-variant-numeric: tabular-nums; }
+#cosmos .cos-ledger__nrmse span { font: 500 .69rem/1.2 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); }
+#cosmos .cos-tab { width: 100%; border-collapse: collapse; font: 500 .74rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; }
+#cosmos .cos-tab th, #cosmos .cos-tab td { padding: .48rem .35rem; text-align: right; border-bottom: 1px solid var(--line); vertical-align: middle; }
+#cosmos .cos-tab thead th { font-size: .69rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+#cosmos .cos-tab th[scope="row"], #cosmos .cos-tab thead th:first-child { text-align: left; color: var(--ink); font-weight: 500; white-space: nowrap; }
+#cosmos .cos-tab th[scope="row"] .cos-sw { width: 8px; height: 8px; border-radius: 50%; margin-right: .45rem; vertical-align: 0; }
+#cosmos .cos-tab td { color: var(--ink-2); white-space: nowrap; }
+#cosmos .cos-tab tr[data-m="newton"] td { color: var(--ink); }
+#cosmos .cos-tab td:nth-child(3) { min-width: 6.2rem; }
+#cosmos .cos-bar { display: block; height: 2px; margin-top: .35rem; border-radius: 2px; background: rgba(160, 180, 255, .12); overflow: hidden; }
+#cosmos .cos-bar i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(var(--v, 0)); background: var(--cyan); box-shadow: 0 0 8px var(--cyan); transition: transform .9s var(--ease-out); }
+#cosmos .cos-tab tr[data-m="anderson"] .cos-bar i { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+#cosmos .cos-tab tr[data-m="newton"] .cos-bar i { background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+#cosmos .cos-ledger:not(.is-in) .cos-bar i { transform: scaleX(0); }
+#cosmos .cos-ledger__ratio { display: grid; grid-template-columns: auto 1fr; gap: .9rem; align-items: center; margin: .2rem 0 0; }
+#cosmos .cos-ledger__ratio b { font: 600 clamp(1.5rem, 2.2vw, 2.1rem)/1 var(--f-display); letter-spacing: -.045em; color: var(--magenta); text-shadow: 0 0 18px rgba(var(--cos-term-rgb), .5); white-space: nowrap; }
+#cosmos .cos-ledger__ratio span { font: 500 .69rem/1.45 var(--f-mono); letter-spacing: .06em; color: var(--ink-3); }
+#cosmos .cos-rail__after { margin-top: 2.4rem; padding-left: 2.2rem; max-width: 66ch; }
+#cosmos .cos-rail__after p { font-size: var(--fs-small); }
+#cosmos .cos-ledger__yours { margin: 0; padding: .7rem .8rem; border-radius: 10px; border: 1px dashed rgba(var(--cos-data-rgb), .35); color: var(--ink-2); line-height: 1.55; letter-spacing: .06em; transition: border-color .4s, background .4s; }
+#cosmos .cos-ledger__yours.is-new { border-color: rgba(var(--cos-data-rgb), .8); background: rgba(var(--cos-data-rgb), .06); }
+#cosmos .cos-ledger__yours b { color: var(--ink); font-weight: 500; }
+#cosmos .cos-ledger__src { margin: 0; color: var(--ink-4); line-height: 1.55; overflow-wrap: anywhere; }
+#cosmos [data-l].is-swap { animation: cos-swap .5s var(--ease-out); }
+@keyframes cos-swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------ closing */
+#cosmos .cos-close { margin-top: clamp(4.5rem, 12vh, 8rem); }
+#cosmos .cos-close__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.6rem 3.2rem; align-items: start; }
+#cosmos .cos-close .cos-pull { font-size: clamp(1.1rem, 1.45vw, 1.38rem); }
+#cosmos .cos-close__text { grid-column: 1 / -1; max-width: 74ch; }
+#cosmos .cos-close__text .katex { font-size: 1.02em; }
+
+/* ------------------------------------------------------------ responsive */
+@media (max-width: 1100px) {
+  #cosmos .cos-rail, #cosmos .cos-ledger { grid-column: 1 / -1; }
+  #cosmos .cos-ledger { position: relative; top: auto; }
+  #cosmos .cos-engine__foot { grid-template-columns: 1fr; }
+  #cosmos .cos-pull--clamp, #cosmos .cos-fine { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 860px) {
+  #cosmos .cos-stage { height: clamp(430px, 58vh, 500px); }
+  /* the dock sits right under the canvas; the inspector follows */
+  #cosmos .cos-engine { display: flex; flex-direction: column; }
+  #cosmos .cos-viewport { display: contents; }
+  #cosmos .cos-engine__head { order: 0; }
+  #cosmos .cos-stage { order: 1; }
+  #cosmos .cos-dock { order: 2; }
+  #cosmos .cos-insp { order: 3; }
+  #cosmos .cos-engine__foot { order: 4; }
+  #cosmos .cos-stage__key { top: auto; bottom: 2.9rem; right: auto; left: 1.1rem; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; max-width: calc(100% - 2.2rem); }
+  #cosmos .cos-insp { position: relative; top: auto; right: auto; bottom: auto; width: auto; margin-top: .8rem; overflow: visible; }
+  #cosmos .cos-stage__label, #cosmos .cos-stage__hint { max-width: calc(100% - 2.8rem); }
+  #cosmos .cos-stage__label { left: 1.1rem; }
+  #cosmos .cos-stage__hint { left: 1.1rem; top: 2.35rem; font-size: .69rem; }
+  #cosmos .cos-hide-s { display: none; }
+  #cosmos .cos-hud { padding-right: 1.1rem; }
+  #cosmos .cos-hud > span:nth-child(2), #cosmos .cos-hud > span:nth-child(4) { display: none; }
+  #cosmos .cos-chart { flex: none; height: 150px; }
+  #cosmos .cos-mat { width: 176px; height: 150px; }
+  #cosmos .cos-controls { gap: 1rem; }
+  #cosmos .cos-controls .ctrl, #cosmos .cos-gain { width: 100%; }
+  #cosmos .cos-controls .seg { width: 100%; }
+  #cosmos .cos-controls .seg button { flex: 1 1 0; padding: .55rem .3rem; }
+  #cosmos .cos-dock { flex-direction: column; align-items: stretch; }
+  #cosmos .cos-acts .cos-btn--solve { flex: 1 1 100%; }
+  #cosmos .cos-acts .btn--sm { flex: 1 1 auto; padding: .55rem .6rem; white-space: nowrap; }
+  #cosmos .cos-close__grid { grid-template-columns: 1fr; }
+  #cosmos .cos-hand { max-width: 520px; }
+}
+@media (max-width: 560px) {
+  #cosmos .cos-rail__list { padding-left: 1.6rem; gap: 1.8rem; }
+  #cosmos .cos-rail__after { padding-left: 0; }
+  #cosmos .cos-step::before { left: calc(-1.6rem + .45rem - 5px); }
+  #cosmos .cos-step__src { margin-left: 0; width: 100%; }
+  #cosmos .cos-eq { padding: .95rem .8rem; }
+  #cosmos .cos-eq .katex { font-size: .8em; }
+  #cosmos .cos-ledger__graph { grid-template-columns: 112px minmax(0, 1fr); gap: .8rem; }
+  #cosmos .cos-ledger__nrmse { grid-template-columns: auto 1fr; }
+  #cosmos .cos-tab th, #cosmos .cos-tab td { padding: .5rem .2rem; }
+  #cosmos .cos-tab td:nth-child(3) { min-width: 4.6rem; }
+  #cosmos .cos-insp__st { font-size: 1.45rem; }
+  #cosmos .cos-clamps { flex-direction: column; align-items: flex-start; }
+  #cosmos .cos-hud__live { font-size: 0; }
+  #cosmos .cos-hud__live::before { margin-right: 0; }
+  #cosmos .cos-insp__sub, #cosmos .cos-insp__note, #cosmos .cos-fine > p:not(.t-micro), #cosmos .cos-step__t, #cosmos .cos-rail__after p:not(.t-micro) { font-size: .875rem; }
+  #cosmos .cos-stage__key { gap: .3rem .75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cosmos .cos-ledger:not(.is-in) .cos-bar i { transform: scaleX(var(--v, 0)); }
+  #cosmos .cos-hand:hover .cos-hand__img::after { animation: none; opacity: 0; }
+  #cosmos .cos-seg.is-nudge { animation: none; }
+}
+/* tablets: the three engine controls share a row, the inspector reads in two columns */
+@media (min-width: 561px) and (max-width: 860px) {
+  #cosmos .cos-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 1.4rem; align-items: start; }
+  #cosmos .cos-controls .ctrl, #cosmos .cos-gain { width: auto; }
+  #cosmos .cos-gain { grid-column: 1 / -1; }
+  #cosmos .cos-insp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; gap: .9rem 1.4rem; align-items: start; }
+  #cosmos .cos-insp > * + * { padding-top: 0; border-top: 0; }
+  #cosmos .cos-insp__status { grid-column: 1; grid-row: 1; }
+  #cosmos .cos-insp__newton { grid-column: 1; grid-row: 2; padding-top: .9rem; border-top: 1px solid var(--line); }
+  #cosmos .cos-insp__chart { grid-column: 2; grid-row: 1 / span 2; padding-left: 1.4rem; border-left: 1px solid var(--line); }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  #cosmos .cos-controls { grid-template-columns: minmax(0, .8fr) minmax(0, 1.15fr) minmax(0, 1.05fr); }
+  #cosmos .cos-gain { grid-column: auto; }
+}
+@media (max-width: 860px) {
+  /* "no certificate" never runs past the slider: it wraps under itself when the control is narrow */
+  #cosmos .cos-gain__scale > span:last-child { padding-left: .6rem; letter-spacing: .02em; white-space: normal; }
+}
+/* long display equations: a stacked version for narrow screens */
+#cosmos .eqv--narrow { display: none; }
+@media (max-width: 640px) {
+  #cosmos .eqv--wide { display: none; }
+  #cosmos .eqv--narrow { display: block; }
+}
+@media (max-width: 560px) {
+  #cosmos .cos-eq { padding-left: .6rem; padding-right: .6rem; }
+}
+/* phones: the canvas follows the title directly; Solver, σ and q sit under the Solve dock, next to what they change */
+@media (max-width: 560px) {
+  #cosmos .cos-engine__head { display: contents; }
+  #cosmos .cos-engine__title { order: 0; margin-bottom: 1rem; }
+  #cosmos .cos-stage { order: 1; }
+  #cosmos .cos-dock { order: 2; }
+  #cosmos .cos-controls { order: 3; margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  #cosmos .cos-insp { order: 4; }
+  #cosmos .cos-engine__foot { order: 5; }
+}
+/* the narrowest phones (320 px): the stacked equations still fit their boxes */
+@media (max-width: 360px) {
+  #cosmos .cos-eq .katex { font-size: .72em; }
+}
+/* portrait tablets: a taller stage, so the graph is not squeezed into a wide, low strip */
+@media (min-width: 561px) and (max-width: 860px) and (min-height: 700px) {
+  #cosmos .cos-stage { height: clamp(480px, 60vh, 620px); }
+}

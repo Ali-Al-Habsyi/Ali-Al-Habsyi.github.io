@@ -1,0 +1,264 @@
+<section class="chapter" id="cosmos" data-module="cosmos" data-accent="cyan" data-title="DLCosmos equilibrium"
+         data-preview="Every node is written in terms of every other: solve the nine-state DLCosmos for its fixed point with Picard or Newton, clamp observations and watch the certified bound fall.">
+  <div class="wrap">
+    <header class="chapter__head">
+      <div class="chapter__index"><span class="t-micro">Chapter</span><b>{{N}}</b></div>
+      <div class="chapter__title">
+        <p class="chapter__kicker t-micro" data-scramble>DLCosmos · CBG of the 3rd order · equilibrium</p>
+        <h2 class="t-display cos-title" data-split="lines">Until every node <span class="t-grad">agrees</span></h2>
+      </div>
+      <p class="chapter__lede t-lede" data-reveal="up">In a DLCosmos every node is written in terms of every other, so no state can be computed first. The answer is a fixed point <span class="cos-nw"><tex>\mathbf{x}^\star = F(\mathbf{x}^\star)</tex></span> — one state that reproduces itself through every interlink — reached by iteration or by Newton steps, and certified while it forms.</p>
+    </header>
+
+    <div class="chapter__body">
+      <div class="col-text prose cos-intro" data-stagger>
+        <p>The drawing that opens <em>WormPropagation for training the DLCosmos</em> is headed “Creation. DLCOSMOS, CBG, OF THE 3RD ORDER”: six nodes <i>A</i>–<i>F</i>, every pair joined in both directions, a matrix <tex>\mathbf{M}_{uv}</tex> written on each of the 30 directed links. “For the moment, neglect any non-linearity”, the text begins, and each state becomes the ⊕-combination of the other five, each carried through the matrix on its incoming link: <tex>\mathbf{x}_A = \mathbf{M}_{BA}\mathbf{x}_B \oplus \cdots \oplus \mathbf{M}_{FA}\mathbf{x}_F</tex> <span class="cos-ref" title="WORMPROPAGATION_PRIME.pdf">WP · p. 1</span>.</p>
+        <p>Substitute the first five equations into the sixth, split each matrix into column blocks, and the terms of <tex>\mathbf{x}_F</tex> sort into those without <tex>\mathbf{x}_F</tex> and those with it: <span class="cos-nw"><tex>\mathbf{x}_F = \mathbf{G} + \mathbf{H}\mathbf{x}_F</tex>,</span> from which, “under extra invertibility assumptions”, <tex>\mathbf{x}_F = (\mathbf{I}-\mathbf{H})^{-1}\mathbf{G}</tex> <span class="cos-ref" title="WORMPROPAGATION_PRIME.pdf">WP · p. 2</span>. Restore σ, as (0.9) does, and the algebra no longer closes. The file’s plan runs from “Make the drawing” to “Newton Raphson on isolated matrix”; four pages later it declares “DLCosmos has now officially been solved” and trains it by StarPropagation <span class="cos-ref" title="WORMPROPAGATION_PRIME.pdf">WP · pp. 2–6</span>.</p>
+        <p>The CrossDL Derivatives fix the system at nine states: the core <i>A</i>–<i>F</i> plus three “terminal points” <i>G</i>, <i>H</i>, <i>I</i> hanging off <i>A</i>, <i>C</i> and <i>E</i>, 36 matrices in all <span class="cos-ref" title="CROSSDL_DERIVATIVES.pdf">CD · pp. 1–3</span>. Cycle 24 builds exactly that graph, bounds every link so the whole map is a contraction with <span class="cos-nw"><tex>q = 0.8036</tex>,</span> and solves it three ways: Picard, <span class="cos-nw"><tex>x \leftarrow F(x)</tex>,</span> Anderson, and a safeguarded Newton step <span class="cos-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · pp. 6–7</span>.</p>
+        <p class="cos-legend t-micro">WP = WORMPROPAGATION_PRIME · CD = CROSSDL_DERIVATIVES (I, II) · C24 = Creation-Construction-Cycle-24-PRIME</p>
+      </div>
+
+      <figure class="col-side cos-hand" data-reveal="up" data-palette="DLCosmos hand drawing|The original p. 1 drawing: six nodes A–F, thirty directed links, each labelled with its matrix M_uv">
+        <p class="cos-hand__tag t-micro"><span>Figure · the original</span><span>30 directed links</span></p>
+        <div class="cos-hand__img" data-cursor="p. 1">
+          <img src="assets/img/cosmos/dlcosmos-hand-p1.webp" width="1000" height="694" loading="lazy" decoding="async"
+               alt="Hand drawing: six nodes, A at the apex, E and C at the base corners, F and B inside the triangle’s upper sides and D on the base. Every pair is joined by two curved directed edges labelled with matrices such as M_AE and M_EA; the corner pairs bow outward into a dome and sag below the base.">
+        </div>
+        <figcaption>Six nodes, thirty labelled matrices, the corner pairs bowed into a dome. The engine below keeps these positions and adds the terminal points. <span>WORMPROPAGATION_PRIME · p. 1 · inverted</span></figcaption>
+      </figure>
+    </div>
+
+    <!-- ===================================================== the equilibrium engine -->
+    <div class="chapter__body cos-engine-row">
+      <div class="col-wide cos-engine" id="cosmos-engine" data-palette="Equilibrium engine|Solve the nine-state DLCosmos live: Picard or safeguarded Newton, clamp observed nodes, push the coupling gain q past 1">
+        <div class="cos-engine__head">
+          <div class="cos-engine__title">
+            <p class="t-micro cos-eyebrow"><span class="cos-dot" aria-hidden="true"></span>Equilibrium engine · illustrative simulation</p>
+            <h3 class="t-h2">Nine states, <span class="t-grad">one fixed point</span></h3>
+          </div>
+          <div class="cos-controls" aria-label="Equilibrium engine controls">
+            <div class="ctrl cos-ctrl">
+              <span class="ctrl__label" id="cos-solver-l">Solver</span>
+              <div class="seg cos-seg" data-cos-solver role="group" aria-labelledby="cos-solver-l">
+                <button type="button" data-value="picard" aria-pressed="true">Picard</button>
+                <button type="button" data-value="newton" aria-pressed="false">Newton</button>
+              </div>
+            </div>
+            <div class="ctrl cos-ctrl">
+              <span class="ctrl__label" id="cos-sigma-l">Non-linearity <span class="cos-math">σ</span></span>
+              <div class="seg cos-seg" data-cos-sigma role="group" aria-labelledby="cos-sigma-l">
+                <button type="button" data-value="tanh" aria-pressed="true">tanh · (0.9)</button>
+                <button type="button" data-value="linear" aria-pressed="false">none · (0.1)</button>
+              </div>
+            </div>
+            <div class="ctrl cos-ctrl cos-gain">
+              <label class="ctrl__label" for="cos-q"><span>Coupling gain <span class="cos-math"><i>q</i></span></span> <output data-cos-q-out>0.80</output></label>
+              <input type="range" id="cos-q" min="0.3" max="1.3" step="0.01" value="0.8" aria-describedby="cos-q-help">
+              <span class="cos-gain__scale t-micro" aria-hidden="true"><span>contraction</span><span class="cos-gain__one">1</span><span>no certificate</span></span>
+              <span id="cos-q-help" class="sr-only">The certified Lipschitz bound q of the map, from 0.3 to 1.3. Below 1 the map is a contraction with a unique, certified fixed point; above 1 there is no certificate.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cos-viewport">
+          <div class="stage cos-stage" data-cursor="none">
+            <canvas class="stage__canvas" role="img" aria-label="The nine-state DLCosmos as a graph in the layout of the hand drawing: data nodes A, C and E at the corners, latent nodes B, D and F between them, terminal points G, H and I outside A, C and E, joined by 36 curved directed links. Each node is a dial whose needle shows its two-dimensional state; during a solve, messages travel along the links and the needles spiral into the fixed point."></canvas>
+            <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+            <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+            <div class="stage__label cos-stage__label t-micro" aria-hidden="true"><b>DLCosmos</b> <span>9 states · 36 links<span class="cos-hide-s"> · <span class="cos-math"><i>c</i>(<i>c</i> − 1) + 2<i>s</i></span></span></span></div>
+            <p class="cos-stage__hint t-micro" aria-hidden="true" data-cos-hint>Click a <b>data node</b> or <b>terminal</b> to clamp it</p>
+            <div class="cos-stage__key t-micro" aria-hidden="true">
+              <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M7 7l3.6-3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg>needle ·<span class="cos-hide-s"> state</span> <span class="cos-math"><i>x</i><sub><i>v</i></sub></span></span>
+              <span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="3.2" fill="none" stroke="#eef1fa" stroke-opacity=".85"/></svg>fixed point <span class="cos-math"><i>x</i><sup>⋆</sup></span></span>
+              <span><svg viewBox="0 0 14 14"><path d="M7 1.2a5.8 5.8 0 1 1-5.4 7.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>arc ·<span class="cos-hide-s"> local</span> residual</span>
+            </div>
+            <div class="stage__hud cos-hud" aria-hidden="true">
+              <span class="cos-hud__live">Live · illustrative</span>
+              <span>Solver <b data-hud="solver">Picard</b></span>
+              <span>Step <b data-hud="k">0</b></span>
+              <span><span class="cos-math"><i>q</i></span> <b data-hud="q">0.80</b></span>
+              <span class="cos-hud__res"><span class="cos-math">‖F(x) − x‖<sub>∞</sub></span> <b data-hud="res">—</b></span>
+            </div>
+          </div>
+
+          <aside class="cos-insp" aria-label="Solver inspector" data-lenis-prevent>
+            <div class="cos-insp__status" data-state="idle">
+              <p class="cos-insp__k"><span class="t-micro" data-c="mode">Picard · <span class="cos-math">x ← F(x)</span></span><b class="cos-chip" data-c="regime">contraction</b></p>
+              <p class="cos-insp__st" data-c="status">Ready</p>
+              <p class="cos-insp__sub" data-c="status-sub">Press Solve: the needles start at zero.</p>
+            </div>
+
+            <div class="cos-insp__chart">
+              <p class="cos-insp__k"><span class="t-micro">Residual · log</span><span class="cos-legend-l"><i class="cos-sw cos-sw--p"></i>Picard <i class="cos-sw cos-sw--n"></i>Newton</span></p>
+              <div class="cos-chart"><canvas class="cos-chart__cv" role="img" aria-label="Residual of the fixed-point equation against the step number on a logarithmic axis, with the certified error bound and the 1e-10 certificate target." data-cos-chart></canvas></div>
+              <dl class="cos-count" title="Live counts of this page’s engine; below each, Cycle 24’s measurement on the same nine-node graph (results/dlcosmos/summary.json)">
+                <div><dt>Steps</dt><dd data-c="k">0</dd><dd class="cos-count__ref" data-c24="steps">C24 15–16</dd></div>
+                <div><dt>Map calls</dt><dd data-c="calls">0</dd><dd class="cos-count__ref" data-c24="calls">C24 16–17</dd></div>
+                <div><dt>Jacobians</dt><dd data-c="jac">0</dd><dd class="cos-count__ref" data-c24="jac">C24 0</dd></div>
+                <div class="cos-count--res"><dt class="cos-math"><i>r</i> = ‖F(x) − x‖<sub>∞</sub></dt><dd data-c="res">—</dd></div>
+                <div class="cos-count--bound"><dt class="cos-math">‖x − x<sup>⋆</sup>‖<sub>∞</sub> ≤ <i>r</i> ⁄ (1 − <i>q</i>)</dt><dd data-c="bound">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="cos-insp__newton is-idle" data-c="newton-panel">
+              <p class="cos-insp__k"><span class="t-micro">Newton step · 18 × 18</span><b data-c="alpha">—</b></p>
+              <div class="cos-insp__nbody">
+                <div class="cos-insp__ninner">
+                  <div class="cos-mat"><canvas class="cos-mat__cv" role="img" aria-label="The matrix I minus J for the current state, 18 by 18, beside the Newton step Delta and the residual F of x minus x." data-cos-mat></canvas></div>
+                  <ol class="cos-phases" aria-hidden="true"><li data-ph="j"><i></i><span>build <span class="cos-math">J(x)</span></span></li><li data-ph="s"><i></i><span>solve <span class="cos-math">(I − J)Δ = F(x) − x</span></span></li><li data-ph="a"><i></i><span>keep <span class="cos-math">z</span> if no worse than <span class="cos-math">p</span></span></li></ol>
+                </div>
+              </div>
+              <p class="cos-insp__note">Picard never forms <i>J</i>: one map call per step. <button type="button" class="cos-try" data-act="try-newton">Switch to Newton <span aria-hidden="true">→</span></button></p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="cos-dock">
+          <div class="cos-acts">
+            <button type="button" class="btn cos-btn cos-btn--solve" data-act="solve" data-magnetic data-cursor="solve"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span data-c="solve-label">Solve</span></button>
+            <button type="button" class="btn btn--sm cos-btn" data-act="step" data-cursor="step">Step</button>
+            <button type="button" class="btn btn--sm cos-btn" data-act="reset" data-cursor="reset">Reset</button>
+            <button type="button" class="btn btn--sm cos-btn" data-act="drive" data-cursor="drive">New drive <i>u</i></button>
+          </div>
+          <div class="cos-clamps">
+            <span class="t-micro cos-clamps__label" id="cos-clamp-l">Clamp to observation</span>
+            <div class="cos-clamps__list" role="group" aria-labelledby="cos-clamp-l">
+              <button type="button" class="cos-node-chip" data-clamp="0" data-kind="data" aria-pressed="false"><i></i>A</button>
+              <button type="button" class="cos-node-chip" data-clamp="2" data-kind="data" aria-pressed="false"><i></i>C</button>
+              <button type="button" class="cos-node-chip" data-clamp="4" data-kind="data" aria-pressed="false"><i></i>E</button>
+              <button type="button" class="cos-node-chip" data-clamp="6" data-kind="term" aria-pressed="false"><i></i>G</button>
+              <button type="button" class="cos-node-chip" data-clamp="7" data-kind="term" aria-pressed="false"><i></i>H</button>
+              <button type="button" class="cos-node-chip" data-clamp="8" data-kind="term" aria-pressed="false"><i></i>I</button>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" data-cos-live></p>
+
+        <div class="cos-engine__foot">
+          <ul class="cos-key t-micro" role="list">
+            <li><i class="cos-k cos-k--data"></i><span>Data nodes <b>A, C, E</b> — the corners StarPropagation feeds to <span class="cos-math">Worm<sup>2</sup>Propagation(x<sub>A</sub>, x<sub>C</sub>, x<sub>E</sub>)</span> · <span title="WORMPROPAGATION_PRIME.pdf">WP · p. 6</span></span></li>
+            <li><i class="cos-k cos-k--latent"></i><span>Latent nodes <b>B, D, F</b> — between the corners, inferred only</span></li>
+            <li><i class="cos-k cos-k--term"></i><span>Terminal points <b>G, H, I</b> — one bidirectional branch each to A, C, E · <span title="CROSSDL_DERIVATIVES.pdf">CD · pp. 1–3</span></span></li>
+          </ul>
+          <blockquote class="pull cos-pull cos-pull--clamp" data-reveal="up">A clamp replaces each observed output coordinate with its supplied value at every update. This replacement is nonexpansive.<cite>Creation-Construction-Cycle-24-PRIME · p. 6</cite></blockquote>
+          <div class="cos-fine" data-reveal="up">
+            <p class="t-micro">How the engine computes · illustrative</p>
+            <div class="eq cos-eq cos-eq--model"><span class="eq__tag">this page</span><tex display>\mathbf{x}_v \leftarrow \sigma\Big(\mathbf{u}_v + \frac{q}{|N(v)|}\sum_{u\in N(v)} \mathbf{W}_{uv}\,\mathbf{x}_u\Big)</tex></div>
+            <p>Nine two-coordinate states, as in Cycle 24’s DLCOSMOS, computed live in your browser. ⊕ is taken as the mean of the incoming messages and every link matrix <tex>\mathbf{W}_{uv}</tex> is a signed permutation, so the ∞-norm Lipschitz bound of the map is exactly <i>q</i>: below 1 the certificate holds, above 1 it does not exist. A clamped node returns its observation at every update. These are not Cycle 24’s trained weights; what those graphs measured is in the ledger below.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee cos-marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item">CBG, of the 3rd order</span>
+      <span class="marquee__item"><span class="t-outline">Under extra invertibility assumptions</span></span>
+      <span class="marquee__item">Exact parameter calculation</span>
+      <span class="marquee__item"><span class="t-outline">Newton-Raphson with guaranteed iteration convergence</span></span>
+      <span class="marquee__item">Towards a full circle</span>
+      <span class="marquee__item"><span class="t-outline">Fortunately, we also have wormpropagation</span></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- ===================================================== derivation rail + Cycle 24 ledger -->
+    <div class="chapter__body cos-body2">
+      <div class="col-text cos-rail" data-palette="From drawing to closed form|(0.1)–(0.9): substitution, block partition, x_F = (I − H)⁻¹G, and the Cycle 24 certificate and Newton step">
+        <p class="t-micro cos-eyebrow cos-eyebrow--plain">From the drawing to the fixed point</p>
+        <h3 class="t-h2 cos-rail__title" data-split="lines">All towards one</h3>
+        <ol class="cos-rail__list" role="list">
+          <li class="cos-step" data-step="1">
+            <p class="cos-step__k"><b>01</b><span>System of equations · <span class="cos-math">σ</span> neglected</span><span class="cos-step__src" title="WORMPROPAGATION_PRIME.pdf">WP · p. 1</span></p>
+            <div class="eq cos-eq"><span class="eq__tag">(0.1)–(0.6)</span><div class="eqv eqv--wide"><tex display>\begin{aligned}\mathbf{x}_A &amp;= \mathbf{M}_{BA}\mathbf{x}_B \oplus \mathbf{M}_{CA}\mathbf{x}_C \oplus \mathbf{M}_{DA}\mathbf{x}_D \oplus \mathbf{M}_{EA}\mathbf{x}_E \oplus \mathbf{M}_{FA}\mathbf{x}_F\\[-2pt] &amp;\;\;\vdots\\[-2pt] \mathbf{x}_F &amp;= \mathbf{M}_{AF}\mathbf{x}_A \oplus \mathbf{M}_{BF}\mathbf{x}_B \oplus \mathbf{M}_{CF}\mathbf{x}_C \oplus \mathbf{M}_{DF}\mathbf{x}_D \oplus \mathbf{M}_{EF}\mathbf{x}_E\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}\mathbf{x}_A &amp;= \mathbf{M}_{BA}\mathbf{x}_B \oplus \mathbf{M}_{CA}\mathbf{x}_C \oplus \mathbf{M}_{DA}\mathbf{x}_D\\ &amp;\quad\oplus \mathbf{M}_{EA}\mathbf{x}_E \oplus \mathbf{M}_{FA}\mathbf{x}_F\\[-2pt] &amp;\;\;\vdots\\[-2pt] \mathbf{x}_F &amp;= \mathbf{M}_{AF}\mathbf{x}_A \oplus \mathbf{M}_{BF}\mathbf{x}_B \oplus \mathbf{M}_{CF}\mathbf{x}_C\\ &amp;\quad\oplus \mathbf{M}_{DF}\mathbf{x}_D \oplus \mathbf{M}_{EF}\mathbf{x}_E\end{aligned}</tex></div></div>
+            <p class="cos-step__t">Thirty matrices, one per directed link. Every state appears on the right of five other equations: the system has no first line.</p>
+          </li>
+          <li class="cos-step" data-step="2">
+            <p class="cos-step__k"><b>02</b><span>Substitution (1)–(5) → (6)</span><span class="cos-step__src" title="WORMPROPAGATION_PRIME.pdf">WP · p. 1</span></p>
+            <div class="eq cos-eq"><span class="eq__tag">(0.7)</span><tex display>\begin{aligned}\mathbf{x}_F &amp;= \big(\mathbf{M}_{AF}(\mathbf{M}_{BA}\mathbf{x}_B \oplus \cdots \oplus \mathbf{M}_{FA}\mathbf{x}_F)\big) \oplus \cdots\\ &amp;\quad \oplus \big(\mathbf{M}_{EF}(\mathbf{M}_{AE}\mathbf{x}_A \oplus \cdots \oplus \mathbf{M}_{FE}\mathbf{x}_F)\big)\end{aligned}</tex></div>
+            <p class="cos-step__t">An all-towards-one elimination: <tex>\mathbf{x}_F</tex> now reaches itself through every other node, one hop out and one hop back.</p>
+          </li>
+          <li class="cos-step" data-step="3">
+            <p class="cos-step__k"><b>03</b><span>Block partition</span><span class="cos-step__src" title="WORMPROPAGATION_PRIME.pdf">WP · pp. 1–2</span></p>
+            <div class="eq cos-eq"><div class="eqv eqv--wide"><tex display>\begin{aligned}\mathbf{M}_{AF} &amp;= [\,\mathbf{V}_{AF}\;\mathbf{W}_{AF}\;\mathbf{X}_{AF}\;\mathbf{Y}_{AF}\;\mathbf{Z}_{AF}\,]\\ \mathbf{M}_{AF}(\mathbf{M}_{BA}\mathbf{x}_B \oplus \cdots \oplus \mathbf{M}_{FA}\mathbf{x}_F) &amp;= [\mathbf{V}_{AF}\mathbf{M}_{BA}\mathbf{x}_B + \cdots + \mathbf{Y}_{AF}\mathbf{M}_{EA}\mathbf{x}_E\;\;\varnothing]\\ &amp;\quad + [\varnothing\;\varnothing\;\varnothing\;\varnothing\;\mathbf{Z}_{AF}\mathbf{M}_{FA}]\,\mathbf{x}_F\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}&amp;\mathbf{M}_{AF} = [\,\mathbf{V}_{AF}\;\mathbf{W}_{AF}\;\mathbf{X}_{AF}\;\mathbf{Y}_{AF}\;\mathbf{Z}_{AF}\,]\\[4pt] &amp;\mathbf{M}_{AF}(\mathbf{M}_{BA}\mathbf{x}_B \oplus \cdots \oplus \mathbf{M}_{FA}\mathbf{x}_F)\\ &amp;\quad= [\mathbf{V}_{AF}\mathbf{M}_{BA}\mathbf{x}_B + \cdots + \mathbf{Y}_{AF}\mathbf{M}_{EA}\mathbf{x}_E\;\;\varnothing]\\ &amp;\quad\;\;+ [\varnothing\;\varnothing\;\varnothing\;\varnothing\;\mathbf{Z}_{AF}\mathbf{M}_{FA}]\,\mathbf{x}_F\end{aligned}</tex></div></div>
+            <div class="cos-blocks" aria-hidden="true">
+              <span class="cos-blocks__m">M<sub>AF</sub></span>
+              <span class="cos-blocks__b" style="--i:0">V</span><span class="cos-blocks__b" style="--i:1">W</span><span class="cos-blocks__b" style="--i:2">X</span><span class="cos-blocks__b" style="--i:3">Y</span><span class="cos-blocks__b cos-blocks__b--z" style="--i:4">Z</span>
+              <span class="cos-blocks__to">→</span>
+              <span class="cos-blocks__g">G</span><span class="cos-blocks__plus">+</span><span class="cos-blocks__h">H x<sub>F</sub></span>
+            </div>
+            <p class="cos-step__t">Each column block meets one ⊕-term. The first four never touch <tex>\mathbf{x}_F</tex>; the fifth, <tex>\mathbf{Z}_{AF}\mathbf{M}_{FA}</tex>, is the only one that does.</p>
+          </li>
+          <li class="cos-step" data-step="4">
+            <p class="cos-step__k"><b>04</b><span>Collect, then invert</span><span class="cos-step__src" title="WORMPROPAGATION_PRIME.pdf">WP · p. 2</span></p>
+            <div class="eq cos-eq"><span class="eq__tag">(0.8)</span><div class="eqv eqv--wide"><tex display>\begin{aligned}\mathbf{x}_F &amp;= [\mathbf{G}_A \oplus \mathbf{G}_B \oplus \mathbf{G}_C \oplus \mathbf{G}_D \oplus \mathbf{G}_E] + [\mathbf{H}_A \oplus \mathbf{H}_B \oplus \mathbf{H}_C \oplus \mathbf{H}_D \oplus \mathbf{H}_E]\,\mathbf{x}_F\\ \mathbf{x}_F &amp;= (\mathbf{I}-\mathbf{H})^{-1}\mathbf{G}\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}\mathbf{x}_F &amp;= [\mathbf{G}_A \oplus \mathbf{G}_B \oplus \mathbf{G}_C \oplus \mathbf{G}_D \oplus \mathbf{G}_E]\\ &amp;\quad+ [\mathbf{H}_A \oplus \mathbf{H}_B \oplus \mathbf{H}_C \oplus \mathbf{H}_D \oplus \mathbf{H}_E]\,\mathbf{x}_F\\ \mathbf{x}_F &amp;= (\mathbf{I}-\mathbf{H})^{-1}\mathbf{G}\end{aligned}</tex></div></div>
+            <p class="cos-step__t">“from which we may, under extra invertibility assumptions, conclude” the closed form. In the engine, set σ to none and press Newton: on an affine map one Newton step <em>is</em> this inverse.</p>
+          </li>
+          <li class="cos-step" data-step="5">
+            <p class="cos-step__k"><b>05</b><span>The non-linearity returns</span><span class="cos-step__src" title="WORMPROPAGATION_PRIME.pdf">WP · p. 3</span></p>
+            <div class="eq cos-eq"><span class="eq__tag">(0.9)</span><tex display>\begin{aligned}\mathbf{x}_F &amp;= \sigma\big(\mathbf{M}_{AF}\,\sigma(\mathbf{M}_{BA}\mathbf{x}_B \oplus \cdots \oplus \mathbf{M}_{FA}\mathbf{x}_F)\big) \oplus \cdots\\ &amp;\quad \oplus \big(\mathbf{M}_{EF}\,\sigma(\mathbf{M}_{AE}\mathbf{x}_A \oplus \cdots \oplus \mathbf{M}_{FE}\mathbf{x}_F)\big)\end{aligned}</tex></div>
+            <p class="cos-step__t">With σ inside, <tex>\mathbf{x}_F</tex> can no longer be isolated by algebra. The file differentiates (0.9) with respect to <tex>\mathbf{x}_F</tex> instead, assumes the “invertibility of all required inverses” and isolates each matrix for a step “similar to Newton Raphson” <span class="cos-ref" title="WORMPROPAGATION_PRIME.pdf">WP · p. 3</span>.</p>
+          </li>
+          <li class="cos-step cos-step--c24" data-step="6">
+            <p class="cos-step__k"><b>06</b><span>Cycle 24 · finite, bounded, certified</span><span class="cos-step__src" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 6</span></p>
+            <div class="eq cos-eq"><div class="eqv eqv--wide"><tex display>\begin{aligned}x^\star_i &amp;= [F_\theta(x^\star; u)]_i = \phi_i\big(u_i,\ \mathcal{A}_i(\{M_{ji}(x^\star_j)\}_{j\to i})\big)\\ \lVert x - x^\star\rVert_\infty &amp;\le \frac{\lVert F(x) - x\rVert_\infty}{1-q}\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}x^\star_i &amp;= [F_\theta(x^\star; u)]_i\\ &amp;= \phi_i\big(u_i,\ \mathcal{A}_i(\{M_{ji}(x^\star_j)\}_{j\to i})\big)\\[4pt] \lVert x - x^\star\rVert_\infty &amp;\le \frac{\lVert F(x) - x\rVert_\infty}{1-q}\end{aligned}</tex></div></div>
+            <div class="eq cos-eq"><span class="eq__tag">safeguarded Newton</span><div class="eqv eqv--wide"><tex display>\begin{aligned}(I - J_F(x))\,\Delta &amp;= F(x) - x,\qquad z = x + \alpha\Delta,\quad \alpha \in \{1, \tfrac12, \tfrac14\}\\ z \text{ is accepted if }\ \lVert F(z) - z\rVert_\infty &amp;\le \lVert F(p) - p\rVert_\infty,\qquad p = x + \beta\,(F(x) - x)\end{aligned}</tex></div><div class="eqv eqv--narrow"><tex display>\begin{aligned}(I - J_F(x))\,\Delta &amp;= F(x) - x\\ z &amp;= x + \alpha\Delta,\quad \alpha \in \{1, \tfrac12, \tfrac14\}\\ p &amp;= x + \beta\,(F(x) - x)\\[6pt] z \text{ is accepted if } &amp;\\ \lVert F(z) - z\rVert_\infty &amp;\le \lVert F(p) - p\rVert_\infty\end{aligned}</tex></div></div>
+            <p class="cos-step__t">Drives <tex>u</tex>, interlink maps <tex>M_{ji}</tex>, aggregation <tex>\mathcal{A}_i</tex>, local functions <tex>\phi_i</tex>. With <tex>c</tex> core nodes and <tex>s</tex> satellites the graph has <tex>c(c-1)+2s</tex> links. The certificate needs only the current residual: “add and subtract <i>F</i>(<i>x</i>), use the contraction inequality, and rearrange.”</p>
+          </li>
+        </ol>
+        <div class="prose cos-rail__after" data-reveal="up">
+          <p class="t-micro cos-eyebrow cos-eyebrow--plain">What Cycle 24 measured</p>
+          <p>Newton cuts map calls by 44–50% across all sizes and pays for its Jacobians in CPU time (2.40–5.11×). All methods stay within 2.44 × 10<sup>−11</sup> of a Picard reference solved to 10<sup>−13</sup>, and keep clamped values exactly. “The regular Newton candidates were accepted on every active row in the measured batches.” <span class="cos-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 7</span></p>
+          <p>If every step only multiplied the error by <i>q</i> = 0.8036, certifying 10<sup>−10</sup> would take about a hundred Picard steps; the fitted graphs needed 15–17. The bound is a worst case. In the engine every link sits on it, so there the error really is multiplied by about <i>q</i> at each step — which is why its Picard runs are long.</p>
+        </div>
+      </div>
+
+      <aside class="col-side cos-ledger panel panel--pad" data-palette="Cycle 24 DLCOSMOS solvers|Measured steps, map calls and CPU time of Picard, Anderson and safeguarded Newton at 6, 9 and 12 nodes, with held-out NRMSE">
+        <p class="t-micro cos-eyebrow"><span class="cos-dot" aria-hidden="true"></span>Evidence · Cycle 24 · measured</p>
+        <h3 class="t-h3 cos-ledger__title">DLCOSMOS at three sizes</h3>
+        <div class="seg cos-seg cos-ledger__seg" data-cos-size role="group" aria-label="Graph size">
+          <button type="button" data-value="6" aria-pressed="false">6 nodes</button>
+          <button type="button" data-value="9" aria-pressed="true">9 nodes</button>
+          <button type="button" data-value="12" aria-pressed="false">12 nodes</button>
+        </div>
+        <div class="cos-ledger__graph">
+          <svg class="cos-mini" viewBox="0 0 160 132" role="img" aria-label="Schematic of the selected DLCOSMOS: a complete directed core with satellite branches" data-cos-mini></svg>
+          <dl class="cos-ledger__facts">
+            <div><dt>core <span class="cos-math"><i>c</i></span> · satellites <span class="cos-math"><i>s</i></span></dt><dd data-l="cs">6 · 3</dd></div>
+            <div><dt>links <span class="cos-math"><i>c</i>(<i>c</i> − 1) + 2<i>s</i></span></dt><dd data-l="links">36</dd></div>
+            <div><dt>trained scalars</dt><dd data-l="params">450</dd></div>
+          </dl>
+        </div>
+        <p class="cos-ledger__k t-micro">Held-out NRMSE · target 0.15 · seeds 113 / 227</p>
+        <p class="cos-ledger__nrmse"><b data-l="n1">0.0317</b><span data-l="u1">≤ 0.0333</span><b data-l="n2">0.0238</b><span data-l="u2">≤ 0.0249</span></p>
+        <p class="cos-ledger__k t-micro">To the 10<sup>−10</sup> certificate · 64 held-out drives · free and clamped</p>
+        <table class="cos-tab">
+          <thead><tr><th scope="col">Solver</th><th scope="col">Steps</th><th scope="col">Map calls</th><th scope="col">CPU ms</th></tr></thead>
+          <tbody>
+            <tr data-m="picard"><th scope="row"><i class="cos-sw cos-sw--p"></i>Picard</th><td data-l="picard-steps">15–16</td><td><span data-l="picard-calls">16–17</span><span class="cos-bar"><i data-bar="picard-calls" style="--v:.567"></i></span></td><td data-l="picard-ms">21.7–23.3</td></tr>
+            <tr data-m="anderson"><th scope="row"><i class="cos-sw cos-sw--a"></i>Anderson</th><td data-l="anderson-steps">13–15</td><td><span data-l="anderson-calls">26–30</span><span class="cos-bar"><i data-bar="anderson-calls" style="--v:1"></i></span></td><td data-l="anderson-ms">42.8–48.5</td></tr>
+            <tr data-m="newton"><th scope="row"><i class="cos-sw cos-sw--n"></i>Newton</th><td data-l="newton-steps">4</td><td><span data-l="newton-calls">9</span><span class="cos-bar"><i data-bar="newton-calls" style="--v:.3"></i></span></td><td data-l="newton-ms">100.2–114.7</td></tr>
+          </tbody>
+        </table>
+        <p class="cos-ledger__ratio"><b data-l="ratio">4.41–5.11×</b><span>Newton’s CPU time over Picard’s at this size · <span data-l="jac">224–256</span> state Jacobians per batch</span></p>
+        <p class="cos-ledger__yours t-micro" data-l="yours">This page’s engine · run a solve to compare</p>
+        <p class="cos-ledger__src t-micro">Creation-CCycleI-24-PRIME · results/dlcosmos/summary.json · verification.json · <span title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · pp. 6–7</span></p>
+      </aside>
+    </div>
+
+    <!-- ===================================================== closing: two Newtons -->
+    <div class="chapter__body cos-close">
+      <div class="col-wide cos-close__grid">
+        <blockquote class="pull cos-pull" data-reveal="up">Now approximate using a technique that is similar to Newton Raphson. Continue for all matrices and equations, extend matrices if inverses exist not. This is one technique, but there are many techniques to train the DLCosmos.<cite>WORMPROPAGATION_PRIME · p. 3</cite></blockquote>
+        <blockquote class="pull cos-pull" data-reveal="up" data-delay="0.1">Now take the derivatives w.r.t. all parameter matrices to illustrate the process of Newton-Raphson with guaranteed iteration convergence by taking the first order derivatives of second order substitionals.<cite>CROSSDL_DERIVATIVES_II · p. 42</cite></blockquote>
+        <div class="prose cos-close__text" data-reveal="up" data-delay="0.15">
+          <p>The documents aim Newton at the <em>parameters</em>: isolate a matrix, then iterate on it. Cycle 24 points it at the <em>state</em> instead, and earns its guarantee from the safeguard rather than from the method — a Newton candidate counts only when its residual is no larger than the damped Picard step’s, which a contraction bounds by <span class="cos-nw"><tex>[1-\beta(1-q)]\,\lVert F(x)-x\rVert_\infty</tex>.</span></p>
+          <p>Training needs the same matrix the other way round. The implicit adjoint solves <span class="cos-nw"><tex>(I - J_F^\top)\lambda = \nabla_x L</tex>,</span> and its series <tex>\lambda = \sum_k (J_F^\top)^k \nabla_x L</tex> “describes accumulation along interlink walks in the finite graph” <span class="cos-ref" title="Creation-Construction-Cycle-24-PRIME.pdf">C24 · p. 6</span> — which is where <a href="#worm">the worm</a> comes in.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
