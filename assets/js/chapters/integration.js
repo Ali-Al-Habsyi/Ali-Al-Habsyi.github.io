@@ -1036,11 +1036,11 @@ export default function init(section, site = {}) {
       tr.append(el('th', { scope: 'row', html: `<b>${f.n}</b><span><span class="ig-tbl__nodes">nodes · </span>seed ${f.seed}</span><em>${(1 << f.k) - 1} readouts · ${f.q}</em>` }));
       WALL[r].forEach(([d, lo, hi], c) => {
         const cond = c < 3 ? 'both sources seen' : 'sources withheld';
-        const label = `${f.n} nodes, seed ${f.seed}, ${cond}, against ${CTRL[c % 3]}: mean MSE reduction ${d.toFixed(3)} × 10⁻³, 95% interval ${lo.toFixed(3)} to ${hi.toFixed(3)}; Holm p = 0.0030; won`;
+        const label = `${f.n} nodes, seed ${f.seed}, ${cond}, against ${CTRL[c % 3]}: mean MSE reduction ${(d / 1000).toFixed(6)}, 95% interval ${(lo / 1000).toFixed(6)} to ${(hi / 1000).toFixed(6)}; Holm p = 0.0030; won`;
         const btn = el('button', { type: 'button', class: 'ig-cell', 'aria-label': label, style: `--v:${(d / max).toFixed(3)};--d:${(idx++ * 0.028).toFixed(3)}s` }, [el('i', { 'aria-hidden': 'true' })]);
         const show = () => {
           const rc = btn.getBoundingClientRect();
-          tip.show(rc.left + rc.width / 2, rc.top, `<b>${f.n} nodes · seed ${f.seed}</b><br>${cond} · vs ${CTRL[c % 3]}<br>d̂ = ${d.toFixed(3)}×10⁻³ [${lo.toFixed(3)}, ${hi.toFixed(3)}]<br>Holm p = 0.0030 · 480 scenes`, 'top');
+          tip.show(rc.left + rc.width / 2, rc.top, `<b>${f.n} nodes · seed ${f.seed}</b><br>${cond} · vs ${CTRL[c % 3]}<br><i>d̂</i> = ${d.toFixed(3)} × 10<sup>−3</sup> · 95% [${lo.toFixed(3)}, ${hi.toFixed(3)}]<br>Holm p = 0.0030 · 480 scenes`, 'top');
         };
         btn.addEventListener('pointerenter', show); btn.addEventListener('focus', show);
         btn.addEventListener('pointerleave', () => tip.hide()); btn.addEventListener('blur', () => tip.hide());

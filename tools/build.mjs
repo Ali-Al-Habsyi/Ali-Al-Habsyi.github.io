@@ -115,7 +115,9 @@ writeFileSync(P('index.html'), index);
 // 404 page
 if (existsSync(P('src/partials/404.html'))) {
   const notFound = [
-    part('_head.html').replace(/<title>[^<]*<\/title>/, '<title>Signal lost · CREATION</title>'),
+    part('_head.html').replace(/<title>[^<]*<\/title>/, '<title>Signal lost · CREATION</title>')
+      .replace(/\s*<link rel="canonical"[^>]*>/, '\n  <meta name="robots" content="noindex">')
+      .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, ''),
     '<body class="page-404">',
     part('_nav.html'),
     '<main id="main">',

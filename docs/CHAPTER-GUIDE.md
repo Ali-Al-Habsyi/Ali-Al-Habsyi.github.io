@@ -124,6 +124,14 @@ node tools/check.cjs --page _dev-<id>.html --out .tmp/<id> --mobile   # 390×844
 node tools/check.cjs --page _dev-<id>.html --out .tmp/<id> --reduced  # reduced motion
 ```
 
+```bash
+python3 tools/quotes.py                     # every quotation on the site vs. the PDF text
+```
+
+`tools/quotes.py` reads the per-page PDF text in `.tmp/research/txt` and reports quotations that are
+not verbatim, or that sit on another page or in another document than their citation says
+(matching ignores case, punctuation and PDF layout noise, so a flagged quote is a real mismatch).
+
 Look at the screenshots (Read tool) and iterate until it is excellent and error-free. Also run
 `node tools/build.mjs` (full build) once at the end to make sure the whole page still builds.
 
