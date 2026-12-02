@@ -51,10 +51,11 @@ export function initChapters() {
 }
 
 // CSS animation loops off screen are paused (.is-far, see base.css): a running loop costs a style recalc in
-// every frame the page renders, and a loop on a paint or layout property makes the page render frames.
-// Watched are the sections, their blocks (the children of .wrap and the section's other children) and the
-// blocks' children, so a loop in one part of a tall chapter rests while the visitor reads another. A paused
-// loop resumes where it stopped, so no margin is needed; loops that belong together live in one block.
+// every frame the page renders, and a loop on a paint or layout property (any loop inside an SVG) makes the
+// page render frames. Watched are the sections, and those of their blocks (the children of .wrap and the
+// section's other children) and of the blocks' children that hold a loop, so a loop in one part of a tall
+// chapter rests while the visitor reads another; blocks without a loop are not watched, which keeps the
+// observer's work per scrolled frame small. A paused loop resumes where it stopped, so no margin is needed.
 function pauseFarLoops() {
   const watched = new WeakSet();
   let farther = false;
@@ -74,14 +75,24 @@ function pauseFarLoops() {
   // an <svg> that only holds definitions (symbols, gradients) has no box of its own to watch
   const defsOnly = (el) => el.tagName.toLowerCase() === 'svg' && Array.from(el.children).every((k) => /^(defs|symbol|style|lineargradient|radialgradient|filter|clippath|mask|marker|pattern)$/i.test(k.tagName));
   const watch = (el) => { if (!watched.has(el)) { watched.add(el); far.observe(el); } };
+  // the elements of a section that hold an infinite CSS animation (and those elements' ancestors)
+  const looping = (s) => {
+    const set = new Set();
+    for (const a of s.getAnimations({ subtree: true })) {
+      if (!(a instanceof CSSAnimation) || a.effect?.getTiming().iterations !== Infinity) continue;
+      for (let n = a.effect.target; n && n !== s; n = n.parentElement) set.add(n);
+    }
+    return set;
+  };
   const watchSection = (s) => {
     watch(s);
+    const loops = looping(s);
     for (const c of s.children) {
       if (skip.test(c.tagName) || defsOnly(c)) continue;
       for (const b of c.classList.contains('wrap') ? c.children : [c]) {
-        if (skip.test(b.tagName) || defsOnly(b)) continue;
+        if (skip.test(b.tagName) || defsOnly(b) || !loops.has(b)) continue;
         watch(b);
-        for (const k of b.children) if (!skip.test(k.tagName) && !defsOnly(k)) watch(k);
+        for (const k of b.children) if (loops.has(k) && !skip.test(k.tagName) && !defsOnly(k)) watch(k);
       }
     }
   };

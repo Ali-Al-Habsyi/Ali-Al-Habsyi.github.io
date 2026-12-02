@@ -460,6 +460,7 @@ html.has-cursor input[type="range"] { cursor: none; }
 }
 .nav.is-scrolled { background: linear-gradient(180deg, rgba(4, 5, 10, .82), rgba(4, 5, 10, .55)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: var(--line); }
 .nav.is-hidden { transform: translateY(-110%); }
+.nav.is-hidden:focus-within { transform: none; } /* a keyboard visitor tabbing into the bar sees it */
 /* the bar (with the close button) stays above the open menu */
 .menu-open .nav { z-index: calc(var(--z-menu) + 1); transform: none; background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .brand { display: inline-flex; align-items: center; gap: .7rem; font: 600 .95rem/1 var(--f-display); letter-spacing: .02em; }
