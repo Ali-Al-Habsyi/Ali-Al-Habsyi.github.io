@@ -491,10 +491,15 @@ export default function init(section, site = {}) {
       $$('.cy-fig__btn img', section).forEach((img) => { img.loading = 'eager'; });
       document.fonts?.ready?.then(remeasure);
     }
-    if (!stale) return;
-    measure();
-    const p = st ? st.progress : stStack ? stStack.progress : null;
-    if (p != null && !S.drag) setTarget(st ? dwell(p * (N - 1)) : stackPos(p));
+    if (stale) {
+      measure();
+      const p = st ? st.progress : stStack ? stStack.progress : null;
+      if (p != null && !S.drag) setTarget(st ? dwell(p * (N - 1)) : stackPos(p));
+    }
+    // back within reach (the visitor returning from far, a jump): the ledger shows the stop its scroll
+    // position calls for at once instead of sliding there as it comes into view (its rail does not draw
+    // off screen, so the eased position has not followed the target meanwhile)
+    if (!stage.running && !S.drag) { S.pos = S.target; if (S.mode === 'track') applyTrack(true); }
   };
   const nearW = ST ? watchNear(ST, ledger, onNear) : (onNear(true), null);
 

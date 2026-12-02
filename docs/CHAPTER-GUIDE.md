@@ -177,15 +177,18 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
   sizing inside `createStage`), and its visibility observer reads the latest entry of a batch, so a
   canvas that leaves and re-enters the viewport quickly never stays paused. In your own
   `IntersectionObserver` callbacks, read `entries[entries.length - 1]`, not `([e])`.
-* **A page at rest renders no frames** (core): Lenis runs on GSAP's ticker only while a scroll animates,
-  GSAP's ticker sleeps when no tween runs, marquees loop on the compositor (a Web Animation of
-  `translate`), the cursor ring stops once it has caught up and the film grain is static. Keep it that
-  way: animate only while visible (`createStage` does), no permanent `gsap.ticker` listeners or
-  `requestAnimationFrame` loops, no `repeat: -1` tweens off screen.
+* **A page at rest renders (almost) no frames** (core): Lenis runs on GSAP's ticker only while a scroll
+  animates, GSAP's ticker sleeps half a second after the last tween, marquees loop on the compositor (a
+  Web Animation of `translate`), the cursor ring stops once it has caught up and the film grain is
+  static; what remains is ScrollTrigger's own check four times a second. Keep it that way: animate only
+  while visible (`createStage` does), no permanent `gsap.ticker` listeners or `requestAnimationFrame`
+  loops, no `repeat: -1` tweens off screen, and prefer `transform`/`opacity` for loops that stay on
+  screen (a loop of `background-position`, or of anything inside an SVG, repaints in every frame).
 * **`.is-far`** (core): infinite CSS loops are paused off screen (sections, and the blocks and block
-  children of a section that hold a loop). One-shot CSS animations are not paused: under an element
-  that leaves the screen, or starting under one, they run to their end at once. So do not rely on a
-  one-shot CSS animation waiting until it is seen; start it from a ScrollTrigger or an observer instead.
+  children of a section that hold a loop). One-shot CSS animations are not kept paused: under an
+  element that leaves the screen, or starting under one, they run to their end at once (one with a
+  delay at the next change of the observer). So do not rely on a one-shot CSS animation waiting until
+  it is seen; start it from a ScrollTrigger or an observer instead.
   Prefer `background-color` to the `background` shorthand in `@keyframes` (Chromium repaints the whole
   page in every frame while such an animation is paused).
 
