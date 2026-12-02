@@ -119,6 +119,7 @@ export function openExperiment(id, { jump = false } = {}) {
     if (jump && chapter) scrollToTarget(chapter, { immediate: true });
     const ev = new CustomEvent('creation:experiment', { detail: { id }, cancelable: true });
     const handled = !window.dispatchEvent(ev);
+    if (handled) jumpSerial++; // the chapter moves the page itself now: no jump guidance may pull it back
     if (!handled && chapter && !jump) scrollToTarget(chapter);
     resolve(handled);
   })));
@@ -128,7 +129,7 @@ export function scrollToTarget(target, { offset = 0, immediate = false } = {}) {
   const site = window.__site || {};
   const go = () => {
     const { lenis } = site;
-    if (lenis) lenis.scrollTo(target, { offset, duration: immediate ? 0 : 1.6, easing: (t) => 1 - Math.pow(1 - t, 4), immediate, force: true });
+    if (lenis) guideJump(lenis, target, offset, immediate);
     else target.scrollIntoView({ behavior: immediate || prefersReducedMotion() ? 'auto' : 'smooth' });
   };
   // make sure every pinned chapter above the target exists first, otherwise the target moves after the jump
@@ -140,6 +141,74 @@ export function scrollToTarget(target, { offset = 0, immediate = false } = {}) {
   }
   go();
   return Promise.resolve();
+}
+
+// Lenis turns a jump to an element into a fixed destination when it starts. Content above the element that
+// changes height while the page flies (a chapter building its parts as the jump passes it, late fonts and
+// images) would leave the landing short, so the flight is re-aimed whenever #main changes size, and a landing
+// that still missed glides the rest of the way (at most three times; never past the end of the page). After
+// landing, the target is held where it landed for a few seconds: when #main changes size or a ScrollTrigger
+// refresh moves the pins above it (a chapter that finished building, refreshOnGrowth), the page follows it in
+// the same frame. The visitor taking over (wheel, touch, a key, a pointer) or a newer jump ends it at once.
+const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+const TAKEOVER = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+let jumpSerial = 0;
+function guideJump(lenis, target, offset, immediate) {
+  const id = ++jumpSerial;
+  const main = document.getElementById('main');
+  const ST = window.__site?.ScrollTrigger;
+  const t0 = performance.now();
+  let state = 'flying', tries = 0, ro = null, holdTimer = 0;
+  // where Lenis puts the target's top: its scroll-margin and the root's scroll-padding, less the offset
+  const px = (v) => parseFloat(v) || 0;
+  const rest = () => px(getComputedStyle(target).scrollMarginTop) + px(getComputedStyle(document.documentElement).scrollPaddingTop) - offset;
+  const miss = () => target.getBoundingClientRect().top - rest(); // 0 once the target sits where it should
+  // the page cannot move further that way (the target sits near the end or the start of the page)
+  const blocked = (d) => (d > 0 && lenis.animatedScroll >= lenis.limit - 1) || (d < 0 && lenis.animatedScroll <= 1);
+  const stop = () => {
+    if (state === 'over') return;
+    state = 'over'; ro?.disconnect(); clearTimeout(holdTimer);
+    ST?.removeEventListener?.('refresh', moved);
+    TAKEOVER.forEach((ev) => removeEventListener(ev, stop, true));
+  };
+  const fly = (duration) => {
+    if (state === 'over' || id !== jumpSerial) { stop(); return; }
+    state = immediate ? 'landing' : 'flying';
+    lenis.scrollTo(target, { offset, duration: immediate ? 0 : duration, easing: easeOutQuart, immediate, force: true, onComplete: landed });
+  };
+  function landed() {
+    if (state === 'over' || id !== jumpSerial) { stop(); return; }
+    const d = miss();
+    if (Math.abs(d) > 2 && !blocked(d) && tries++ < 3) {
+      fly(Math.min(1.1, 0.45 + Math.abs(d) / 2400)); // the rest of the way: a short glide
+      return;
+    }
+    state = 'holding';
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(stop, 5000);
+  }
+  // #main changed size, or a refresh moved the pins
+  function moved() {
+    if (state === 'over' || id !== jumpSerial) { stop(); return; }
+    if (state === 'flying') { fly(Math.max(0.5, 1.6 - (performance.now() - t0) / 1000)); return; } // aim again, in the time the jump had left
+    if (state !== 'holding') return;
+    const d = miss();
+    if (Math.abs(d) >= 2 && !blocked(d)) lenis.scrollTo(target, { offset, immediate: true, force: true });
+  }
+  TAKEOVER.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
+  if (main && window.ResizeObserver) {
+    let h = main.offsetHeight;
+    ro = new ResizeObserver(() => {
+      const nh = main.offsetHeight;
+      if (Math.abs(nh - h) < 2) return;
+      h = nh;
+      moved();
+    });
+    ro.observe(main);
+  }
+  ST?.addEventListener?.('refresh', moved);
+  fly(1.6);
+  setTimeout(stop, 15000); // guidance never outlives a jump by much
 }
 
 /** ScrollTrigger.refresh() with the triggers in page order first (lazily created pins); window.__site.refreshedAt
