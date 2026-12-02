@@ -28,10 +28,11 @@ export function initMotion() {
   if (!reduced && window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    driveLenis(lenis);
     gsap.ticker.lagSmoothing(0);
     document.documentElement.classList.add('lenis');
   }
+  stopIdleLoop();
   const site = (window.__site = window.__site || {});
   Object.assign(site, { gsap, ScrollTrigger, lenis, reduced });
 
@@ -41,27 +42,85 @@ export function initMotion() {
     if (!a) return;
     const id = a.getAttribute('href');
     if (id.length < 2) return;
-    const target = document.querySelector(id);
+    // result cards (data-exp="E07") and links to #xp-E07 open that experiment in the #experiments chapter;
+    // the address then names the experiment, so a shared link opens it again (app.js)
+    const exp = a.dataset.exp || experimentFromHash(id);
+    if (exp && document.getElementById('experiments')) {
+      e.preventDefault();
+      openExperiment(exp);
+      history.replaceState(null, '', `#xp-${exp}`);
+      return;
+    }
+    let target = null;
+    try { target = document.querySelector(id); } catch { target = null; }
     if (!target) return;
     e.preventDefault();
-    // result cards (data-exp="E07") open their experiment in the #experiments chapter. Once every chapter
-    // exists, the event goes out first: the chapter opens the page and, if it handles the event
-    // (preventDefault), scrolls to it itself in one movement; otherwise the plain jump runs.
-    const exp = a.dataset.exp;
-    if (exp) {
-      site.pendingExperiment = exp;
-      const ready = !site.chaptersReady && site.loadAllChapters
-        ? site.loadAllChapters().then(() => { site.ScrollTrigger?.sort?.(); site.ScrollTrigger?.refresh(); })
-        : Promise.resolve();
-      ready.then(() => requestAnimationFrame(() => {
-        const ev = new CustomEvent('creation:experiment', { detail: { id: exp }, cancelable: true });
-        if (window.dispatchEvent(ev)) scrollToTarget(target);
-      }));
-    } else scrollToTarget(target);
+    scrollToTarget(target);
     history.replaceState(null, '', id);
   });
 
   return { lenis, reduced };
+}
+
+// Lenis runs on GSAP's ticker only while it animates a scroll (a wheel gesture or a smooth jump): every such
+// animation starts in animate.fromTo, and the frame that completes it hands the ticker back. At rest the
+// ticker then has nothing to run and GSAP lets it sleep (autoSleep), so a page at rest renders no frames.
+function driveLenis(lenis) {
+  let driving = false;
+  const tick = (time) => {
+    lenis.raf(time * 1000);
+    if (!lenis.animate.isRunning) { gsap.ticker.remove(tick); driving = false; }
+  };
+  const fromTo = lenis.animate.fromTo.bind(lenis.animate);
+  lenis.animate.fromTo = (...args) => {
+    fromTo(...args);
+    if (driving) return;
+    driving = true;
+    lenis.time = 0; // the ticker may have slept: the first frame must not advance the scroll by the whole pause
+    gsap.ticker.add(tick);
+  };
+}
+
+// ScrollTrigger keeps an empty requestAnimationFrame loop alive for the life of the page (its "_rafBugFix", a
+// Firefox repaint workaround), which alone makes the browser render 60 frames a second on a page at rest.
+// Its next request is dropped; ScrollTrigger itself updates from scroll events and Lenis, as before.
+function stopIdleLoop() {
+  const raf = window.requestAnimationFrame;
+  const patched = function (cb) {
+    if (cb?.name === '_rafBugFix') { restore(); return 0; }
+    return raf.call(window, cb);
+  };
+  const restore = () => { if (window.requestAnimationFrame === patched) window.requestAnimationFrame = raf; };
+  window.requestAnimationFrame = patched;
+  setTimeout(restore, 1000);
+}
+
+/** "E07" from "#xp-E07", "#E07", "#xp-e07b" …; null otherwise. */
+export function experimentFromHash(hash) {
+  const m = /^#(?:xp-)?e(\d{2})(b?)$/i.exec(hash || '');
+  return m ? `E${m[1]}${m[2].toLowerCase()}` : null;
+}
+
+// Open one experiment of chapter 15 (result cards, the palette, #xp-E07 links). Once every chapter exists,
+// the cancelable window event "creation:experiment" goes out: the experiments chapter opens that page and, if
+// it handles the event (preventDefault), scrolls to it itself in one movement; otherwise the plain jump to
+// #experiments runs. window.__site.pendingExperiment covers a chapter that starts after the event.
+// Resolves to true when the chapter handled it.
+export function openExperiment(id, { jump = false } = {}) {
+  const site = window.__site || {};
+  const chapter = document.getElementById('experiments');
+  site.pendingExperiment = id;
+  const ready = !site.chaptersReady && site.loadAllChapters
+    ? site.loadAllChapters().then(() => { site.ScrollTrigger?.sort?.(); site.ScrollTrigger?.refresh(); })
+    : Promise.resolve();
+  return ready.then(() => new Promise((resolve) => requestAnimationFrame(() => {
+    // jump: land on the chapter first (a deep link), so the chapter's own movement to the page is short
+    if (jump && chapter) scrollToTarget(chapter, { immediate: true });
+    const ev = new CustomEvent('creation:experiment', { detail: { id }, cancelable: true });
+    const handled = !window.dispatchEvent(ev);
+    if (!handled && chapter && !jump) scrollToTarget(chapter);
+    resolve(handled);
+  })));
 }
 
 export function scrollToTarget(target, { offset = 0, immediate = false } = {}) {
@@ -228,8 +287,8 @@ function initMarquee(m, reduced) {
   const track = m.querySelector('.marquee__track');
   if (!track) return;
   // The track holds the items k times, then the same k copies again (aria-hidden), and loops over one
-  // half: period = (content width + gap) / 2, the exact distance between an item and its twin. It is
-  // measured when the track or the marquee changes size (fonts, viewport), never per frame.
+  // half: the period is the exact distance between the first item and its twin. It is measured when the
+  // track or the marquee changes size (fonts, viewport), never per frame.
   const original = Array.from(track.children);
   let period = 0, rebuild = 0;
   const build = () => {
@@ -238,41 +297,77 @@ function initMarquee(m, reduced) {
     while (track.scrollWidth < Math.max(innerWidth, m.clientWidth) * 2.2 && guard++ < 8) original.forEach((n) => track.append(n.cloneNode(true)));
     Array.from(track.children).forEach((n) => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.append(c); });
   };
-  const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
-  const measure = () => {
-    const w = m.clientWidth;
-    if (!w) return; // not rendered
-    const g = gap();
-    period = (track.scrollWidth + g) / 2;
-    // the second half must cover the marquee for a seamless wrap: a much wider viewport needs more copies
-    // (rebuilt in the next frame, outside the ResizeObserver callback, which then measures again)
-    if (period < w + g + 1 && !rebuild) {
-      rebuild = requestAnimationFrame(() => { rebuild = 0; build(); period = (track.scrollWidth + gap()) / 2; });
-    }
-  };
   build();
   if (reduced) return;
+
+  // The loop runs on the compositor: a Web Animation of the `translate` property over one period, so a
+  // marquee at rest costs the page no frame work. Scrolling speeds it up and reverses it (playback rate)
+  // and leans it (skew in `transform`, composed after translate) while the page moves.
+  const dir = m.dataset.direction === 'right' ? 1 : -1;
+  const base = parseFloat(m.dataset.speed) || 60; // px/s
+  const HEADROOM = 2000; // periods in hand for playing backwards (scrolling up) before time 0
+  let anim = null, visible = false, rate = 1;
+  const offset = () => { // the track's current offset in (-period, 0]
+    if (!anim || !period) return 0;
+    const p = ((anim.currentTime || 0) / (period / base * 1000)) % 1;
+    return dir < 0 ? -p * period : (p - 1) * period;
+  };
+  const restart = (P) => {
+    const x = offset();
+    anim?.cancel();
+    period = P;
+    const dur = period / base * 1000;
+    const from = dir < 0 ? 0 : -period, to = dir < 0 ? -period : 0;
+    anim = track.animate({ translate: [`${from}px 0`, `${to}px 0`] }, { duration: dur, iterations: Infinity, easing: 'linear' });
+    // keep the phase (the text does not jump when the period changes) and leave room to play backwards
+    const p = (((dir < 0 ? -x : x + period) % period) + period) % period / period;
+    anim.currentTime = (HEADROOM + p) * dur;
+    anim.playbackRate = rate;
+    if (!visible) anim.pause();
+  };
+  const measure = () => {
+    const w = m.clientWidth, n = track.children.length / 2;
+    if (!w || n < 1) return; // not rendered
+    const a = track.children[0].getBoundingClientRect(), b = track.children[n].getBoundingClientRect();
+    const P = b.left - a.left;
+    if (!(P > 0)) return;
+    // the second half must cover the marquee for a seamless wrap: a much wider viewport needs more copies
+    // (rebuilt in the next frame, outside the ResizeObserver callback, which then measures again)
+    const g = parseFloat(getComputedStyle(track).columnGap) || 0;
+    if (P < w + g + 1) {
+      if (!rebuild) rebuild = requestAnimationFrame(() => { rebuild = 0; build(); measure(); });
+      return;
+    }
+    if (Math.abs(P - period) > 0.01) restart(P);
+  };
   measure();
   const ro = new ResizeObserver(measure);
   ro.observe(track); ro.observe(m);
   document.fonts?.ready?.then(measure);
-  const dir = m.dataset.direction === 'right' ? 1 : -1;
-  const base = parseFloat(m.dataset.speed) || 60; // px/s
-  let x = 0, boost = 0, skew = 0;
+
+  // scroll response: runs on GSAP's ticker from the first scroll event until the boost and the lean have
+  // eased back to rest, then stops
+  let boost = 0, skew = 0, reacting = false;
   const onTick = (_, dtMs) => {
-    const dt = dtMs / 1000;
+    const dt = Math.min(0.1, dtMs / 1000);
     const vel = window.__site?.lenis?.velocity || 0;
     boost += (Math.min(40, Math.abs(vel)) * 14 - boost) * Math.min(1, dt * 4);
     skew += ((dir * Math.max(-8, Math.min(8, vel * 0.35))) - skew) * Math.min(1, dt * 6);
-    x += dir * (base + boost) * dt * (vel < 0 ? -1 : 1);
-    if (period > 0) { x %= period; if (x > 0) x -= period; }
-    track.style.transform = `translate3d(${x.toFixed(2)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
+    const settled = vel === 0 && boost < 0.5 && Math.abs(skew) < 0.01;
+    if (settled) { boost = 0; skew = 0; }
+    const r = ((base + boost) / base) * (vel < 0 ? -1 : 1);
+    if (anim && Math.abs(r - rate) > 0.002) { rate = r; anim.updatePlaybackRate(r); }
+    track.style.transform = skew ? `skewX(${skew.toFixed(2)}deg)` : '';
+    if (settled || !visible) { gsap.ticker.remove(onTick); reacting = false; }
   };
-  let active = false;
+  window.__site?.lenis?.on?.('scroll', () => { if (visible && !reacting) { reacting = true; gsap.ticker.add(onTick); } });
   const io = new IntersectionObserver((entries) => {
-    const e = entries[entries.length - 1];
-    if (e.isIntersecting && !active) { gsap.ticker.add(onTick); active = true; }
-    else if (!e.isIntersecting && active) { gsap.ticker.remove(onTick); active = false; }
+    visible = entries[entries.length - 1].isIntersecting;
+    if (visible) { try { anim?.play(); } catch { /* reversed past its start: restarted on the next resize */ } return; }
+    // off screen: paused, and back at rest for the next time it shows
+    anim?.pause();
+    boost = 0; skew = 0; track.style.transform = '';
+    if (anim && rate !== 1) { rate = 1; anim.updatePlaybackRate(1); }
   });
   io.observe(m);
 }
