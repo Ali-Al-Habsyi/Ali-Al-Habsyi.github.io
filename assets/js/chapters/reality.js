@@ -96,6 +96,21 @@ export default function init(section, site = {}) {
     const stageEl = $('.rl-stage', root);
     const coreEl = $('.rl-core', root);
     const hud = Object.fromEntries($$('[data-hud]', root).map((n) => [n.dataset.hud, n]));
+    // The HUD is a wrapping row: a value that changes width can move its items to another line and so change the
+    // chapter's height. The partial holds every value at the width of its final text (an invisible .rl-ghost after a
+    // shorter text), and the two values that keep changing are padded here the same way: the status to its widest
+    // automatic state ("drifting", or "live" without motion), the render time to "0.0 ms".
+    const hudLive = hud.status.closest('.rl-hud__live') || hud.status;
+    const hudPad = $('[data-hud-pad]', root);
+    const STATUS_FIT = reduced ? 'Port · live' : 'Port · live · drifting';
+    const ghost = (s) => `<span class="rl-ghost" aria-hidden="true">${s}</span>`;
+    function setStatus(t) {
+      if (hud.status.textContent !== t) hud.status.textContent = t;
+      const pad = t.length < STATUS_FIT.length ? STATUS_FIT.slice(t.length) : '';
+      if (hudPad && hudPad.textContent !== pad) hudPad.textContent = pad;
+    }
+    hudPad?.classList.remove('rl-ghost--motion'); // the partial's pad, hidden by CSS under reduced motion until now
+    setStatus(hud.status.textContent);
     const S = {
       z: new Float64Array(6), act: new Float64Array(6), focus: -1,
       drift: false, noiseOn: true, objects: false, ready: false, dirty: false,
@@ -117,10 +132,14 @@ export default function init(section, site = {}) {
         state: '', objText: OBJ_DEFAULT[name], x: 0, y: 0, cw: 0, ch: 0, ports: [],
       };
       card.g = card.cv.getContext('2d');
-      for (const g of card.node.groups) {
-        const chip = el('span', { class: 'rl-gchip', style: `--c: ${GHEX[g]}` }, `g${g}`);
-        card.chipsEl.append(chip); card.chips.push({ g, chip });
-      }
+      // the chips are in the partial (the card has its final height before this module runs); built if missing
+      const have = $$('.rl-gchip', card.chipsEl);
+      if (have.length !== card.node.groups.length) card.chipsEl.replaceChildren();
+      card.node.groups.forEach((g, k) => {
+        let chip = have.length === card.node.groups.length ? have[k] : null;
+        if (!chip) { chip = el('span', { class: 'rl-gchip', style: `--c: ${GHEX[g]}` }, `g${g}`); card.chipsEl.append(chip); }
+        card.chips.push({ g, chip });
+      });
       const dim = name === 'D1' || name === 'D2' ? 1024 : 512;
       clean[name] = new Float64Array(dim); shown[name] = new Float64Array(dim); noise[name] = null; xi[name] = new Float64Array(2);
       if (name === 'D1' || name === 'D2') { card.off = document.createElement('canvas'); card.off.width = 32; card.off.height = 32; card.offG = card.off.getContext('2d'); card.imgData = card.offG.createImageData(32, 32); }
@@ -150,19 +169,27 @@ export default function init(section, site = {}) {
 
     /* ---------------------------------------------------------- faders + buttons */
     const fadersEl = $('[data-rl-faders]', root);
+    // the six faders are in the partial (the deck has its final height before this module runs); built if missing
+    const prebuilt = $$('.rl-fader', fadersEl).filter((w) => $('input', w) && $('output', w));
+    if (prebuilt.length !== 6) fadersEl.replaceChildren();
     const faders = [];
     for (let g = 0; g < 6; g++) {
-      const id = `rl-g${g}`;
-      const wrap = el('div', { class: 'ctrl rl-fader', style: `--accent: ${GHEX[g]}; --accent-rgb: ${GRGB[g].join(', ')}` });
-      const label = el('label', { class: 'ctrl__label', for: id, html: `<span><b>g${g}</b></span><output>+0.00</output>` });
-      const input = el('input', { type: 'range', id, min: '-1', max: '1', step: '0.001', value: '0', 'aria-label': `Latent factor g${g}, observed by ${SEEN[g].join(', ')}`, disabled: true });
-      const seen = el('span', { class: 'rl-fader__seen', 'aria-hidden': 'true', title: `g${g} is observed by ${SEEN[g].join(', ')}` }, `→ ${SEEN[g].join(' · ')}`);
-      wrap.append(label, input, seen);
-      fadersEl.append(wrap);
+      let wrap = prebuilt.length === 6 ? prebuilt[g] : null;
+      if (!wrap) {
+        const id = `rl-g${g}`;
+        wrap = el('div', { class: 'ctrl rl-fader', style: `--accent: ${GHEX[g]}; --accent-rgb: ${GRGB[g].join(', ')}` });
+        const label = el('label', { class: 'ctrl__label', for: id, html: `<span><b>g${g}</b></span><output>+0.00</output>` });
+        const input = el('input', { type: 'range', id, min: '-1', max: '1', step: '0.001', value: '0', 'aria-label': `Latent factor g${g}, observed by ${SEEN[g].join(', ')}`, disabled: true });
+        const seen = el('span', { class: 'rl-fader__seen', 'aria-hidden': 'true', title: `g${g} is observed by ${SEEN[g].join(', ')}` }, `→ ${SEEN[g].join(' · ')}`);
+        wrap.append(label, input, seen);
+        fadersEl.append(wrap);
+      }
+      const input = $('input', wrap);
+      input.disabled = true;
       input.addEventListener('input', () => { setZ(g, +input.value, true); });
       input.addEventListener('focus', () => { S.focus = g; wake(); });
       input.addEventListener('blur', () => { if (S.focus === g) S.focus = -1; wake(); });
-      faders.push({ wrap, input, out: $('output', label), shown: NaN });
+      faders.push({ wrap, input, out: $('output', wrap), shown: NaN });
     }
     const btn = Object.fromEntries($$('[data-rl]', root).map((b) => [b.dataset.rl, b]));
     Object.values(btn).forEach((b) => { b.disabled = true; });
@@ -220,7 +247,7 @@ export default function init(section, site = {}) {
         if (card?.boot) card.boot.textContent = step.parts > 1
           ? `Lens ${step.node} · sub-network ${step.part} / ${step.parts} · ${(WEIGHTS[step.node] * step.part / step.parts).toLocaleString('en-US')} weights`
           : `Lens ${step.node} · ${WEIGHTS[step.node].toLocaleString('en-US')} weights drawn`;
-        if (hud.status) hud.status.textContent = `Port · building world 7 · ${Math.round((done / total) * 100)}%`;
+        setStatus(`Port · ${Math.round((done / total) * 100)}%`);
       };
       const finish = (w, s) => {
         if (buildCancelled) return;
@@ -231,7 +258,7 @@ export default function init(section, site = {}) {
         cards.forEach((c) => c.boot?.classList.add('is-done'));
         Object.values(btn).forEach((b) => { b.disabled = false; });
         faders.forEach((f) => { f.input.disabled = false; });
-        hud.status.classList.add('is-live');
+        hudLive.classList.add('is-live');
         hudText();
         setDrift(!reduced);
         wake();
@@ -637,16 +664,16 @@ export default function init(section, site = {}) {
     function hudText() {
       if (!S.ready) return;
       const now = performance.now();
-      const status = now < S.statusUntil ? S.status : (S.drift ? (S.inView ? 'Port · live · drifting' : 'Port · live · drift paused') : 'Port · live');
+      const status = now < S.statusUntil ? S.status : (S.drift ? (S.inView ? 'Port · live · drifting' : 'Port · live · paused') : 'Port · live');
       const z = Array.from(S.z, (v) => fmtZ(v)).join(' ');
       const ms = S.ms ? `${S.ms.toFixed(S.ms < 10 ? 1 : 0)} ms` : '—';
       const key = `${status}|${S.label}|${z}|${ms}`;
       if (key === hudKey) return;
       hudKey = key;
-      if (hud.status.textContent !== status) hud.status.textContent = status;
+      setStatus(status);
       hud.sample.textContent = S.label;
       hud.z.textContent = `(${z})`;
-      hud.ms.textContent = ms;
+      if (ms.length < 6) hud.ms.innerHTML = ms + ghost('0'.repeat(6 - ms.length)); else hud.ms.textContent = ms;
     }
 
     /* ---------------------------------------------------------- wiring canvas */
@@ -987,6 +1014,12 @@ export default function init(section, site = {}) {
 
     /* ---------------------------------------------------------- port check (also feeds the proof panel) */
     const proof = setupProof();
+    // the result keeps the width (and the superscript) of the success text the partial reserves; a shorter one is padded
+    const CHECK_FIT = 'bit-identical · max |Δ| 1.3×10';
+    const setCheck = (html) => {
+      const plain = html.replace(/<[^>]+>/g, '');
+      hud.check.innerHTML = html.includes('<sup>') ? html : html + ghost(`${CHECK_FIT.slice(Math.min(plain.length, CHECK_FIT.length))}<sup>−15</sup>`);
+    };
     async function runCheck() {
       if (!world) return;
       try {
@@ -1023,12 +1056,12 @@ export default function init(section, site = {}) {
           worst = Math.max(worst, maxd);
         }
         S.checked = { res, allExact: allExact && seedsOk && zSame === 48, worst, seedsOk };
-        hud.check.innerHTML = S.checked.allExact ? `bit-identical · max |Δ| ${sciHTML(worst)}` : 'mismatch';
+        setCheck(S.checked.allExact ? `bit-identical · max |Δ| ${sciHTML(worst)}` : 'mismatch');
         hud.check.classList.toggle('is-ok', S.checked.allExact);
         hud.check.classList.toggle('is-bad', !S.checked.allExact);
         proof.fill(S.checked, s);
       } catch (err) {
-        hud.check.textContent = 'reference unavailable';
+        setCheck('reference unavailable');
         proof.fail();
         console.warn('[reality] port check skipped:', err.message);
       }
@@ -1039,6 +1072,9 @@ export default function init(section, site = {}) {
       const proot = $('.rl-proof', section);
       const wrap = $('.rl-proof__cvwrap', proot), cv = $('.rl-proof__cv', proot);
       const rows = $$('[data-proof-rows] tr', proot), verdict = $('[data-proof-verdict]', proot);
+      // until the success text replaces it, the verdict keeps that text's size (its .rl-ghost in the partial): a
+      // shorter message goes into the visible half only
+      const verdictSay = $('[data-proof-say]', verdict) || verdict;
       let sample = null, panels = null, hoverCol = -1;
       const GL = { m: 0, title: 0, rowH: 0, labH: 0, pw: 0, ph: 0, gap: 0 };
       function geo(s) {
@@ -1167,11 +1203,10 @@ export default function init(section, site = {}) {
             td[2].textContent = `${r.same.toLocaleString('en-US')} / ${r.total.toLocaleString('en-US')}`; td[2].className = okX ? 'is-ok' : 'is-bad';
             td[3].innerHTML = sciHTML(r.maxd); td[3].className = r.maxd < 1e-12 ? 'is-ok' : 'is-bad';
           });
-          verdict.innerHTML = chk.allExact
-            ? `<b>Bit-identical</b> in this browser: node seeds, sampled lens weights, the latents of all eight realisations and every float32 observation compared. The float64 renders before noise agree to ${sciHTML(chk.worst)}, the order of summation and the last bit of <code>exp</code> and <code>tanh</code>.`
-            : 'The port disagrees with the reference in this browser: see the cells marked in red.';
+          if (chk.allExact) verdict.innerHTML = `<b>Bit-identical</b> in this browser: node seeds, sampled lens weights, the latents of all eight realisations and every float32 observation compared. The float64 renders before noise agree to ${sciHTML(chk.worst)}, the order of summation and the last bit of <code>exp</code> and <code>tanh</code>.`;
+          else verdictSay.textContent = 'The port disagrees with the reference in this browser: see the cells marked in red.';
         },
-        fail() { verdict.textContent = 'The Python reference could not be loaded, so the comparison did not run.'; },
+        fail() { verdictSay.textContent = 'The Python reference could not be loaded, so the comparison did not run.'; },
         destroy() { gridStage.destroy(); },
       };
     }
@@ -1456,6 +1491,8 @@ export default function init(section, site = {}) {
       8: ['Turn the six scalar factors', 'showFactors'], 9: ['Redraw the private factors', 'showPrivate'],
     };
     const hgt = (v) => clamp((Math.log10(v) + 2.1) / 2.1, 0.02, 1); // 0.008 … 1, log
+    // the partial holds the same nine designs (the track has its final height before this module runs): rebuilt here
+    track.replaceChildren();
     const buttons = stages.map((sg, i) => {
       const b = el('button', { type: 'button', class: 'rl-cal__stage', 'aria-pressed': 'false', 'aria-label': `Design ${sg.stage}: ${sg.label.replace(/\n/g, ' ')}, test NMSE ${sg.nmse}, floor ${sg.floor}` });
       b.innerHTML = `<span class="rl-cal__n">${String(sg.stage).padStart(2, '0')}</span>`

@@ -11,8 +11,11 @@
 //   data-parallax="0.15"               scrubbed vertical drift
 //   data-magnetic[="0.35"]             element is pulled towards the cursor
 //   .marquee > .marquee__track         infinite, scroll-velocity-reactive marquee
+// The five reveals ("on enter") start when their element is on screen and the page is not flying past it
+// (see armReveal); jumps go through scrollToTarget (see guideJump).
 
 import { prefersReducedMotion, isTouch, $$, countTo } from './utils.js';
+import { onceOnScreen, sinceScroll } from './onscreen.js';
 
 const { gsap, ScrollTrigger, SplitText, ScrambleTextPlugin, CustomEase, Observer, ScrollToPlugin } = window;
 
@@ -60,9 +63,20 @@ export function initMotion() {
     e.preventDefault();
     scrollToTarget(target);
     history.replaceState(null, '', id);
+    focusTarget(target);
   });
 
   return { lenis, reduced };
+}
+
+// As after a native jump, the next Tab continues from the target (the skip link, a menu link that the closing
+// menu makes inert): focus moves there, without scrolling, and without a ring around a whole chapter (base.css).
+function focusTarget(el) {
+  if (!el.matches('a[href], button, input, select, textarea, [tabindex], [contenteditable]')) {
+    el.setAttribute('tabindex', '-1');
+    el.setAttribute('data-jump-focus', '');
+  }
+  try { el.focus({ preventScroll: true }); } catch { /* not focusable */ }
 }
 
 // Lenis runs on GSAP's ticker only while it animates a scroll (a wheel gesture or a smooth jump): every such
@@ -108,107 +122,216 @@ export function experimentFromHash(hash) {
 // the cancelable window event "creation:experiment" goes out: the experiments chapter opens that page and, if
 // it handles the event (preventDefault), scrolls to it itself in one movement; otherwise the plain jump to
 // #experiments runs. window.__site.pendingExperiment covers a chapter that starts after the event.
-// Resolves to true when the chapter handled it.
+// jump (a deep link): the page shows the chapter at once and holds it there while the other chapters start,
+// so the chapter's own movement to the page is short. A jump asked for while this one waits for the chapters
+// wins: this one then moves nothing. Resolves to true when the chapter handled it.
 export function openExperiment(id, { jump = false } = {}) {
   const site = window.__site || {};
   const chapter = document.getElementById('experiments');
   site.pendingExperiment = id;
-  const ready = !site.chaptersReady && site.loadAllChapters ? site.loadAllChapters().then(sortedRefresh) : Promise.resolve();
+  let ready = null;
+  if (jump && chapter) ready = scrollToTarget(chapter, { immediate: true, hold: 15000 });
+  else { cancelJump(); ready = chaptersSettled() || Promise.resolve(); }
+  const req = jumpSerial;
   return ready.then(() => new Promise((resolve) => requestAnimationFrame(() => {
-    // jump: land on the chapter first (a deep link), so the chapter's own movement to the page is short
-    if (jump && chapter) scrollToTarget(chapter, { immediate: true });
+    if (req !== jumpSerial) { if (site.pendingExperiment === id) site.pendingExperiment = null; resolve(false); return; }
     const ev = new CustomEvent('creation:experiment', { detail: { id }, cancelable: true });
     const handled = !window.dispatchEvent(ev);
-    if (handled) jumpSerial++; // the chapter moves the page itself now: no jump guidance may pull it back
-    if (!handled && chapter && !jump) scrollToTarget(chapter);
+    if (handled) { cancelJump(); homingAt = performance.now(); } // the chapter moves the page itself now: nothing may pull it back
+    else if (chapter && !jump) scrollToTarget(chapter);
     resolve(handled);
   })));
 }
 
-export function scrollToTarget(target, { offset = 0, immediate = false } = {}) {
-  const site = window.__site || {};
-  const go = () => {
-    const { lenis } = site;
-    if (lenis) guideJump(lenis, target, offset, immediate);
-    else target.scrollIntoView({ behavior: immediate || prefersReducedMotion() ? 'auto' : 'smooth' });
-  };
-  // make sure every pinned chapter above the target exists first, otherwise the target moves after the jump
-  if (!site.chaptersReady && site.loadAllChapters) {
-    return site.loadAllChapters().then(() => new Promise((res) => {
-      sortedRefresh();
-      requestAnimationFrame(() => { go(); res(); });
-    }));
-  }
-  go();
-  return Promise.resolve();
-}
-
-// Lenis turns a jump to an element into a fixed destination when it starts. Content above the element that
-// changes height while the page flies (a chapter building its parts as the jump passes it, late fonts and
-// images) would leave the landing short, so the flight is re-aimed whenever #main changes size, and a landing
-// that still missed glides the rest of the way (at most three times; never past the end of the page). After
-// landing, the target is held where it landed for a few seconds: when #main changes size or a ScrollTrigger
-// refresh moves the pins above it (a chapter that finished building, refreshOnGrowth), the page follows it in
-// the same frame. The visitor taking over (wheel, touch, a key, a pointer) or a newer jump ends it at once.
+// ---------------------------------------------------------------------------------------------------- jumps
+// scrollToTarget(target, { offset, immediate, hold }) moves the page to an element: in-page links, the menu,
+// the palette (offset -90), J / K, deep links (immediate), chapter buttons. The target's top lands where a native
+// jump puts it (below its scroll-margin and the root's scroll-padding), less the offset, and the jump is guided:
+//  · It starts at once. Chapters that have not started yet start while the page moves (window.__site
+//    .loadAllChapters), and the pins they add above the target are followed (below).
+//  · In flight: Lenis fixes a destination when a flight starts, so whenever #main changes size or a
+//    ScrollTrigger refresh moves the pins, the flight is aimed again, in the time it had left. A landing that
+//    still missed glides the rest of the way (at most three times, while it gets closer, never past either end
+//    of the page). The flight belongs to the visitor as soon as Lenis animates anything else or stops (a wheel,
+//    a touch that scrolls, the menu, a chapter's own scrollTo): the guidance then lets go. Inputs that do not
+//    move the page (a tap, a click, a key Lenis overrides) leave the flight and its guidance alone.
+//  · After landing, the target is held where it landed (holdPlace) for `hold` ms (5 s; deep links 15 s), counted
+//    from the moment every chapter has started: content above it that changes size moves the page with it
+//    before the frame is painted. Any input of the visitor (wheel, touch, key, pointer), a movement of the page
+//    that no layout change explains (the scrollbar, find in page, a chapter scrolling by itself) and a newer jump
+//    end the hold at once.
+//  · Without Lenis (reduced motion) the jump is instant and held the same way.
+// A newer jump, or a chapter that takes the page over (cancelJump, done by openExperiment when the experiments
+// chapter handles its event), ends the guidance and any hold, and voids jumps that still wait to start.
 const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
 const TAKEOVER = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-let jumpSerial = 0;
-function guideJump(lenis, target, offset, immediate) {
-  const id = ++jumpSerial;
-  const main = document.getElementById('main');
-  const ST = window.__site?.ScrollTrigger;
+const FLIGHT_INPUT = [...TAKEOVER, 'touchend'];
+const capture = { capture: true, passive: true };
+let jumpSerial = 0, guide = null, homingAt = 0, settling = null;
+const holds = new Set();
+
+/** End the running jump guidance and every hold, and void jump requests that still wait for the chapters. */
+export function cancelJump() {
+  jumpSerial++;
+  guide?.stop(); guide = null;
+  [...holds].forEach((h) => h.stop());
+}
+
+/** A promise for "every chapter module has started and the triggers are sorted", or null when they have. */
+function chaptersSettled() {
+  const site = window.__site || {};
+  if (site.chaptersReady || !site.loadAllChapters) return null;
+  if (!settling) settling = Promise.resolve(site.loadAllChapters()).catch(() => {}).then(() => { settling = null; sortedRefresh(); });
+  return settling;
+}
+
+export function scrollToTarget(target, { offset = 0, immediate = false, hold = 5000 } = {}) {
+  cancelJump();
+  if (!target?.isConnected) return Promise.resolve();
+  const loading = chaptersSettled();
+  guide = guideJump(target, { offset, immediate, hold, loading });
+  return loading || Promise.resolve();
+}
+
+// the page's end, as Lenis clamps it (its own measure refreshed first: it is otherwise taken 250 ms late)
+function pageMax() {
+  const lenis = window.__site?.lenis, root = document.documentElement;
+  if (lenis?.dimensions?.resize) { lenis.dimensions.resize(); return Math.max(0, lenis.limit); }
+  return Math.max(0, root.scrollHeight - root.clientHeight);
+}
+const clampY = (y) => Math.min(pageMax(), Math.max(0, y));
+function setPageY(y) {
+  const lenis = window.__site?.lenis;
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+}
+
+function guideJump(target, { offset, immediate, hold, loading }) {
+  const site = window.__site || {};
+  const lenis = site.lenis, ST = site.ScrollTrigger, main = document.getElementById('main');
+  const instant = immediate || !lenis;
   const t0 = performance.now();
-  let state = 'flying', tries = 0, ro = null, holdTimer = 0;
-  // where Lenis puts the target's top: its scroll-margin and the root's scroll-padding, less the offset
+  let state = 'flying', tries = 0, last = Infinity, dest = NaN, h = main ? main.offsetHeight : 0;
+  let ro = null, offLenis = null, cap = 0, held = null, checking = false;
   const px = (v) => parseFloat(v) || 0;
   const rest = () => px(getComputedStyle(target).scrollMarginTop) + px(getComputedStyle(document.documentElement).scrollPaddingTop) - offset;
   const miss = () => target.getBoundingClientRect().top - rest(); // 0 once the target sits where it should
+  const goal = () => clampY(window.scrollY + miss());
   // the page cannot move further that way (the target sits near the end or the start of the page)
-  const blocked = (d) => (d > 0 && lenis.animatedScroll >= lenis.limit - 1) || (d < 0 && lenis.animatedScroll <= 1);
-  const stop = () => {
+  const blocked = (d) => (d > 0 && window.scrollY >= pageMax() - 1) || (d < 0 && window.scrollY <= 1);
+  const ours = () => lenis.animate.isRunning && lenis.animate.to === dest;
+  const api = { stop };
+
+  function stop() {
     if (state === 'over') return;
-    state = 'over'; ro?.disconnect(); clearTimeout(holdTimer);
+    state = 'over';
+    unhook();
+    held?.stop();
+    if (guide === api) guide = null;
+  }
+  function unhook() {
+    clearTimeout(cap); ro?.disconnect(); ro = null; offLenis?.(); offLenis = null;
     ST?.removeEventListener?.('refresh', moved);
-    TAKEOVER.forEach((ev) => removeEventListener(ev, stop, true));
-  };
-  const fly = (duration) => {
-    if (state === 'over' || id !== jumpSerial) { stop(); return; }
-    state = immediate ? 'landing' : 'flying';
-    lenis.scrollTo(target, { offset, duration: immediate ? 0 : duration, easing: easeOutQuart, immediate, force: true, onComplete: landed });
-  };
+    FLIGHT_INPUT.forEach((ev) => removeEventListener(ev, onInput, capture));
+  }
+  function fly(duration) {
+    dest = NaN;
+    lenis.scrollTo(goal(), { duration, easing: easeOutQuart, force: true, onComplete: landed });
+    if (state === 'flying' && lenis.animate.isRunning) dest = lenis.animate.to;
+  }
   function landed() {
-    if (state === 'over' || id !== jumpSerial) { stop(); return; }
-    const d = miss();
-    if (Math.abs(d) > 2 && !blocked(d) && tries++ < 3) {
-      fly(Math.min(1.1, 0.45 + Math.abs(d) / 2400)); // the rest of the way: a short glide
-      return;
-    }
+    if (state !== 'flying') return;
+    const d = miss(), a = Math.abs(d);
+    // the rest of the way: a short glide (only while glides get closer: a target in a pinned section stays put)
+    if (!instant && a > 1.5 && a < last * 0.8 && !blocked(d) && tries++ < 3) { last = a; fly(Math.min(1.1, 0.45 + a / 2400)); return; }
     state = 'holding';
-    clearTimeout(holdTimer);
-    holdTimer = setTimeout(stop, 5000);
+    unhook();
+    held = holdPlace(target, { ms: hold, ready: loading });
   }
-  // #main changed size, or a refresh moved the pins
+  // #main changed size, or a refresh moved the pins. A target already on screen (the end of the flight) keeps
+  // its place on screen and the flight its course, both moved by the same amount, as scroll anchoring would
+  // (Lenis overrides the browser's own anchoring while it animates); a target farther away is aimed at again,
+  // in the time the flight had left.
   function moved() {
-    if (state === 'over' || id !== jumpSerial) { stop(); return; }
-    if (state === 'flying') { fly(Math.max(0.5, 1.6 - (performance.now() - t0) / 1000)); return; } // aim again, in the time the jump had left
-    if (state !== 'holding') return;
-    const d = miss();
-    if (Math.abs(d) >= 2 && !blocked(d)) lenis.scrollTo(target, { offset, immediate: true, force: true });
+    if (state !== 'flying') return;
+    if (!target.isConnected || !ours()) { stop(); return; }
+    const d = goal() - dest;
+    if (Math.abs(d) < 1) return; // the target did not move (content below it changed)
+    const was = target.getBoundingClientRect().top - d; // its place on screen before the change
+    if (was > -0.25 * window.innerHeight && was < window.innerHeight && shift(d)) return;
+    fly(Math.max(0.5, 1.6 - (performance.now() - t0) / 1000));
   }
-  TAKEOVER.forEach((ev) => addEventListener(ev, stop, { capture: true, passive: true }));
+  function shift(d) {
+    const a = lenis.animate;
+    if (!Number.isFinite(a.value) || typeof lenis.setScroll !== 'function') return false;
+    a.from += d; a.to += d; a.value += d;
+    lenis.animatedScroll += d; lenis.targetScroll += d;
+    lenis.setScroll(lenis.animatedScroll);
+    dest = a.to;
+    return true;
+  }
+  // checked after Lenis's frame, by when a landing has been reported
+  const check = () => { checking = false; if (state === 'flying' && !ours()) stop(); };
+  const onLenis = () => { if (!checking) { checking = true; queueMicrotask(check); } };
+  // a touch stops Lenis without a frame to report it; an input that changed nothing leaves the flight alone
+  const onInput = () => setTimeout(check, 80);
+
+  if (instant) { setPageY(goal()); landed(); return api; }
+  FLIGHT_INPUT.forEach((ev) => addEventListener(ev, onInput, capture));
+  offLenis = lenis.on('scroll', onLenis);
   if (main && window.ResizeObserver) {
-    let h = main.offsetHeight;
-    ro = new ResizeObserver(() => {
-      const nh = main.offsetHeight;
-      if (Math.abs(nh - h) < 2) return;
-      h = nh;
-      moved();
-    });
+    ro = new ResizeObserver(() => { const nh = main.offsetHeight; if (Math.abs(nh - h) < 1) return; h = nh; moved(); });
     ro.observe(main);
   }
   ST?.addEventListener?.('refresh', moved);
+  cap = setTimeout(stop, 20000);
   fly(1.6);
-  setTimeout(stop, 15000); // guidance never outlives a jump by much
+  return api;
+}
+
+/** Keeps node where it is on screen while content above it changes size: when #main resizes or a ScrollTrigger
+ *  refresh moves the pins, the page follows the node before the frame is painted. Lets go at any input of the
+ *  visitor (wheel, touch, a key, a pointer), when the page moves without a layout change to explain it (the
+ *  scrollbar, find in page, a script), when a newer jump starts (cancelJump), and `ms` after `ready` (a promise,
+ *  e.g. the chapters that are still starting) has settled. Returns { stop() }. */
+export function holdPlace(node, { ms = 5000, ready = null } = {}) {
+  const site = window.__site || {};
+  const ST = site.ScrollTrigger, main = document.getElementById('main');
+  const at = node.getBoundingClientRect().top;
+  let over = false, timer = 0, heldY = window.scrollY, h = main ? main.offsetHeight : 0, ro = null;
+  const drift = () => node.getBoundingClientRect().top - at;
+  const api = { stop };
+  function stop() {
+    if (over) return;
+    over = true; clearTimeout(timer); ro?.disconnect();
+    ST?.removeEventListener?.('refresh', fix);
+    removeEventListener('scroll', onScroll);
+    TAKEOVER.forEach((ev) => removeEventListener(ev, stop, capture));
+    holds.delete(api);
+  }
+  function fix() {
+    if (over) return;
+    if (!node.isConnected) { stop(); return; }
+    const d = drift();
+    if (Math.abs(d) >= 1) { const y = clampY(window.scrollY + d); if (Math.abs(y - window.scrollY) >= 1) setPageY(y); }
+    heldY = window.scrollY;
+  }
+  // a scroll that moved the node is someone else's (scroll anchoring keeps it in place, and is accepted)
+  function onScroll() {
+    if (over || Math.abs(window.scrollY - heldY) < 1) return;
+    if (Math.abs(drift()) < 2) { heldY = window.scrollY; return; }
+    stop();
+  }
+  TAKEOVER.forEach((ev) => addEventListener(ev, stop, capture));
+  addEventListener('scroll', onScroll, { passive: true });
+  if (main && window.ResizeObserver) {
+    ro = new ResizeObserver(() => { const nh = main.offsetHeight; if (Math.abs(nh - h) < 1) return; h = nh; fix(); });
+    ro.observe(main);
+  }
+  ST?.addEventListener?.('refresh', fix);
+  const arm = () => { if (!over) { clearTimeout(timer); timer = setTimeout(stop, ms); } };
+  if (ready) ready.then(arm, arm); else arm();
+  holds.add(api);
+  return api;
 }
 
 /** ScrollTrigger.refresh() with the triggers in page order first (lazily created pins); window.__site.refreshedAt
@@ -219,6 +342,73 @@ export function sortedRefresh() {
   site.ScrollTrigger.sort?.();
   site.ScrollTrigger.refresh();
   site.refreshedAt = performance.now();
+}
+
+// ---------------------------------------------------------------------------------------------------- reveals
+// A reveal (data-reveal, data-split, data-stagger, data-scramble, data-count) starts when its element is on
+// screen and the page is not flying past it, so a jump leaves the reveals it passes over for the visitor's
+// return. Its animation is created at once, at its starting point (hidden, or the counter at 0), and played:
+//  · while the page scrolls, at its line (top 90 %, 88 % or 92 % of the viewport): a once-only ScrollTrigger
+//    that also wants the element on screen where the scroll is going to stop (onceOnScreen; not during the
+//    experiments chapter's own movement to a result card), and
+//  · whenever the page comes to rest, for every pending reveal whose element is on screen at all (below its
+//    line at the foot of the screen, at the very end of the page, or measured before the layout above it
+//    changed), so nothing on screen stays hidden for more than a moment.
+// node.__revealedAt is the time its reveal started.
+const reveals = new Map(); // element → { go, kill }
+let sweepTimer = 0, sweepHooked = false;
+// the experiments chapter moves the page itself after a result card: until the page has been still for a moment
+const homing = () => {
+  if (!homingAt) return false;
+  const t = performance.now() - homingAt;
+  if (t < 4000 && (t < 250 || sinceScroll() < 200)) return true;
+  homingAt = 0;
+  return false;
+};
+const calm = () => !homing();
+function armReveal(node, line, play) {
+  if (reveals.has(node)) return;
+  const r = { trigger: null };
+  r.go = () => {
+    if (reveals.get(node) !== r) return;
+    reveals.delete(node);
+    r.trigger?.kill();
+    node.__revealedAt = performance.now();
+    play();
+  };
+  reveals.set(node, r);
+  const t = onceOnScreen(ScrollTrigger, node, line, r.go, { ready: calm });
+  if (reveals.get(node) === r) r.trigger = t; else t.kill();
+  hookSweep();
+  sweepSoon();
+}
+// rest: no scroll for a moment, no Lenis animation, no homing (a Lenis animation that moves nothing for a
+// second is not trusted either)
+function moving() {
+  const quiet = sinceScroll();
+  return quiet < 180 || (window.__site?.lenis?.animate?.isRunning && quiet < 1000) || homing();
+}
+function sweepSoon(ms = 220) { clearTimeout(sweepTimer); sweepTimer = setTimeout(sweep, ms); }
+function sweep() {
+  sweepTimer = 0;
+  if (!reveals.size || document.hidden) return;
+  if (moving()) { sweepSoon(150); return; }
+  const H = window.innerHeight;
+  for (const [node, r] of reveals) {
+    if (!node.isConnected) { reveals.delete(node); r.trigger?.kill(); continue; }
+    const b = node.getBoundingClientRect();
+    if (b.bottom > 0 && b.top < H && b.width + b.height > 0) r.go();
+  }
+}
+function hookSweep() {
+  if (sweepHooked) return;
+  sweepHooked = true;
+  const soon = () => { if (reveals.size) sweepSoon(); };
+  addEventListener('scroll', soon, { passive: true });
+  addEventListener('resize', soon);
+  addEventListener('load', soon);
+  document.addEventListener('visibilitychange', soon);
+  ScrollTrigger.addEventListener('refresh', soon);
 }
 
 /** Wire all declarative reveal hooks inside root (call again for injected content). */
@@ -232,19 +422,20 @@ export function initReveals(root = document) {
     const type = node.dataset.split || 'lines';
     if (reduced) { node.classList.add('is-split'); return; }
     const types = type === 'chars' ? 'lines, words, chars' : type === 'words' ? 'lines, words' : 'lines';
+    const manual = node.dataset.splitNow != null; // played explicitly (e.g. hero title after the preloader)
     let split;
     try {
       split = SplitText.create(node, {
         type: types, mask: 'lines', linesClass: 'split-line', autoSplit: true,
         onSplit(self) {
           const targets = type === 'chars' ? self.chars : type === 'words' ? self.words : self.lines;
-          const manual = node.dataset.splitNow != null; // played explicitly (e.g. hero title after the preloader)
+          // a re-split (late font, new width) creates the tween again: SplitText hands it the old one's time, and
+          // once the reveal has started it plays on from there
           const tween = gsap.from(targets, {
             yPercent: 115, rotate: type === 'lines' ? 2.5 : 0, opacity: type === 'chars' ? 0 : 1,
             duration: type === 'chars' ? 1.1 : 1.25, stagger: type === 'chars' ? 0.018 : type === 'words' ? 0.035 : 0.09,
             delay: +node.dataset.delay || 0,
-            scrollTrigger: manual ? undefined : { trigger: node, start: 'top 88%', once: true },
-            paused: manual,
+            paused: manual || !node.__revealedAt,
           });
           if (manual && node.__played) tween.progress(1);
           node.__splitTween = tween;
@@ -254,6 +445,7 @@ export function initReveals(root = document) {
     } catch (err) { console.warn('split failed', err); }
     node.classList.add('is-split');
     node.__splitter = split;
+    if (split && !manual) armReveal(node, 'top 88%', () => node.__splitTween?.play());
   });
 
   // --- generic reveals
@@ -270,23 +462,21 @@ export function initReveals(root = document) {
     node.__rev = true;
     if (reduced) { node.classList.add('is-in'); return; }
     const from = presets[node.dataset.reveal] || presets.up;
-    gsap.fromTo(node, { ...from }, {
-      x: 0, y: 0, scale: 1, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 1.2, delay: +node.dataset.delay || 0,
-      scrollTrigger: { trigger: node, start: 'top 90%', once: true },
+    const tween = gsap.fromTo(node, { ...from }, {
+      x: 0, y: 0, scale: 1, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 1.2, delay: +node.dataset.delay || 0, paused: true,
       onStart: () => node.classList.add('is-in'),
       onComplete: () => { gsap.set(node, { clearProps: 'transform,clipPath,willChange' }); },
     });
+    armReveal(node, 'top 90%', () => tween.play());
   });
 
   $$('[data-stagger]', root).forEach((group) => {
     if (group.__stag) return;
     group.__stag = true;
     const kids = Array.from(group.children);
-    if (reduced) return;
-    gsap.from(kids, {
-      y: 40, opacity: 0, duration: 1.1, stagger: +group.dataset.stagger || 0.08,
-      scrollTrigger: { trigger: group, start: 'top 88%', once: true },
-    });
+    if (reduced || !kids.length) return;
+    const tween = gsap.from(kids, { y: 40, opacity: 0, duration: 1.1, stagger: +group.dataset.stagger || 0.08, paused: true });
+    armReveal(group, 'top 88%', () => tween.play());
   });
 
   // --- scramble
@@ -295,10 +485,7 @@ export function initReveals(root = document) {
     node.__scr = true;
     if (reduced) return;
     const text = node.textContent;
-    ScrollTrigger.create({
-      trigger: node, start: 'top 92%', once: true,
-      onEnter: () => gsap.to(node, { duration: 1.2, scrambleText: { text, chars: '01░▒▓<>/\\|=+*#', revealDelay: 0.25, speed: 0.6 } }),
-    });
+    armReveal(node, 'top 92%', () => gsap.to(node, { duration: 1.2, scrambleText: { text, chars: '01░▒▓<>/\\|=+*#', revealDelay: 0.25, speed: 0.6 } }));
   });
 
   // --- counters
@@ -309,7 +496,7 @@ export function initReveals(root = document) {
     const opts = { decimals: +node.dataset.decimals || 0, prefix: node.dataset.prefix || '', suffix: node.dataset.suffix || '', duration: +node.dataset.duration || 1.8 };
     if (reduced) { countTo(node, to, opts); return; }
     node.textContent = `${opts.prefix}0${opts.suffix}`;
-    ScrollTrigger.create({ trigger: node, start: 'top 92%', once: true, onEnter: () => countTo(node, to, opts) });
+    armReveal(node, 'top 92%', () => countTo(node, to, opts));
   });
 
   // --- parallax

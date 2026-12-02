@@ -94,6 +94,8 @@ Declarative motion hooks (handled globally — just add attributes): `data-split
 `data-reveal="up|fade|scale|left|right|clip"` (+ `data-delay`), `data-stagger` (children cascade),
 `data-scramble`, `data-count="1234"` (+ `data-decimals`, `data-prefix`, `data-suffix`),
 `data-parallax="0.15"`, `data-magnetic`, `data-cursor="label"` (custom cursor label on hover).
+The five reveals (split, reveal, stagger, scramble, count) play when their element is on screen and the
+page is not flying past it (see "Jumps, holds and reveals" below).
 
 Quality bar: an awwwards "Site of the Day". Every chapter needs a strong, beautiful, *explanatory*
 interactive centrepiece with plenty of purposeful motion (things that flow, pulse, converge, grow),
@@ -191,6 +193,49 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
   it is seen; start it from a ScrollTrigger or an observer instead.
   Prefer `background-color` to the `background` shorthand in `@keyframes` (Chromium repaints the whole
   page in every frame while such an animation is paused).
+
+## Jumps, holds and reveals (core)
+
+**Jumps.** Move the page to an element with `scrollToTarget(el, { offset })` from `core/motion.js` (the
+menu, the palette with `offset: -90`, in-page links, J / K, deep links with `immediate: true`, chapter
+buttons such as reality's). The element's top lands where a native jump puts it (below its
+`scroll-margin-top` and the root's `scroll-padding-top`), less the offset, exactly, however the page
+changes while it flies:
+
+* The flight starts at once. Chapters that have not started yet start while the page moves, and the
+  flight follows what they add above the target: whenever `#main` changes size or a ScrollTrigger refresh
+  moves the pins, it is aimed again in the time it had left (a target already on screen keeps its place,
+  the flight its course, as scroll anchoring would). A landing that still missed glides the rest of the
+  way (at most three times, while it gets closer, never past either end of the page).
+* The flight is the visitor's as soon as Lenis animates anything else or stops (a wheel, a touch that
+  scrolls, the menu or the palette opening, a chapter's own `lenis.scrollTo`): the guidance lets go.
+  Inputs that do not move the page (a tap, a click, a key Lenis overrides) leave it alone.
+* After landing, the target is held where it landed (`holdPlace`) for 5 s (deep links 15 s), counted from
+  the moment every chapter has started: content above it that changes size moves the page with it before
+  the frame is painted. The hold lets go at once at any input (wheel, touch, a key, a pointer), when the
+  page moves without a layout change to explain it (the scrollbar, find in page, a chapter scrolling by
+  itself), and when a newer jump starts. It never pulls the page back from someone else.
+* A newer jump always wins, also over an older one that still waits (a result card waits for chapter 15).
+* Reduced motion (no Lenis): the jump is instant, then held the same way.
+
+So: a chapter that scrolls the page *itself* (frame by frame, like chapter 15's homing) calls
+`cancelJump()` before it starts (the core does this for `creation:experiment` when the chapter handles
+it) and sets `window.__site.flightTo` (a scroll position) while it travels, `null` when it stops. A
+chapter's own short `lenis.scrollTo(y, { duration })` (a scrub stop, a button that brings a stage into
+view) needs nothing: it ends any guidance or hold by itself.
+
+**Reveals.** A reveal starts when its element is on screen and the page is not flying past it: while the
+page scrolls, when the element crosses its line (top 90 %, 88 % for split and stagger, 92 % for scramble
+and count) where the scroll is going to stop; and whenever the page comes to rest, every pending reveal on
+screen at all (below its line at the foot of the screen, at the very end of the page, after a jump, a deep
+link, a resize, a tab coming back) starts within about 0.2 s. A jump, a card arrival or a deep link leaves
+the reveals it passes over for the visitor's return, and nothing on screen stays hidden. `.is-in` is added
+when a `data-reveal` starts, so CSS keyed on it (bars that grow, lines that draw) follows the same rule.
+
+**On-screen helpers.** `whenNear`, `onceOnScreen`, `landing`, `seen` and `watchNear` live in
+`core/onscreen.js` (the reveals use them too); import them from `./_offscreen.js`, which re-exports them
+and documents them. `onceOnScreen(ST, el, start, fn, { ready })` takes an optional predicate that can hold
+the start back further.
 
 ## Act V and the third repository (Claude-CCycleI-2-Result1)
 

@@ -190,6 +190,8 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
   font: 600 var(--fs-small) var(--f-head);
 }
 .skip-link:focus { top: 1rem; }
+/* the target of an in-page jump takes the focus (core/motion.js): no ring around a whole chapter */
+[data-jump-focus]:focus { outline: none; }
 
 /* ------------------------------------------------------------------ typography */
 .t-mega, .t-display, .t-h1, .t-h2, .t-h3 { font-family: var(--f-display); letter-spacing: -0.035em; line-height: .95; font-weight: 600; }

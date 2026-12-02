@@ -38,32 +38,39 @@
         <figure class="rl-node" data-node="D1">
           <figcaption class="rl-node__head"><b>D1</b><span>Image · 32×32</span><em>1,024</em></figcaption>
           <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D1, image lens: a 32 by 32 picture of three Gaussian blobs, each in its own horizontal band, over an oriented grating."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D1 · waiting for seed 7</p></div>
-          <div class="rl-node__foot"><span class="rl-node__obj">3 blobs + grating</span><span class="rl-node__chips" data-chips></span></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 blobs + grating</span><span class="rl-node__chips" data-chips><span class="rl-gchip" style="--c: #4df3ff">g0</span><span class="rl-gchip" style="--c: #8c6bff">g1</span><span class="rl-gchip" style="--c: #ff4fd8">g2</span></span></div>
         </figure>
         <figure class="rl-node" data-node="D2">
           <figcaption class="rl-node__head"><b>D2</b><span>Spectrogram · 32×32</span><em>1,024</em></figcaption>
           <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D2, spectrogram lens: three chirping partials with vibrato and onset envelopes, one per frequency band, on a 32 by 32 frequency–time plane."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D2 · waiting for seed 7</p></div>
-          <div class="rl-node__foot"><span class="rl-node__obj">3 chirping partials</span><span class="rl-node__chips" data-chips></span></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 chirping partials</span><span class="rl-node__chips" data-chips><span class="rl-gchip" style="--c: #8c6bff">g1</span><span class="rl-gchip" style="--c: #c3ff4a">g3</span><span class="rl-gchip" style="--c: #ffb547">g4</span></span></div>
         </figure>
         <figure class="rl-node" data-node="D3">
           <figcaption class="rl-node__head"><b>D3</b><span>Time series · 64×8</span><em>512</em></figcaption>
           <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D3, time-series lens: eight saturating channels over 64 time steps, each a mixture of three damped oscillators."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D3 · waiting for seed 7</p></div>
-          <div class="rl-node__foot"><span class="rl-node__obj">3 oscillators · 8 channels</span><span class="rl-node__chips" data-chips></span></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 oscillators · 8 channels</span><span class="rl-node__chips" data-chips><span class="rl-gchip" style="--c: #4df3ff">g0</span><span class="rl-gchip" style="--c: #c3ff4a">g3</span><span class="rl-gchip" style="--c: #ff5d6c">g5</span></span></div>
         </figure>
         <figure class="rl-node" data-node="D4">
           <figcaption class="rl-node__head"><b>D4</b><span>Vector · 512</span><em>512</em></figcaption>
           <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D4, vector lens: 512 numbers drawn as a ring of spikes, the sum of three deep random tanh sub-networks and a weak interaction network."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D4 · waiting for seed 7</p></div>
-          <div class="rl-node__foot"><span class="rl-node__obj">3 sub-networks + 1</span><span class="rl-node__chips" data-chips></span></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 sub-networks + 1</span><span class="rl-node__chips" data-chips><span class="rl-gchip" style="--c: #ff4fd8">g2</span><span class="rl-gchip" style="--c: #ffb547">g4</span><span class="rl-gchip" style="--c: #ff5d6c">g5</span></span></div>
         </figure>
         <figure class="rl-node" data-node="D5">
           <figcaption class="rl-node__head"><b>D5</b><span>Graph · 512 vertices</span><em>512</em></figcaption>
           <div class="rl-node__view"><canvas class="rl-node__cv" role="img" aria-label="D5, graph lens: a signal on a random geometric graph of 512 vertices, three heat-diffused sources, one per vertical strip, plus a trend."></canvas><p class="rl-node__boot t-micro" data-boot>Lens D5 · waiting for seed 7</p></div>
-          <div class="rl-node__foot"><span class="rl-node__obj">3 heat sources + trend</span><span class="rl-node__chips" data-chips></span></div>
+          <div class="rl-node__foot"><span class="rl-node__obj">3 heat sources + trend</span><span class="rl-node__chips" data-chips><span class="rl-gchip" style="--c: #4df3ff">g0</span><span class="rl-gchip" style="--c: #ff4fd8">g2</span><span class="rl-gchip" style="--c: #ffb547">g4</span></span></div>
         </figure>
       </div>
 
       <div class="rl-deck" role="group" aria-label="Latent factors and sampling">
-        <div class="rl-faders" data-rl-faders></div>
+        <div class="rl-faders" data-rl-faders>
+          <div class="ctrl rl-fader" style="--accent: #4df3ff; --accent-rgb: 77, 243, 255"><label class="ctrl__label" for="rl-g0"><span><b>g0</b></span><output>+0.00</output></label><input type="range" id="rl-g0" min="-1" max="1" step="0.001" value="0" aria-label="Latent factor g0, observed by D1, D3, D5" disabled><span class="rl-fader__seen" aria-hidden="true" title="g0 is observed by D1, D3, D5">→ D1 · D3 · D5</span></div>
+          <div class="ctrl rl-fader" style="--accent: #8c6bff; --accent-rgb: 140, 107, 255"><label class="ctrl__label" for="rl-g1"><span><b>g1</b></span><output>+0.00</output></label><input type="range" id="rl-g1" min="-1" max="1" step="0.001" value="0" aria-label="Latent factor g1, observed by D1, D2" disabled><span class="rl-fader__seen" aria-hidden="true" title="g1 is observed by D1, D2">→ D1 · D2</span></div>
+          <div class="ctrl rl-fader" style="--accent: #ff4fd8; --accent-rgb: 255, 79, 216"><label class="ctrl__label" for="rl-g2"><span><b>g2</b></span><output>+0.00</output></label><input type="range" id="rl-g2" min="-1" max="1" step="0.001" value="0" aria-label="Latent factor g2, observed by D1, D4, D5" disabled><span class="rl-fader__seen" aria-hidden="true" title="g2 is observed by D1, D4, D5">→ D1 · D4 · D5</span></div>
+          <div class="ctrl rl-fader" style="--accent: #c3ff4a; --accent-rgb: 195, 255, 74"><label class="ctrl__label" for="rl-g3"><span><b>g3</b></span><output>+0.00</output></label><input type="range" id="rl-g3" min="-1" max="1" step="0.001" value="0" aria-label="Latent factor g3, observed by D2, D3" disabled><span class="rl-fader__seen" aria-hidden="true" title="g3 is observed by D2, D3">→ D2 · D3</span></div>
+          <div class="ctrl rl-fader" style="--accent: #ffb547; --accent-rgb: 255, 181, 71"><label class="ctrl__label" for="rl-g4"><span><b>g4</b></span><output>+0.00</output></label><input type="range" id="rl-g4" min="-1" max="1" step="0.001" value="0" aria-label="Latent factor g4, observed by D2, D4, D5" disabled><span class="rl-fader__seen" aria-hidden="true" title="g4 is observed by D2, D4, D5">→ D2 · D4 · D5</span></div>
+          <div class="ctrl rl-fader" style="--accent: #ff5d6c; --accent-rgb: 255, 93, 108"><label class="ctrl__label" for="rl-g5"><span><b>g5</b></span><output>+0.00</output></label><input type="range" id="rl-g5" min="-1" max="1" step="0.001" value="0" aria-label="Latent factor g5, observed by D3, D4" disabled><span class="rl-fader__seen" aria-hidden="true" title="g5 is observed by D3, D4">→ D3 · D4</span></div>
+        </div>
         <div class="rl-actions">
           <button type="button" class="btn btn--sm rl-btn rl-btn--sample" data-rl="sample" data-magnetic data-cursor="sample"><span class="rl-btn__ic" aria-hidden="true">⟳</span>Sample</button>
           <button type="button" class="btn btn--sm rl-btn" data-rl="drift" aria-pressed="false"><span class="rl-btn__sw" aria-hidden="true"></span>Drift</button>
@@ -73,12 +80,14 @@
         </div>
       </div>
 
+      <!-- the HUD keeps its layout while the world builds and the port check runs: an invisible .rl-ghost fills each
+           value out to the width of its final text (reality.js pads the status and the render time the same way) -->
       <div class="rl-hud t-micro">
-        <span class="rl-hud__live" data-hud="status" role="status" aria-live="polite">Port · building world 7</span>
+        <span class="rl-hud__live" role="status" aria-live="polite"><span data-hud="status">Port · idle</span><span class="rl-ghost rl-ghost--motion" data-hud-pad aria-hidden="true"> · drifting</span></span>
         <span>Sample <b data-hud="sample">seed 99 · 1 / 8</b></span>
-        <span><span class="nocase">z</span> <b class="rl-hud__z" data-hud="z">—</b></span>
-        <span>Rendered <b data-hud="dims">3,584</b> values in <b data-hud="ms">—</b></span>
-        <span>Port check <b data-hud="check">pending</b></span>
+        <span><span class="nocase">z</span> <b class="rl-hud__z" data-hud="z">—<span class="rl-ghost" aria-hidden="true">&#8288;+0.00 +0.00 +0.00 +0.00 +0.00 +0.00)</span></b></span>
+        <span>Rendered <b data-hud="dims">3,584</b> values in <b data-hud="ms">—<span class="rl-ghost" aria-hidden="true">.0 ms</span></b></span>
+        <span>Port check <b data-hud="check">pending<span class="rl-ghost" aria-hidden="true">ntical · max |Δ| 1.3×10<sup>−15</sup></span></b></span>
       </div>
       <p class="rl-lab__cap">A port of the repository’s generator running in your browser: <code>creation/world/lenses.py</code> and <code>world.py</code> rewritten in JavaScript together with numpy’s SeedSequence, PCG64 stream and ziggurat sampler, so <code>World(WorldSpec.default5(seed=7))</code> is rebuilt weight for weight (331,786 lens weights and 1,024 vertex positions) and every <code>sample(n, seed)</code> returns Python’s numbers. One numerical difference: the graph lens applies its heat kernel <tex>e^{-\tau kL/d_{\max}}</tex> by a Chebyshev series instead of scipy’s <code>expm</code>. The first state is realisation 1 of <code>world.sample(8, seed=99)</code>, the first column of the repository’s figure E01.</p>
     </div>
@@ -187,14 +196,24 @@
           </div>
           <div class="ctrl rl-floor__field">
             <span class="ctrl__label" id="rl-fl-s"><span>Sources <i class="nocase">S</i></span></span>
-            <div class="rl-src" role="group" aria-labelledby="rl-fl-s" data-fl-src></div>
+            <div class="rl-src" role="group" aria-labelledby="rl-fl-s" data-fl-src>
+              <button type="button" class="rl-src__b" aria-pressed="false" aria-label="Source D2, sees g1, g3, g4">D2<small>g1 g3 g4</small></button>
+              <button type="button" class="rl-src__b" aria-pressed="false" aria-label="Source D3, sees g0, g3, g5">D3<small>g0 g3 g5</small></button>
+              <button type="button" class="rl-src__b" aria-pressed="false" aria-label="Source D4, sees g2, g4, g5">D4<small>g2 g4 g5</small></button>
+              <button type="button" class="rl-src__b" aria-pressed="true" aria-label="Source D5, sees g0, g2, g4">D5<small>g0 g2 g4</small></button>
+            </div>
           </div>
           <div class="rl-floor__quick">
             <button type="button" class="btn btn--sm btn--ghost" data-fl="single">Best single source</button>
             <button type="button" class="btn btn--sm btn--ghost" data-fl="all">All four</button>
             <button type="button" class="btn btn--sm btn--ghost" data-fl="clear">Clear</button>
           </div>
-          <div class="rl-cover" data-fl-cover aria-live="polite"></div>
+          <div class="rl-cover" data-fl-cover aria-live="polite">
+            <p class="rl-cover__k">D1 observes</p>
+            <div class="rl-slot is-seen" style="--c: #4df3ff"><b>g0</b><span>seen by D5</span></div>
+            <div class="rl-slot is-hidden" style="--c: #8c6bff"><b>g1</b><span>hidden · no source</span></div>
+            <div class="rl-slot is-seen" style="--c: #ff4fd8"><b>g2</b><span>seen by D5</span></div>
+          </div>
         </div>
 
         <div class="rl-floor__viz">
@@ -205,7 +224,7 @@
           <dl class="rl-floor__read">
             <div><dt>Bayes floor</dt><dd data-fl-o="floor">0.5425</dd></div>
             <div><dt>Achieved · E04 test</dt><dd data-fl-o="test">0.5709</dd></div>
-            <div><dt>Ratio to floor</dt><dd data-fl-o="ratio">1.05</dd></div>
+            <div><dt>Ratio to floor</dt><dd data-fl-o="ratio">1.05×</dd></div>
             <div><dt>Groups unseen</dt><dd data-fl-o="hidden">g1</dd></div>
           </dl>
           <p class="rl-floor__note" data-fl-o="note">E04 trained this integration as a fusion interlink on 100k training codes; values are test NMSE in data space.</p>
@@ -213,8 +232,24 @@
       </div>
 
       <div class="rl-ladder">
-        <p class="rl-ladder__k t-micro"><span data-fl-o="ladder-title">All 15 source sets for D1</span><span class="rl-ladder__legend"><span><i class="is-floor"></i>Bayes floor</span><span><i class="is-test"></i>E04 test NMSE</span><span>log scale</span></span></p>
-        <ol class="rl-ladder__list" role="list" data-fl-ladder></ol>
+        <p class="rl-ladder__k t-micro"><span data-fl-o="ladder-title">All 15 source sets for D1, by floor</span><span class="rl-ladder__legend"><span><i class="is-floor"></i>Bayes floor</span><span><i class="is-test"></i>E04 test NMSE</span><span>log scale</span></span></p>
+        <ol class="rl-ladder__list" role="list" data-fl-ladder>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2+D5" aria-label="D1 from D2, D5: floor 0.0237, E04 test 0.0406"><span class="rl-rung__s" title="every group of D1 is seen">D2 + D5<em aria-hidden="true">✓</em></span><span class="rl-rung__track" style="--f: 0.4580; --t: 0.5360"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.0237</b> · 0.0406</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2+D3+D4" aria-label="D1 from D2, D3, D4: floor 0.0237, E04 test 0.0382"><span class="rl-rung__s" title="every group of D1 is seen">D2 + D3 + D4<em aria-hidden="true">✓</em></span><span class="rl-rung__track" style="--f: 0.4580; --t: 0.5274"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.0237</b> · 0.0382</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2+D3+D5" aria-label="D1 from D2, D3, D5: floor 0.0237, E04 test 0.0407"><span class="rl-rung__s" title="every group of D1 is seen">D2 + D3 + D5<em aria-hidden="true">✓</em></span><span class="rl-rung__track" style="--f: 0.4580; --t: 0.5364"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.0237</b> · 0.0407</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2+D4+D5" aria-label="D1 from D2, D4, D5: floor 0.0237, E04 test 0.0385"><span class="rl-rung__s" title="every group of D1 is seen">D2 + D4 + D5<em aria-hidden="true">✓</em></span><span class="rl-rung__track" style="--f: 0.4580; --t: 0.5286"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.0237</b> · 0.0385</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2+D3+D4+D5" aria-label="D1 from D2, D3, D4, D5: floor 0.0237, E04 test 0.0367"><span class="rl-rung__s" title="every group of D1 is seen">D2 + D3 + D4 + D5<em aria-hidden="true">✓</em></span><span class="rl-rung__track" style="--f: 0.4580; --t: 0.5216"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.0237</b> · 0.0367</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2+D4" aria-label="D1 from D2, D4: floor 0.4833, E04 test 0.5104"><span class="rl-rung__s">D2 + D4</span><span class="rl-rung__track" style="--f: 0.8947; --t: 0.9026"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.4833</b> · 0.5104</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="true" data-key="D1&lt;-D5" aria-label="D1 from D5: floor 0.5425, E04 test 0.5709"><span class="rl-rung__s">D5</span><span class="rl-rung__track" style="--f: 0.9115; --t: 0.9189"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.5425</b> · 0.5709</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D3+D4" aria-label="D1 from D3, D4: floor 0.5425, E04 test 0.5703"><span class="rl-rung__s">D3 + D4</span><span class="rl-rung__track" style="--f: 0.9115; --t: 0.9187"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.5425</b> · 0.5703</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D3+D5" aria-label="D1 from D3, D5: floor 0.5425, E04 test 0.5709"><span class="rl-rung__s">D3 + D5</span><span class="rl-rung__track" style="--f: 0.9115; --t: 0.9189"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.5425</b> · 0.5709</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D4+D5" aria-label="D1 from D4, D5: floor 0.5425, E04 test 0.5705"><span class="rl-rung__s">D4 + D5</span><span class="rl-rung__track" style="--f: 0.9115; --t: 0.9188"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.5425</b> · 0.5705</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D3+D4+D5" aria-label="D1 from D3, D4, D5: floor 0.5425, E04 test 0.5705"><span class="rl-rung__s">D3 + D4 + D5</span><span class="rl-rung__track" style="--f: 0.9115; --t: 0.9187"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.5425</b> · 0.5705</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2+D3" aria-label="D1 from D2, D3: floor 0.7201, E04 test 0.7342"><span class="rl-rung__s">D2 + D3</span><span class="rl-rung__track" style="--f: 0.9525; --t: 0.9553"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.7201</b> · 0.7342</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D4" aria-label="D1 from D4: floor 0.7862, E04 test 0.8186"><span class="rl-rung__s">D4</span><span class="rl-rung__track" style="--f: 0.9652; --t: 0.9710"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.7862</b> · 0.8186</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D3" aria-label="D1 from D3: floor 0.8273, E04 test 0.8555"><span class="rl-rung__s">D3</span><span class="rl-rung__track" style="--f: 0.9725; --t: 0.9774"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.8273</b> · 0.8555</span></button></li>
+          <li><button type="button" class="rl-rung" aria-pressed="false" data-key="D1&lt;-D2" aria-label="D1 from D2: floor 0.9000, E04 test 0.9390"><span class="rl-rung__s">D2</span><span class="rl-rung__track" style="--f: 0.9847; --t: 0.9909"><i class="rl-rung__gap"></i><i class="rl-rung__f"></i><i class="rl-rung__t"></i></span><span class="rl-rung__v"><b>0.9000</b> · 0.9390</span></button></li>
+        </ol>
         <div class="rl-ladder__axis" aria-hidden="true"><span style="--x: 0">0.001</span><span style="--x: .3333">0.01</span><span style="--x: .6667">0.1</span><span style="--x: 1">1</span></div>
       </div>
 
@@ -244,14 +279,24 @@
           <p>A floor is only useful if networks can approach it. The probe, vision from sound and graph, ran through nine designs of the world; each is scored by its test NMSE against its own Bayes floor. Step through them: the last one is the generator in the lab above.</p>
         </div>
       </div>
-      <ol class="rl-cal__track" role="list" data-rl-cal></ol>
+      <ol class="rl-cal__track" role="list" data-rl-cal>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 1: entangled lenses (2-layer nets, 3-d groups), test NMSE 0.876, floor 0.012"><span class="rl-cal__n">01</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.973; --i: 0"></i><i class="is-floor" style="--h: 0.085; --i: 0"></i></span><span class="rl-cal__lab">entangled lenses</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 2: per-object lenses (exchangeable objects), test NMSE 0.755, floor 0.017"><span class="rl-cal__n">02</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.942; --i: 1"></i><i class="is-floor" style="--h: 0.157; --i: 1"></i></span><span class="rl-cal__lab">per-object lenses</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 3: identifiable objects (own band/region), test NMSE 0.52, floor 0.025"><span class="rl-cal__n">03</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.865; --i: 2"></i><i class="is-floor" style="--h: 0.237; --i: 2"></i></span><span class="rl-cal__lab">identifiable objects</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 4: + injective parameter nets, test NMSE 0.568, floor 0.03"><span class="rl-cal__n">04</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.883; --i: 3"></i><i class="is-floor" style="--h: 0.275; --i: 3"></i></span><span class="rl-cal__lab">+ injective parameter</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 5: deeper / longer link (20k), test NMSE 0.795, floor 0.03"><span class="rl-cal__n">05</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.953; --i: 4"></i><i class="is-floor" style="--h: 0.275; --i: 4"></i></span><span class="rl-cal__lab">deeper / longer link</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 6: 100k simulated samples (3-d groups), test NMSE 0.315, floor 0.031"><span class="rl-cal__n">06</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.761; --i: 5"></i><i class="is-floor" style="--h: 0.282; --i: 5"></i></span><span class="rl-cal__lab">100k simulated</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 7: 2-d groups (100k), test NMSE 0.153, floor 0.047"><span class="rl-cal__n">07</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.612; --i: 6"></i><i class="is-floor" style="--h: 0.368; --i: 6"></i></span><span class="rl-cal__lab">2-d groups</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="false" aria-label="Design 8: 1-d groups (100k), test NMSE 0.141, floor 0.141"><span class="rl-cal__n">08</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.595; --i: 7"></i><i class="is-floor" style="--h: 0.595; --i: 7"></i></span><span class="rl-cal__lab">1-d groups</span></button></li>
+        <li><button type="button" class="rl-cal__stage" aria-pressed="true" aria-label="Design 9: final: 1-d groups, private scale 0.03, test NMSE 0.045, floor 0.0245"><span class="rl-cal__n">09</span><span class="rl-cal__bars" aria-hidden="true"><i class="is-nmse" style="--h: 0.359; --i: 8"></i><i class="is-floor" style="--h: 0.233; --i: 8"></i></span><span class="rl-cal__lab">final: 1-d groups</span></button></li>
+      </ol>
       <div class="rl-cal__detail" data-rl-cal-detail aria-live="polite">
         <p class="rl-cal__dk t-micro"><span data-cal="n">Design 9 / 9</span><span data-cal="codes">MLP AE (100k)</span></p>
         <h4 class="rl-cal__dh" data-cal="label">final: 1-d groups, private scale 0.03</h4>
         <p class="rl-cal__dn"><span>test NMSE <b data-cal="nmse">0.0450</b></span><span>floor <b data-cal="floor">0.0245</b></span><span>ratio <b data-cal="ratio">1.84</b></span></p>
         <p class="rl-cal__dt" data-cal="note">4k-step link in 16 s; other targets: D2 0.0086/0.0066, D3 0.018/0.014, D4 0.0032/0.0026</p>
-        <p class="rl-cal__dw" data-cal="why"></p>
-        <button type="button" class="btn btn--sm rl-cal__show" data-cal-show hidden><span aria-hidden="true">↑</span><span data-cal-show-t>Show it in the lab</span></button>
+        <p class="rl-cal__dw" data-cal="why">Scalar groups and private factors scaled by 0.03: D1 ← (D2, D5) reaches 0.045 against a floor of 0.0245. This is the world in the lab above.</p>
+        <button type="button" class="btn btn--sm rl-cal__show" data-cal-show><span aria-hidden="true">↑</span><span data-cal-show-t>Redraw the private factors</span></button>
       </div>
       <p class="rl-cal__fine">Bars on a log scale: achieved test NMSE (bright) and Bayes floor (outline) of each design (results/e00_calibration.json). Findings: R1 · REPORT.md § E00.</p>
     </div>
@@ -276,18 +321,20 @@
         </figure>
       </div>
       <div class="rl-proof__check">
+        <!-- until the check has run, every cell and the verdict hold an invisible copy of their final text (.rl-ghost), so the
+             table and the verdict already have their final size -->
         <table class="rl-proof__table">
           <caption class="sr-only">Port check against the Python reference</caption>
           <thead><tr><th scope="col">Node</th><th scope="col">Lens weights, sampled</th><th scope="col">Latents <span class="nocase">z, ξ</span></th><th scope="col">Observation <span class="nocase">X</span>, float32</th><th scope="col">Render, float64 · max |Δ|</th></tr></thead>
           <tbody data-proof-rows>
-            <tr><th scope="row">D1</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><th scope="row">D2</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><th scope="row">D3</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><th scope="row">D4</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-            <tr><th scope="row">D5</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">D1</th><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 96 / 96 of 96</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 40 / 40</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 2,048 / 2,048</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 3.3×10<sup>−16</sup></span></span></td></tr>
+            <tr><th scope="row">D2</th><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 144 / 144 of 144</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 40 / 40</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 2,048 / 2,048</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 8.3×10<sup>−16</sup></span></span></td></tr>
+            <tr><th scope="row">D3</th><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 198 / 198 of 198</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 40 / 40</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 1,024 / 1,024</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 5.8×10<sup>−16</sup></span></span></td></tr>
+            <tr><th scope="row">D4</th><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 512 / 512 of 331,264</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 40 / 40</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 1,024 / 1,024</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 1.3×10<sup>−15</sup></span></span></td></tr>
+            <tr><th scope="row">D5</th><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 554 / 554 of 1,108</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 40 / 40</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 1,024 / 1,024</span></span></td><td><span class="rl-stack"><span>—</span><span class="rl-ghost" aria-hidden="true">✓ 1.2×10<sup>−15</sup></span></span></td></tr>
           </tbody>
         </table>
-        <p class="rl-proof__verdict" data-proof-verdict>The check runs once the world is built.</p>
+        <p class="rl-proof__verdict" data-proof-verdict><span class="rl-stack"><span data-proof-say>The check runs once the world is built.</span><span class="rl-ghost" aria-hidden="true"><b>Bit-identical</b> in this browser: node seeds, sampled lens weights, the latents of all eight realisations and every float32 observation compared. The float64 renders before noise agree to 1.3×10<sup>−15</sup>, the order of summation and the last bit of <code>exp</code> and <code>tanh</code>.</span></span></p>
       </div>
     </div>
 

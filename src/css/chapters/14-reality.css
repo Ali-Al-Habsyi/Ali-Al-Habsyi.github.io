@@ -20,6 +20,15 @@
 #reality .rl-src { color: var(--ink-4); text-transform: none; letter-spacing: .04em; }
 #reality code { font: .84em/1.2 var(--f-mono); color: var(--ink); background: rgba(160, 180, 255, .08); padding: .08em .34em; border-radius: 5px; overflow-wrap: anywhere; }
 #reality .t-h2 .t-grad { padding-right: .05em; }
+/* Reserved sizes: everything reality.js builds or rewrites automatically already has its final size in the partial
+   (the faders, chips, floor controls, ladder and design track are there as markup), so the chapter keeps its height
+   while the module starts, the world builds and the port check runs. A value that is still shorter than its final
+   text carries an invisible copy of the rest (.rl-ghost); inside .rl-stack the copy and the current text share one
+   cell. Under reduced motion the HUD status has no drift state to make room for. */
+#reality .rl-ghost { visibility: hidden; user-select: none; pointer-events: none; }
+#reality .rl-stack { display: grid; }
+#reality .rl-stack > * { grid-area: 1 / 1; }
+@media (prefers-reduced-motion: reduce) { #reality .rl-ghost--motion { display: none; } }
 
 /* ------------------------------------------------------------ head: the reality from hidden to observed */
 #reality .chapter__lede { grid-column: 3 / span 6; }

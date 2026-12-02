@@ -45,10 +45,31 @@ export function initChapters() {
     load(next).finally(() => idle(pump, { timeout: 600 }));
   };
   setTimeout(() => idle(pump, { timeout: 800 }), 900);
-  const all = () => Promise.all(sections.map(load)).then((r) => { ready(); return r; });
+  // Every module at once (a jump down the page, a deep link): all are fetched together, then started one by one
+  // in page order with a task in between, so a jump that is already flying keeps getting frames and the pins
+  // are created in page order.
+  let allP = null;
+  const all = () => (allP ||= (async () => {
+    sections.forEach((s) => { if (!loaded.has(s)) import(`../chapters/${s.dataset.module}.js`).catch(() => {}); });
+    const out = [];
+    for (const s of sections) {
+      const fresh = !loaded.has(s);
+      out.push(await load(s));
+      if (fresh) await nextTask();
+    }
+    ready();
+    return out;
+  })());
   if (window.__site) window.__site.loadAllChapters = all;
   return { loadAll: all };
 }
+
+// a new task (not throttled in a background tab, unlike timers): the browser can paint a frame in between
+const nextTask = () => new Promise((resolve) => {
+  const ch = new MessageChannel();
+  ch.port1.onmessage = () => { ch.port1.close(); resolve(); };
+  ch.port2.postMessage(0);
+});
 
 // CSS animation loops off screen are paused (.is-far, see base.css): a running loop costs a style recalc in
 // every frame the page renders, and a loop on a paint or layout property (any loop inside an SVG) makes the
