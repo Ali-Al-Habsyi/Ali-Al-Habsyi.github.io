@@ -289,7 +289,9 @@ export function initHero(section, { onReady, onTarget } = {}) {
     blocksAt = now;
     if (!content) { blocks = []; return; }
     const o = section.getBoundingClientRect();
+    const bar = document.querySelector('.nav:not(.is-hidden) .nav__right, .nav:not(.is-hidden) .brand');
     blocks = Array.from(content.querySelectorAll('.hero__eyebrow > *, .hero__word, .hero__lede, .hero__actions > *, .hero__hud > *'))
+      .concat(bar ? Array.from(document.querySelectorAll('.nav .brand, .nav .nav__center, .nav .nav__right')) : []) // the bar's controls too
       .map((n) => n.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0)
       .map((r) => ({ l: r.left - o.left - 6, t: r.top - o.top - 6, r: r.right - o.left + 6, b: r.bottom - o.top + 6 }));

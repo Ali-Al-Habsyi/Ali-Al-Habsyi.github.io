@@ -512,7 +512,7 @@ html.has-cursor input[type="range"] { cursor: none; }
 .rail a span { position: absolute; right: 27px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; font: 500 var(--fs-micro)/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s var(--ease-out); padding: .35rem .5rem; border-radius: 6px; background: rgba(4, 5, 10, .8); }
 .rail a:hover span, .rail a:focus-visible span { opacity: 1; transform: translate(0, -50%); }
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: calc(var(--z-nav) + 1); transform-origin: 0 50%; transform: scaleX(0); background: var(--grad-signal); box-shadow: 0 0 14px rgba(var(--cyan-rgb), .8); }
-@media (max-width: 760px) { .rail { display: none; } }
+@media (max-width: 760px), (max-height: 500px) { .rail { display: none; } } 
 
 .grain {
   
@@ -533,7 +533,7 @@ html.has-cursor input[type="range"] { cursor: none; }
 .js [data-split]:not(.is-split) { opacity: 0; }
 .line-draw { stroke-dasharray: var(--len, 1000); stroke-dashoffset: var(--len, 1000); }
 
-.is-scrambling { word-break: break-all; overflow: clip; }
+.is-scrambling { word-break: break-all; overflow: clip; overflow-clip-margin: 12px; }
 
 .hero { position: relative; min-height: 100svh; display: grid; align-items: end; padding-top: calc(var(--nav-h) + 1rem); padding-bottom: clamp(2rem, 8vh, 5rem); overflow: hidden; }
 .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
@@ -653,7 +653,10 @@ html.has-cursor input[type="range"] { cursor: none; }
   font: 500 var(--fs-micro)/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
   white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s var(--ease-out);
 }
-.motion-btn:hover .nav__tip, .motion-btn:focus-visible .nav__tip { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) { .motion-btn:hover .nav__tip { opacity: 1; transform: translate(-50%, 0); } }
+.motion-btn:focus-visible .nav__tip { opacity: 1; transform: translate(-50%, 0); }
+.motion-btn .nav__tip::after { content: " · off"; color: var(--ink-3); }
+.motion-btn[aria-pressed="true"] .nav__tip::after { content: " · on"; color: var(--accent); }
 
 html.motion-paused *, html.motion-paused *::before, html.motion-paused *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
 

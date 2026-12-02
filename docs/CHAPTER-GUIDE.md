@@ -198,9 +198,11 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
 
 **Jumps.** Move the page to an element with `scrollToTarget(el, { offset, immediate, hold })` from
 `core/motion.js` (the menu, the palette with `offset: -90`, in-page links, J / K, deep links with
-`immediate: true`, chapter buttons such as reality's `offset: -70`). The element's top lands where a native
-jump puts it (below its `scroll-margin-top` and the root's `scroll-padding-top`), less the offset, exactly
-(within a pixel), however the page changes while it flies or afterwards:
+`immediate: true`, chapter buttons such as reality's `offset: -70`). The element's top lands below its
+`scroll-margin-top`, less the offset, exactly (within a pixel), however the page changes while it flies or
+afterwards. The root's `scroll-padding-top` (the bar's height, for the browser's focus scrolling: see "Focus,
+keyboard and motion" below) is not part of it, so a chapter lands at the top of the screen. After the jump the
+focus moves to the target (`focusTarget`, below):
 
 * The flight starts at once, one movement (1.6 s, ease-out). Chapters that have not started yet wait while
   it flies (`window.__site.holdChapterStarts()`, `core/chapters.js`): a chapter's start is a long task that
@@ -283,6 +285,63 @@ and documents them. All of them judge a Lenis flight (and `window.__site.flightT
 and a page that moves in steps of more than a third of the screen per frame as flying.
 `onceOnScreen(ST, el, start, fn, { ready, ...vars })` takes an optional predicate `ready` that can hold the
 start back further (looked at again every 150 ms).
+
+## Focus, keyboard and motion (core)
+
+**The bar never hides the focus.** `html` has `scroll-padding-top: calc(var(--nav-h) + .75rem)` (and 1rem at
+the bottom): when Tab, `focus()` or `scrollIntoView()` bring an element into view, the browser keeps it clear
+of the fixed bar. Lenis 1.3 would add that padding to every `lenis.scrollTo(element, { offset })` too; the core
+wraps `lenis.scrollTo` so an element target lands where it did before the padding (its own `scroll-margin-top`
+still counts). So chapter jumps with `offset: -90` and the like need no change. Without Lenis (reduced
+motion) `el.scrollIntoView({ block: 'start' })` now stops below the bar (plus any `scroll-margin-top` of yours).
+
+**Jumps move the focus.** `focusTarget(el)` (exported by `core/motion.js`) is called by every in-page jump of
+the core (skip link, menu, rail, hero buttons, in-page links, the palette, J / K; a result card or the palette
+focuses the experiment's heading `#xp-<id>-t`): the element takes the focus without scrolling, so the next Tab
+continues from there. An element that is not focusable gets `tabindex="-1"` and `data-jump-focus=""` (no ring)
+for that visit; one that is focusable keeps its ring (`data-jump-focus="own"`). A chapter button that jumps to a
+part of its own chapter may call it too.
+
+**The menu and the palette keep the focus.** While the menu is open, everything else on the page is `inert`
+(Tab moves between the Index button and the menu's links; Escape closes it and returns the focus to the
+button). The palette keeps Tab between its search field and the shortcut switch; it announces the number of
+results (a polite status line). The single-key shortcuts (J, K, [, ], /) never fire in a field
+(input, textarea, select, contenteditable, a textbox or combobox), in an open `<dialog>` or in the open menu,
+and the switch in the palette's footer turns them off (localStorage `creation:keys`). Ctrl / ⌘ K always works.
+
+**Pause motion (WCAG 2.2.2).** The nav button beside the sound toggle (`core/pause.js`) sets
+`html.motion-paused`, kept per visitor (localStorage `creation:motion`); with reduced motion the page starts
+paused. While paused:
+
+* CSS animations end at once, as with reduced motion (`animation-duration: .001ms; iteration-count: 1`), so a
+  loop must look right at its end state; transitions (hover, focus) still run;
+* the marquees stop where they are; the hero's star and every continuous `createStage` loop stop and draw on
+  `invalidate()` only. They run again for a moment after the visitor interacts: a pointer moving over the stage
+  (1.5 s), pressed on it (4 s, and 2.5 s after release), and any pointerdown, keydown, input or change inside the
+  stage's `<section>` (6 s), so what a button sets going plays out. Draw code that animates something the
+  visitor started (a tween, a step) therefore works unchanged; draw code that runs ambient motion stops.
+* A chapter with a loop of its own (its own `requestAnimationFrame`, a GSAP tween with `repeat: -1`, an
+  interval) reads `motionPaused()` and listens to `onMotionChange((paused) => …)` from `core/utils.js` (the
+  window event `creation:motion`, `detail.paused`), and treats paused like reduced motion for ambient motion.
+
+**Screen readers.** `data-split="lines"` keeps the text itself readable (SplitText `aria: 'none'`: words stay
+whole, no `aria-label` on a `<p>`), so a split quote needs no hidden copy. Word and character splits keep
+SplitText's default (an `aria-label` on the element, the pieces hidden): use them on headings only, or hide the
+split element and give a visually hidden copy (as the hero's title and chapter 08's quote do). Display maths
+(`.math-display`) and `.eq` boxes that scroll sideways become focusable regions (`tabindex="0"`,
+`role="region"`, checked again on resize; `initScrollRegions` in `core/motion.js`); give your own sideways
+scrollers the same. A live region announces what the visitor did, never what changes by itself or with the
+scroll.
+
+**Shared components.** `.pull` has `.9rem` of top padding and its opening glyph sits at `top: -1rem`, so the
+glyph no longer overprints the line above; a chapter that sets its own `.pull::before { top }` should add
+`.9rem` to keep its old look. `data-stagger` children lose their inline transform when they arrive (a CSS
+hover lift applies again); a chapter must still not put `transform` in a CSS transition of such a child.
+Headings (`h1`–`h4`, `.t-display`, `.t-h1`–`.t-h3`) wrap with `text-wrap: balance`, ledes with `pretty`.
+`--ink-4` is `#737fa8` (4.5:1 on the page and the panels; `C.ink4` in `core/utils.js` the same) and stays a
+step below `--ink-3`; use `--ink-4` for text only on the page or a panel, and `--ink-3` or lighter on lighter
+surfaces. The rail sits after `<main>` (in `_footer.html`), with 24 px targets and `aria-current="location"` on
+the current chapter.
 
 ## Act V and the third repository (Claude-CCycleI-2-Result1)
 
