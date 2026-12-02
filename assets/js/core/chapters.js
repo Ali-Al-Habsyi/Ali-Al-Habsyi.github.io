@@ -141,13 +141,15 @@ function pauseFarLoops() {
 // leaves the scroll triggers below them where the content used to be. When #main changes height, a sorted
 // refresh runs once the page has been still for a moment: never while it scrolls, a jump runs, the menu or
 // a lightbox holds the page, or a refresh is under way, since a refresh mid-scroll can move the page.
+// window.__site.refreshWhenStill() asks for the same still-gated refresh for other reasons (triggers measured
+// inside an element that still carried its reveal offset: core/motion.js).
 function refreshOnGrowth() {
   const main = document.getElementById('main');
   const site = window.__site || {};
   const ST = site.ScrollTrigger;
   if (!main || !ST || !window.ResizeObserver) return;
-  let measured = main.offsetHeight, timer = 0, lastScroll = 0;
-  ST.addEventListener('refresh', () => { measured = main.offsetHeight; });
+  let measured = main.offsetHeight, timer = 0, lastScroll = 0, asked = false;
+  ST.addEventListener('refresh', () => { measured = main.offsetHeight; asked = false; });
   addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   const still = () => {
     const l = site.lenis;
@@ -157,7 +159,7 @@ function refreshOnGrowth() {
   };
   const attempt = () => {
     timer = 0;
-    if (Math.abs(main.offsetHeight - measured) < 2) return; // refreshed meanwhile (a chapter's own refresh)
+    if (Math.abs(main.offsetHeight - measured) < 2 && !asked) return; // refreshed meanwhile (a chapter's own refresh)
     if (!still()) { timer = setTimeout(attempt, 300); return; }
     sortedRefresh();
   };
@@ -166,6 +168,7 @@ function refreshOnGrowth() {
     clearTimeout(timer);
     timer = setTimeout(attempt, 700);
   }).observe(main);
+  site.refreshWhenStill = () => { asked = true; if (!timer) timer = setTimeout(attempt, 700); };
 }
 
 async function load(section) {

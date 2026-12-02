@@ -212,9 +212,11 @@ changes while it flies:
   Inputs that do not move the page (a tap, a click, a key Lenis overrides) leave it alone.
 * After landing, the target is held where it landed (`holdPlace`) for 5 s (deep links 15 s), counted from
   the moment every chapter has started: content above it that changes size moves the page with it before
-  the frame is painted. The hold lets go at once at any input (wheel, touch, a key, a pointer), when the
-  page moves without a layout change to explain it (the scrollbar, find in page, a chapter scrolling by
-  itself), and when a newer jump starts. It never pulls the page back from someone else.
+  the frame is painted. The hold lets go at once at any input (wheel, touch, a key, a pointer), when
+  anything else moves the page (the scrollbar, find in page, a chapter scrolling by itself), and when a
+  newer jump starts. It never pulls the page back from someone else. The browser's own scroll anchoring is
+  paused while a jump flies or is held (on this page it can pick an element that a pin refresh moves and
+  throw the page by thousands of pixels); the guidance makes the same corrections exactly.
 * A newer jump always wins, also over an older one that still waits (a result card waits for chapter 15).
 * Reduced motion (no Lenis): the jump is instant, then held the same way.
 

@@ -75,6 +75,8 @@ function focusTarget(el) {
   if (!el.matches('a[href], button, input, select, textarea, [tabindex], [contenteditable]')) {
     el.setAttribute('tabindex', '-1');
     el.setAttribute('data-jump-focus', '');
+    // focusable only for this visit: a later click inside it must not move the focus there
+    el.addEventListener('blur', () => { el.removeAttribute('tabindex'); el.removeAttribute('data-jump-focus'); }, { once: true });
   }
   try { el.focus({ preventScroll: true }); } catch { /* not focusable */ }
 }
@@ -157,9 +159,9 @@ export function openExperiment(id, { jump = false } = {}) {
 //    move the page (a tap, a click, a key Lenis overrides) leave the flight and its guidance alone.
 //  · After landing, the target is held where it landed (holdPlace) for `hold` ms (5 s; deep links 15 s), counted
 //    from the moment every chapter has started: content above it that changes size moves the page with it
-//    before the frame is painted. Any input of the visitor (wheel, touch, key, pointer), a movement of the page
-//    that no layout change explains (the scrollbar, find in page, a chapter scrolling by itself) and a newer jump
-//    end the hold at once.
+//    before the frame is painted. Any input of the visitor (wheel, touch, key, pointer), any movement of the page
+//    the hold did not make (the scrollbar, find in page, a chapter scrolling by itself; the browser's own scroll
+//    anchoring is paused meanwhile, its clamp at the end of the page is followed) and a newer jump end it at once.
 //  · Without Lenis (reduced motion) the jump is instant and held the same way.
 // A newer jump, or a chapter that takes the page over (cancelJump, done by openExperiment when the experiments
 // chapter handles its event), ends the guidance and any hold, and voids jumps that still wait to start.
@@ -193,6 +195,17 @@ export function scrollToTarget(target, { offset = 0, immediate = false, hold = 5
   return loading || Promise.resolve();
 }
 
+// The browser's scroll anchoring is paused while a jump is guided or held: Lenis overrides it in flight, the
+// guidance and the hold make the same corrections exactly, and on this page it can pick an element that a pin
+// refresh moves and throw the page thousands of pixels (seen: content above shrank by 661 px, the page moved
+// by 2,821). Outside jumps it stays on.
+let anchorPauses = 0;
+function pauseAnchoring() {
+  if (anchorPauses++ === 0) document.documentElement.style.overflowAnchor = 'none';
+  let done = false;
+  return () => { if (done) return; done = true; if (--anchorPauses === 0) document.documentElement.style.removeProperty('overflow-anchor'); };
+}
+
 // the page's end, as Lenis clamps it (its own measure refreshed first: it is otherwise taken 250 ms late)
 function pageMax() {
   const lenis = window.__site?.lenis, root = document.documentElement;
@@ -211,7 +224,7 @@ function guideJump(target, { offset, immediate, hold, loading }) {
   const instant = immediate || !lenis;
   const t0 = performance.now();
   let state = 'flying', tries = 0, last = Infinity, dest = NaN, h = main ? main.offsetHeight : 0;
-  let ro = null, offLenis = null, cap = 0, held = null, checking = false;
+  let ro = null, offLenis = null, cap = 0, held = null, checking = false, resumeAnchoring = null;
   const px = (v) => parseFloat(v) || 0;
   const rest = () => px(getComputedStyle(target).scrollMarginTop) + px(getComputedStyle(document.documentElement).scrollPaddingTop) - offset;
   const miss = () => target.getBoundingClientRect().top - rest(); // 0 once the target sits where it should
@@ -232,6 +245,7 @@ function guideJump(target, { offset, immediate, hold, loading }) {
     clearTimeout(cap); ro?.disconnect(); ro = null; offLenis?.(); offLenis = null;
     ST?.removeEventListener?.('refresh', moved);
     FLIGHT_INPUT.forEach((ev) => removeEventListener(ev, onInput, capture));
+    resumeAnchoring?.(); resumeAnchoring = null;
   }
   function fly(duration) {
     dest = NaN;
@@ -244,8 +258,8 @@ function guideJump(target, { offset, immediate, hold, loading }) {
     // the rest of the way: a short glide (only while glides get closer: a target in a pinned section stays put)
     if (!instant && a > 1.5 && a < last * 0.8 && !blocked(d) && tries++ < 3) { last = a; fly(Math.min(1.1, 0.45 + a / 2400)); return; }
     state = 'holding';
-    unhook();
     held = holdPlace(target, { ms: hold, ready: loading });
+    unhook();
   }
   // #main changed size, or a refresh moved the pins. A target already on screen (the end of the flight) keeps
   // its place on screen and the flight its course, both moved by the same amount, as scroll anchoring would
@@ -276,6 +290,7 @@ function guideJump(target, { offset, immediate, hold, loading }) {
   const onInput = () => setTimeout(check, 80);
 
   if (instant) { setPageY(goal()); landed(); return api; }
+  resumeAnchoring = pauseAnchoring();
   FLIGHT_INPUT.forEach((ev) => addEventListener(ev, onInput, capture));
   offLenis = lenis.on('scroll', onLenis);
   if (main && window.ResizeObserver) {
@@ -290,15 +305,16 @@ function guideJump(target, { offset, immediate, hold, loading }) {
 
 /** Keeps node where it is on screen while content above it changes size: when #main resizes or a ScrollTrigger
  *  refresh moves the pins, the page follows the node before the frame is painted. Lets go at any input of the
- *  visitor (wheel, touch, a key, a pointer), when the page moves without a layout change to explain it (the
- *  scrollbar, find in page, a script), when a newer jump starts (cancelJump), and `ms` after `ready` (a promise,
- *  e.g. the chapters that are still starting) has settled. Returns { stop() }. */
+ *  visitor (wheel, touch, a key, a pointer), when anything else moves the page (the scrollbar, find in page, a
+ *  script), when a newer jump starts (cancelJump), and `ms` after `ready` (a promise, e.g. the chapters that are
+ *  still starting) has settled. Returns { stop() }. */
 export function holdPlace(node, { ms = 5000, ready = null } = {}) {
   const site = window.__site || {};
   const ST = site.ScrollTrigger, main = document.getElementById('main');
   const at = node.getBoundingClientRect().top;
   let over = false, timer = 0, heldY = window.scrollY, h = main ? main.offsetHeight : 0, ro = null;
   const drift = () => node.getBoundingClientRect().top - at;
+  const resumeAnchoring = pauseAnchoring();
   const api = { stop };
   function stop() {
     if (over) return;
@@ -307,6 +323,7 @@ export function holdPlace(node, { ms = 5000, ready = null } = {}) {
     removeEventListener('scroll', onScroll);
     TAKEOVER.forEach((ev) => removeEventListener(ev, stop, capture));
     holds.delete(api);
+    resumeAnchoring();
   }
   function fix() {
     if (over) return;
@@ -315,10 +332,12 @@ export function holdPlace(node, { ms = 5000, ready = null } = {}) {
     if (Math.abs(d) >= 1) { const y = clampY(window.scrollY + d); if (Math.abs(y - window.scrollY) >= 1) setPageY(y); }
     heldY = window.scrollY;
   }
-  // a scroll that moved the node is someone else's (scroll anchoring keeps it in place, and is accepted)
+  // A scroll that moved the node is someone else's (the browser's own scroll anchoring is paused meanwhile),
+  // except the browser's clamp when the end of the page moves up under it, which is corrected.
   function onScroll() {
     if (over || Math.abs(window.scrollY - heldY) < 1) return;
     if (Math.abs(drift()) < 2) { heldY = window.scrollY; return; }
+    if (window.scrollY >= pageMax() - 1) { fix(); return; }
     stop();
   }
   TAKEOVER.forEach((ev) => addEventListener(ev, stop, capture));
@@ -355,7 +374,7 @@ export function sortedRefresh() {
 //    line at the foot of the screen, at the very end of the page, or measured before the layout above it
 //    changed), so nothing on screen stays hidden for more than a moment.
 // node.__revealedAt is the time its reveal started.
-const reveals = new Map(); // element → { go, kill }
+const reveals = new Map(); // element → { go(), trigger }
 let sweepTimer = 0, sweepHooked = false;
 // the experiments chapter moves the page itself after a result card: until the page has been still for a moment
 const homing = () => {
@@ -377,16 +396,26 @@ function armReveal(node, line, play) {
     play();
   };
   reveals.set(node, r);
-  const t = onceOnScreen(ScrollTrigger, node, line, r.go, { ready: calm });
+  const t = onceOnScreen(ScrollTrigger, node, line, r.go, { ready: calm, revealOf: node });
   if (reveals.get(node) === r) r.trigger = t; else t.kill();
   hookSweep();
   sweepSoon();
 }
-// rest: no scroll for a moment, no Lenis animation, no homing (a Lenis animation that moves nothing for a
-// second is not trusted either)
+// ScrollTriggers of the chapters measured inside an element that still carried its reveal offset (y 48 or 40)
+// start that much late: once it has arrived, one sorted refresh when the page is still puts them right
+// (window.__site.refreshWhenStill, core/chapters.js). The reveals' own triggers do not count.
+function arrived(node) {
+  const site = window.__site;
+  if (!site?.refreshWhenStill) return;
+  const within = (el) => el instanceof Element && node.contains(el);
+  if (ScrollTrigger.getAll().some((t) => !t.vars?.revealOf && (within(t.trigger) || within(t.pin)))) site.refreshWhenStill();
+}
+// rest: no scroll for a moment, no Lenis animation with a pixel still to go (a wheel's easing ends in a long
+// sub-pixel tail that moves nothing), no homing; an animation that has moved nothing for a second is not trusted
 function moving() {
-  const quiet = sinceScroll();
-  return quiet < 180 || (window.__site?.lenis?.animate?.isRunning && quiet < 1000) || homing();
+  const quiet = sinceScroll(), a = window.__site?.lenis?.animate;
+  const going = a?.isRunning && !(Math.abs(a.to - a.value) < 1);
+  return quiet < 180 || (going && quiet < 1000) || homing();
 }
 function sweepSoon(ms = 220) { clearTimeout(sweepTimer); sweepTimer = setTimeout(sweep, ms); }
 function sweep() {
@@ -409,6 +438,9 @@ function hookSweep() {
   addEventListener('load', soon);
   document.addEventListener('visibilitychange', soon);
   ScrollTrigger.addEventListener('refresh', soon);
+  // content that shows without a scroll (a panel that opens, a chapter that builds its parts)
+  const main = document.getElementById('main');
+  if (main && window.ResizeObserver) new ResizeObserver(soon).observe(main);
 }
 
 /** Wire all declarative reveal hooks inside root (call again for injected content). */
@@ -465,7 +497,7 @@ export function initReveals(root = document) {
     const tween = gsap.fromTo(node, { ...from }, {
       x: 0, y: 0, scale: 1, opacity: 1, clipPath: 'inset(0 0 0% 0)', duration: 1.2, delay: +node.dataset.delay || 0, paused: true,
       onStart: () => node.classList.add('is-in'),
-      onComplete: () => { gsap.set(node, { clearProps: 'transform,clipPath,willChange' }); },
+      onComplete: () => { gsap.set(node, { clearProps: 'transform,clipPath,willChange' }); arrived(node); },
     });
     armReveal(node, 'top 90%', () => tween.play());
   });
@@ -475,7 +507,12 @@ export function initReveals(root = document) {
     group.__stag = true;
     const kids = Array.from(group.children);
     if (reduced || !kids.length) return;
-    const tween = gsap.from(kids, { y: 40, opacity: 0, duration: 1.1, stagger: +group.dataset.stagger || 0.08, paused: true });
+    // explicit end values: a from() tween reads them when it starts, and a child with a CSS transition on its
+    // transform would then report a value still on its way, which the child keeps for good
+    const ends = kids.map((k) => +getComputedStyle(k).opacity);
+    const tween = gsap.fromTo(kids, { y: 40, opacity: 0 }, {
+      y: 0, opacity: (i) => ends[i], duration: 1.1, stagger: +group.dataset.stagger || 0.08, paused: true, onComplete: () => arrived(group),
+    });
     armReveal(group, 'top 88%', () => tween.play());
   });
 

@@ -184,6 +184,8 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 }
 .skip-link:focus { top: 1rem; }
 
+[data-jump-focus]:focus { outline: none; }
+
 .t-mega, .t-display, .t-h1, .t-h2, .t-h3 { font-family: var(--f-display); letter-spacing: -0.035em; line-height: .95; font-weight: 600; }
 .t-mega { font-size: var(--fs-mega); line-height: .86; letter-spacing: -0.055em; font-weight: 700; }
 .t-display { font-size: var(--fs-display); }
