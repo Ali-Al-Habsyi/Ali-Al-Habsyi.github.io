@@ -155,7 +155,7 @@
           <p class="cdl-nota__t">The same formula with an arrow: assign, then move on. Step 2 assigns <tex>\partial\mathbf{x}_B/\partial\mathbf{M}_{BA}</tex>, which reads the value just written for <tex>\partial\mathbf{x}_A/\partial\mathbf{M}_{BA}</tex>.</p>
         </div>
         <div class="cdl-nota__item">
-          <p class="cdl-nota__k t-micro"><span>03 · the loss</span><span><span title="CROSSDL_DERIVATIVES.pdf">CD · p. 103</span> · item 1 of 32 · σ(·) is node F’s input</span></p>
+          <p class="cdl-nota__k t-micro"><span>03 · the loss</span><span><span title="CROSSDL_DERIVATIVES.pdf">CD · p. 103</span> · item 1 of 32 · <span class="nocase">σ</span>(·) is node F’s input</span></p>
           <div class="eq"><tex display>\begin{aligned}\frac{\partial\mathbf{Q}^F}{\partial\mathbf{M}_{ED}}=2\sum_{i=1}^{n}&amp;\|\sigma(\cdot)-\mathbf{x}_F\|\cdot\|\sigma(\cdot)-\mathbf{x}_F\|'\,\sigma'(\cdot)\\&amp;\cdot\Bigl(\mathbf{M}_{AF}\frac{\partial\mathbf{x}^i_A(\mathbf{M})}{\partial\mathbf{M}_{ED}}\oplus\cdots\\&amp;\qquad\oplus\mathbf{M}_{EF}\frac{\partial\mathbf{x}^i_E(\mathbf{M})}{\partial\mathbf{M}_{ED}}\Bigr)\end{aligned}</tex></div>
           <p class="cdl-nota__t">“Note that this derivative is now easily calculated”: once InnerConvergence has settled <tex>\partial\mathbf{x}^i/\partial\mathbf{M}</tex>, the gradient of the objective at node F only reads them. Page 110 extends this “in a similar way” to <tex>\mathbf{Q}^A,\dots,\mathbf{Q}^I</tex>, lets OuterConvergence assign “in a manner similar”, and closes with a standard SGD box: “Now iterate and deploy!” <span class="cdl-ref" title="CROSSDL_DERIVATIVES.pdf">CD · p. 110</span></p>
         </div>

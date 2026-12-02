@@ -96,7 +96,7 @@
           </div>
           <div class="ev-probe">
             <div class="ctrl ev-probe__ctrl">
-              <label class="ctrl__label" for="ev-tau"><span>Probe threshold <span class="nocase">τ</span></span> <output data-ev-tau>0.150</output></label>
+              <label class="ctrl__label" for="ev-tau"><span>Probe threshold <span class="nocase">τ</span></span> <output data-ev-tau aria-live="off">0.150</output></label>
               <input type="range" id="ev-tau" min="0.005" max="0.3" step="0.001" value="0.15" aria-describedby="ev-tau-help">
               <span class="sr-only" id="ev-tau-help">Moves a probe line across the chart; the counters show how many fits fall at or below it.</span>
             </div>
@@ -194,7 +194,7 @@
           <div class="ev-split">
           <div class="ev-audit__bar">
             <div class="ctrl ev-audit__ctrl">
-              <label class="ctrl__label" for="ev-thr"><span>Threshold <span class="nocase">τ</span></span> <output data-ev-thr>1.0 × 10<sup>−8</sup></output></label>
+              <label class="ctrl__label" for="ev-thr"><span>Threshold <span class="nocase">τ</span></span> <output data-ev-thr aria-live="off">1.0 × 10<sup>−8</sup></output></label>
               <input type="range" id="ev-thr" min="-9" max="-2" step="0.01" value="-8" aria-describedby="ev-thr-help">
               <span class="sr-only" id="ev-thr-help">Logarithmic threshold for the smallest move of trained scalars and the magnitude of calibration coefficients.</span>
               <div class="ev-audit__ticks t-micro" aria-hidden="true" data-ev-ticks></div>

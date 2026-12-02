@@ -664,7 +664,7 @@ export default function init(section, site = {}) {
 
   // ================================================================ anatomy: four PDFs, page by page
   function initAnatomy() {
-    const box = q('[data-anat-chart]'), readout = q('[data-anat-readout]');
+    const box = q('[data-anat-chart]'), readout = q('[data-anat-readout]'), say = q('[data-anat-say]');
     if (!box) return null;
     const keys = $$('.cy-key[data-layer]', section);
     const A = { k: armed ? 0 : 4, pinned: null, hover: null, guide: null, touched: false, w: 0, rows: [], ribs: [], svg: null };
@@ -781,7 +781,8 @@ export default function init(section, site = {}) {
       paintHL();
     }
     keys.forEach((k) => {
-      k.addEventListener('click', () => { touch(); setPinned(A.pinned === k.dataset.layer ? null : k.dataset.layer); });
+      // the readout itself is not a live region (the guide and hovers change it): a pin by the visitor is spoken
+      k.addEventListener('click', () => { touch(); setPinned(A.pinned === k.dataset.layer ? null : k.dataset.layer); if (say && readout) say.textContent = readout.textContent; });
       k.addEventListener('pointerenter', () => { touch(); A.hover = k.dataset.layer; paintHL(); });
       k.addEventListener('pointerleave', () => { A.hover = null; paintHL(); });
     });

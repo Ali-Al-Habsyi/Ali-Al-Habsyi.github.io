@@ -124,6 +124,8 @@
   background: linear-gradient(90deg, rgba(var(--violet-rgb), .17), rgba(var(--violet-rgb), .04) 55%, transparent);
 }
 #experiments .xp-row__btn:hover { background: rgba(var(--accent-rgb), .045); }
+/* the index scrolls (overflow), which clips an outside ring: draw it inside the row */
+#experiments .xp-row__btn:focus-visible { outline-offset: -2px; }
 #experiments .xp-row__btn[aria-pressed="true"]::before { transform: scaleY(1); }
 #experiments .xp-row__btn[aria-pressed="true"]::after { opacity: 1; }
 #experiments .xp-row__id { font: 600 1.02rem/1.25 var(--f-display); letter-spacing: -.02em; color: var(--ink-3); transition: color .3s; }

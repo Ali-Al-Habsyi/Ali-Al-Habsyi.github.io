@@ -1438,11 +1438,11 @@ function twinPrecision(host, D, z) {
 }
 function twinWalks(host, D, z) {
   const small = z.sm;
-  const W = small ? z.W : 960, H = small ? Math.round(Math.min(z.W * 0.82, 300)) + 92 : 270;
+  const W = small ? z.W : 960, H = small ? Math.round(Math.min(z.W * 0.82, 300)) + 106 : 270;
   const svg = mkSvg(host, W, H, small);
   const g = S('g', {}, svg);
   // phone layout: a legend above the plot instead of the line-end labels, fewer ticks
-  const box = { l: small ? 44 : 70, r: W - (small ? 14 : 190), t: small ? 88 : 40, b: H - (small ? 48 : 42) };
+  const box = { l: small ? 44 : 70, r: W - (small ? 14 : 190), t: small ? 102 : 40, b: H - (small ? 48 : 42) };
   const X = lin(-1, 8, box.l, box.r), pos = (v) => X(Math.log2(Math.max(v, 0.5)));
   const Y = lg(1e-16, 30, box.b, box.t);
   axes(g, { x: pos, y: Y, box, xt: small ? [0, 1, 4, 16, 64, 256] : [0, 1, 2, 4, 8, 16, 32, 64, 128, 256], yt: [1e-15, 1e-10, 1e-5, 1], xf: String, yf: (v) => (v === 1 ? '1' : `1e${Math.round(Math.log10(v))}`), xl: small ? '' : 'walk length (R1 worm length · C24 depth)', yl: 'error · log' });
@@ -1472,6 +1472,16 @@ function twinWalks(host, D, z) {
   add(W7.filter((w) => !w[0]).map((w) => [w[1], w[3]]), RED, '4 4', 'R1 loopless worm', 'Claude-CCycleI-2-Result1 · E07', 'R1 loopless');
   const SH = ['#c9bcff', '#a995ff', '#8c6bff', '#6f55d9'];
   Object.entries(D.c24.walk).forEach(([k, v], i) => add(v.depth.map((d, j) => [d, v.err[j]]), SH[i], '', `C24 · ${k}`, `Creation-CCycleI-24-PRIME · diagnostics/${k}.json`, `C24 ${k.replace(/-\d+$/, '')}`));
+  if (small) {
+    // phone: no line-end labels, so the four C24 walks are named on a legend line of their own, each in its shade
+    const names = T(g, 27, 72, '', 'fd-lab');
+    names.style.textTransform = 'none';
+    Object.keys(D.c24.walk).forEach((k, i) => {
+      const ts = S('tspan', { dx: i ? 7 : 0 }, names);
+      ts.textContent = `● ${k.replace(/-\d+$/, '')}`;
+      ts.style.fill = SH[i];
+    });
+  }
   // labels that share an end point spread upward, 13 units apart, none lower than box.b − 4 (the tick row)
   const at = new Map();
   for (const s of series) { if (!s.lt) continue; const k = s.lt.getAttribute('x'); if (!at.has(k)) at.set(k, []); at.get(k).push(s.lt); }
