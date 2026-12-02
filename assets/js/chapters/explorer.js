@@ -155,12 +155,22 @@ export default function init(section, site = {}) {
   const bank = createStage(q('.xp-bankcv'), { canvas: q('.xp-bankcv canvas'), continuous: false, draw: drawBank, onPointer: bankPointer });
   const redrawAll = () => { stage.invalidate(); trace.invalidate(); strip.invalidate(); };
 
-  // animation clock: advances the replayed solve and the intro, independent of which canvas is on screen
+  // animation clock: advances the replayed solve and the intro, independent of which canvas is on screen.
+  // While motion is paused (core/pause.js) it runs only in the moment after the visitor used the chapter (the
+  // stage's awake(): a pressed Solve plays out); otherwise the intro and the solve show their end at once, as
+  // with reduced motion, and the clock stops. Unpaused, the next solve plays as before.
   let tickRaf = 0, tickLast = 0, onScreen = true, held = false;
+  const still = () => !stage.awake();
   function kick() { if (!tickRaf) { tickLast = performance.now(); tickRaf = requestAnimationFrame(tick); } }
+  function finish() {
+    S.boot = 1;
+    if (S.playing && S.run) { S.t = S.run.iterations; S.playing = false; settled(); }
+    renderLive(); redrawAll();
+  }
   function tick(now) {
     // the chapter left the screen: hold the clock (and the redraws) until it comes back
     if (!onScreen) { tickRaf = 0; held = true; return; }
+    if (still()) { tickRaf = 0; finish(); return; }
     const dt = clamp((now - tickLast) / 1000, 0, 0.05); // a rAF stamp can precede the kick() time
     tickLast = now;
     let busy = false;
@@ -210,7 +220,7 @@ export default function init(section, site = {}) {
     select(-1);
     renderScenarios();
     checkSha(buf, entry, seq);
-    S.boot = reduced ? 1 : 0;
+    S.boot = reduced || still() ? 1 : 0;
     recompute({ animate: true });
     bank.invalidate();
     announce(`${entry.label}, ${entry.id}: ${entry.nodes} nodes, ${entry.links} interlinks. Certified after ${S.run?.iterations ?? '–'} iterations.`);
@@ -381,7 +391,7 @@ export default function init(section, site = {}) {
     S.m = { scen: Math.sqrt(one[0] / one[1]), eight: Math.sqrt(sm / sb), mse: one[0], base: one[1] };
     const K = run.iterations;
     S.speed = clamp(K / 2.3, 5, 13) * (fast ? 1.8 : 1);
-    if (animate && !reduced) { S.t = 0; S.playing = true; kick(); } else { S.t = K; S.playing = false; }
+    if (animate && !reduced && !still()) { S.t = 0; S.playing = true; kick(); } else { S.t = K; S.playing = false; }
     S.lastK = -1;
     renderReadouts();
     renderLive();

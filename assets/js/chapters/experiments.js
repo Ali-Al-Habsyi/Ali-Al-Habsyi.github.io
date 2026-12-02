@@ -137,6 +137,9 @@ export default function init(section, site = {}) {
     addEventListener('wheel', quit, { passive: true }); addEventListener('touchstart', quit, { passive: true }); addEventListener('keydown', keys);
     homingOff = () => { removeEventListener('wheel', quit); removeEventListener('touchstart', quit); removeEventListener('keydown', keys); };
   };
+  // a newer jump of the core (the menu, the palette, a link, J / K: scrollToTarget sends "creation:jump" as it
+  // starts) takes the page over: the movement and the hold after it end at once
+  on(window, 'creation:jump', () => { stopHoming(); settleOff?.(); });
   // tooltips: a touch tooltip stays until the next tap elsewhere or a scroll
   let tipTouch = false;
   const showTip = (x, y, html, e) => { tipTouch = e?.pointerType === 'touch'; tip.show(x, y, html, 'top'); };

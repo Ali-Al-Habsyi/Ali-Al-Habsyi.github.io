@@ -8,6 +8,8 @@
 // { continuous: false } the stage only redraws after invalidate() calls.
 // While motion is paused (the nav's "Pause motion", core/pause.js) a continuous stage draws on invalidate() only,
 // and runs its loop just for a few seconds after the visitor interacts with it or with its chapter's controls.
+// s.awake() says whether motion may run now (not paused, or paused and in that moment after an interaction):
+// a chapter that runs a loop of its own beside the stage (explorer, library) asks it every frame.
 
 import { prefersReducedMotion, motionPaused, onMotionChange } from './utils.js';
 
@@ -28,6 +30,7 @@ export function createStage(container, opts = {}) {
   };
   let dirty = true, raf = 0, last = 0, start = performance.now(), ready = false, wakeUntil = 0;
   const awake = () => !motionPaused() || s.pointer.down || performance.now() < wakeUntil;
+  s.awake = awake;
 
   function resize() {
     // layout size (clientWidth/Height) is immune to CSS transforms such as reveal scales

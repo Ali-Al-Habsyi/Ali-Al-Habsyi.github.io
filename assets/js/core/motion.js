@@ -237,10 +237,9 @@ export function scrollToTarget(target, { offset = 0, immediate = false, hold = 5
   cancelJump();
   if (!target?.isConnected) return Promise.resolve();
   // A chapter that moves the page itself (chapter 15 on its way to a page, or holding it there) stops for a newer
-  // jump: the window event "creation:jump" says so. Chapter 15 ends its movement at the visitor's wheel, so a
-  // wheel without a delta (Lenis ignores it) tells it the same until it listens to that event.
+  // jump: the window event "creation:jump" says so.
   window.dispatchEvent(new CustomEvent('creation:jump'));
-  if (homingAt) { endHoming(); window.dispatchEvent(new WheelEvent('wheel', { deltaY: 0 })); }
+  if (homingAt) endHoming();
   const loading = chaptersSettled();
   guideJump(target, { offset, immediate, hold, loading });
   return loading || Promise.resolve();

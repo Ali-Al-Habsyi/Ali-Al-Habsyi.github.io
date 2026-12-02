@@ -28,7 +28,7 @@
 // orbit that closes as the chapter ends.
 
 import { createStage } from '../core/stage.js';
-import { clamp, lerp, TAU, rng, $, $$, isTouch, tip } from '../core/utils.js';
+import { clamp, lerp, TAU, rng, $, $$, isTouch, tip, motionPaused, onMotionChange } from '../core/utils.js';
 import { seen } from './_offscreen.js';
 
 const A_RGB = [140, 107, 255]; // Claude-CCycleI-2
@@ -188,7 +188,9 @@ export default function init(section, site = {}) {
   const stage = createStage(stageEl, { canvas, draw, onResize: layout, onPointer, continuous: false });
   function poke() { needsDraw = true; stage.invalidate(); }
   // one frame per display frame while something moves, then nothing; the stage's own
-  // invalidations (resize, pointer moves, coming back on screen) arrive through draw()
+  // invalidations (resize, pointer moves, coming back on screen) arrive through draw(). While motion is paused
+  // (core/pause.js) it runs only in the moment after the visitor used the map or the chapter (stage.awake());
+  // otherwise every frame shows the end state at once, as with reduced motion, so the loop stops.
   function requestFrame() { if (!loopRaf) loopRaf = requestAnimationFrame(loopFrame); }
   function loopFrame(now) {
     loopRaf = 0;
@@ -793,7 +795,7 @@ export default function init(section, site = {}) {
   }
   function tourTick() {
     tourTimer = 0;
-    if (reduced || !stageOn || document.hidden || !S.started) return; // resumed by the observers below
+    if (reduced || motionPaused() || !stageOn || document.hidden || !S.started) return; // resumed by the observers below
     if (userFocus()) { if (stopTour()) refocus(); return; } // re-armed when the visitor lets go
     const now = performance.now();
     const intro = S.introT < INTRO.end ? (INTRO.end - S.introT) * 1000 + 1400 : S.introDoneAt + 1400 - now;
@@ -811,10 +813,19 @@ export default function init(section, site = {}) {
   document.addEventListener('visibilitychange', onVisTour);
   const onVisR1 = () => { if (!document.hidden && R1S.vis && !R1S.tourTimer) r1Arm(2600); };
   document.addEventListener('visibilitychange', onVisR1);
+  // Pause motion: the map draws its end state and stops, the two tours wait; unpaused, they go on
+  const offMotion = onMotionChange((paused) => {
+    poke();
+    if (paused) return;
+    if (stageOn && S.started && !tourTimer) scheduleTour(TOUR_MS);
+    if (R1S.vis && !R1S.tourTimer) r1Arm(2600);
+  });
 
   // ---------------------------------------------------------------- draw
   function draw(g, _t, _dt, s) {
     if (loopRaf) { needsDraw = true; return; } // the running loop paints this frame
+    // paused: the moment after an interaction picks up what the pause stopped (a document's flow under the pointer)
+    if (!reduced && motionPaused() && stage.awake()) needsDraw = true;
     frame(g, performance.now() / 1000, s);
   }
   function frame(g, t, s) {
@@ -825,12 +836,13 @@ export default function init(section, site = {}) {
     needsDraw = false;
     S.frames++;
     if (labelsStale) placeEdgeLabels(g);
+    const snap = reduced || !stage.awake(); // reduced motion, or paused with no interaction a moment ago
     if (S.started && S.introT < INTRO.end) {
-      S.introT = Math.min(INTRO.end, S.introT + dt);
+      S.introT = snap ? INTRO.end : Math.min(INTRO.end, S.introT + dt);
       if (S.introT >= INTRO.end) S.introDoneAt = performance.now();
     }
     let moving = S.started && S.introT < INTRO.end;
-    const kk = (l) => (reduced ? 1 : 1 - Math.exp(-l * dt));
+    const kk = (l) => (snap ? 1 : 1 - Math.exp(-l * dt));
     const ease = (v, to, l) => {
       const n = v + (to - v) * kk(l);
       if (Math.abs(to - n) < 0.004) return to;
@@ -846,17 +858,17 @@ export default function init(section, site = {}) {
     for (const e of EDGES) e.hi = ease(e.hi, e.inc ? 1 : 0, 9);
     S.lens = ease(S.lens, S.lensHot ? 1 : 0, 8);
     for (const r of ORBS) S.orb[r] = ease(S.orb[r], S.repoHi === r ? 1 : 0, 8);
-    if (S.relayT < 1) { S.relayT = reduced ? 1 : Math.min(1, S.relayT + dt / RELAY_S); moving = true; }
+    if (S.relayT < 1) { S.relayT = snap ? 1 : Math.min(1, S.relayT + dt / RELAY_S); moving = !snap; }
     // a document under the mouse keeps its relations flowing while it is pointed at; a tap,
     // a card or a tour step sends a single relay, so a selection left alone stops drawing
-    const flow = !reduced && S.hover >= 0 && S.tapSel < 0 && S.introT >= INTRO.end && EDGES.some((e) => e.inc && e.k.flow);
+    const flow = !snap && S.hover >= 0 && S.tapSel < 0 && S.introT >= INTRO.end && EDGES.some((e) => e.inc && e.k.flow);
     if (flow) moving = true;
 
     paintBack(g, s);
     if (lensBox && S.lens > 0.005) { g.globalAlpha = 0.065 * S.lens; g.drawImage(lensCv, lensBox[0], lensBox[1], lensBox[2], lensBox[3]); g.globalAlpha = 1; }
     drawOrbitGlow(g);
     drawEdges(g);
-    if (!reduced) drawPulses(g, t, flow);
+    if (!snap) drawPulses(g, t, flow);
     drawStars(g);
     drawEdgeLabels(g);
     animating = moving;
@@ -1537,7 +1549,7 @@ export default function init(section, site = {}) {
   function r1Arm(ms) { clearTimeout(R1S.tourTimer); R1S.tourTimer = reduced ? 0 : setTimeout(r1TourTick, ms); }
   function r1TourTick() {
     R1S.tourTimer = 0;
-    if (reduced || !R1S.vis || document.hidden) return; // re-armed when it comes back on screen
+    if (reduced || motionPaused() || !R1S.vis || document.hidden) return; // re-armed when it comes back on screen
     const idle = performance.now() - R1S.userAt;
     if (R1S.sel || R1S.hov || idle < 7000) { r1Arm(Math.max(900, 7000 - idle)); return; }
     R1S.tourI = (R1S.tourI + 1) % (R1_TOUR.length + 1);
@@ -1701,6 +1713,7 @@ export default function init(section, site = {}) {
       cancelAnimationFrame(loopRaf);
       document.removeEventListener('visibilitychange', onVisTour);
       document.removeEventListener('visibilitychange', onVisR1);
+      offMotion();
       clearTimeout(R1S.tourTimer);
       R1S.ro?.disconnect();
       flatTimers.forEach((t) => clearTimeout(t));
