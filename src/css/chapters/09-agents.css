@@ -98,6 +98,16 @@
 #agents .ag-live.is-flash { animation: ag-flash .6s var(--ease-out); }
 @keyframes ag-flash { 0% { border-color: rgba(var(--ag-lime-rgb), .9); box-shadow: 0 0 24px -6px rgba(var(--ag-lime-rgb), .8); } 100% { border-color: var(--line); box-shadow: none; } }
 #agents .ag-act { margin-top: .6rem; color: var(--ink-3); min-height: 1.4em; letter-spacing: .1em; }
+/* Under reduced motion the module opens on the trained greedy policy: until it runs, the act line keeps that text's
+   size (an invisible copy, .ag-ghost), and the speed control it hides is hidden here already */
+#agents .ag-stack { display: grid; }
+#agents .ag-stack > * { grid-area: 1 / 1; }
+#agents .ag-ghost { visibility: hidden; user-select: none; pointer-events: none; }
+#agents .ag-ghost--still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #agents .ag-ghost--still { display: block; }
+  #agents .ag-speed { display: none; }
+}
 #agents .ag-act b { color: var(--ink); font-weight: 500; }
 #agents .ag-act .is-explore { color: var(--magenta); }
 #agents .ag-act .is-exploit { color: var(--ag-lime); }
@@ -206,7 +216,9 @@
 #agents .ag-algo__steps li.is-active { color: var(--ink); background: linear-gradient(90deg, rgba(var(--ag-lime-rgb), .12), rgba(var(--ag-lime-rgb), .02)); }
 #agents .ag-algo__steps li.is-active::before { color: var(--ag-lime); }
 #agents .ag-algo__steps li.is-active .ag-pc { transform: scaleY(1); }
-#agents .ag-algos__foot { display: grid; gap: .8rem; }
+#agents .ag-algos__foot { display: grid; }
+#agents .ag-algos__panel { display: grid; gap: .8rem; }
+#agents .ag-algos__ghosts { display: none; }
 #agents .ag-algos__rail { position: relative; height: 2px; background: rgba(160, 180, 255, .14); border-radius: 2px; overflow: hidden; }
 #agents .ag-algos__rail i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--cyan), var(--ag-lime)); box-shadow: 0 0 12px rgba(var(--ag-lime-rgb), .7); transition: transform .5s var(--ease-out); }
 #agents .ag-algos__note { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; font-family: var(--f-head); color: var(--ink-2); min-height: 3.2em; max-width: 92ch; }
@@ -265,11 +277,18 @@
   #agents .ag-algos__head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1000px), (max-height: 699px), (prefers-reduced-motion: reduce) {
-  #agents .ag-algos__foot {
-    position: sticky; bottom: .75rem; z-index: 4; padding: .85rem 1rem .9rem; border-radius: 14px;
+  /* The floating foot takes the height of its two invisible copies (the first and the last step, the notes the reader
+     rests on), whatever the note of the step on screen: the chapter keeps one height while the steps change. The
+     visible panel is anchored to the foot's bottom and may reach above the box while it floats over the cards. */
+  #agents .ag-algos__foot { position: sticky; bottom: .75rem; z-index: 4; pointer-events: none; }
+  #agents .ag-algos__panel {
+    position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto;
+    padding: .85rem 1rem .9rem; border-radius: 14px;
     background: rgba(8, 10, 22, .9); border: 1px solid var(--line-strong);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .9);
   }
+  #agents .ag-algos__ghosts { display: grid; visibility: hidden; }
+  #agents .ag-algos__ghosts > .ag-algos__panel { grid-area: 1 / 1; position: static; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   #agents .ag-algos__note { min-height: 0; font-size: max(var(--fs-small), .875rem); }
 }
 @media (max-width: 1000px) {

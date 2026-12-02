@@ -131,15 +131,21 @@ export function openExperiment(id, { jump = false } = {}) {
   const site = window.__site || {};
   const chapter = document.getElementById('experiments');
   site.pendingExperiment = id;
-  let ready = null;
-  if (jump && chapter) ready = scrollToTarget(chapter, { immediate: true, hold: 15000 });
-  else { cancelJump(); ready = chaptersSettled() || Promise.resolve(); }
+  let ready = null, taken = false;
+  const take = () => { taken = true; };
+  if (jump && chapter) {
+    ready = scrollToTarget(chapter, { immediate: true, hold: 15000 });
+    // the visitor already reads and scrolls while the chapters start: the page stays theirs (chapter 15 still
+    // opens the experiment from pendingExperiment when it starts, without moving the page)
+    TAKEOVER.forEach((ev) => addEventListener(ev, take, capture));
+  } else { cancelJump(); ready = chaptersSettled() || Promise.resolve(); }
   const req = jumpSerial;
   return ready.then(() => new Promise((resolve) => requestAnimationFrame(() => {
-    if (req !== jumpSerial) { if (site.pendingExperiment === id) site.pendingExperiment = null; resolve(false); return; }
+    TAKEOVER.forEach((ev) => removeEventListener(ev, take, capture));
+    if (req !== jumpSerial || taken) { if (site.pendingExperiment === id) site.pendingExperiment = null; resolve(false); return; }
     const ev = new CustomEvent('creation:experiment', { detail: { id }, cancelable: true });
     const handled = !window.dispatchEvent(ev);
-    if (handled) { cancelJump(); homingAt = performance.now(); } // the chapter moves the page itself now: nothing may pull it back
+    if (handled) { cancelJump(); startHoming(); } // the chapter moves the page itself now: nothing may pull it back
     else if (chapter && !jump) scrollToTarget(chapter);
     resolve(handled);
   })));
@@ -377,13 +383,21 @@ export function sortedRefresh() {
 const reveals = new Map(); // element → { go(), trigger }
 let sweepTimer = 0, sweepHooked = false;
 // the experiments chapter moves the page itself after a result card: until the page has been still for a moment
+// (a slow device can leave longer gaps between its frames), at most 4 s, and not once the visitor takes over
 const homing = () => {
   if (!homingAt) return false;
   const t = performance.now() - homingAt;
-  if (t < 4000 && (t < 250 || sinceScroll() < 200)) return true;
-  homingAt = 0;
-  return false;
+  if (t >= 4000) { homingAt = 0; return false; }
+  return t < 300 || sinceScroll() < 400;
 };
+let homingTimer = 0;
+const endHoming = () => { homingAt = 0; clearTimeout(homingTimer); TAKEOVER.forEach((ev) => removeEventListener(ev, endHoming, capture)); };
+function startHoming() {
+  homingAt = performance.now();
+  TAKEOVER.forEach((ev) => addEventListener(ev, endHoming, capture));
+  clearTimeout(homingTimer);
+  homingTimer = setTimeout(endHoming, 4000);
+}
 const calm = () => !homing();
 function armReveal(node, line, play) {
   if (reveals.has(node)) return;

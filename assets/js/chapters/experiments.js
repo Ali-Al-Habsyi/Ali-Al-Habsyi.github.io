@@ -66,8 +66,20 @@ export default function init(section, site = {}) {
   // neither stop it short nor make it jump, and it always lands exactly. Any wheel, touch or key
   // input of the visitor ends it. onNear(): called once, as the target enters the viewport.
   let homing = null, homingOff = null, homingEnd = null;
+  // While the movement travels, window.__site.flightTo holds the scroll position it is heading for (updated every
+  // frame, as the target can move): the chapters it flies past judge "near" and "on screen" there (core/onscreen.js
+  // travel()), so none of them starts its intro on the way. null once it lands or is interrupted.
+  let ownFlight = false; // flightTo is ours to clear
+  const setFlight = (y) => {
+    const s = window.__site;
+    if (!s) return;
+    if (y == null) { if (ownFlight) { s.flightTo = null; ownFlight = false; } return; }
+    const L = lenis();
+    const max = L && Number.isFinite(L.limit) ? L.limit : document.documentElement.scrollHeight - innerHeight;
+    s.flightTo = clamp(y, 0, Math.max(0, max)); ownFlight = true;
+  };
   const stopHoming = () => {
-    homing?.kill(); homing = null; homingOff?.(); homingOff = null;
+    homing?.kill(); homing = null; homingOff?.(); homingOff = null; setFlight(null);
     const end = homingEnd; homingEnd = null; end?.(); // a page held for its entrance is never left hidden
   };
   const setPageY = (y) => {
@@ -107,16 +119,18 @@ export default function init(section, site = {}) {
     const nearNow = (d) => { if (!near && onNear && d + off < innerHeight * 1.02) { near = true; homingEnd = null; onNear(); } };
     homingEnd = () => nearNow(-1e9);
     nearNow(left());
+    setFlight(window.scrollY + left());
     homing = tw(gsap.to(st, {
       p: 1, duration, ease: 'none',
       onUpdate() {
         const d = left(), y = window.scrollY, e1 = ease(st.p);
         const k = e1 >= 1 ? 1 : (e1 - e0) / (1 - e0);
         e0 = e1;
+        setFlight(y + d); // before the step: the scroll it causes already knows where the page is going
         setPageY(y + d * k);
         nearNow(d * (1 - k));
       },
-      onComplete() { homing = null; homingOff?.(); homingOff = null; homingEnd = null; nearNow(-1e9); settle(node); },
+      onComplete() { homing = null; homingOff?.(); homingOff = null; homingEnd = null; setFlight(null); nearNow(-1e9); settle(node); },
     }));
     const quit = () => stopHoming();
     const keys = (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) stopHoming(); };

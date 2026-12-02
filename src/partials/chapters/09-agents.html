@@ -63,7 +63,7 @@
               <p class="t-micro ag-side__h">Reward · loss-configuration</p>
               <div class="ag-side__tex"><tex>r_i=\tilde r_i-c=L_{s_{i-1}}-L_{s_i}-c</tex></div>
               <p class="ag-live" aria-hidden="true"><span class="ag-live__lhs">r<sub>i</sub> =</span> <b data-o="lp">1.000</b> − <b data-o="ln">1.000</b> − <b data-o="cv">0.040</b> = <b data-o="r" class="ag-live__r">+0.000</b></p>
-              <p class="ag-act t-micro" data-o="act">Waiting for the first hop</p>
+              <p class="ag-act t-micro" data-o="act"><span class="ag-stack"><span>Waiting for the first hop</span><span class="ag-ghost ag-ghost--still" aria-hidden="true">Greedy policy after 700 episodes: (D2, D3, D4, D7) · G +0.772</span></span></p>
             </div>
             <div class="ag-side__block">
               <div class="ag-curve__head"><p class="t-micro ag-side__h">Learning curve · return</p><span class="t-micro ag-curve__ma" data-o="ma">avg —</span></div>
@@ -84,7 +84,7 @@
               <div class="ctrl"><span class="ctrl__label">Learner</span>
                 <div class="seg" data-seg="algo" role="group" aria-label="Learning algorithm"><button type="button" data-value="q" aria-pressed="true">Q-learning</button><button type="button" data-value="sarsa" aria-pressed="false">SARSA(<span class="ag-nc">λ</span>)</button></div>
               </div>
-              <div class="ctrl"><span class="ctrl__label">Speed</span>
+              <div class="ctrl ag-speed"><span class="ctrl__label">Speed</span>
                 <div class="seg" data-seg="speed" role="group" aria-label="Simulation speed"><button type="button" data-value="1" aria-pressed="false">Watch</button><button type="button" data-value="12" aria-pressed="true">20&nbsp;ep/s</button><button type="button" data-value="60" aria-pressed="false">90&nbsp;ep/s</button></div>
               </div>
               <label class="ctrl ag-cost"><span class="ctrl__label"><span>Acquisition cost <span class="ag-nc">c</span></span> <output data-o="cout">0.040</output></span>
@@ -205,9 +205,19 @@
               </ol>
             </article>
           </div>
+          <!-- On narrow screens the foot floats at the bottom of the screen and its note changes with the step. Its height
+               in the page is that of the two invisible copies below (the notes of the first and the last step, which the
+               reader rests on before and after the algorithms), so the chapter keeps one height whatever the step; the
+               visible panel sits at the bottom of that box and may grow above it while it floats -->
           <div class="ag-algos__foot">
-            <div class="ag-algos__rail" aria-hidden="true"><i></i></div>
-            <p class="ag-algos__note" aria-live="polite"><span class="ag-algos__count t-micro" data-a="count">Step 01 / 13</span><span data-a="note">Environment learning first: state–action–reward tuples are gathered, for example by exploring starts.</span></p>
+            <div class="ag-algos__panel">
+              <div class="ag-algos__rail" aria-hidden="true"><i></i></div>
+              <p class="ag-algos__note" aria-live="polite"><span class="ag-algos__count t-micro" data-a="count">Step 01 / 13</span><span data-a="note">Environment learning first: state–action–reward tuples (s′, a′, r′) are gathered, for example by exploring starts. In the walker above every episode starts afresh from D1.</span></p>
+            </div>
+            <div class="ag-algos__ghosts" aria-hidden="true">
+              <div class="ag-algos__panel"><div class="ag-algos__rail"><i></i></div><p class="ag-algos__note"><span class="ag-algos__count t-micro">Step 01 / 13</span><span data-a-ghost="first">Environment learning first: state–action–reward tuples (s′, a′, r′) are gathered, for example by exploring starts. In the walker above every episode starts afresh from D1.</span></p></div>
+              <div class="ag-algos__panel"><div class="ag-algos__rail"><i></i></div><p class="ag-algos__note"><span class="ag-algos__count t-micro">Step 13 / 13</span><span data-a-ghost="last">…and generation with [CrossDL]. Iterate until threshold criterion or (near) guaranteed eventual convergence (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;6</cite>). □</span></p></div>
+            </div>
           </div>
         </div>
       </div>
@@ -246,7 +256,7 @@
           </svg>
           <p class="ag-tower__etc t-micro">Et cetera.</p>
         </div>
-        <figcaption>Redrawn from <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;21</cite>. Hover or focus a box to see what it configures. “Note that there is no limit to CompletionExpansionDRL” (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;20</cite>).</figcaption>
+        <figcaption>Redrawn from <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;21</cite>. Hover or focus a box to see what it configures. “Note that there is no limit to CompletionExpansionDRL” (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;20</cite>).<span class="ag-tower__live" aria-live="polite"></span></figcaption>
       </figure>
       <div class="col-side prose ag-ooe" data-reveal="up" data-delay="0.1">
         <p class="t-micro ag-eyebrow">Two-layered optimal online explorer</p>

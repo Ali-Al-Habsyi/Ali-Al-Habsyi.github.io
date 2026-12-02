@@ -230,7 +230,7 @@ view) needs nothing: it ends any guidance or hold by itself.
 page scrolls, when the element crosses its line (top 90 %, 88 % for split and stagger, 92 % for scramble
 and count) where the scroll is going to stop; and whenever the page comes to rest, every pending reveal on
 screen at all (below its line at the foot of the screen, at the very end of the page, after a jump, a deep
-link, a resize, a tab coming back) starts within about 0.2 s. A jump, a card arrival or a deep link leaves
+link, a resize, a tab coming back) starts within about 0.3 s. A jump, a card arrival or a deep link leaves
 the reveals it passes over for the visitor's return, and nothing on screen stays hidden. `.is-in` is added
 when a `data-reveal` starts, so CSS keyed on it (bars that grow, lines that draw) follows the same rule.
 

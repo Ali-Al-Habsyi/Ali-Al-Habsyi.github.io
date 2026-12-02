@@ -1786,8 +1786,13 @@ function initAlgos(root, ctx) {
   const steps = $$('[data-step]', block).sort((a, b) => +a.dataset.step - +b.dataset.step);
   if (!steps.length) return null;
   const cards = $$('.ag-algo', block);
-  const rail = $('.ag-algos__rail i', block);
+  const rail = $('.ag-algos__foot > .ag-algos__panel .ag-algos__rail i', block) || $('.ag-algos__rail i', block);
   const note = $('[data-a="note"]', block), count = $('[data-a="count"]', block);
+  // the foot's invisible copies hold the first and the last note (the partial has them, so the foot has its height
+  // before this module runs; kept in step with STEP_NOTES here)
+  const ghostFirst = $('[data-a-ghost="first"]', block), ghostLast = $('[data-a-ghost="last"]', block);
+  if (ghostFirst && ghostFirst.innerHTML !== STEP_NOTES[0]) ghostFirst.innerHTML = STEP_NOTES[0];
+  if (ghostLast && ghostLast.innerHTML !== STEP_NOTES[steps.length - 1]) ghostLast.innerHTML = STEP_NOTES[steps.length - 1] || '';
   const reduced = Boolean(ctx.reduced);
   let cur = -1;
   function set(i, animate = true) {
@@ -1845,8 +1850,9 @@ function initTower(root, ctx) {
   const LABEL = { dlc: 'DLClusterSystem', ce1: 'CompletionExpansionDRL', hyp: 'HypersimplecticDRL', ce2: 'CompletionExpansionDRL II', ce3: 'CompletionExpansionDRL III' };
   const TO = { hyp: ['dlc'], ce1: ['dlc', 'hyp'], ce2: ['hyp', 'dlc', 'ce1'], ce3: ['ce2', 'dlc', 'hyp', 'ce1'], dlc: [] };
   const cap = $('figcaption', fig);
-  const liveLine = el('span', { class: 'ag-tower__live', 'aria-live': 'polite' });
-  cap?.append(liveLine);
+  // the live line is in the partial (the caption has its final height before this module runs); added if missing
+  let liveLine = cap && $('.ag-tower__live', cap);
+  if (!liveLine) { liveLine = el('span', { class: 'ag-tower__live', 'aria-live': 'polite' }); cap?.append(liveLine); }
   const focus = (id) => {
     fig.classList.add('is-focus');
     paths.forEach((p) => p.classList.toggle('is-hot', p.dataset.from === id));

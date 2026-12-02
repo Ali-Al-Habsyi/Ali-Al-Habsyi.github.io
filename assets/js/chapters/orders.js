@@ -236,7 +236,8 @@ export default function init(section, site = {}) {
   const scrub = q('#od-scrub'), ticks = $$('[data-od-ticks] button', section);
   const swapBtn = q('[data-act="swap"]'), backBtn = q('[data-act="back"]'), resetBtn = q('[data-act="reset"]');
   const tbody = o('rows'), plotSvg = q('.od-plot__svg'), capEl = o('cap'), liveEl = o('live');
-  const statusEl = o('status');
+  const statusEl = o('status'), statusTxt = o('status-text');
+  const overTop = [q('.od-stage__label'), q('.od-stage__hint'), statusEl].filter(Boolean), hudEl = q('.od-hud');
   const fLines = $$('[data-read]', q('.od-formula') || section);
 
   function getStage(s) {

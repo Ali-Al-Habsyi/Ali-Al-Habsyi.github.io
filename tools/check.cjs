@@ -36,7 +36,9 @@ async function main() {
     url = `http://127.0.0.1:${PORT}/${PAGE}`;
     await new Promise((r) => setTimeout(r, 800));
   }
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  let browser = null;
+  try {
+  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({
     viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
     deviceScaleFactor: 1, isMobile: MOBILE, hasTouch: MOBILE,
@@ -133,8 +135,7 @@ async function main() {
 
   fs.writeFileSync(path.join(OUT, `report-${tag}.json`), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ loadMs, chapters: report.chapters, problems }, null, 2));
-  await browser.close();
-  server?.kill();
   process.exitCode = problems.some((p) => !p.startsWith('[console.warning]')) ? 1 : 0;
+  } finally { await browser?.close().catch(() => {}); server?.kill(); } // the server goes on a crash too
 }
 main().catch((e) => { console.error(e); process.exit(2); });

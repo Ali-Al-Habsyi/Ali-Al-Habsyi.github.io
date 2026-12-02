@@ -29,6 +29,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, lerp, TAU, rng, $, $$, isTouch, tip } from '../core/utils.js';
+import { seen } from './_offscreen.js';
 
 const A_RGB = [140, 107, 255]; // Claude-CCycleI-2
 const B_RGB = [77, 243, 255]; // Creation-CCycleI-24-PRIME
@@ -1289,15 +1290,11 @@ export default function init(section, site = {}) {
   // ---------------------------------------------------------------- code panel
   const code = q('.lib-code');
   if (code) {
-    const inView = [code, q('[data-lib-lang]'), q('[data-lib-growth]')].filter(Boolean);
+    // each bar block grows when it comes into view on its own (the whole panel is several screens tall on
+    // phones and tablets, so a share of it never shows at once); the package list may sit in a closed fold
+    const inView = [q('[data-lib-split]'), q('[data-lib-lang]'), q('[data-lib-growth]'), q('.lib-pkgs')].filter(Boolean);
     if (reduced) inView.forEach((n) => n.classList.add('is-in'));
-    else {
-      const ioCode = new IntersectionObserver((entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); ioCode.unobserve(e.target); }
-      }), { threshold: 0.25 });
-      inView.forEach((n) => ioCode.observe(n));
-      ios.push(ioCode);
-    }
+    else ios.push(seen(inView, (n) => n.classList.add('is-in'), { rootMargin: '0px 0px -12% 0px' }));
     // language highlight shared by the bar, the legend and the growth columns
     const langNodes = $$('[data-lang]', code);
     const setLang = (l) => langNodes.forEach((n) => {
@@ -1329,8 +1326,16 @@ export default function init(section, site = {}) {
     });
     showCycle(cols[cols.length - 1]);
 
-    // terminal: copy buttons + typing
+    // terminal: copy buttons + typing. A command breaks only between its words, never inside a flag
+    // (-s, -e) or a quoted argument ('.[report]'): each word is a no-wrap span
     const term = q('[data-lib-term]');
+    const showCmd = (l, s) => l.replaceChildren(...s.split(/( +)/).filter(Boolean).map((w) => {
+      if (!w.trim()) return document.createTextNode(w);
+      const t = document.createElement('span');
+      t.className = 'lib-tk'; t.textContent = w;
+      return t;
+    }));
+    if (term) $$('[data-cmd]', term).forEach((l) => showCmd(l, l.dataset.cmd || l.textContent));
     $$('[data-copy]', code).forEach((btn) => btn.addEventListener('click', async () => {
       const cmd = btn.parentElement?.querySelector('[data-cmd]')?.dataset.cmd || '';
       const ok = await copyText(cmd);
@@ -1351,8 +1356,8 @@ export default function init(section, site = {}) {
           tl.to(o, {
             n: text.length, duration: Math.max(0.35, text.length * 0.028), ease: 'none',
             onStart: () => l.classList.add('is-typing'),
-            onUpdate: () => { l.textContent = text.slice(0, Math.round(o.n)); },
-            onComplete: () => { l.textContent = text; l.classList.remove('is-typing'); },
+            onUpdate: () => { const n = Math.round(o.n); if (n !== o.k) { o.k = n; showCmd(l, text.slice(0, n)); } },
+            onComplete: () => { showCmd(l, text); l.classList.remove('is-typing'); },
           }, '+=0.18');
         });
       }, { threshold: 0.6 });
@@ -1368,6 +1373,7 @@ export default function init(section, site = {}) {
   // the readout names its experiments. While nobody points at it, it walks through the five files.
   const r1 = q('[data-lib-r1]');
   const tree = q('[data-lib-tree]');
+  const minNote = q('.lib-tree__min');
   const r1Main = q('.lib-r1__main');
   const wires = q('.lib-r1__wires');
   const outEl = q('[data-lib-r1out]');
@@ -1377,7 +1383,7 @@ export default function init(section, site = {}) {
   const R1_LINES = 13215;
   const GROUP = { concept: 'Implements the core files', engine: 'numpy engine', reality: 'The synthetic reality', tool: 'Measures & reports', exp: 'Experiments', tests: 'Tests' };
   const R1_TOUR = ['wp', 'cc2p', 'fp', 'cdl1', 'cc2'];
-  const R1S = { sel: null, hov: null, tour: null, tourI: -1, tourTimer: 0, userAt: -1e9, vis: false, shown: '', ro: null, io: null, aspect: 0 };
+  const R1S = { sel: null, hov: null, tour: null, tourI: -1, tourTimer: 0, userAt: -1e9, vis: false, shown: '', ro: null, io: null, aspect: 0, boxH: 0 };
   const listOf = (v) => (v || '').split(' ').filter(Boolean);
   const cfBy = Object.fromEntries(cfs.map((b) => [b.dataset.cf, b]));
   const tileBy = Object.fromEntries(tiles.map((t) => [t.dataset.pkg, t]));
@@ -1415,9 +1421,24 @@ export default function init(section, site = {}) {
     const cw = tree.clientWidth, ch = tree.clientHeight;
     if (!cw || !ch) return;
     const W = cw / ch, H = 1;
-    if (Math.abs(W - R1S.aspect) > 0.01) {
-      R1S.aspect = W;
-      const res = squarify(tiles.map((t) => +t.dataset.lines || 1), W, H);
+    if (Math.abs(W - R1S.aspect) > 0.01 || Math.abs(ch - R1S.boxH) > 24) {
+      R1S.aspect = W; R1S.boxH = ch;
+      // area = lines of Python, except that the smallest packages grow to a tile of at least 24 × 24 px once
+      // drawn (2 px gaps), a target that is easy to hit (utils/ alone would be a 19 px strip on a desktop and an
+      // 11 px one on a phone); their labels keep the true counts and the legend says so
+      const vals = tiles.map((t) => +t.dataset.lines || 1);
+      let res = squarify(vals, W, H), grown = false;
+      for (let it = 0; it < 12; it++) {
+        let more = false;
+        res.forEach((r, i) => {
+          const m = Math.min(r.rect[2], r.rect[3]) * ch; // units of the box height → px
+          if (m < 28) { vals[i] *= Math.min(2, (28 / m) * 1.02); more = true; }
+        });
+        if (!more) break;
+        grown = true;
+        res = squarify(vals, W, H);
+      }
+      if (minNote) minNote.hidden = !grown;
       tiles.forEach((t, i) => {
         const [x, y, w, h] = res[i].rect;
         t.style.left = `calc(${((x / W) * 100).toFixed(3)}% + 2px)`;
