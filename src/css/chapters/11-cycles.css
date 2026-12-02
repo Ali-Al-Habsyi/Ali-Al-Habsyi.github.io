@@ -348,7 +348,12 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #cycles .cy-key--static { border-style: dashed; color: var(--ink-3); }
 #cycles .cy-key i.is-hatch { background: repeating-linear-gradient(135deg, rgba(238, 241, 250, .8) 0 2px, transparent 2px 4px); }
 #cycles .cy-key i.is-front { background: #3a4058; }
-#cycles .cy-anat__chart { position: relative; min-height: 240px; touch-action: pan-y; }
+/* the box has the height of the chart cycles.js draws into it (initAnatomy: 262 px from 640 px wide, 292 px below,
+   scaled down under 280 px), so the chart's arrival changes nothing around it */
+#cycles .cy-anat { container: cy-anat / inline-size; }
+#cycles .cy-anat__chart { position: relative; min-height: 262px; touch-action: pan-y; }
+@container cy-anat (max-width: 639.5px) { #cycles .cy-anat__chart { min-height: 292px; } }
+@container cy-anat (max-width: 279.5px) { #cycles .cy-anat__chart { min-height: 0; aspect-ratio: 280 / 292; } }
 #cycles .cy-anat__chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 #cycles .an-seg { cursor: pointer; transition: opacity .35s; }
 #cycles .an-seg text { font: 600 11px var(--f-mono); fill: #05060c; letter-spacing: .03em; pointer-events: none; }

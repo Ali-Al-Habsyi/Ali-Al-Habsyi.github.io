@@ -391,13 +391,12 @@ function guideJump(target, { offset, immediate, hold, loading }) {
 }
 
 /** Keeps node where it is on screen while content above it changes size: when #main resizes or a ScrollTrigger
- *  refresh moves the pins, the page follows the node before the frame is painted, and so it does once per frame
- *  before the layout (GSAP's ticker, only while a hold lasts) and at the end of every task that changed #main's
- *  content (a chapter that fills a part in from data, a chart drawn as it comes near): a change made after the
- *  frame's layout, or in a task, never shows. Lets go at any input of the
- *  visitor (wheel, touch, a key, a pointer), when anything else moves the page (the scrollbar, find in page, a
- *  script), when a newer jump starts (cancelJump), and `ms` after `ready` (a promise, e.g. the chapters that are
- *  still starting) has settled. Returns { stop() }. */
+ *  refresh moves the pins, the page follows the node before the frame is painted; so it does once per frame before
+ *  the layout (GSAP's ticker, only while a hold lasts) and at the end of every task that changed #main's content (a
+ *  chapter filling a part in from data, a chart drawn as it comes near), so that a change made in a task or after a
+ *  frame's layout never shows. Lets go at any input of the visitor (wheel, touch, a key, a pointer), when anything
+ *  else moves the page (the scrollbar, find in page, a script), when a newer jump starts (cancelJump), and `ms`
+ *  after `ready` (a promise, e.g. the chapters that are still starting) has settled. Returns { stop() }. */
 export function holdPlace(node, { ms = 5000, ready = null } = {}) {
   const site = window.__site || {};
   const ST = site.ScrollTrigger, main = document.getElementById('main');
@@ -420,6 +419,9 @@ export function holdPlace(node, { ms = 5000, ready = null } = {}) {
     if (over) return;
     if (!node.isConnected) { stop(); return; }
     const d = drift();
+    // the page moved since the hold placed it, and the node with it: someone else's scroll whose event has not
+    // come yet (a task or a frame can run first), never pulled back
+    if (Math.abs(window.scrollY - heldY) >= 1 && Math.abs(d) >= 2 && window.scrollY < pageMax() - 1) { stop(); return; }
     if (Math.abs(d) >= 1) { const y = clampY(window.scrollY + d); if (Math.abs(y - window.scrollY) >= 1) setPageY(y); }
     heldY = window.scrollY;
   }

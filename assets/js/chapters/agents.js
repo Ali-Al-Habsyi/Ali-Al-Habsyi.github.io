@@ -1788,11 +1788,9 @@ function initAlgos(root, ctx) {
   const cards = $$('.ag-algo', block);
   const rail = $('.ag-algos__foot > .ag-algos__panel .ag-algos__rail i', block) || $('.ag-algos__rail i', block);
   const note = $('[data-a="note"]', block), count = $('[data-a="count"]', block);
-  // the foot's invisible copies hold the first and the last note (the partial has them, so the foot has its height
+  // the foot's invisible copies hold every note (the partial has them, so the foot has the height of the tallest
   // before this module runs; kept in step with STEP_NOTES here)
-  const ghostFirst = $('[data-a-ghost="first"]', block), ghostLast = $('[data-a-ghost="last"]', block);
-  if (ghostFirst && ghostFirst.innerHTML !== STEP_NOTES[0]) ghostFirst.innerHTML = STEP_NOTES[0];
-  if (ghostLast && ghostLast.innerHTML !== STEP_NOTES[steps.length - 1]) ghostLast.innerHTML = STEP_NOTES[steps.length - 1] || '';
+  $$('[data-a-ghost]', block).forEach((g) => { const t = STEP_NOTES[+g.dataset.aGhost] || ''; if (g.innerHTML !== t) g.innerHTML = t; });
   const reduced = Boolean(ctx.reduced);
   // each step is a <button> inside its <li> (the partial); a step without one is made focusable itself
   steps.forEach((li) => { li.__btn = $('button.ag-step', li); });

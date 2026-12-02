@@ -193,6 +193,10 @@
 #orders .od-formula__l .katex { font-size: .98em; }
 #orders .od-formula__eq { color: var(--ink-4); }
 #orders .od-formula__l b { font: 500 .78rem/1.35 var(--f-mono); color: var(--od); font-variant-numeric: tabular-nums; }
+/* the sum's value can take a line of its own: in a box too narrow for the first swap's value (order 0 → 1, which
+   the intro plays by itself) that line keeps room for two lines, so the intro never moves the plot below */
+#orders .od-formula { container: od-formula / inline-size; }
+@container od-formula (max-width: 17.6rem) { #orders .od-formula__l--2 { min-height: 2.472rem; } }
 #orders .od-plot { display: grid; gap: .35rem; margin: 0; }
 #orders .od-plot__svg { width: 100%; height: auto; overflow: visible; }
 #orders .od-plot .ax line { stroke: rgba(160, 180, 255, .1); }

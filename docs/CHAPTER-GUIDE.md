@@ -186,6 +186,11 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
   while visible (`createStage` does), no permanent `gsap.ticker` listeners or `requestAnimationFrame`
   loops, no `repeat: -1` tweens off screen, and prefer `transform`/`opacity` for loops that stay on
   screen (a loop of `background-position`, or of anything inside an SVG, repaints in every frame).
+* **Layout stability** (core): what a chapter fills in after its start (a heading or chips from fetched
+  data, a chart drawn as it comes near, a readout that wraps to two lines) moves everything below it. The
+  core keeps the reader's place through jumps, deep links, chapter starts and resizes, but not for a reader
+  at rest while a part fills in later: give such a part its final size in the markup or CSS (the start
+  instance's text, a `min-height`), and keep a readout's longest value on one line where it must not wrap.
 * **`.is-far`** (core): infinite CSS loops are paused off screen (sections, and the blocks and block
   children of a section that hold a loop). One-shot CSS animations are not kept paused: under an
   element that leaves the screen, or starting under one, they run to their end at once (one with a
@@ -218,16 +223,29 @@ focus moves to the target (`focusTarget`, below):
   stops where it is and the key scrolls from there. A tap, a click or Tab leave it alone.
 * After landing, the target is held where it landed (`holdPlace`) for `hold` ms (5 s; deep links 15 s),
   counted from the moment every chapter has started: content above it that changes size (chapters
-  starting, fonts, images, a refresh) moves the page with it before the frame is painted. The hold lets go
+  starting, fonts, images, data a chapter fills in, a refresh) moves the page with it before the frame is
+  painted. The hold corrects when `#main` resizes, at every refresh, right after each chapter's start, at the
+  end of any task that changed `#main`'s content (a MutationObserver) and once per frame before the layout
+  (GSAP's ticker, only while a hold lasts: nothing runs once it is over), so a change made in a task or after
+  a frame's layout never shows. The hold lets go
   at once at any input (wheel, touch, a key, a pointer), when anything else moves the page (the scrollbar,
-  find in page, a chapter scrolling by itself) and when a newer jump starts; it never pulls the page back
-  from someone else. The browser's own scroll anchoring is paused while a jump flies or is held (on this
+  find in page, a chapter scrolling by itself; also when a correction finds the page moved before that
+  scroll's event came) and when a newer jump starts; it never pulls the page back from someone else. The
+  browser's own scroll anchoring is paused while a jump flies or is held (on this
   page it can pick an element that a pin refresh moves and throw the page by thousands of pixels); the
   guidance makes the same corrections exactly.
 * A newer jump always wins, also over an older one that still waits (a result card waits for chapter 15).
 * Reduced motion (no Lenis): the jump is instant, then held the same way.
 * `holdPlace(node, { ms, ready })` is exported for the same hold without a jump (it returns `{ stop() }`);
   `cancelJump()` ends any guidance and every hold and voids jumps that still wait.
+
+**Deep links and hash changes** (`app.js`). `index.html#evidence` is put at its place (the target's top less
+its own `scroll-margin-top`; chapter 15 for `#xp-E07` or `#E07`) before the preloader opens, at the start and
+again once the fonts and the hero are in, so the wipe shows the landing (the browser's own fragment jump leaves
+the root's scroll-padding above it); then the immediate jump holds it there (15 s). A hash change (an edited
+address, Back and Forward between places) is a jump too: the browser jumps to the fragment, then
+`scrollToTarget(target, { immediate: true })` puts it where a jump lands and `focusTarget` moves the focus
+there; an experiment opens in chapter 15 as from a result card, its heading focused.
 
 **Experiments (chapter 15).** `openExperiment(id, { jump })` (result cards with `data-exp`, links to `#xp-E07`
 or `#E07`, the palette, a deep link) needs only chapter 15: it starts it at once if it has not started yet (out
@@ -241,12 +259,16 @@ that starts after the event. A wheel, touch, key or click while chapter 15 start
 visitor (no movement; the pending id still opens the page). `jump: true` (a deep link) shows chapter 15 at
 once and holds it there meanwhile, so its own movement is short.
 
-**The view is kept while chapters start.** A chapter that starts above what the visitor is looking at (and
-every ScrollTrigger refresh until 4 s after the last chapter has started) would push the content down: the core
-measures the block of `#main` at the middle of the screen before and moves the page with it before the frame
-is painted (`core/chapters.js` keepView, `followBy` in `core/motion.js`; a wheel's Lenis animation keeps its
-course). The browser's own scroll anchoring does not manage this page (its transforms and pins suppress it).
-Not while a jump is guided or held, or chapter 15 moves to a page: those keep their own target in place.
+**The view is kept while chapters start.** A chapter that starts above what the visitor is looking at, or
+around it (and every ScrollTrigger refresh until 4 s after the last chapter has started) would push the content
+down: the core measures the innermost block at the middle of the screen before (the box around it that no
+transform moves, if a reveal under way moves it; in a pinned scene, or if that block is gone after the start,
+the block of `#main` there) and moves the page with it before the frame is painted (`core/chapters.js` keepView,
+`followBy` in `core/motion.js`; a wheel's Lenis animation keeps its course). The browser's own scroll anchoring
+does not manage this page (its transforms and pins suppress it). Not while a jump is guided or held, or chapter
+15 moves to a page: those keep their own target in place. It follows what changes during the start itself: a
+part that a chapter fills in later (from data it fetches) moves what is below it, so give such a part its size
+in the markup or CSS ("Layout stability" in the lessons above).
 
 **The view is kept through resizes and orientation changes.** A resize reflows the page, and ScrollTrigger
 re-measures its pins 0.2 s later and puts the scroll position back in pixels, so what changed size above the
@@ -256,21 +278,28 @@ the reader's place whenever the page comes to rest (0.25 s after the last scroll
 reveals under way have settled):
 
 * in a pinned scene (the middle of the screen falls in the pinned element): that pin and its progress;
-* elsewhere: the innermost block at the middle of the screen (not fixed, not sticky) and the share of it above
-  the middle; inside a box that scrolls by itself (chapter 15's notebook page on wide screens), that box's
-  share too; with nothing there, the first block below the bar and its distance from the bar;
+* elsewhere: the innermost block at the middle of the screen (not fixed, not sticky; in `#main` or the footer)
+  and the share of it above the middle; when that block is taller than the screen (the middle falls in the gap
+  between a grid's columns), the first of its children across the middle line instead (the card where that row
+  starts), and so on down; inside a box that scrolls by itself (chapter 15's notebook page on wide screens),
+  that box's share too; with nothing there, the first block below the bar and its distance from the bar;
 * at the very top or the very end of the page: that.
 
 A resize keeps the note as it was (a phone turned and turned back comes back to the same place, within a
-pixel), and every ScrollTrigger refresh, and every change of `#main`'s height after the first one, until 1.5 s
-after the last resize or refresh, puts the place back before the frame is painted (`placePage` in
-`core/motion.js`): the element's share at the new middle (a box that still scrolls by itself at its share, and
-scrolled so the element is at the middle again), the pin at the same progress of its new length (the pins then
-updated at that position). The browser's own scroll anchoring is paused meanwhile. It never fights a scroll: it
-lets go at the visitor's first input (wheel, touch, a key, a pointer) and at a jump, does nothing while a jump is
-guided or held, chapter 15 moves to a page or Lenis animates a scroll, and a scroll in progress leaves no note. A
-chapter that rebuilds its layout for the new screen within that time needs nothing; a pinned scene that has no pin
-at the new size keeps the share of the screen it had (its element at the middle).
+pixel). An element is put back at once, in the resize event (the layout is current there); then every
+ScrollTrigger refresh, every change of `#main`'s height and, for 1.5 s after the resize or a later change that
+moved the place, every change of `#main`'s content made in a task puts the place back before the frame is
+painted (`placePage` in `core/motion.js`): the element's share at the new middle (a box that still scrolls by
+itself at its share, and scrolled so the element is at the middle again), the pin at the same progress of its
+new length once a refresh has measured it (the pins then updated at that position). The note stands until the
+visitor's first input (wheel, touch, a key, a pointer) or a jump, however late the page changes (a pin that
+`gsap.matchMedia` rebuilds seconds after a phone turns), and nothing runs meanwhile but these observers. The
+browser's own scroll anchoring is paused meanwhile. It never fights a scroll: besides the input and the jump,
+anything else that moves the page more than 1.5 s after the last resize or change ends it (before that, the
+movements are the resize's own: ScrollTrigger putting its pixels back, the browser's clamp); it does nothing
+while a jump is guided or held, chapter 15 moves to a page or Lenis animates a scroll, and a scroll in progress
+leaves no note. A chapter that rebuilds its layout for the new screen needs nothing; a pinned scene that has no
+pin at the new size keeps the share of the screen it had (its element at the middle).
 
 **A chapter that scrolls the page itself.** A short `lenis.scrollTo(y, { duration })` (a scrub stop, a
 button that brings a stage into view) needs nothing: it ends any guidance or hold by itself. A chapter that
@@ -320,11 +349,11 @@ still counts). So chapter jumps with `offset: -90` and the like need no change. 
 motion) `el.scrollIntoView({ block: 'start' })` now stops below the bar (plus any `scroll-margin-top` of yours).
 
 **Jumps move the focus.** `focusTarget(el)` (exported by `core/motion.js`) is called by every in-page jump of
-the core (skip link, menu, rail, hero buttons, in-page links, the palette, J / K; a result card or the palette
-focuses the experiment's heading `#xp-<id>-t`): the element takes the focus without scrolling, so the next Tab
-continues from there. An element that is not focusable gets `tabindex="-1"` and `data-jump-focus=""` (no ring)
-for that visit; one that is focusable keeps its ring (`data-jump-focus="own"`). A chapter button that jumps to a
-part of its own chapter may call it too.
+the core (skip link, menu, rail, hero buttons, in-page links, the palette, J / K, a hash change; a result card,
+the palette, an experiment's deep link or hash change focuses the experiment's heading `#xp-<id>-t`): the
+element takes the focus without scrolling, so the next Tab continues from there. An element that is not
+focusable gets `tabindex="-1"` and `data-jump-focus=""` (no ring) for that visit; one that is focusable keeps
+its ring (`data-jump-focus="own"`). A chapter button that jumps to a part of its own chapter may call it too.
 
 **The menu and the palette keep the focus.** While the menu is open, everything else on the page is `inert`
 (Tab moves between the Index button and the menu's links; Escape closes it and returns the focus to the

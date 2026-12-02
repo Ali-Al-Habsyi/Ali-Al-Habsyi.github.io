@@ -41,6 +41,11 @@
   margin-bottom: 1.2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line);
 }
 #explorer .xp-eyebrow { display: inline-flex; align-items: center; gap: .6rem; margin-bottom: .7rem; color: var(--ink-2); }
+/* the status line keeps room for the certificate the first solve writes there ("Certified in 16 iterations · ‖x − x*‖∞ ≤
+   1.53e−13 · 0.60 ms in your browser", 615 px at this size, with taller glyphs): one line where it fits, two below */
+#explorer .xp-head__title { container: xp-title / inline-size; }
+#explorer .xp-eyebrow { min-height: 1.871em; }
+@container xp-title (max-width: 40rem) { #explorer .xp-eyebrow { min-height: 3.52em; } }
 #explorer .xp-live { width: 7px; height: 7px; border-radius: 50%; background: var(--xp-c); box-shadow: 0 0 12px var(--xp-c); animation: pulse 1.6s infinite; flex: none; }
 #explorer .xp-name { font-size: clamp(1.5rem, 2.6vw, 2.5rem); min-height: 1.06em; }
 #explorer .xp-meta { margin-top: .7rem; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: .2rem .9rem; }
@@ -180,6 +185,12 @@
 #explorer .xp-dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; padding: .48rem 0; border-top: 1px solid var(--line); }
 #explorer .xp-dl dt { font: 500 .7rem/1.35 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
 #explorer .xp-dl dd { margin: 0; font: 500 .8rem/1.2 var(--f-mono); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* the values the first solve writes (16 · 16, 3.01e−14, 1.53e−13, 0.8036 · 0.8036, Δ 1.11e−16 ✓) have their width from
+   the start, so the labels beside them wrap the same before and after it */
+#explorer .xp-dl dd[data-x="its"] { min-width: 7ch; }
+#explorer .xp-dl dd[data-x="res"], #explorer .xp-dl dd[data-x="cert"] { min-width: 8ch; }
+#explorer .xp-dl dd[data-x="q"] { min-width: 15ch; }
+#explorer .xp-dl dd[data-x="parity"] { min-width: 12ch; }
 #explorer .xp-dl dd.is-ok { color: var(--lime); }
 #explorer .xp-play { display: flex; flex-wrap: wrap; gap: .5rem; }
 

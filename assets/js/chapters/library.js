@@ -1395,7 +1395,12 @@ export default function init(section, site = {}) {
   const R1_LINES = 13215;
   const GROUP = { concept: 'Implements the core files', engine: 'numpy engine', reality: 'The synthetic reality', tool: 'Measures & reports', exp: 'Experiments', tests: 'Tests' };
   const R1_TOUR = ['wp', 'cc2p', 'fp', 'cdl1', 'cc2'];
-  const R1S = { sel: null, hov: null, tour: null, tourI: -1, tourTimer: 0, userAt: -1e9, vis: false, shown: '', ro: null, io: null, aspect: 0, boxH: 0 };
+  const R1S = { sel: null, hov: null, tour: null, tourI: -1, tourTimer: 0, userAt: -1e9, vis: false, shown: '', ro: null, io: null, aspect: 0, boxH: 0, outW: 0 };
+  // where the mouse last moved or turned the wheel (window, after every handler of the move, which compares with
+  // the move before): see the hover of Result1's panel below
+  const trackPointer = (e) => { if (e.pointerType === 'mouse' || e.type === 'wheel') { R1S.px = e.clientX; R1S.py = e.clientY; } };
+  window.addEventListener('pointermove', trackPointer, { passive: true });
+  window.addEventListener('wheel', trackPointer, { passive: true });
   const listOf = (v) => (v || '').split(' ').filter(Boolean);
   const cfBy = Object.fromEntries(cfs.map((b) => [b.dataset.cf, b]));
   const tileBy = Object.fromEntries(tiles.map((t) => [t.dataset.pkg, t]));
@@ -1495,30 +1500,50 @@ export default function init(section, site = {}) {
     requestAnimationFrame(() => wires.classList.add('is-on'));
   }
 
-  function renderOut(d) {
-    if (!outEl) return;
-    if (!d) outEl.innerHTML = defaultOut;
-    else if (d.t === 'cf') {
+  function outHtml(d) {
+    if (!d) return defaultOut;
+    if (d.t === 'cf') {
       const b = cfBy[d.id];
       const pk = tiles.filter((t) => listOf(t.dataset.cf).includes(d.id));
       const err = b.dataset.err;
-      outEl.innerHTML = `<p class="lib-k t-micro"><span>Core file → code</span><b>${pk.length} package${pk.length === 1 ? '' : 's'}</b></p>`
+      return `<p class="lib-k t-micro"><span>Core file → code</span><b>${pk.length} package${pk.length === 1 ? '' : 's'}</b></p>`
         + `<p class="lib-r1__h">${b.querySelector('.lib-cf__k')?.textContent || ''}<small>${b.title}</small></p>`
         + `<p class="lib-r1__d">${b.querySelector('.lib-cf__c')?.innerHTML || ''}</p>`
         + `<p class="lib-r1__row"><span>Implemented in</span>${pk.map((t) => `<span class="lib-r1__pk">${t.dataset.pkg}/</span>`).join('')}</p>`
         + `<p class="lib-r1__row"><span>Tested in</span>${listOf(b.dataset.exp).map(xpLink).join('')}${err ? `<a class="lib-xp lib-xp--err" href="#experiments" data-exp="E18" aria-label="${err} in Result1’s errata, experiment E18">≠ ${err}</a>` : ''}</p>`;
-    } else {
-      const t = tileBy[d.id];
-      const lines = +t.dataset.lines || 0, files = +t.dataset.files || 0;
-      const cf = listOf(t.dataset.cf), ex = listOf(t.dataset.exp);
-      outEl.innerHTML = `<p class="lib-k t-micro"><span>${GROUP[t.dataset.group] || ''}</span><b>${((lines / R1_LINES) * 100).toFixed(1)}% of ${fmtInt(R1_LINES)} lines</b></p>`
+    }
+    const t = tileBy[d.id];
+    const lines = +t.dataset.lines || 0, files = +t.dataset.files || 0;
+    const cf = listOf(t.dataset.cf), ex = listOf(t.dataset.exp);
+    return `<p class="lib-k t-micro"><span>${GROUP[t.dataset.group] || ''}</span><b>${((lines / R1_LINES) * 100).toFixed(1)}% of ${fmtInt(R1_LINES)} lines</b></p>`
         + `<p class="lib-r1__h">${t.querySelector('.lib-tile__k')?.textContent || ''}<small>${files} file${files === 1 ? '' : 's'} · ${fmtInt(lines)} lines</small></p>`
         + `<p class="lib-r1__d">${t.querySelector('.lib-tile__d')?.innerHTML || ''}</p>`
         + (cf.length ? `<p class="lib-r1__row"><span>Implements</span>${cf.map((c) => `<span class="lib-r1__cfk">${cfBy[c]?.title || c}</span>`).join('')}</p>` : '')
         + (ex.length ? `<p class="lib-r1__row"><span>Tested in</span>${ex.map(xpLink).join('')}</p>` : '')
         + `<a class="lib-r1__gh" href="${R1GH}/tree/main/${t.dataset.path}" target="_blank" rel="noopener" data-cursor="open">Open ${t.dataset.path} <span aria-hidden="true">↗</span></a>`;
-    }
+  }
+  function renderOut(d) {
+    if (!outEl) return;
+    outEl.innerHTML = outHtml(d);
     outEl.classList.remove('is-swap'); void outEl.offsetWidth; outEl.classList.add('is-swap');
+  }
+  // The readouts that change by themselves (the tour's five core files, and the default one between them) never change
+  // the readout's height: it keeps the tallest of them at this width, measured on an invisible copy beside it (again
+  // when its width changes, and once the fonts are in).
+  function reserveOut(force = false) {
+    if (!outEl?.parentElement) return;
+    const w = outEl.offsetWidth;
+    if (!w || (w === R1S.outW && !force)) return;
+    R1S.outW = w;
+    const ghost = document.createElement('div');
+    ghost.className = outEl.className.replace(/\bis-swap\b/, '');
+    ghost.setAttribute('aria-hidden', 'true');
+    Object.assign(ghost.style, { position: 'absolute', left: '0', top: '0', width: `${w}px`, visibility: 'hidden', pointerEvents: 'none' });
+    outEl.parentElement.append(ghost);
+    let h = 0;
+    for (const d of [null, ...R1_TOUR.map((id) => ({ t: 'cf', id }))]) { ghost.innerHTML = outHtml(d); h = Math.max(h, ghost.offsetHeight); }
+    ghost.remove();
+    outEl.style.minHeight = `${h}px`;
   }
 
   function r1Update(instant = false) {
@@ -1566,11 +1591,23 @@ export default function init(section, site = {}) {
     };
     const hoverOn = (t, id) => { R1S.hov = { t, id }; r1User(); r1Update(); };
     const hoverOff = (t, id) => { if (R1S.hov && R1S.hov.t === t && R1S.hov.id === id) { R1S.hov = null; r1Update(); } };
+    // A hover follows the pointer, not the page: when the page scrolls under a pointer that stays put, the browser
+    // still sends enter and leave events as the files and packages pass under it, and the readout would change its
+    // height under the reader. So only a pointer that has moved hovers (R1S.px / py: where the last move or wheel
+    // left it), and its next move over the panel sets right whatever the scroll passed under it.
+    const moved = (e) => e.clientX !== R1S.px || e.clientY !== R1S.py;
+    const hoverAt = (target) => {
+      const n = target?.closest?.('.lib-cf[data-cf], .lib-tile[data-pkg]');
+      const d = !n ? null : n.classList.contains('lib-cf') ? { t: 'cf', id: n.dataset.cf } : { t: 'pkg', id: n.dataset.pkg };
+      if ((d ? `${d.t}:${d.id}` : '') === (R1S.hov ? `${R1S.hov.t}:${R1S.hov.id}` : '')) return;
+      if (d) hoverOn(d.t, d.id); else hoverOff(R1S.hov.t, R1S.hov.id);
+    };
+    r1.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && moved(e)) hoverAt(e.target); }, { passive: true });
+    r1.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && moved(e) && R1S.hov) hoverOff(R1S.hov.t, R1S.hov.id); });
     cfs.forEach((b) => {
       const id = b.dataset.cf;
       b.addEventListener('click', () => pick('cf', id));
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hoverOn('cf', id); });
-      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hoverOff('cf', id); });
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && moved(e)) hoverOn('cf', id); });
       b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hoverOn('cf', id); });
       b.addEventListener('blur', () => hoverOff('cf', id));
     });
@@ -1578,8 +1615,7 @@ export default function init(section, site = {}) {
       const id = t.dataset.pkg;
       t.setAttribute('aria-label', `${t.querySelector('.lib-tile__k')?.textContent || id}: ${t.dataset.files} files, ${fmtInt(+t.dataset.lines)} lines`);
       t.addEventListener('click', () => pick('pkg', id));
-      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hoverOn('pkg', id); });
-      t.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hoverOff('pkg', id); });
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && moved(e)) hoverOn('pkg', id); });
       t.addEventListener('focus', () => { if (t.matches(':focus-visible')) hoverOn('pkg', id); });
       t.addEventListener('blur', () => hoverOff('pkg', id));
     });
@@ -1588,9 +1624,11 @@ export default function init(section, site = {}) {
       R1S.sel = null; R1S.hov = null; r1User(); r1Update();
     });
     layoutTree();
+    reserveOut();
+    document.fonts?.ready?.then(() => reserveOut(true));
     // re-squarify on a new box, and move the wires with it
     if ('ResizeObserver' in window) {
-      R1S.ro = new ResizeObserver(() => { layoutTree(); if (R1S.shown) r1Update(true); });
+      R1S.ro = new ResizeObserver(() => { layoutTree(); reserveOut(); if (R1S.shown) r1Update(true); });
       R1S.ro.observe(tree);
     }
     if (!reduced) r1.classList.add('is-pre');
@@ -1700,6 +1738,8 @@ export default function init(section, site = {}) {
       stage.destroy();
       tip.hide();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', trackPointer);
+      window.removeEventListener('wheel', trackPointer);
       window.removeEventListener('resize', onWinResize);
       deck.removeEventListener('scroll', onShelfScroll);
       shelfMQ.removeEventListener?.('change', onShelfMQ);

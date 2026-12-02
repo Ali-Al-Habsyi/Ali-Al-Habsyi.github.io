@@ -355,8 +355,10 @@ export default function init(section, site = {}) {
     S.mode = 'track';
     ledger.classList.add('is-track');
     remeasure();
+    // the ledger is pinned, not .cy-pin (its only child, the same box): pinned itself, .cy-pin reported a layout shift
+    // of about 1.0 at every crossing of the pin's start and end (Chrome; nothing moved on screen)
     st = ST.create({
-      trigger: pin, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 2.4)}`,
+      trigger: ledger, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 2.4)}`,
       pin: true, anticipatePin: 1, invalidateOnRefresh: true,
       onUpdate: (self) => { if (!S.drag) setTarget(dwell(self.progress * (N - 1))); },
       onRefresh: (self) => { remeasure(); if (!S.drag) setTarget(dwell(self.progress * (N - 1))); },

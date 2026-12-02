@@ -234,6 +234,8 @@
 @media (min-width: 1200px) and (min-height: 800px) and (prefers-reduced-motion: no-preference), (min-width: 1001px) and (min-height: 900px) and (prefers-reduced-motion: no-preference) {
   #agents .ag-algos { height: 235vh; }
   #agents .ag-algos__sticky { position: sticky; top: calc(var(--nav-h) + 1vh); min-height: calc(100vh - var(--nav-h) - 2vh); align-content: center; }
+  /* room for the longest note (three lines at its 92ch): the centred block keeps one height while the steps change */
+  #agents .ag-algos__note { min-height: 5.2em; }
 }
 
 /* ---------------------------------------------------------------- CompletionExpansionDRL tower */
@@ -284,12 +286,12 @@
   #agents .ag-algos__head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1000px), (max-height: 799px), (max-width: 1199px) and (max-height: 899px), (prefers-reduced-motion: reduce) {
-  /* The floating foot takes the height of its two invisible copies (the first and the last step, the notes the reader
-     rests on), whatever the note of the step on screen: the chapter keeps one height while the steps change. The
-     visible panel is anchored to the foot's bottom and may reach above the box while it floats over the cards. */
+  /* The floating foot takes the height of its invisible copies of every note (the tallest one), whatever the note of
+     the step on screen, and the visible card fills it: the chapter and the card keep one height while the steps
+     change (the card's note sits at its top). */
   #agents .ag-algos__foot { position: sticky; bottom: .75rem; z-index: 4; pointer-events: none; }
   #agents .ag-algos__panel {
-    position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto;
+    position: absolute; inset: 0; align-content: start; pointer-events: auto;
     padding: .85rem 1rem .9rem; border-radius: 14px;
     background: rgba(8, 10, 22, .9); border: 1px solid var(--line-strong);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .9);

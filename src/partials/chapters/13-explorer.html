@@ -15,11 +15,13 @@
     <div class="chapter__body">
       <!-- ===================================================== live explorer -->
       <div class="col-wide xp" id="xp-console" data-palette="Live explorer|Run a real checkpoint of the Cycle 24 release in your browser: solve, compare with targets, perturb a drive or withhold a source">
+        <!-- the head shows the default checkpoint of assets/data/explorer/index.json as explorer.js renders it
+             (renderHead, renderPicker), so the console keeps its size when the chapter starts -->
         <div class="xp-head">
           <div class="xp-head__title">
             <p class="t-micro xp-eyebrow"><span class="xp-live" aria-hidden="true"></span><span data-x="status">Real fitted checkpoint · running in your browser</span></p>
             <h3 class="t-h2 xp-name" data-x="label">Complete, shared weights</h3>
-            <p class="xp-meta t-micro" data-x="meta">complete5-7 · seed 7 · 5 nodes · 20 interlinks</p>
+            <p class="xp-meta t-micro" data-x="meta"><span><b>complete5-7</b></span><span>seed 7</span><span>5 nodes</span><span>20 interlinks</span><span>136 trainable scalars</span><span>encoders linear</span><span>merge concat</span></p>
           </div>
           <div class="xp-pick" aria-label="Choose a checkpoint">
             <div class="seg xp-groups" data-x="groups" role="group" aria-label="Study">
@@ -28,9 +30,9 @@
               <button type="button" data-value="tetrahedron" aria-pressed="false">Tetrahedron</button>
               <button type="button" data-value="migration" aria-pressed="false">Migration</button>
             </div>
-            <div class="xp-chips" data-x="fams" role="group" aria-label="Graph family"></div>
+            <div class="xp-chips" data-x="fams" role="group" aria-label="Graph family"><button type="button" class="xp-chip" data-fam="ring3" aria-pressed="false" title="Ring" data-cursor="load">Ring<i>3·3</i></button><button type="button" class="xp-chip" data-fam="complete5" aria-pressed="true" title="Complete, shared weights" data-cursor="load">Complete<i>5·20</i></button><button type="button" class="xp-chip" data-fam="sensor6" aria-pressed="false" title="Convolution, GRU and attention sensors" data-cursor="load">Sensors<i>6·6</i></button><button type="button" class="xp-chip" data-fam="mixed8" aria-pressed="false" title="Clustered, nested aggregation" data-cursor="load">Clustered<i>8·17</i></button><button type="button" class="xp-chip" data-fam="bidirectional12" aria-pressed="false" title="Bidirectional, gated aggregation" data-cursor="load">Bidirectional<i>12·24</i></button><button type="button" class="xp-chip" data-fam="ring32" aria-pressed="false" title="Ring, shared weights" data-cursor="load">Shared ring<i>32·32</i></button></div>
             <div class="xp-row">
-              <div class="xp-opts" data-x="seeds" role="group" aria-label="Seed"></div>
+              <div class="xp-opts" data-x="seeds" role="group" aria-label="Seed"><button type="button" class="xp-chip" data-seed="7" aria-pressed="true">7</button><button type="button" class="xp-chip" data-seed="23" aria-pressed="false">23</button></div>
               <div class="xp-opts" data-x="methods" role="group" aria-label="Migration method" hidden></div>
             </div>
           </div>
@@ -97,7 +99,7 @@
           <div class="xp-strip">
             <div class="xp-strip__head">
               <p class="xp-k"><span class="t-micro">Prediction vs held-out target</span><b data-x="scen-k">scenario 1 / 8</b></p>
-              <div class="xp-scens" data-x="scens" role="group" aria-label="Held-out scenario"></div>
+              <div class="xp-scens" data-x="scens" role="group" aria-label="Held-out scenario"><button type="button" class="xp-chip" data-scen="0" aria-pressed="true" aria-label="Held-out scenario 1">1</button><button type="button" class="xp-chip" data-scen="1" aria-pressed="false" aria-label="Held-out scenario 2">2</button><button type="button" class="xp-chip" data-scen="2" aria-pressed="false" aria-label="Held-out scenario 3">3</button><button type="button" class="xp-chip" data-scen="3" aria-pressed="false" aria-label="Held-out scenario 4">4</button><button type="button" class="xp-chip" data-scen="4" aria-pressed="false" aria-label="Held-out scenario 5">5</button><button type="button" class="xp-chip" data-scen="5" aria-pressed="false" aria-label="Held-out scenario 6">6</button><button type="button" class="xp-chip" data-scen="6" aria-pressed="false" aria-label="Held-out scenario 7">7</button><button type="button" class="xp-chip" data-scen="7" aria-pressed="false" aria-label="Held-out scenario 8">8</button></div>
             </div>
             <div class="xp-stripcv"><canvas role="img" aria-label="Error strip: for every state coordinate, the predicted value (dot) against the held-out target (tick) on the interval from minus one to one, and the absolute error as a colour cell."></canvas></div>
             <p class="xp-strip__key" aria-hidden="true"><span><span class="xp-key xp-key--tgt"></span> held-out target</span><span><span class="xp-key xp-key--pred"></span> prediction</span><span><span class="xp-key xp-key--mean"></span> training mean</span><span><span class="xp-key xp-key--heat"></span> |error| 10<sup>−4</sup> → 10<sup>−1</sup>, log</span></p>
@@ -119,7 +121,7 @@
               <button type="button" class="btn btn--sm" data-act="cut-all" aria-pressed="false">Cut all interlinks</button>
               <button type="button" class="btn btn--sm btn--ghost" data-act="reset">Reset</button>
             </div>
-            <p class="xp-tools__note" data-x="abl-note">All-message ablation keeps each node’s local drive path and zeroes every message.</p>
+            <p class="xp-tools__note" data-x="abl-note">All-message ablation keeps each node’s local drive path and zeroes every message. Click an interlink on the stage to cut it alone.</p>
             <blockquote class="pull xp-pull xp-pull--sm">The certificate bounds how far the numerical state is from the fitted equilibrium, separately from how far that equilibrium is from a test label.<cite title="Creation-Construction-Cycle-24-PRIME.pdf">Creation-Construction-Cycle-24-PRIME · p. 17</cite></blockquote>
           </div>
         </div>
