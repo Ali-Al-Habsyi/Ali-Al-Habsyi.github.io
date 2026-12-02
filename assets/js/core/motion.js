@@ -34,7 +34,8 @@ export function initMotion() {
     gsap.ticker.lagSmoothing(0);
     document.documentElement.classList.add('lenis');
   }
-  stopIdleLoop();
+  // Gecko keeps the loop: GSAP added it because Firefox repainted pinned content unevenly without one
+  if (!/\bFirefox\//.test(navigator.userAgent)) stopIdleLoop();
   const site = (window.__site = window.__site || {});
   Object.assign(site, { gsap, ScrollTrigger, lenis, reduced });
 
@@ -83,10 +84,11 @@ function driveLenis(lenis) {
   };
 }
 
-// ScrollTrigger keeps an empty requestAnimationFrame loop alive for the life of the page (its "_rafBugFix", a
-// Firefox repaint workaround), which alone makes the browser render 60 frames a second on a page at rest.
-// Its next request is dropped (then requestAnimationFrame is itself again); ScrollTrigger itself updates
-// from scroll events and Lenis, as before.
+// ScrollTrigger keeps an empty requestAnimationFrame loop alive for the life of the page (its "_rafBugFix": "in
+// some browsers (like Firefox), screen repaints weren't consistent unless we had SOMETHING queued up"), which
+// alone makes the browser render 60 frames a second on a page at rest. Outside Firefox its next request is
+// dropped (then requestAnimationFrame is itself again); ScrollTrigger itself updates from scroll events and
+// Lenis, as before.
 function stopIdleLoop() {
   const raf = window.requestAnimationFrame;
   const patched = function (cb) {

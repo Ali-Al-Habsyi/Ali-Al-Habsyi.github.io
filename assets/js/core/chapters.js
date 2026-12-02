@@ -130,7 +130,9 @@ function refreshOnGrowth() {
   addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   const still = () => {
     const l = site.lenis;
-    return !ST.isRefreshing && !document.hidden && performance.now() - lastScroll > 400 && !(l && (l.isScrolling || l.isStopped));
+    // a running Lenis animation or a held page (menu, lightbox) is not still; native scrolling shows in lastScroll.
+    // (Lenis's isScrolling is no guide: a scroll event without movement leaves it at 'native' for good)
+    return !ST.isRefreshing && !document.hidden && performance.now() - lastScroll > 400 && !(l && (l.animate?.isRunning || l.isStopped));
   };
   const attempt = () => {
     timer = 0;
