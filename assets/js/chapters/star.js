@@ -14,6 +14,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, lerp, damp, TAU, rng, bindRange, bindSeg, el, $, $$, isTouch } from '../core/utils.js';
+import { seen } from './_offscreen.js';
 
 const MAXN = 12;
 const ORDINAL = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
@@ -1365,12 +1366,8 @@ export default function init(section, site = {}) {
   longEq?.addEventListener('scroll', onEqScroll, { passive: true });
 
   const ios = [];
-  // assemble the star when the stage is well in view
-  const ioStage = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { assemble(); ioStage.disconnect(); }
-  }, { threshold: 0.3 });
-  if (reduced) assemble(); else ioStage.observe(stageEl);
-  ios.push(ioStage);
+  // assemble the star when the stage is well in view (not while a menu or palette jump flies over it: seen())
+  if (reduced) assemble(); else ios.push(seen(stageEl, assemble, { threshold: 0.3 }));
   // card diagrams only animate while visible
   const duo = q('.star-duo');
   if (duo) {

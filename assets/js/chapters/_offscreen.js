@@ -11,8 +11,13 @@
 //                                      animation for the visitor's return instead of playing it off screen
 //                                      (vars: extra ScrollTrigger options, e.g. pinnedContainer)
 //   landing(el, margin = 0)            is el within `margin` viewports of the screen where the current
-//                                      scroll stops? IntersectionObserver callbacks that start something
-//                                      ("play when seen") check it, so a jump flying past does not start it
+//                                      scroll stops?
+//   seen(els, fn, { once = true, ...io })  "play when seen": fn(el) when el comes into view (IntersectionObserver
+//                                      options io: threshold, rootMargin) where the scroll is going to stop. An
+//                                      element a jump is flying over is looked at again every 150 ms while it is
+//                                      in view, so a jump that ends over it (it lands there, or a touch stops it
+//                                      mid-flight) still plays it. once: false calls fn on every entry into view.
+//                                      Returns { disconnect() }.
 //   watchNear(ST, el, onChange, { margin = 1 })  onChange(true / false) as el comes within / leaves
 //                                      `margin` viewports; decided in the scroll update itself, before the
 //                                      frame is painted, so layout work done on arrival is never a frame
@@ -35,6 +40,35 @@ function within(el, m, dy = 0) {
 }
 
 export function landing(el, margin = 0) { return within(el, margin, travel()); }
+
+export function seen(els, fn, { once = true, ...io } = {}) {
+  const list = (Array.isArray(els) ? els : [els]).filter(Boolean);
+  const wait = new Set(), done = new WeakSet();
+  let timer = 0, dead = false;
+  const hit = (el) => {
+    wait.delete(el);
+    if (once) { done.add(el); obs.unobserve(el); }
+    fn(el);
+  };
+  const poll = () => {
+    timer = 0;
+    for (const el of wait) { if (dead) return; if (landing(el)) hit(el); }
+    if (wait.size && !dead) timer = setTimeout(poll, 150);
+  };
+  const obs = new IntersectionObserver((entries) => {
+    // a batch can hold several entries for one element: its last one is current
+    const last = new Map();
+    for (const e of entries) last.set(e.target, e);
+    for (const [el, e] of last) {
+      if (dead) return;
+      if (!e.isIntersecting || done.has(el)) { wait.delete(el); continue; }
+      if (landing(el)) hit(el); else wait.add(el);
+    }
+    if (wait.size && !timer && !dead) timer = setTimeout(poll, 150);
+  }, io);
+  list.forEach((el) => obs.observe(el));
+  return { disconnect() { dead = true; obs.disconnect(); wait.clear(); clearTimeout(timer); timer = 0; } };
+}
 
 export function whenNear(el, fn, { margin = 1 } = {}) {
   let done = !el, inside = false, timer = 0, io = null;

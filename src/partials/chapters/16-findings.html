@@ -13,7 +13,7 @@
     <div class="chapter__body fd-intro">
       <div class="col-text prose fd-copy" data-stagger>
         <p>Claude-CCycleI-2-Result1 rebuilds the documents from first principles: an automatic-differentiation engine written on numpy, 13,215 lines of Python, and a synthetic reality whose irreducible error is computed from its own generative process. Every error is a normalised mean squared error, <strong>NMSE</strong>: 0 is perfect, 1 is predicting the mean. The <strong>Bayes floor</strong> of an inference is the share of the target that no source observes, plus observation noise, and <q>no estimator can beat it</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Reading guide">R1 · REPORT</span>.</p>
-        <p>The verdicts are read from the README’s eleven key findings, the report’s conclusions and limitations, and the errata of experiment E18. The report’s own summary of the third kind is blunt: <q>Some prescriptions of the documents fail in measurable ways.</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Conclusions">R1 · Conclusions</span></p>
+        <p>The verdicts are read from the README’s eleven key findings, the report’s conclusions and the errata of experiment E18. Three results of the conclusions have no panel of their own: the amortised network of <a class="link" href="#experiments" data-exp="E05">E05</a> (Conclusion&nbsp;2), which returns in <a class="link" href="#fd-twin">the comparison below</a>, and the hypersimplex mixing of <a class="link" href="#experiments" data-exp="E14">E14</a> and the lens construction of <a class="link" href="#experiments" data-exp="E16">E16</a> (Conclusion&nbsp;4). The report’s own summary of the third kind is blunt: <q>Some prescriptions of the documents fail in measurable ways.</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md · Conclusions">R1 · Conclusions</span></p>
         <p>Each panel below replays its experiment from the result files as it scrolls past and stamps its verdict when the evidence is complete. Hover or tap a mark for the exact value; every panel opens its experiment in <a class="link" href="#experiments">chapter 15</a>.</p>
       </div>
 
@@ -205,7 +205,7 @@
       </div>
 
       <!-- ======================================================== II · corrected -->
-      <div class="fd-group" id="fd-fix" data-group="fix" data-palette="Corrected|Five mathematical statements of the documents corrected and verified in experiment E18">
+      <div class="fd-group" id="fd-fix" data-group="fix" data-palette="Corrected|Errata: five mathematical statements of the documents corrected and verified in experiment E18">
         <aside class="fd-gside">
           <p class="fd-gside__k t-micro"><span>II</span>Verdict</p>
           <h3 class="fd-gside__title">Corrected</h3>
@@ -340,9 +340,9 @@
             </header>
             <h4 class="fd-card__h" id="fd-15-h">Circular back-propagation loses to per-link training</h4>
             <blockquote class="fd-claim fd-claim--doc">Circular Cross-DL backpropagation is just as effective as ordinary backpropagation.<cite><abbr title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">C2P</abbr> · p. 13</cite></blockquote>
-            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the Cross-DL ring D1 to D5 and back, with a training signal travelling the whole loop. Right: the test NMSE of each of the ten directed ring links under joint per-link training and under circular back-propagation; every link is worse under circular training."></div>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the Cross-DL ring D1 to D5 and back, with a training signal travelling the whole loop. Right: the test code NMSE of each of the ten directed ring links under joint per-link training and under circular back-propagation; every link is worse under circular training."></div>
             <div class="fd-read" data-fd-read></div>
-            <p class="fd-card__text">On the ring <tex>D_1\to\dots\to D_5\to D_1</tex>, training every link through the whole loop gives mean link NMSE 0.7403 against 0.6650 for joint per-link training; clock (0.6652) and StarShock (0.6651) match joint. On the triangle <tex>\triangle(D_1,D_2,D_5)</tex> circular gives 0.7449 against 0.6703 for the best split. Composing a link with the rest of the ring adds the error of every other link to its training signal.</p>
+            <p class="fd-card__text">On the ring <tex>D_1\to\dots\to D_5\to D_1</tex>, training every link through the whole loop gives mean link code NMSE 0.7403 against 0.6650 for joint per-link training; clock (0.6652) and StarShock (0.6651) match joint. On the triangle <tex>\triangle(D_1,D_2,D_5)</tex> circular gives a mean pair code NMSE of 0.7449 against 0.6703 for the best split. Composing a link with the rest of the ring adds the error of every other link to its training signal.</p>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e09_crossdl.json" target="_blank" rel="noopener">results/e09_crossdl.json</a><a class="fd-card__open" href="#experiments" data-exp="E09" data-cursor="open">Open E09 <span aria-hidden="true">→</span></a></footer>
           </article>
 
@@ -447,7 +447,7 @@
         </li>
         <li class="fd-rung" data-agree="partly" data-reveal="up">
           <div class="fd-rung__claim"><span class="fd-rung__n">C</span><h4>Equal averaging is the wrong way to combine</h4><span class="fd-badge" data-agree="partly">Partly</span></div>
-          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E14" class="fd-rung__exp">E14</a> · <a href="#experiments" data-exp="E09" class="fd-rung__exp">E09</a></span><p>Uniform mixing of the inference avenues is <b>6.2×</b> worse than the best single avenue; averaging the two arcs of a ring is worse than the better arc by <b>0.0201</b> NMSE.</p></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E14" class="fd-rung__exp">E14</a> · <a href="#experiments" data-exp="E09" class="fd-rung__exp">E09</a></span><p>Uniform mixing of the inference avenues is <b>6.2×</b> worse than the best single avenue; combining the two arcs of a ring by inverse validation error is worse than the better arc by <b>0.0201</b> code NMSE.</p></div>
           <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 5 · proposal-fusion/summary.json</span><p>The calibrated readout beats equal averaging in every nominal case (<b>0.0669</b> against <b>0.0886</b> in complete-5-131), yet equal averaging has the lower stress error in both eight-node fits.</p></div>
           <p class="fd-rung__diff"><b>What differs</b> C24 finds an exception under sensor stress that R1 has no counterpart for; R1’s avenues and arcs are not C24’s routes.</p>
         </li>
@@ -479,7 +479,7 @@
         </li>
         <li class="fd-rung" data-agree="agree" data-reveal="up">
           <div class="fd-rung__claim"><span class="fd-rung__n">H</span><h4>Every trained parameter moved</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
-          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E20" class="fd-rung__exp">E20</a></span><p><b>0</b> of 4,657 tensors unchanged; <b>99.983%</b> of 73,804,046 entries moved; smallest relative change <b>0.0014</b>.</p></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E20" class="fd-rung__exp">E20</a></span><p><b>0</b> of 4,657 tensors unchanged; <b>99.983%</b> of 73,804,046 entries moved; smallest relative change <b>0.0014</b>. The recorded total counts the star5 intralinks twice; distinct: 4,557 tensors, 70,021,148 parameters, 99.982% moved.</p></div>
           <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 3 · README</span><p>All <b>32,380</b> gradient-trained scalars moved by more than <tex>10^{-8}</tex>, the smallest by <b>1.13 × 10<sup>−5</sup></b>; all 1,806 closed-form coefficients at least <b>1.73 × 10<sup>−4</sup></b> in magnitude.</p></div>
           <p class="fd-rung__diff"><b>What differs</b> R1 audits tensors by relative change and the share of entries that moved, so single entries can stay put (98.344% for E15); C24 audits every scalar by absolute displacement.</p>
         </li>

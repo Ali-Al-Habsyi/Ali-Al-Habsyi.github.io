@@ -16,7 +16,7 @@
 // use results/proposal-fusion/summary.json; scenes and packets are illustrative.
 
 import { createStage } from '../core/stage.js';
-import { landing } from './_offscreen.js';
+import { seen } from './_offscreen.js';
 import { clamp, lerp, damp, TAU, rng, bindSeg, tip, el, $, $$, isTouch, countTo } from '../core/utils.js';
 
 const COL = ['#4df3ff', '#8c6bff', '#ff4fd8', '#c3ff4a', '#ffb547']; // D1 … D5
@@ -783,13 +783,9 @@ export default function init(section, site = {}) {
       bigRaf = requestAnimationFrame(frame);
     };
     listeners.push(() => cancelAnimationFrame(bigRaf));
-    const ioStage = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && landing(stageEl)) { L.started = true; ioStage.disconnect(); tickBig(); } }, { threshold: 0.3 });
-    if (!reduced) ioStage.observe(stageEl);
-    ios.push(ioStage);
-    if (excerpt && !reduced) {
-      const ioEx = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { excerpt.classList.add('is-scan'); ioEx.disconnect(); } }, { threshold: 0.5 });
-      ioEx.observe(excerpt); ios.push(ioEx);
-    }
+    // (seen(): a menu or palette jump that only flies past does not start the intro or the scan)
+    if (!reduced) ios.push(seen(stageEl, () => { L.started = true; tickBig(); }, { threshold: 0.3 }));
+    if (excerpt && !reduced) ios.push(seen(excerpt, () => excerpt.classList.add('is-scan'), { threshold: 0.5 }));
 
     relabel(); renderTargetDOM(); renderAccessDOM(); renderAutoDOM(); renderStrip();
     setSel(15, true);
@@ -931,7 +927,7 @@ export default function init(section, site = {}) {
     let ioSide = null;
     if (sideEl) {
       if (reduced) sideEl.classList.add('is-in');
-      else { ioSide = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { sideEl.classList.add('is-in'); ioSide.disconnect(); } }, { threshold: 0, rootMargin: '0px 0px -12% 0px' }); ioSide.observe(sideEl); }
+      else ioSide = seen(sideEl, () => sideEl.classList.add('is-in'), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
     }
 
     function step(dt) {
@@ -1072,7 +1068,7 @@ export default function init(section, site = {}) {
     let io = null;
     const reveal = () => { table.classList.add('is-on'); if (count) countTo(count, 36, { duration: 1.4 }); };
     if (reduced) table.classList.add('is-on');
-    else { io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && landing(table)) { reveal(); io.disconnect(); } }, { threshold: 0, rootMargin: '0px 0px -18% 0px' }); io.observe(table); }
+    else io = seen(table, reveal, { threshold: 0, rootMargin: '0px 0px -18% 0px' });
     return { destroy() { io?.disconnect(); } };
   }
 }

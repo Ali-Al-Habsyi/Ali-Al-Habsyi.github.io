@@ -26,6 +26,9 @@ const seg = (p, a, b) => clamp((p - a) / (b - a));
 const f2 = (v) => (+v).toFixed(2);
 const f3 = (v) => (+v).toFixed(3);
 const f4 = (v) => (+v).toFixed(4);
+/** a matrix cell label in four characters, three significant figures: .940 below 1, 1.06 from 1 on
+ *  (a fifth character would not fit a cell at phone width; the tooltip keeps three decimals) */
+const cell3 = (v) => { const s = f3(v); return s.startsWith('0.') ? s.slice(1) : (+v).toPrecision(3); };
 const NF = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const int = (v) => NF.format(Math.round(v));
 /** 6.43e-11, the notation of REPORT.md */
@@ -251,7 +254,7 @@ const PANELS = {
         const a = 0.12 + 0.8 * clamp((1.1 - v) / 0.75);
         r.setAttribute('fill', `rgba(195,255,74,${a.toFixed(3)})`);
         r.dataset.tip = `<b>${E.names[i]} → ${E.names[j]}</b> · data NMSE ${f3(v)}<br>Bayes floor ${f3(E.floor[i][j])} · cnnrnn<br>${SRC('E03', 'e03_interlinks.json')}`;
-        const t = T(g, x0 + j * cs + cs / 2, y0 + i * cs + cs / 2 + 3, f3(v).slice(1), 'fd-ax', 'middle');
+        const t = T(g, x0 + j * cs + cs / 2, y0 + i * cs + cs / 2 + 3, cell3(v), 'fd-ax', 'middle');
         t.style.fill = a > 0.6 ? '#05070f' : 'rgba(238,241,250,.75)';
         t.style.pointerEvents = 'none';
         cells.push({ r, t, k: i * 5 + j });
@@ -1025,7 +1028,7 @@ const PANELS = {
     for (const v of [1, 2, 3, 4]) { S('line', { class: 'fd-gl', x1: box.l, x2: box.r, y1: yl(v), y2: yl(v) }, g); const t = T(g, box.r + 6, yl(v) + 3, String(v), 'fd-ax', 'start'); t.style.fill = RED; }
     S('path', { d: `M${box.l} ${box.t}V${box.b}H${box.r}V${box.t}` }, ax);
     T(g, box.l - 4, box.t - 10, 'consistency loss', 'fd-lab fd-lab--fix');
-    T(g, box.r + 4, box.t - 10, 'leave-one-out NMSE', 'fd-lab fd-lab--fail', 'end');
+    T(g, box.r + 4, box.t - 10, 'leave-one-out code NMSE', 'fd-lab fd-lab--fail', 'end');
     T(g, box.r, box.b + 27, 'Gauss–Newton iteration', 'fd-lab', 'end');
     const GN = E.gn;
     const pc = GN.consistency_curve.map((v, i) => [x(i + 1), yc(v)]);
@@ -1136,7 +1139,7 @@ const PANELS = {
     const y0 = 44, rh = 20.5;
     T(g, 250, 22, '● joint', 'fd-lab fd-lab--ok');
     T(g, 312, 22, '● circular', 'fd-lab fd-lab--fail');
-    T(g, 462, 36, 'link test NMSE', 'fd-lab', 'end');
+    T(g, 462, 36, 'link code NMSE · test', 'fd-lab', 'end');
     const ax = S('g', { class: 'fd-ax' }, g);
     for (const v of [0.4, 0.6, 0.8, 1]) { S('line', { class: 'fd-gl', x1: x(v), x2: x(v), y1: y0 - 8, y2: y0 + links.length * rh }, g); T(ax, x(v), y0 + links.length * rh + 12, v.toFixed(1), '', 'middle'); }
     const rows = links.map((lk, i) => {

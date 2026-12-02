@@ -593,7 +593,7 @@ export default function init(section, site = {}) {
   const entryParts = (entry) => ({
     head: $('.xp-entry__head', entry), id: $('.xp-entry__id', entry), stamp: $('.xp-stamp', entry), fig: $('.xp-plate', entry),
     parts: [$('.xp-entry__title', entry), $('.xp-entry__concept', entry), $('.xp-entry__chs', entry), $('.xp-nums', entry), $('.xp-plate', entry),
-      ...$$('.xp-qa__item', entry), $('.xp-claim', entry), ...$$('.xp-ledger li', entry), $('.xp-entry__jump', entry), $('.xp-entry__links', entry)].filter(Boolean),
+      ...$$('.xp-qa__item', entry), $('.xp-claim', entry), ...$$('.xp-ledger li', entry), $('.xp-ledger__note', entry), $('.xp-entry__jump', entry), $('.xp-entry__links', entry)].filter(Boolean),
   });
   // a page on its way to the viewport waits in its entrance state, so the entrance plays where it is seen
   function holdEntry(entry) {
@@ -729,12 +729,16 @@ export default function init(section, site = {}) {
     else fig.style.setProperty('--ar', `${im.getAttribute('width')}/${im.getAttribute('height')}`);
     if (animate) develop(fig, true);
   }
-  on(detail, 'click', (e) => {
+  // the notebook's plates and plate R1 of the intro (the implemented architecture) share tabs, loupe and lightbox
+  const archFig = q('.xp-arch');
+  const plateRoots = [detail, archFig].filter(Boolean);
+  const plateClick = (e) => {
     const tab = e.target.closest('.xp-plate__tab');
     if (tab) { selectPlate(tab.closest('.xp-plate'), +tab.dataset.p); return; }
     const z = e.target.closest('[data-xp-zoom], .xp-plate__paper');
     if (z) { const fig = z.closest('.xp-plate'); if (fig) openLightbox(fig); }
-  });
+  };
+  plateRoots.forEach((r) => on(r, 'click', plateClick));
   on(detail, 'keydown', (e) => {
     const tab = e.target.closest?.('.xp-plate__tab');
     if (!tab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
@@ -744,10 +748,11 @@ export default function init(section, site = {}) {
   });
   // loupe (fine pointers only)
   let loupe = null;
-  on(detail, 'pointermove', (e) => {
+  const loupeOff = () => { if (loupe) { loupe.paper.classList.remove('is-loupe'); loupe = null; } };
+  const loupeMove = (e) => {
     if (e.pointerType !== 'mouse') return;
     const paper = e.target.closest?.('.xp-plate__paper');
-    if (!paper) { if (loupe) { loupe.paper.classList.remove('is-loupe'); loupe = null; } return; }
+    if (!paper) { loupeOff(); return; }
     const img = plateImg(paper.closest('.xp-plate'));
     if (!img || !img.naturalWidth) return;
     if (!loupe || loupe.paper !== paper) {
@@ -770,9 +775,18 @@ export default function init(section, site = {}) {
     loupe.lens.style.backgroundBlendMode = 'multiply';
     loupe.lens.style.left = `${e.clientX - pr.left}px`; loupe.lens.style.top = `${e.clientY - pr.top}px`;
     paper.classList.add('is-loupe');
-  });
-  on(detail, 'pointerleave', () => { if (loupe) { loupe.paper.classList.remove('is-loupe'); loupe = null; } });
-  on(detail, 'scroll', () => { if (loupe) { loupe.paper.classList.remove('is-loupe'); loupe = null; } }, { passive: true });
+  };
+  plateRoots.forEach((r) => { on(r, 'pointermove', loupeMove); on(r, 'pointerleave', loupeOff); });
+  on(detail, 'scroll', loupeOff, { passive: true });
+  on(window, 'scroll', loupeOff, { passive: true }); // the lens is placed by the pointer: a page scroll leaves it stale
+  // plate R1 develops like a notebook plate, once, as it comes into view
+  if (archFig && anim()) {
+    const img = $('.xp-plate__img', archFig);
+    if (img) {
+      gsap.set(img, { opacity: 0 });
+      once(archFig, () => { if (img.loading !== 'eager') img.loading = 'eager'; develop(archFig, true); }, 0.2);
+    }
+  }
 
   let lb = null;
   function openLightbox(fig) {
@@ -798,8 +812,9 @@ export default function init(section, site = {}) {
     const big = $('img', lb);
     big.src = img.currentSrc || img.getAttribute('src');
     big.alt = img.alt;
-    const capTxt = ($('[data-xp-cap]', fig)?.textContent || '').replace(/^E\d+b? · /, '');
-    $('[data-lb-cap]', lb).textContent = `Plate ${fig.closest('.xp-entry')?.dataset.id || ''}·${$('[data-xp-pl]', fig)?.textContent || 'a'} — ${capTxt}`;
+    const capTxt = ($('[data-xp-cap]', fig)?.textContent || '').replace(/^(?:E\d+b?|R1) · /, '');
+    const plateNo = fig.dataset.plate || `${fig.closest('.xp-entry')?.dataset.id || ''}·${$('[data-xp-pl]', fig)?.textContent || 'a'}`;
+    $('[data-lb-cap]', lb).textContent = `Plate ${plateNo} — ${capTxt}`;
     $('[data-lb="orig"]', lb).href = img.dataset.full || img.src;
     lb.classList.remove('is-natural');
     const fit = $('[data-lb="fit"]', lb); fit.textContent = '1:1'; fit.setAttribute('aria-pressed', 'false');

@@ -14,7 +14,7 @@
 // recomputes each one in the browser as an independent check.
 
 import { createStage } from '../core/stage.js';
-import { landing } from './_offscreen.js';
+import { seen } from './_offscreen.js';
 import { clamp, lerp, damp, TAU, rng, bindRange, bindSeg, paintRange, el, $, $$, isSmall } from '../core/utils.js';
 
 const PHI = (1 + Math.sqrt(5)) / 2;
@@ -834,10 +834,7 @@ function initLab(section, reduced, cleanups) {
 
   // ---------------------------------------------------------------- intro + initial state
   if (!reduced) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { S.introOn = true; S.introT = 0; io.disconnect(); setPlaying(true); }
-    }, { threshold: 0.25 });
-    io.observe(stageEl);
+    const io = seen(stageEl, () => { S.introOn = true; S.introT = 0; setPlaying(true); }, { threshold: 0.25 });
     cleanups.push(() => io.disconnect());
   } else {
     handle.classList.add('is-in');
@@ -979,10 +976,7 @@ function initJordan(section, reduced, cleanups) {
 
   build(!reduced);
   if (!reduced) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting) && landing(grid)) { io.disconnect(); run(); }
-    }, { threshold: 0.35 });
-    io.observe(grid);
+    const io = seen(grid, () => run(), { threshold: 0.35 });
     cleanups.push(() => io.disconnect());
   }
   cleanups.push(clearTimers);
@@ -1219,12 +1213,11 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
     root.classList.add('is-static');
     if (!reduced && gsap) {
       // small screens: count up to the last printed power once, then hand over to the controls
-      const io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting) || S.played || S.mode === 'pin' || !landing(canvas)) return;
+      const io = seen(canvas, () => {
+        if (S.played || S.mode === 'pin') return;
         S.played = true; io.disconnect();
         S.tween = gsap.fromTo(S, { nf: 1 }, { nf: 8, duration: 3.4, ease: 'power1.inOut', onComplete: () => { S.nTarget = 8; S.tween = null; } });
-      }, { threshold: 0.4 });
-      io.observe(canvas);
+      }, { threshold: 0.4, once: false });
       cleanups.push(() => io.disconnect());
     }
   }
@@ -1243,11 +1236,8 @@ function initErrata(section, reduced, cleanups) {
     void c.offsetWidth; // restart the CSS animation
     c.classList.toggle('is-lit', true);
   };
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { light(e.target); io.unobserve(e.target); } });
-  }, { threshold: 0.6 });
+  const io = seen(cards, light, { threshold: 0.6 });
   cards.forEach((c) => {
-    io.observe(c);
     let last = 0;
     c.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse' || performance.now() - last < 1800) return;

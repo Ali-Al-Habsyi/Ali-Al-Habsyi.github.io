@@ -15,7 +15,7 @@
 import { createStage, qPoint } from '../core/stage.js';
 import { clamp, lerp, damp, TAU, el, $, $$, tip, isTouch, bindSeg, bindRange, paintRange } from '../core/utils.js';
 import { compile, solve } from './explorer/engine.js';
-import { landing } from './_offscreen.js';
+import { seen } from './_offscreen.js';
 
 const BASE = new URL('../../data/explorer/', import.meta.url);
 const TOL = 1e-12;
@@ -1183,18 +1183,13 @@ export default function init(section, site = {}) {
     if (onScreen && held) { held = false; kick(); }
   });
   ioHold.observe(section); ios.push(ioHold);
-  // (a menu or palette jump that only flies past the chapter does not start it: see landing())
-  const ioStart = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting) && landing(stageEl)) { start(); ioStart.disconnect(); } }, { threshold: 0.22 });
-  ioStart.observe(stageEl); ios.push(ioStart);
-  const bankEl = q('.xp-bankcv');
-  const ioBank = new IntersectionObserver((en) => {
-    if (!en.some((e) => e.isIntersecting) || !landing(bankEl)) return;
-    ioBank.disconnect();
+  // (a menu or palette jump that only flies past the chapter does not start it: see seen())
+  ios.push(seen(stageEl, () => start(), { threshold: 0.22 }));
+  ios.push(seen(q('.xp-bankcv'), () => {
     start();
     if (reduced || !gsap) { S.bankIn = 1; bank.invalidate(); return; }
     gsap.to(S, { bankIn: 1, duration: 1.6, ease: 'power2.out', delay: 0.15, onUpdate: () => bank.invalidate() });
-  }, { threshold: 0.3 });
-  ioBank.observe(bankEl); ios.push(ioBank);
+  }, { threshold: 0.3 }));
 
   // read-only probe for automated checks
   Object.defineProperty(section, '__explorer', {

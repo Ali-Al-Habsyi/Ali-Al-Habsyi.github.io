@@ -17,7 +17,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, TAU, $, $$, tip, debounce } from '../core/utils.js';
-import { onceOnScreen, watchNear, landing } from './_offscreen.js';
+import { onceOnScreen, watchNear, seen } from './_offscreen.js';
 
 const N = 5;
 const HOLD = 0.17;                      // part of every segment that holds a card at the centre
@@ -467,19 +467,14 @@ export default function init(section, site = {}) {
     tweenHud('ckpt', s.ckpt);
   }
 
-  // the ledger counts as "seen" once a good part of it is on screen (track mode)
-  const ioSeen = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting) || !landing(pin)) return;
+  // the ledger counts as "seen" once a good part of it is on screen (track mode); a jump that only flies over it
+  // does not count (see seen())
+  const ioSeen = seen(pin, () => {
     S.seen = true;
     if (S.mode === 'track' && S.active >= 0) reveal(S.active);
-    ioSeen.disconnect();
   }, { threshold: 0.3 });
-  ioSeen.observe(pin);
   // stack mode: each card plays its entrance when it scrolls in
-  const ioCards = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting && S.mode !== 'track' && landing(e.target)) reveal(+e.target.dataset.i);
-  }, { threshold: 0.18 });
-  cards.forEach((c) => ioCards.observe(c));
+  const ioCards = seen(cards, (c) => { if (S.mode !== 'track') reveal(+c.dataset.i); }, { threshold: 0.18, once: false });
   if (!armed) cards.forEach((_, i) => reveal(i));
 
   const roImg = new ResizeObserver(() => { if (near) placeHL(); else stale = true; });

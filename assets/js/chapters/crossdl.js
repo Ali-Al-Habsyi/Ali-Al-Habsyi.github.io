@@ -13,6 +13,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, lerp, damp, TAU, rng, bindRange, bindSeg, el, $, $$, isTouch, tip } from '../core/utils.js';
+import { seen as inView } from './_offscreen.js'; // (crossdl's equations use `seen` for lit terms)
 
 // ------------------------------------------------------------------ the system (I p. 2)
 const NODES = 'ABCDEFGHI'.split('');
@@ -743,12 +744,12 @@ function initCascade(section, { reduced, touch }) {
   loadKatex().then((k) => { if (k) { eqKey = ''; renderEq(); } });
   document.fonts?.ready?.then(() => stage.invalidate());
 
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((x) => x.isIntersecting) && !S.started) { S.started = true; S.phase = 'intro'; io.disconnect(); stage.invalidate(); }
-  }, { threshold: 0.3 });
-  if (reduced) select(EK.BA); else io.observe(stageEl);
+  // the intro plays once the stage is in view (not while a menu or palette jump flies over it: inView())
+  let io = null;
+  if (reduced) select(EK.BA);
+  else io = inView(stageEl, () => { if (!S.started) { S.started = true; S.phase = 'intro'; stage.invalidate(); } }, { threshold: 0.3 });
 
-  return { destroy() { stage.destroy(); io.disconnect(); clearTimeout(refrainTimer); tip.hide(); } };
+  return { destroy() { stage.destroy(); io?.disconnect(); clearTimeout(refrainTimer); tip.hide(); } };
 }
 
 // ==================================================================== 2 · CrossDL ring: Clock, then StarShock
@@ -911,8 +912,7 @@ function initRing(section, { reduced }) {
   if (m) bindRange(m, o('m-out'), (v) => { S.M = v; hud(); });
   $('[data-act="ring-restart"]', box)?.addEventListener('click', () => { S.started = true; setMode('clock', true); segTo('clock'); });
   if (reduced) say('Clock (static): click the ring to train the next numbered link; StarShock fires all eight at once.');
-  const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { S.started = true; io.disconnect(); } }, { threshold: 0.35 });
-  io.observe(stageEl);
+  const io = inView(stageEl, () => { S.started = true; }, { threshold: 0.35 });
   hud();
   return { destroy() { stage.destroy(); io.disconnect(); } };
 }

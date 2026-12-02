@@ -16,6 +16,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, lerp, damp, TAU, rng, bindRange, bindSeg, tip, el, $, $$, isTouch } from '../core/utils.js';
+import { seen } from './_offscreen.js';
 
 // ---------------------------------------------------------------- graph
 const NM = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
@@ -1083,17 +1084,12 @@ export default function init(section, site = {}) {
   if (ledger) {
     if (reduced) ledger.classList.add('is-in');
     else {
-      const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { ledger.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.25 });
-      io.observe(ledger); ios.push(io);
+      ios.push(seen(ledger, () => ledger.classList.add('is-in'), { threshold: 0.25 }));
     }
   }
-  // the engine assembles from the drawing when it is well in view, then solves once
-  if (!reduced) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { S.introOn = true; S.domDirty = true; io.disconnect(); }
-    }, { threshold: 0.2 });
-    io.observe(stageEl); ios.push(io);
-  }
+  // the engine assembles from the drawing when it is well in view, then solves once (not while a menu or palette
+  // jump flies over it: seen())
+  if (!reduced) ios.push(seen(stageEl, () => { S.introOn = true; S.domDirty = true; }, { threshold: 0.2 }));
   // createStage (core) reads only the first IntersectionObserver entry of a batch: when the stage leaves and re-enters
   // the viewport between two deliveries (a fast scroll jump, a resize) it can stay paused on screen, a solve frozen
   // mid-step. One frame after any visibility change, check the real geometry and resume or pause to match.

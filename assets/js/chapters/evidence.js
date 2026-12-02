@@ -16,7 +16,7 @@
 //      threshold acts on the real per-tensor smallest moves and coefficient values
 
 import { createStage } from '../core/stage.js';
-import { landing } from './_offscreen.js';
+import { seen } from './_offscreen.js';
 import { C, clamp, lerp, rng, signal, bindSeg, bindRange, tip, el, $, $$, isTouch } from '../core/utils.js';
 
 const DATA_URL = new URL('../../data/evidence/evidence.json', import.meta.url);
@@ -81,8 +81,7 @@ export default async function init(section, site = {}) {
   const once = (node, fn, threshold = 0.3) => {
     if (!node) return;
     if (reduced) { fn(); return; }
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && landing(node)) { io.disconnect(); fn(); } }, { threshold });
-    io.observe(node); ios.push(io);
+    ios.push(seen(node, () => fn(), { threshold }));
   };
 
   let D;

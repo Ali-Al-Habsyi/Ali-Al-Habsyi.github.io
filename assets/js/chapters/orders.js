@@ -14,6 +14,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, lerp, damp, TAU, bindSeg, paintRange, tip, $, $$, isTouch } from '../core/utils.js';
+import { seen } from './_offscreen.js';
 
 const NMIN = 2, NMAX = 7, SMAX = 4, ROWS = 6;
 const CAP_V = 480, CAP_E = 6000, CLOUD = 1400, NB = 20, BEND = 0.16;
@@ -955,10 +956,8 @@ export default function init(section, site = {}) {
   if (!reduced && ST) {
     triggers.push(ST.create({ trigger: stageEl, start: 'top bottom', end: 'bottom top', onUpdate: (self) => { S.rotT = (self.progress - 0.5) * 0.42; } }));
   }
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting)) { S.booted = true; io.disconnect(); stage.invalidate(); }
-  }, { threshold: 0.3 });
-  if (!reduced) io.observe(stageEl);
+  // the machine boots once it is in view (not while a menu or palette jump flies over it: seen())
+  const io = reduced ? null : seen(stageEl, () => { S.booted = true; stage.invalidate(); }, { threshold: 0.3 });
 
   rebuild();
 
@@ -972,7 +971,7 @@ export default function init(section, site = {}) {
   return {
     destroy() {
       stage.destroy();
-      io.disconnect();
+      io?.disconnect();
       triggers.forEach((t) => t.kill());
       ladder?.destroy();
       timers.forEach((id) => clearTimeout(id));
