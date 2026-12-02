@@ -38,12 +38,15 @@ function refreshNow() {
 }
 
 // What the visitor sees stays where it is while chapters start above it, and through every ScrollTrigger refresh
-// until 4 s after the last one has started (theirs and the core's): the block of #main at the middle of the
-// screen (a section, or the pin-spacer around a pinned one) is measured before, and the page follows it if it
-// moved (core/motion.js followBy), before the frame is painted. The browser's own scroll anchoring would do
-// this, but the transforms and pins on this page often suppress it. Not while a jump is guided or held, or
-// chapter 15 moves to a page: those keep their own target in place. Not after a resize either: keepViewOnResize
-// (below) keeps the reader's place then.
+// until 4 s after the last one has started (theirs and the core's): the block at the middle of the screen is
+// measured before, and the page follows it if it moved (core/motion.js followBy), before the frame is painted.
+// That block is the innermost one there (blockAt, below: a chapter that starts around the reader, or grows above
+// them inside the same section, keeps what they look at), or the box around it that no transform moves (a reveal
+// under way moves its element by itself); in a pinned scene, or when that block is gone after the start, the block
+// of #main at the middle (a section, or the pin-spacer around a pinned one). The browser's own scroll anchoring
+// would do this, but the transforms and pins on this page often suppress it. Not while a jump is guided or held, or
+// chapter 15 moves to a page: those keep their own target in place. After a resize keepViewOnResize (below) keeps
+// the reader's place instead.
 let readyAt = 0;
 function keepViewInRefreshes() {
   const ST = window.__site?.ScrollTrigger;
@@ -52,19 +55,68 @@ function keepViewInRefreshes() {
   ST.addEventListener('refreshInit', () => { follow = !readyAt || performance.now() - readyAt < 4000 ? keepView() : null; });
   ST.addEventListener('refresh', () => { const f = follow; follow = null; f?.(); });
 }
+const moves = (n) => { const cs = getComputedStyle(n); return (cs.transform !== 'none' && cs.transform !== 'matrix(1, 0, 0, 1, 0, 0)') || (cs.translate && cs.translate !== 'none'); };
+// el, or the innermost box around it (inside sec) that no transform moves
+function steady(el, sec) {
+  let pick = el;
+  for (let n = el; n && n !== sec; n = n.parentElement) if (moves(n)) pick = n.parentElement;
+  return pick;
+}
 function keepView() {
   const main = document.getElementById('main');
-  if (!main || jumpBusy() || resizeKept()) return () => {};
+  if (!main || jumpBusy()) return () => {};
+  if (resizeKept()) return () => followResize?.();
   const mid = innerHeight / 2;
-  let block = null;
-  for (const c of main.children) { const r = c.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { block = c; break; } }
-  if (!block) return () => {};
-  const at = block.getBoundingClientRect().top;
+  let sec = null;
+  for (const c of main.children) { const r = c.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { sec = c; break; } }
+  if (!sec) return () => {};
+  const { el, sc } = blockAt(innerWidth / 2, mid);
+  const inner = sc || el; // inside a box that scrolls by itself, that box (its own scrolling moves what it shows)
+  const block = inner && inner !== sec && sec.contains(inner) ? steady(inner, sec) : null;
+  const at = block?.getBoundingClientRect().top, secAt = sec.getBoundingClientRect().top;
   return () => {
-    if (!block.isConnected || jumpBusy()) return;
-    const d = block.getBoundingClientRect().top - at;
+    if (jumpBusy()) return;
+    let d;
+    if (block && block !== sec && block.isConnected && steady(block, sec) === block) d = block.getBoundingClientRect().top - at;
+    else if (sec.isConnected) d = sec.getBoundingClientRect().top - secAt;
+    else return;
     if (Math.abs(d) >= 1) followBy(d);
   };
+}
+
+// The block that shows at (x, y), in #main or the footer: the innermost box there that is not inline (or display:
+// contents), and the outermost box around it that scrolls by itself (sc); fixed: the fixed element it is part of
+// (a pinned scene, the bar). A sticky element moves with its box, so what holds it counts. A block taller than the
+// screen at that point (the point falls in a grid's gap or a section's padding) tells little about what the reader
+// looks at: its child nearest to the point stands for it, and so on down.
+const scrolls = (n, cs) => /auto|scroll/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1;
+function blockAt(x, y) {
+  const body = document.body;
+  const hit = document.elementFromPoint(x, y);
+  if (!hit || hit === body || !body.contains(hit)) return {};
+  let el = null, sc = null;
+  for (let n = hit; n && n !== body; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if (cs.position === 'fixed') return { fixed: n };
+    if (cs.position === 'sticky') { el = null; sc = null; continue; } // it moves with its box: what holds it
+    if (!el && !/^(inline|contents)/.test(cs.display) && n.getBoundingClientRect().height > 0) el = n;
+    if (el && el !== n && scrolls(n, cs)) sc = n;
+  }
+  while (el && el.getBoundingClientRect().height > innerHeight) {
+    let near = null, dist = Infinity;
+    for (const k of el.children) {
+      const cs = getComputedStyle(k);
+      if (cs.position === 'fixed' || cs.position === 'sticky' || /^(inline|contents|none)/.test(cs.display)) continue;
+      const r = k.getBoundingClientRect();
+      if (!r.height) continue;
+      const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (d < dist) { dist = d; near = k; }
+    }
+    if (!near) break;
+    if (!sc && scrolls(el, getComputedStyle(el))) sc = el;
+    el = near;
+  }
+  return { el, sc };
 }
 
 // The view is kept through window resizes and orientation changes. A resize reflows the page, and 0.2 s later
@@ -73,48 +125,36 @@ function keepView() {
 // thousands of pixels on a phone that turns. So whenever the page comes to rest the core notes the reader's
 // place (place()):
 //  · in a pinned scene (the middle of the screen falls in the pinned element): that pin and its progress;
-//  · elsewhere the element at the middle of the screen (the innermost block there that is not fixed or sticky)
-//    and the share of it above the middle; inside a box that scrolls by itself (chapter 15's notebook pages on
-//    wide screens), that box's share too. With none there, the first such element below the bar and its
-//    distance from the bar;
+//  · elsewhere the block at the middle of the screen (blockAt: the innermost one there that is not fixed or
+//    sticky, or the child of a block taller than the screen nearest to the middle; in #main or the footer) and
+//    the share of it above the middle; inside a box that scrolls by itself (chapter 15's notebook pages on wide
+//    screens), that box's share too. With none there, the first such block below the bar and its distance from
+//    the bar;
 //  · at the very top or the very end of the page: that.
-// A resize keeps the note as it is (a phone turned and turned back comes back to the same place), and every
-// ScrollTrigger refresh, and every change of #main's height after the first one, until 1.5 s after the last
-// resize or refresh, puts that place back before the frame is painted: the element's share at the new middle (or
-// the same distance below the bar; a box that still scrolls by itself is put back at its share and scrolled so
-// that the element is at the middle again), the pin at the same progress of its new length. The browser's own scroll
-// anchoring is paused meanwhile. It lets go at the visitor's first input (wheel, touch, a key, a pointer) and at a
-// jump, and it does nothing while a jump is guided or held, chapter 15 moves to a page or Lenis animates a scroll
-// (theirs). A scroll in progress leaves no note: the next one is taken when the page rests (0.25 s after the
-// last scroll, and again 1.2 s later, when reveals that were under way have settled).
-let keepResizeUntil = 0;
-const resizeKept = () => performance.now() < keepResizeUntil;
+// A resize keeps the note as it is (a phone turned and turned back comes back to the same place). An element is
+// put back at once, in the resize event (the layout is current there); then every ScrollTrigger refresh, and every
+// change of #main's height (a chapter laying itself out again for the new screen, a pin rebuilt by gsap.matchMedia
+// seconds later), puts that place back before the frame is painted: the element's share at the new middle (or the
+// same distance below the bar; a box that still scrolls by itself is put back at its share and scrolled so that
+// the element is at the middle again), the pin at the same progress of its new length (once the refresh has
+// measured it). The note stands until the visitor's first input (wheel, touch, a key, a pointer) or a jump, or
+// until anything else moves the page more than 1.5 s after the last resize or late change (until then the
+// movements are the resize's own: ScrollTrigger putting its pixels back, the browser's clamp). The browser's own
+// scroll anchoring is paused meanwhile. It does nothing while a jump is guided or held, chapter 15 moves to a
+// page or Lenis animates a scroll (theirs). A scroll in progress leaves no note: the next one is taken when the
+// page rests (0.25 s after the last scroll, and again 1.2 s later, when reveals that were under way have settled).
+let kept = false, followResize = null;
+const resizeKept = () => kept;
 function keepViewOnResize() {
   const site = window.__site || {};
   const ST = site.ScrollTrigger, main = document.getElementById('main'), root = document.documentElement;
   if (!ST?.addEventListener || !main) return;
   const navH = () => parseFloat(getComputedStyle(root).getPropertyValue('--nav-h')) || 0;
-  let note = null, noteAt = 0, noteT = 0, endT = 0, ownY = NaN, resizedAt = 0, refreshedAt = 0, resume = null;
+  let note = null, noteAt = 0, noteT = 0, endT = 0, ownY = NaN, resizedAt = 0, refreshedAt = 0, resume = null, until = 0;
 
-  const scrolls = (n, cs) => /auto|scroll/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1;
-  // the innermost block that shows at (x, y), and the outermost box around it that scrolls by itself (sc);
-  // fixed: the fixed element it is part of (a pinned scene)
-  function blockAt(x, y) {
-    const hit = document.elementFromPoint(x, y);
-    if (!hit || hit === main || !main.contains(hit)) return {};
-    let el = null, sc = null;
-    for (let n = hit; n && n !== main; n = n.parentElement) {
-      const cs = getComputedStyle(n);
-      if (cs.position === 'fixed') return { fixed: n };
-      if (cs.position === 'sticky') { el = null; sc = null; continue; } // it moves with its box: what holds it
-      if (!el && !/^(inline|contents)/.test(cs.display) && n.getBoundingClientRect().height > 0) el = n;
-      if (el && el !== n && scrolls(n, cs)) sc = n;
-    }
-    return { el, sc };
-  }
   const scrollerOf = (el) => {
     let sc = null;
-    for (let n = el.parentElement; n && n !== main; n = n.parentElement) if (scrolls(n, getComputedStyle(n))) sc = n;
+    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) if (scrolls(n, getComputedStyle(n))) sc = n;
     return sc;
   };
   function place() {
@@ -172,40 +212,52 @@ function keepViewOnResize() {
     placePage(y);
     ownY = window.scrollY;
   }
-  const letGo = () => { keepResizeUntil = 0; clearTimeout(endT); resume?.(); resume = null; };
+  const settling = () => performance.now() < until; // within 1.5 s of the last resize or late change
+  const letGo = () => { kept = false; until = 0; clearTimeout(endT); resume?.(); resume = null; };
+  // 1.5 s after the last resize or late change: if the page is not where the core put it (a jump's hold placed it
+  // meanwhile), the place it shows now is the reader's; otherwise the note stands
   const end = () => {
-    if (resizeKept()) { endT = setTimeout(end, keepResizeUntil - performance.now() + 20); return; }
-    letGo();
-    // the page was placed by someone else meanwhile (a jump's hold): the place it shows now is the reader's
-    if (!(Math.abs(window.scrollY - ownY) < 1)) { note = null; later(); }
+    if (!kept) return;
+    if (settling()) { endT = setTimeout(end, until - performance.now() + 20); return; }
+    if (!(Math.abs(window.scrollY - ownY) < 1)) { letGo(); note = null; later(); }
   };
   const keep = () => {
-    keepResizeUntil = Math.max(keepResizeUntil, performance.now() + 1500);
+    kept = true;
+    until = Math.max(until, performance.now() + 1500);
     resume ||= pauseAnchoring();
-    clearTimeout(endT); endT = setTimeout(end, 1520);
+    clearTimeout(endT); endT = setTimeout(end, until - performance.now() + 20);
   };
+  // the reader's place is put back (an element at once, a pin once a refresh has measured it), and the 1.5 s start again
+  followResize = () => { if (kept && note && (refreshedAt > resizedAt || !note.pin)) { restore(); keep(); } };
   function rest() {
     noteT = 0;
-    if (resizeKept() || ST.isRefreshing || site.lenis?.animate?.isRunning || sinceScroll() < 200) { noteT = setTimeout(rest, 250); return; }
+    if (kept) return; // the note stands as it was taken before the resize
+    if (ST.isRefreshing || site.lenis?.animate?.isRunning || sinceScroll() < 200) { noteT = setTimeout(rest, 250); return; }
     note = place(); noteAt = performance.now(); ownY = NaN;
     // once more when reveals that were under way have settled (not after a resize: the note is kept as it was)
-    noteT = setTimeout(() => { noteT = 0; if (note && resizedAt < noteAt && !resizeKept() && sinceScroll() > 1000) { note = place(); noteAt = performance.now(); } }, 1200);
+    noteT = setTimeout(() => { noteT = 0; if (note && resizedAt < noteAt && !kept && sinceScroll() > 1000) { note = place(); noteAt = performance.now(); } }, 1200);
   }
   const later = () => { clearTimeout(noteT); noteT = setTimeout(rest, 250); };
 
   addEventListener('scroll', () => {
-    if (resizeKept() || ST.isRefreshing || Math.abs(window.scrollY - ownY) < 1) return; // the resize's own movements
+    if (ST.isRefreshing || Math.abs(window.scrollY - ownY) < 1) return;
+    if (kept) { if (settling()) return; letGo(); } // the resize's own movements; later, someone else's
     note = null; later();
   }, { passive: true });
-  addEventListener('resize', () => { resizedAt = performance.now(); if (note) keep(); });
+  addEventListener('resize', () => {
+    resizedAt = performance.now();
+    if (!note) return;
+    keep();
+    if (!note.pin) restore();
+  });
   ST.addEventListener('refresh', () => {
     refreshedAt = performance.now();
     // other refreshes: the note is taken again, unless it came through a resize (the reader has not moved since)
-    if (resizeKept()) { restore(); keep(); } else if (!noteT && resizedAt < noteAt) later();
+    if (kept) followResize(); else if (!noteT && resizedAt < noteAt) later();
   });
   // content that changes height meanwhile (chapters laying themselves out again for the new screen)
-  new ResizeObserver(() => { if (resizeKept() && refreshedAt > resizedAt) restore(); }).observe(main);
-  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, () => { if (resizeKept()) letGo(); }, { capture: true, passive: true }));
+  new ResizeObserver(() => followResize()).observe(main);
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, () => { if (kept) letGo(); }, { capture: true, passive: true }));
   addEventListener('creation:jump', () => { letGo(); note = null; later(); });
   later();
 }

@@ -19,7 +19,7 @@
 // linear solve, checked against 400 Neumann terms.
 
 import { createStage } from '../core/stage.js';
-import { clamp, lerp, TAU, rng, bindRange, bindSeg, tip, el, $, $$, isTouch } from '../core/utils.js';
+import { clamp, lerp, TAU, rng, bindRange, bindSeg, tip, el, $, $$, isTouch, motionPaused, onMotionChange } from '../core/utils.js';
 import { onceOnScreen } from './_offscreen.js';
 
 // ---------------------------------------------------------------- the illustrative cosmos
@@ -887,18 +887,23 @@ export default function init(section, site = {}) {
       }).add(() => { rows.bwd?.classList.add('is-on'); rows.f?.classList.add('is-on'); back.style.opacity = '0'; lightNode('', 'is-hit-b'); });
       return tl;
     };
-    $('[data-dir="fwd"]', dir)?.addEventListener('click', fwd);
-    $('[data-dir="bwd"]', dir)?.addEventListener('click', bwd);
+    let intro = false; // the run playing is the forward-then-backward one below (a button's run is the visitor's)
+    $('[data-dir="fwd"]', dir)?.addEventListener('click', () => { intro = false; fwd(); });
+    $('[data-dir="bwd"]', dir)?.addEventListener('click', () => { intro = false; bwd(); });
+    // while motion is paused (core/pause.js) that run shows its end at once, as reduced motion shows the final
+    // state: the forward run completes (its last step starts the backward one), then the backward run
+    const finish = () => { for (let k = 0; k < 2 && tl && tl.progress() < 1; k++) tl.progress(1); };
     // the forward-then-backward run plays once the figure is really on screen (a menu or palette jump that only
     // passes over it leaves it for the visitor's return) and holds while the figure is off screen
-    const trig = ST ? onceOnScreen(ST, dir, 'top 72%', () => { fwd().call(bwd, null, '+=0.6'); }) : null;
+    const trig = ST ? onceOnScreen(ST, dir, 'top 72%', () => { intro = true; fwd().call(bwd, null, '+=0.6'); if (motionPaused()) finish(); }) : null;
+    const offMotion = onMotionChange((paused) => { if (paused && intro) finish(); });
     let held = false;
     const ioHold = new IntersectionObserver((entries) => {
       const vis = entries[entries.length - 1].isIntersecting;
       if (!vis && tl?.isActive()) { tl.pause(); held = true; } else if (vis && held) { held = false; tl?.resume(); }
     });
     ioHold.observe(dir);
-    return { kill: () => { tl?.kill(); trig?.kill(); ioHold.disconnect(); } };
+    return { kill: () => { tl?.kill(); trig?.kill(); ioHold.disconnect(); offMotion(); } };
   }
   const dirApi = initDirective();
 

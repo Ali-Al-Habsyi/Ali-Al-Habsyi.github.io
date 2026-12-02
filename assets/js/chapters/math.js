@@ -796,6 +796,9 @@ function initLab(section, reduced, cleanups) {
   handle.addEventListener('pointermove', onMove);
   handle.addEventListener('pointerup', onUp);
   handle.addEventListener('pointercancel', onUp);
+  // the handle comes in with the intro (1.3 s after the stage shows); a keyboard visitor who reaches it sooner, or
+  // while motion is paused (the intro waits), gets it at once: it never holds the focus unseen
+  handle.addEventListener('focus', () => handle.classList.add('is-in'));
   handle.addEventListener('keydown', (e) => {
     const k = e.shiftKey ? 0.5 : 0.1;
     const d = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, k], ArrowDown: [0, -k] }[e.key];

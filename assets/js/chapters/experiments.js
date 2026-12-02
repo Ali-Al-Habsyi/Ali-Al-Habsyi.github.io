@@ -13,6 +13,7 @@
 //        world generator's seed and verified bit for bit against the experiment's split)
 
 import { createStage } from '../core/stage.js';
+import { pauseAnchoring } from '../core/motion.js';
 import { C, rgba, clamp, lerp, tip, el, $, $$, bindSeg, isTouch } from '../core/utils.js';
 
 const URL_E04 = new URL('../../data/experiments/e04.json', import.meta.url);
@@ -88,22 +89,42 @@ export default function init(section, site = {}) {
   };
   // After landing, the target is held in place for a moment: chapters far above may still change height
   // (late loads, ScrollTrigger.refresh() restoring a stale offset). A ResizeObserver and the refresh
-  // event correct it before paint; a frame loop catches the rest. Any input of the visitor ends it.
+  // event correct it before paint; a frame loop catches the rest. Any input of the visitor ends it, and so
+  // does anything else that moves the page (a hash change, Back / Forward, the scrollbar, find in page): a
+  // scroll that settle did not make and that moved the node is someone else's, never pulled back (as the
+  // core's holdPlace). The browser's own scroll anchoring is paused meanwhile, so it cannot pass for one.
   let settleOff = null;
   const settle = (node, ms = 3000) => {
     settleOff?.();
     const off = navH() + 10, t0 = performance.now(), main = section.closest('main') || document.body;
-    let raf = 0;
-    const fix = () => { const d = node.getBoundingClientRect().top - off; if (Math.abs(d) > 0.5) setPageY(window.scrollY + d); };
+    const resumeAnchoring = pauseAnchoring();
+    let raf = 0, setY = window.scrollY, over = false;
+    const drift = () => node.getBoundingClientRect().top - off;
+    const pageMax = () => { const L = lenis(); return L && Number.isFinite(L.limit) ? L.limit : document.documentElement.scrollHeight - innerHeight; };
+    // the page moved since settle last placed it, and the node with it: someone else's scroll (except the
+    // browser's clamp when the end of the page moves up under it)
+    const taken = () => Math.abs(window.scrollY - setY) >= 1 && Math.abs(drift()) >= 2 && window.scrollY < pageMax() - 1;
+    const fix = () => {
+      if (over) return;
+      if (taken()) { stop(); return; }
+      const d = drift(); if (Math.abs(d) > 0.5) setPageY(window.scrollY + d);
+      setY = window.scrollY;
+    };
+    const onScroll = () => { if (over || Math.abs(window.scrollY - setY) < 1) return; if (taken()) stop(); else fix(); };
     const ro = new ResizeObserver(fix);
-    const stop = () => {
+    function stop() {
+      if (over) return;
+      over = true;
       cancelAnimationFrame(raf); ro.disconnect(); ST?.removeEventListener?.('refresh', fix);
       removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop); removeEventListener('pointerdown', stop);
+      removeEventListener('scroll', onScroll); removeEventListener('hashchange', stop); removeEventListener('popstate', stop);
+      resumeAnchoring();
       settleOff = null;
-    };
-    const loop = () => { if (performance.now() - t0 > ms || !node.isConnected) { stop(); return; } fix(); raf = requestAnimationFrame(loop); };
+    }
+    const loop = () => { if (performance.now() - t0 > ms || !node.isConnected) { stop(); return; } fix(); if (!over) raf = requestAnimationFrame(loop); };
     ro.observe(main); ST?.addEventListener?.('refresh', fix);
     addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', stop, { passive: true }); addEventListener('keydown', stop); addEventListener('pointerdown', stop);
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('hashchange', stop); addEventListener('popstate', stop);
     raf = requestAnimationFrame(loop);
     settleOff = stop;
   };

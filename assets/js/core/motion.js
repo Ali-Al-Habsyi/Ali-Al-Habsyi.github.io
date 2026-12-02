@@ -391,7 +391,10 @@ function guideJump(target, { offset, immediate, hold, loading }) {
 }
 
 /** Keeps node where it is on screen while content above it changes size: when #main resizes or a ScrollTrigger
- *  refresh moves the pins, the page follows the node before the frame is painted. Lets go at any input of the
+ *  refresh moves the pins, the page follows the node before the frame is painted, and so it does once per frame
+ *  before the layout (GSAP's ticker, only while a hold lasts) and at the end of every task that changed #main's
+ *  content (a chapter that fills a part in from data, a chart drawn as it comes near): a change made after the
+ *  frame's layout, or in a task, never shows. Lets go at any input of the
  *  visitor (wheel, touch, a key, a pointer), when anything else moves the page (the scrollbar, find in page, a
  *  script), when a newer jump starts (cancelJump), and `ms` after `ready` (a promise, e.g. the chapters that are
  *  still starting) has settled. Returns { stop() }. */
@@ -399,13 +402,14 @@ export function holdPlace(node, { ms = 5000, ready = null } = {}) {
   const site = window.__site || {};
   const ST = site.ScrollTrigger, main = document.getElementById('main');
   const at = node.getBoundingClientRect().top;
-  let over = false, timer = 0, heldY = window.scrollY, h = main ? main.offsetHeight : 0, ro = null;
+  let over = false, timer = 0, heldY = window.scrollY, h = main ? main.offsetHeight : 0, ro = null, mo = null;
   const drift = () => node.getBoundingClientRect().top - at;
   const resumeAnchoring = pauseAnchoring();
   const api = { stop, fix };
   function stop() {
     if (over) return;
-    over = true; clearTimeout(timer); ro?.disconnect();
+    over = true; clearTimeout(timer); ro?.disconnect(); mo?.disconnect();
+    gsap.ticker.remove(fix);
     ST?.removeEventListener?.('refresh', fix);
     removeEventListener('scroll', onScroll);
     TAKEOVER.forEach((ev) => removeEventListener(ev, stop, capture));
@@ -433,6 +437,11 @@ export function holdPlace(node, { ms = 5000, ready = null } = {}) {
     ro = new ResizeObserver(() => { const nh = main.offsetHeight; if (Math.abs(nh - h) < 1) return; h = nh; fix(); });
     ro.observe(main);
   }
+  if (main && window.MutationObserver) {
+    mo = new MutationObserver(() => fix());
+    mo.observe(main, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open', 'src', 'width', 'height'] });
+  }
+  gsap.ticker.add(fix);
   ST?.addEventListener?.('refresh', fix);
   const arm = () => { if (!over) { clearTimeout(timer); timer = setTimeout(stop, ms); } };
   if (ready) ready.then(arm, arm); else arm();

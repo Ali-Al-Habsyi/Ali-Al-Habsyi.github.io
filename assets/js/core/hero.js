@@ -332,7 +332,7 @@ export function initHero(section, { onReady, onTarget } = {}) {
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const t = (now - t0) / 1000;
+    const t = Math.max(0, now - t0) / 1000; // the first frame's time can precede t0 (no target -1, "undefined" in the HUD)
 
     // auto-cycle the inference target when the visitor is idle (not while motion is paused)
     if (now - lastUser > 5200 && !motionPaused()) {
