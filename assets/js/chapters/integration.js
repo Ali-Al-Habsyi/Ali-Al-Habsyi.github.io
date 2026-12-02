@@ -16,6 +16,7 @@
 // use results/proposal-fusion/summary.json; scenes and packets are illustrative.
 
 import { createStage } from '../core/stage.js';
+import { landing } from './_offscreen.js';
 import { clamp, lerp, damp, TAU, rng, bindSeg, tip, el, $, $$, isTouch, countTo } from '../core/utils.js';
 
 const COL = ['#4df3ff', '#8c6bff', '#ff4fd8', '#c3ff4a', '#ffb547']; // D1 … D5
@@ -431,6 +432,7 @@ export default function init(section, site = {}) {
 
     // ------------------------------------------------------------ drawing
     function draw(g, t, dt, s) {
+      if (!s.visible) return; // off screen: drawn by its first frame on screen
       if (reduced) { stepStatic(); } else step(dt);
       g.clearRect(0, 0, s.w, s.h);
       const I = L.intro;
@@ -781,7 +783,7 @@ export default function init(section, site = {}) {
       bigRaf = requestAnimationFrame(frame);
     };
     listeners.push(() => cancelAnimationFrame(bigRaf));
-    const ioStage = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { L.started = true; ioStage.disconnect(); tickBig(); } }, { threshold: 0.3 });
+    const ioStage = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && landing(stageEl)) { L.started = true; ioStage.disconnect(); tickBig(); } }, { threshold: 0.3 });
     if (!reduced) ioStage.observe(stageEl);
     ios.push(ioStage);
     if (excerpt && !reduced) {
@@ -943,6 +945,7 @@ export default function init(section, site = {}) {
       }
     }
     function draw(g, t, dt, s) {
+      if (!s.visible) return; // off screen: drawn by its first frame on screen
       if (!reduced) step(dt);
       g.clearRect(0, 0, s.w, s.h);
       const routeOn = (r) => ((R.avail >> RSRC[r]) & 1) === 1;
@@ -1069,7 +1072,7 @@ export default function init(section, site = {}) {
     let io = null;
     const reveal = () => { table.classList.add('is-on'); if (count) countTo(count, 36, { duration: 1.4 }); };
     if (reduced) table.classList.add('is-on');
-    else { io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { reveal(); io.disconnect(); } }, { threshold: 0, rootMargin: '0px 0px -18% 0px' }); io.observe(table); }
+    else { io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && landing(table)) { reveal(); io.disconnect(); } }, { threshold: 0, rootMargin: '0px 0px -18% 0px' }); io.observe(table); }
     return { destroy() { io?.disconnect(); } };
   }
 }

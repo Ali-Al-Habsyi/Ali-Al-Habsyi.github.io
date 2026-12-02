@@ -11,6 +11,7 @@ import { $$ } from './utils.js';
 import { initReveals } from './motion.js';
 
 const loaded = new WeakMap();
+let onModuleReady = null;
 
 let refreshTimer = 0;
 function scheduleRefresh() {
@@ -33,11 +34,41 @@ export function initChapters() {
   }, { rootMargin: '100% 0px' });
   sections.forEach((s) => io.observe(s));
 
-  // CSS animation loops of sections far from the viewport are paused (.is-far, see base.css)
+  // CSS animation loops off screen are paused (.is-far, see base.css): a running loop costs a style recalc
+  // every frame even when it is composited, because the page renders frames all the time (Lenis on the
+  // GSAP ticker), and a loop on a paint or layout property repaints or re-lays out the page as well.
+  // Watched are the sections, their blocks (the children of .wrap and the section's other children) and
+  // the blocks' children, so a loop in one part of a tall chapter rests while the visitor reads another.
+  // A paused loop resumes where it stopped, so no margin is needed; a group of loops that belong
+  // together lives inside one block and pauses and resumes together.
   const far = new IntersectionObserver((entries) => {
-    for (const e of entries) e.target.classList.toggle('is-far', !e.isIntersecting);
-  }, { rootMargin: '60% 0px' });
-  $$('main > section').forEach((s) => far.observe(s));
+    for (const e of entries) {
+      const t = e.target;
+      if (!t.isConnected) { far.unobserve(t); watched.delete(t); continue; }
+      // an element without a box of its own (display: contents or none) never intersects: leave it to the
+      // elements around it
+      t.classList.toggle('is-far', !e.isIntersecting && t.getClientRects().length > 0);
+    }
+  });
+  const watched = new WeakSet();
+  const skip = /^(SCRIPT|STYLE|TEMPLATE|DIALOG|LINK|META)$/i;
+  // an <svg> that only holds definitions (symbols, gradients) has no box of its own to watch
+  const defsOnly = (el) => el.tagName.toLowerCase() === 'svg' && Array.from(el.children).every((k) => /^(defs|symbol|style|lineargradient|radialgradient|filter|clippath|mask|marker|pattern)$/i.test(k.tagName));
+  const watch = (el) => { if (!watched.has(el)) { watched.add(el); far.observe(el); } };
+  const watchSection = (s) => {
+    watch(s);
+    for (const c of s.children) {
+      if (skip.test(c.tagName) || defsOnly(c)) continue;
+      for (const b of c.classList.contains('wrap') ? c.children : [c]) {
+        if (skip.test(b.tagName) || defsOnly(b)) continue;
+        watch(b);
+        for (const k of b.children) if (!skip.test(k.tagName) && !defsOnly(k)) watch(k);
+      }
+    }
+  };
+  $$('main > section').forEach(watchSection);
+  // chapter modules build parts of their blocks: watch those once the module has started
+  onModuleReady = (s) => { if (s.matches('main > section, main > .pin-spacer > section')) watchSection(s); };
 
   // Load every remaining module in page order during idle time, so pinned chapters create their
   // pin-spacers early and menu / palette / hash jumps land where they should.
@@ -63,6 +94,7 @@ async function load(section) {
       const site = window.__site || {};
       const api = (await mod.default(section, { ...site, initReveals })) || {};
       section.classList.add('module-ready');
+      onModuleReady?.(section);
       scheduleRefresh();
       return api;
     } catch (err) {

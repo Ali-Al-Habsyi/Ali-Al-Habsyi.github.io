@@ -275,7 +275,7 @@ export function initHero(section, { onReady, onTarget } = {}) {
   canvas.addEventListener('pointermove', onCanvasMove);
 
   // ------------------------------------------------------------- loop
-  let w = 1, h = 1, running = false, visible = true, raf = 0, last = performance.now(), t0 = last, scroll = 0, offsetX = 0, offsetY = 0;
+  let w = 1, h = 1, running = false, visible = true, raf = 0, last = performance.now(), t0 = last, scroll = 0, offsetX = 0, offsetY = 0, labelAlpha = 1;
   function resize() {
     const r = section.getBoundingClientRect();
     w = Math.max(1, r.width); h = Math.max(1, r.height);
@@ -328,15 +328,17 @@ export function initHero(section, { onReady, onTarget } = {}) {
 
     composer.render();
 
-    // project labels
-    if (labelsLayer) {
+    // project labels (once they have faded out with the scroll, they are left alone until they return)
+    const alpha = clamp(1 - scroll * 2.2);
+    if (labelsLayer && (alpha > 0 || labelAlpha > 0)) {
       nodes.forEach((n, i) => {
         v.copy(n.p).applyMatrix4(world.matrixWorld).project(camera);
         const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
         labels[i].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-        labels[i].style.opacity = String(clamp(1 - scroll * 2.2));
+        labels[i].style.opacity = String(alpha);
       });
     }
+    labelAlpha = alpha;
   }
   function loop(now) {
     if (!running) return;

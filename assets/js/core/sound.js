@@ -77,13 +77,18 @@ export function initSound() {
     }));
   }
 
+  // the filter follows the scroll velocity: the loop runs while the page moves and stops at rest
+  // (Lenis scroll events start it again), instead of re-scheduling the same value every frame
+  let target = -1;
   function tick() {
+    raf = 0;
     if (!on || !ctx) return;
     const vel = Math.min(60, Math.abs(window.__site?.lenis?.velocity || 0));
-    const target = 520 + vel * 42;
-    filter.frequency.setTargetAtTime(target, ctx.currentTime, 0.25);
-    raf = requestAnimationFrame(tick);
+    const next = 520 + vel * 42;
+    if (Math.abs(next - target) > 0.5) { target = next; filter.frequency.setTargetAtTime(target, ctx.currentTime, 0.25); }
+    if (vel > 0) raf = requestAnimationFrame(tick);
   }
+  const wake = () => { if (on && !raf) raf = requestAnimationFrame(tick); };
 
   function blip() {
     if (!on || !ctx) return;
@@ -105,15 +110,16 @@ export function initSound() {
       await ctx.resume();
       master.gain.cancelScheduledValues(t);
       master.gain.setTargetAtTime(prefersReducedMotion() ? 0.12 : 0.18, t, 1.2);
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+      target = -1; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     } else {
       master.gain.cancelScheduledValues(t);
       master.gain.setTargetAtTime(0, t, 0.4);
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); raf = 0;
       setTimeout(() => { if (!on) ctx.suspend(); }, 1600);
     }
   }
   btn.addEventListener('click', toggle);
+  window.__site?.lenis?.on?.('scroll', wake);
   document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .btn, input[type=range]') && !e.target.closest('[data-sound-toggle]')) blip(); });
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
 

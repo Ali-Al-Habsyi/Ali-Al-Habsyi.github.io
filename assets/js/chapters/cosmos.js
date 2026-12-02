@@ -878,6 +878,7 @@ export default function init(section, site = {}) {
   const chart = chartEl ? createStage(chartEl, { canvas: q$('[data-cos-chart]'), continuous: false, draw: drawChart }) : null;
   const YT = 2, YB = -14;
   function drawChart(ctx, t, dt, s) {
+    if (!s.visible) return; // off screen: drawn by its first frame on screen
     const w = s.w, h = s.h, L = 40, Rm = 8, T = 9, B = 19;
     ctx.clearRect(0, 0, w, h);
     const X = (k) => L + (k / Math.max(1, S.chartX)) * (w - L - Rm);
@@ -940,6 +941,7 @@ export default function init(section, site = {}) {
   const mat = matEl ? createStage(matEl, { canvas: q$('[data-cos-mat]'), continuous: false, draw: drawMat }) : null;
   const JM = new Float64Array(D * D);
   function drawMat(ctx, t, dt, s) {
+    if (!s.visible) return; // off screen: drawn by its first frame on screen
     const w = s.w, h = s.h;
     ctx.clearRect(0, 0, w, h);
     const useRun = R.solver === 'newton' && R.hasJ;

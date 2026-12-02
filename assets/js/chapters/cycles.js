@@ -17,6 +17,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, TAU, $, $$, tip, debounce } from '../core/utils.js';
+import { onceOnScreen, watchNear, landing } from './_offscreen.js';
 
 const N = 5;
 const HOLD = 0.17;                      // part of every segment that holds a card at the centre
@@ -114,9 +115,12 @@ export default function init(section, site = {}) {
   const tweens = [], cleanups = [];
   let st = null, stStack = null, tops = [], trackH = 1;
 
-  // the module loads as the chapter nears the viewport: fetch the five report figures now, so a card's
-  // entrance wipe never reveals an empty sheet (lazy images inside the translated track load late)
-  $$('.cy-fig__btn img', section).forEach((img) => { img.loading = 'eager'; });
+  // Far from the viewport (the module is usually initialised long before the ledger is reached) the
+  // ledger stays idle: refreshes and resizes only mark its layout stale. Within a viewport of the screen it
+  // measures (card fitting reads the layout several times) and fetches the five report figures, so a card's
+  // entrance wipe never reveals an empty sheet (lazy images inside the translated track load late).
+  let near = false, stale = true, primed = false;
+  const remeasure = () => { if (near) measure(); else stale = true; };
 
   if (armed) {
     ledger.classList.add('is-armed');
@@ -270,6 +274,7 @@ export default function init(section, site = {}) {
 
   // ---------------------------------------------------------------- track mode: pinned horizontal travel
   function measure() {
+    stale = false;
     if (S.mode === 'track') {
       const pad = Math.max(0, (view.clientWidth - cards[0].offsetWidth) / 2);
       track.style.setProperty('--cy-pad', `${pad.toFixed(1)}px`);
@@ -346,12 +351,12 @@ export default function init(section, site = {}) {
   function enterTrack() {
     S.mode = 'track';
     ledger.classList.add('is-track');
-    measure();
+    remeasure();
     st = ST.create({
       trigger: pin, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 2.4)}`,
       pin: true, anticipatePin: 1, invalidateOnRefresh: true,
       onUpdate: (self) => { if (!S.drag) setTarget(dwell(self.progress * (N - 1))); },
-      onRefresh: (self) => { measure(); if (!S.drag) setTarget(dwell(self.progress * (N - 1))); },
+      onRefresh: (self) => { remeasure(); if (!S.drag) setTarget(dwell(self.progress * (N - 1))); },
     });
     S.target = dwell(st.progress * (N - 1));
     S.pos = S.target;
@@ -368,6 +373,7 @@ export default function init(section, site = {}) {
   }
 
   function stackPos(prog) {
+    if (tops.length !== N) return clamp(S.target, 0, N - 1); // not measured yet (far from the viewport)
     const y = prog * trackH;
     let i = N - 1;
     while (i > 0 && y < tops[i]) i--;
@@ -376,12 +382,12 @@ export default function init(section, site = {}) {
   }
   function enterStack() {
     S.mode = 'stack';
-    measure();
+    remeasure();
     if (ST) {
       stStack = ST.create({
         trigger: track, start: 'top 62%', end: 'bottom 62%',
         onUpdate: (self) => setTarget(stackPos(self.progress)),
-        onRefresh: (self) => { measure(); setTarget(stackPos(self.progress)); },
+        onRefresh: (self) => { remeasure(); setTarget(stackPos(self.progress)); },
       });
     }
     return () => { stStack?.kill(); stStack = null; S.mode = 'none'; };
@@ -463,7 +469,7 @@ export default function init(section, site = {}) {
 
   // the ledger counts as "seen" once a good part of it is on screen (track mode)
   const ioSeen = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return;
+    if (!entries.some((e) => e.isIntersecting) || !landing(pin)) return;
     S.seen = true;
     if (S.mode === 'track' && S.active >= 0) reveal(S.active);
     ioSeen.disconnect();
@@ -471,16 +477,30 @@ export default function init(section, site = {}) {
   ioSeen.observe(pin);
   // stack mode: each card plays its entrance when it scrolls in
   const ioCards = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting && S.mode !== 'track') reveal(+e.target.dataset.i);
+    for (const e of entries) if (e.isIntersecting && S.mode !== 'track' && landing(e.target)) reveal(+e.target.dataset.i);
   }, { threshold: 0.18 });
   cards.forEach((c) => ioCards.observe(c));
   if (!armed) cards.forEach((_, i) => reveal(i));
 
-  const roImg = new ResizeObserver(() => placeHL());
+  const roImg = new ResizeObserver(() => { if (near) placeHL(); else stale = true; });
   if (hlImg) roImg.observe(hlImg);
-  const roView = new ResizeObserver(debounce(() => measure(), 120));
+  const roView = new ResizeObserver(debounce(remeasure, 120));
   roView.observe(view);
-  document.fonts?.ready?.then(() => measure());
+  // near: decided in the scroll update, so a jump that lands on the ledger finds it measured in its first frame
+  const onNear = (v) => {
+    near = v;
+    if (!near) return;
+    if (!primed) {
+      primed = true;
+      $$('.cy-fig__btn img', section).forEach((img) => { img.loading = 'eager'; });
+      document.fonts?.ready?.then(remeasure);
+    }
+    if (!stale) return;
+    measure();
+    const p = st ? st.progress : stStack ? stStack.progress : null;
+    if (p != null && !S.drag) setTarget(st ? dwell(p * (N - 1)) : stackPos(p));
+  };
+  const nearW = ST ? watchNear(ST, ledger, onNear) : (onNear(true), null);
 
   // ---------------------------------------------------------------- interactions
   marks.forEach((m, i) => {
@@ -613,7 +633,7 @@ export default function init(section, site = {}) {
   Object.defineProperty(section, '__cycles', { configurable: true, value: { state: () => ({ mode: S.mode, pos: S.pos, target: S.target, active: S.active, step: S.step, drag: S.drag }) } });
 
   // first frame
-  measure();
+  remeasure();
   setTarget(S.target);
   if (S.active < 0) setActive(0);
 
@@ -622,7 +642,7 @@ export default function init(section, site = {}) {
       stage.destroy(); mm?.revert(); cleanups.forEach((f) => f?.());
       st?.kill(); stStack?.kill();
       tweens.forEach((t) => t.kill());
-      ioSeen.disconnect(); ioCards.disconnect(); roImg.disconnect(); roView.disconnect();
+      ioSeen.disconnect(); ioCards.disconnect(); roImg.disconnect(); roView.disconnect(); nearW?.kill();
       view.removeEventListener('scroll', noScroll); view.removeEventListener('pointerdown', onDown); view.removeEventListener('dragstart', noNativeDrag);
       window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('pointerup', onSwipeUp); window.removeEventListener('pointercancel', onSwipeCancel);
@@ -765,10 +785,9 @@ export default function init(section, site = {}) {
       guideT = setTimeout(() => { A.guide = null; paintHL(); }, 3400);
     }
     if (armed && ST) {
-      trig = ST.create({
-        trigger: box, start: 'top 88%', once: true,
-        onEnter: () => { tween = gsap.to(A, { k: 4, duration: 2.6, delay: 0.15, ease: 'power2.inOut', onUpdate: render, onComplete: guide }); },
-      });
+      // the reports assemble once the chart is really on screen (a jump that only passes over it leaves
+      // the assembly for the visitor's return)
+      trig = onceOnScreen(ST, box, 'top 88%', () => { tween = gsap.to(A, { k: 4, duration: 2.6, delay: 0.15, ease: 'power2.inOut', onUpdate: render, onComplete: guide }); });
     } else { A.k = 4; render(); }
     return { destroy() { ro.disconnect(); trig?.kill(); tween?.kill(); clearTimeout(guideT); } };
   }

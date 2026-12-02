@@ -19,12 +19,21 @@ export function initCursor() {
   let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, raf = 0;
   const interactive = 'a, button, [role="button"], input, select, label, summary, [data-cursor]';
 
+  // the ring eases towards the pointer; once it has caught up the loop stops (no frame work at rest)
+  // and the next pointermove starts it again
+  const tick = () => {
+    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
+    if (Math.abs(x - rx) < 0.05 && Math.abs(y - ry) < 0.05) { rx = x; ry = y; raf = 0; } else raf = requestAnimationFrame(tick);
+    ring.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0)`;
+  };
+
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     x = e.clientX; y = e.clientY;
     root.classList.remove('is-hidden');
     dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     if (reduced) ring.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    else if (!raf) raf = requestAnimationFrame(tick);
   }, { passive: true });
   document.addEventListener('pointerleave', () => root.classList.add('is-hidden'));
   window.addEventListener('pointerdown', () => root.classList.add('is-down'));
@@ -44,13 +53,6 @@ export function initCursor() {
     root.classList.remove('is-hover');
   });
 
-  if (!reduced) {
-    const tick = () => {
-      rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-      ring.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0)`;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-  }
-  return { destroy() { cancelAnimationFrame(raf); root.remove(); } };
+  if (!reduced) raf = requestAnimationFrame(tick);
+  return { destroy() { cancelAnimationFrame(raf); raf = 0; root.remove(); } };
 }

@@ -21,14 +21,20 @@ export function initNav() {
     gsap.to(progress, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
   }
 
-  // hide nav on scroll down, show on scroll up
-  let lastY = 0;
+  // hide nav on scroll down, show on scroll up. Below the top the brand mark rests (base.css) and turns
+  // a little with the scroll instead (deltas only, capped, so jumps never spin it wildly)
+  let lastY = 0, twist = 0;
+  const mark = reduced ? null : $('.brand__mark');
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate(self) {
       const y = self.scroll();
       nav?.classList.toggle('is-scrolled', y > 40);
       if (!document.body.classList.contains('menu-open')) nav?.classList.toggle('is-hidden', y > lastY && y > 400);
+      if (mark) {
+        twist = (twist + Math.max(-400, Math.min(400, y - lastY)) * 0.025) % 360;
+        mark.style.rotate = `${twist.toFixed(2)}deg`;
+      }
       lastY = y;
     },
   });

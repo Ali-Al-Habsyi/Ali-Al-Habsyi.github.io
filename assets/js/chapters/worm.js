@@ -20,6 +20,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, lerp, TAU, rng, bindRange, bindSeg, tip, el, $, $$, isTouch } from '../core/utils.js';
+import { onceOnScreen } from './_offscreen.js';
 
 // ---------------------------------------------------------------- the illustrative cosmos
 const NAMES = 'ABCDEFGHI';
@@ -679,6 +680,7 @@ export default function init(section, site = {}) {
   const LOGLO = -3, LOGHI = 0.25;
   const chY2 = (v) => CH.t + CH.ph + CH.gap + CH.ph * (LOGHI - Math.log10(clamp(v, 10 ** LOGLO, 10 ** LOGHI))) / (LOGHI - LOGLO);
   function drawChart(g, t, dt, s) {
+    if (!s.visible) return; // off screen: drawn by its first frame on screen
     const W = s.w, H = s.h;
     CH.pw = W - CH.l - CH.r - CH.infW - CH.infGap;
     CH.ph = (H - CH.t - CH.b - CH.gap) / 2;
@@ -887,8 +889,16 @@ export default function init(section, site = {}) {
     };
     $('[data-dir="fwd"]', dir)?.addEventListener('click', fwd);
     $('[data-dir="bwd"]', dir)?.addEventListener('click', bwd);
-    const trig = ST?.create({ trigger: dir, start: 'top 72%', once: true, onEnter: () => { fwd().call(bwd, null, '+=0.6'); } });
-    return { kill: () => { tl?.kill(); trig?.kill(); } };
+    // the forward-then-backward run plays once the figure is really on screen (a menu or palette jump that only
+    // passes over it leaves it for the visitor's return) and holds while the figure is off screen
+    const trig = ST ? onceOnScreen(ST, dir, 'top 72%', () => { fwd().call(bwd, null, '+=0.6'); }) : null;
+    let held = false;
+    const ioHold = new IntersectionObserver((entries) => {
+      const vis = entries[entries.length - 1].isIntersecting;
+      if (!vis && tl?.isActive()) { tl.pause(); held = true; } else if (vis && held) { held = false; tl?.resume(); }
+    });
+    ioHold.observe(dir);
+    return { kill: () => { tl?.kill(); trig?.kill(); ioHold.disconnect(); } };
   }
   const dirApi = initDirective();
 

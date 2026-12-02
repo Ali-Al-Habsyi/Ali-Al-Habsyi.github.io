@@ -671,7 +671,8 @@ export default function init(section, site = {}) {
   }
 
   // ---------------------------------------------------------------- render
-  function draw(g, t, dt) {
+  function draw(g, t, dt, s) {
+    if (!s.visible) return; // off screen: drawn by its first frame on screen
     step(reduced ? 0 : dt, t);
     g.clearRect(0, 0, S.w, S.h);
     drawBackdrop(g, t);

@@ -14,6 +14,7 @@
 // recomputes each one in the browser as an independent check.
 
 import { createStage } from '../core/stage.js';
+import { landing } from './_offscreen.js';
 import { clamp, lerp, damp, TAU, rng, bindRange, bindSeg, paintRange, el, $, $$, isSmall } from '../core/utils.js';
 
 const PHI = (1 + Math.sqrt(5)) / 2;
@@ -979,7 +980,7 @@ function initJordan(section, reduced, cleanups) {
   build(!reduced);
   if (!reduced) {
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); run(); }
+      if (entries.some((e) => e.isIntersecting) && landing(grid)) { io.disconnect(); run(); }
     }, { threshold: 0.35 });
     io.observe(grid);
     cleanups.push(() => io.disconnect());
@@ -1122,7 +1123,9 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
         onUpdate: () => { ['a', 'b', 'c', 'd'].forEach((k, i) => { shown[i] = obj[k]; cells[i].textContent = Math.round(obj[k]).toLocaleString('en-US'); }); },
       });
     } else vals.forEach((v, i) => { shown[i] = v; if (cells[i]) cells[i].textContent = v.toLocaleString('en-US'); });
-    cells.forEach((c) => { if (!c || reduced) return; c.classList.remove('is-tick'); void c.offsetWidth; c.classList.add('is-tick'); });
+    // a changed value ticks (restarting the CSS animation forces a layout per cell: not for the first value,
+    // set when the chapter is initialised, usually far from the viewport)
+    if (prev) cells.forEach((c) => { if (!c || reduced) return; c.classList.remove('is-tick'); void c.offsetWidth; c.classList.add('is-tick'); });
     const set = (k, html) => { const node = f(k); if (node) node.innerHTML = html; };
     set('n', String(n)); set('n2', String(n)); set('nn', String(n));
     set('sr', `A to the power ${n} equals ${vals.map((v) => v.toLocaleString('en-US')).join(', ')}`);
@@ -1217,7 +1220,7 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
     if (!reduced && gsap) {
       // small screens: count up to the last printed power once, then hand over to the controls
       const io = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting) || S.played || S.mode === 'pin') return;
+        if (!entries.some((e) => e.isIntersecting) || S.played || S.mode === 'pin' || !landing(canvas)) return;
         S.played = true; io.disconnect();
         S.tween = gsap.fromTo(S, { nf: 1 }, { nf: 8, duration: 3.4, ease: 'power1.inOut', onComplete: () => { S.nTarget = 8; S.tween = null; } });
       }, { threshold: 0.4 });

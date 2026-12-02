@@ -110,6 +110,9 @@
 #agents .ag-legend { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; color: var(--ink-3); font-size: .6875rem; letter-spacing: .08em; }
 #agents .ag-legend li { display: flex; align-items: center; gap: .45rem; min-width: 0; }
 #agents .ag-legend b { color: var(--ink-2); font-weight: 500; margin-left: auto; font-variant-numeric: tabular-nums; }
+/* the baselines are filled in when the walker is built (as it nears the viewport): the placeholder takes the
+   width of a value (six characters, e.g. +0.231), so the legend wraps the same before and after */
+#agents .ag-legend b[data-o] { min-width: calc(6ch + .48em); text-align: right; }
 #agents .ag-legend i { width: 16px; height: 0; flex: none; border-top: 2px solid; }
 #agents .lg-ma { border-color: var(--ag-lime) !important; box-shadow: 0 0 8px rgba(var(--ag-lime-rgb), .8); }
 #agents .lg-opt { border-top-style: dashed !important; border-color: var(--ink) !important; }

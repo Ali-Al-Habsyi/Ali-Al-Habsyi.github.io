@@ -12,6 +12,7 @@
 
 import { createStage } from '../core/stage.js';
 import { C, rgba, clamp, lerp, rng, bindRange, bindSeg, tip, el, $, $$, TAU, isTouch } from '../core/utils.js';
+import { whenNear, onceOnScreen, watchNear } from './_offscreen.js';
 
 /* =============================================================== helpers */
 const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
@@ -394,24 +395,41 @@ function makeSimplexLearner(lat, seed = 1) {
 
 /* =============================================================== module */
 export default function init(section, ctx) {
-  const parts = [];
+  const parts = [], jobs = [];
   let dead = false;
   const safe = (fn, name) => {
     if (dead) return;
     try { const p = fn(section, ctx); if (p) parts.push(p); } catch (err) { console.error(`[agents] ${name} failed`, err); }
   };
-  // Every part initialises in its own idle-time task, in page order. The walker first needs the
-  // losses of its 256 states (256 ridge regressions), computed in short slices.
-  function* boot() {
-    const world = yield* starWorld(7);
-    safe((s, c) => initWalker(s, c, world), 'walker'); yield;
-    safe(initSimplex, 'hypersimplex'); yield;
-    safe(initAlgos, 'algorithms'); yield;
-    safe(initTower, 'tower'); yield;
-    safe(initChip, 'chip');
+  // The algorithm cards and the tower's caption go in at once: their text is part of the page layout, so
+  // it must be in place before the page measures its pins (the tower's build animation is prepared later).
+  safe(initAlgos, 'algorithms');
+  safe(initTower, 'tower');
+  // The walker (it first needs the losses of its 256 states: 256 ridge regressions), the hypersimplex (a
+  // per-pixel loss-surface heat map) and the chip illustration are built in short idle-time slices once
+  // they come near the screen: far from the visitor this chapter costs nothing. With reduced motion their
+  // static frames set text that is part of the layout, so they are built at once, in page order.
+  if (ctx.reduced) {
+    jobs.push(sliced((function* boot() {
+      const world = yield* starWorld(7);
+      safe((s, c) => initWalker(s, c, world), 'walker'); yield;
+      safe(initSimplex, 'hypersimplex'); yield;
+      safe(initChip, 'chip');
+    })(), () => {}));
+  } else {
+    // (margins in viewports: the walker's regressions and the heat map take a moment, so they start early
+    // enough to be ready for a reader who scrolls quickly)
+    const near = (sel, margin, gen) => {
+      const node = $(sel, section);
+      if (!node) return;
+      const w = whenNear(node, () => { if (!dead) jobs.push(sliced(gen(), () => {})); }, { margin });
+      jobs.push({ cancel: () => w.cancel() });
+    };
+    near('[data-ag="walker"]', 3, function* walker() { const world = yield* starWorld(7); safe((s, c) => initWalker(s, c, world), 'walker'); });
+    near('[data-ag="simplex"]', 2, function* simplex() { safe(initSimplex, 'hypersimplex'); });
+    near('[data-ag="chip"]', 1, function* chip() { safe(initChip, 'chip'); });
   }
-  const job = sliced(boot(), () => {});
-  return { destroy() { dead = true; job.cancel(); parts.forEach((p) => p.destroy?.()); } };
+  return { destroy() { dead = true; jobs.forEach((j) => j.cancel()); parts.forEach((p) => p.destroy?.()); } };
 }
 
 /* =============================================================== (A) walker UI */
@@ -500,7 +518,7 @@ function initWalker(root, ctx, world) {
     ry = Math.max(80, (H - top - bot) / 2 - (small ? 22 : 30));
     rx = Math.min(W / 2 - (small ? 40 : 70), ry * (small ? 1.02 : 1.38));
     nodeR = small ? 7.5 : 9.5;
-    starfield = buildStarfield(s);
+    starfield = null; // rebuilt by the next frame that is drawn
   }
   function layoutNodes() {
     for (let j = 0; j < K; j++) {
@@ -698,7 +716,8 @@ function initWalker(root, ctx, world) {
     if (!reduced) { update(dt); orbit += dt * 0.022; if (intro < 1) intro = Math.min(1, intro + dt / 1.6); }
     layoutNodes();
     g.clearRect(0, 0, W, H);
-    if (starfield) g.drawImage(starfield, 0, 0, W, H);
+    if (!starfield) starfield = buildStarfield(s);
+    g.drawImage(starfield, 0, 0, W, H);
     const T = now();
 
     // orbit scanner
@@ -1344,11 +1363,18 @@ function initSimplex(root, ctx) {
     g.putImageData(img, 0, 0);
     return c;
   }
-  let heatJob = null, stageRef = null;
+  let heatJob = null, stageRef = null, heatNear = false, heatStale = false;
   function buildHeat() {
     heatJob?.cancel();
+    heatStale = false;
     heatJob = sliced(heatRows(), (c) => { heat = c; heatJob = null; stageRef?.invalidate(); });
   }
+  // a resize far from the viewport only marks the heat map stale: it is rebuilt when the stage comes near
+  const ioHeat = new IntersectionObserver((entries) => {
+    heatNear = entries[entries.length - 1].isIntersecting;
+    if (heatNear && heatStale) buildHeat();
+  }, { rootMargin: '200% 0px' });
+  ioHeat.observe(stageEl);
   function onResize(s) {
     W = s.w; H = s.h; small = W < 560;
     const top = small ? 74 : 70, bot = small ? 92 : 86;
@@ -1358,7 +1384,7 @@ function initSimplex(root, ctx) {
     const x0 = W / 2, y0 = top + (availH - th) / 2;
     V = [[x0, y0], [x0 - side / 2, y0 + th], [x0 + side / 2, y0 + th]];
     heatBox = [x0 - side / 2, y0, side, th];
-    buildHeat();
+    if (heatNear) buildHeat(); else { heatJob?.cancel(); heatJob = null; heatStale = true; }
     placeHandle();
   }
 
@@ -1731,7 +1757,7 @@ function initSimplex(root, ctx) {
     value: () => ({ V: V.map((v) => v.slice()), N, probe: probe.w.slice(), playing, phase: show.phase, s: show.s, ep: agent.ep ?? null }),
   });
 
-  return { destroy() { heatJob?.cancel(); stage.destroy(); gen.destroy(); handle.remove(); } };
+  return { destroy() { heatJob?.cancel(); ioHeat.disconnect(); stage.destroy(); gen.destroy(); handle.remove(); } };
 }
 
 /* =============================================================== (C) algorithms */
@@ -1838,7 +1864,13 @@ function initTower(root, ctx) {
     b.addEventListener('click', () => focus(b.dataset.box));
   });
   const g = window.gsap;
+  let nearW = null, intro = null;
   if (g && !ctx.reduced && ctx.ScrollTrigger) {
+    nearW = watchNear(ctx.ScrollTrigger, fig, (near) => { if (near && !intro) prepare(); });
+    if (intro) nearW.kill();
+  }
+  function prepare() {
+    nearW?.kill();
     // build the tower the way the text does: the system first, then each new agent appears and
     // draws its configuring arrows to everything above it — "no limit to CompletionExpansionDRL"
     const order = ['dlc', 'hyp', 'ce1', 'ce2', 'ce3'];
@@ -1865,9 +1897,9 @@ function initTower(root, ctx) {
       }
     });
     if (etc) tl.to(etc, { opacity: 1, duration: 0.6 }, '>-0.1');
-    ctx.ScrollTrigger.create({ trigger: fig, start: 'top 78%', once: true, onEnter: () => tl.play() });
+    intro = onceOnScreen(ctx.ScrollTrigger, fig, 'top 78%', () => tl.play());
   }
-  return { destroy() { blur(); } };
+  return { destroy() { blur(); nearW?.kill(); intro?.kill(); } };
 }
 
 /* =============================================================== (E) AlphaChip illustration */

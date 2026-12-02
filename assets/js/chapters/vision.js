@@ -13,6 +13,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, rng, bindRange, bindSeg, tip, $, $$, TAU, debounce } from '../core/utils.js';
+import { onceOnScreen } from './_offscreen.js';
 
 const NODE_RGB = [[77, 243, 255], [140, 107, 255], [255, 79, 216], [195, 255, 74]];
 const LENS_INFO = [
@@ -231,18 +232,21 @@ function initManifesto(section, { gsap, ST, reduced }) {
   }
   const lens = $('.vm__lens', fig);
   let centers = [];
+  // the word centres (one layout read per word) are measured while the paragraph is within a viewport of
+  // the screen; refreshes and resizes far from it only mark them stale
+  let near = false, stale = true;
   const measure = () => {
     const r = quote.getBoundingClientRect();
     centers = words.map((w) => {
       const b = w.getBoundingClientRect();
       return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2];
     });
+    stale = false;
   };
-  measure();
-  if (lens && centers[0]) gsap.set(lens, { x: centers[0][0], y: centers[0][1] });
+  const remeasure = () => { if (near) measure(); else stale = true; };
   const xTo = lens ? gsap.quickTo(lens, 'x', { duration: 0.5, ease: 'power3.out' }) : null;
   const yTo = lens ? gsap.quickTo(lens, 'y', { duration: 0.5, ease: 'power3.out' }) : null;
-  let lit = 0, reading = false;
+  let lit = 0, reading = false, placed = false;
   const proxy = { p: 0 };
   const apply = () => {
     const n = Math.round(proxy.p * words.length);
@@ -252,17 +256,27 @@ function initManifesto(section, { gsap, ST, reduced }) {
     fig.style.setProperty('--p', proxy.p.toFixed(3));
     const now = proxy.p > 0.003 && proxy.p < 0.997;
     if (now !== reading) { reading = now; fig.classList.toggle('is-reading', now); }
+    if (stale) return; // far away: the lens follows once the paragraph comes near
     const c = centers[clamp(n - 1, 0, words.length - 1)];
     if (c && xTo) { xTo(c[0]); yTo(c[1]); }
   };
   const tween = gsap.to(proxy, {
     p: 1, ease: 'none', onUpdate: apply,
-    scrollTrigger: { trigger: quote, start: 'top 82%', end: 'bottom 46%', scrub: 0.6, onRefresh: measure },
+    scrollTrigger: { trigger: quote, start: 'top 82%', end: 'bottom 46%', scrub: 0.6, onRefresh: remeasure },
   });
-  const ro = new ResizeObserver(debounce(measure, 120));
+  const ioNear = new IntersectionObserver((entries) => {
+    near = entries[entries.length - 1].isIntersecting;
+    if (!near || !stale) return;
+    measure();
+    const c = centers[clamp(lit - 1, 0, words.length - 1)];
+    if (lens && c) { if (placed) { xTo(c[0]); yTo(c[1]); } else gsap.set(lens, { x: c[0], y: c[1] }); }
+    placed = true;
+  }, { rootMargin: '100% 0px' });
+  ioNear.observe(quote);
+  const ro = new ResizeObserver(debounce(remeasure, 120));
   ro.observe(quote);
-  document.fonts?.ready?.then(measure).catch(() => {});
-  return { destroy() { tween.scrollTrigger?.kill(); tween.kill(); ro.disconnect(); } };
+  document.fonts?.ready?.then(remeasure).catch(() => {});
+  return { destroy() { tween.scrollTrigger?.kill(); tween.kill(); ro.disconnect(); ioNear.disconnect(); } };
 }
 
 function initStamp(section, { gsap, ST, reduced }) {
@@ -1464,7 +1478,7 @@ function initLab(section, { gsap, ST, reduced }) {
   }
   let iris = null;
   if (!reduced) {
-    if (ST) introST = ST.create({ trigger: stageEl, start: 'top 82%', once: true, onEnter: playIntro });
+    if (ST) introST = onceOnScreen(ST, stageEl, 'top 82%', playIntro);
     else playIntro();
     // the stage opens like an iris as it scrolls into view
     if (gsap && ST) {
@@ -1689,14 +1703,11 @@ function initTree(section, { gsap, ST, reduced }) {
   }
   let demo = null, demoCalls = [];
   if (reduced) { m = 2; hud(); snapBloom(); kick(); } else if (gsap && ST) {
-    demo = ST.create({
-      trigger: stageEl, start: 'top 75%', once: true,
-      onEnter: () => {
-        demoCalls = [
-          gsap.delayedCall(0.5, () => { if (!userTouched) { m = Math.max(m, 1); hud(); } }),
-          gsap.delayedCall(1.9, () => { if (!userTouched) { m = Math.max(m, 2); hud(); } }),
-        ];
-      },
+    demo = onceOnScreen(ST, stageEl, 'top 75%', () => {
+      demoCalls = [
+        gsap.delayedCall(0.5, () => { if (!userTouched) { m = Math.max(m, 1); hud(); } }),
+        gsap.delayedCall(1.9, () => { if (!userTouched) { m = Math.max(m, 2); hud(); } }),
+      ];
     });
   } else { m = 2; hud(); }
   return { destroy() { s?.destroy(); demo?.kill(); demoCalls.forEach((c) => c.kill()); } };

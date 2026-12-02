@@ -463,8 +463,12 @@ html.has-cursor input[type="range"] { cursor: none; }
 /* the bar (with the close button) stays above the open menu */
 .menu-open .nav { z-index: calc(var(--z-menu) + 1); transform: none; background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .brand { display: inline-flex; align-items: center; gap: .7rem; font: 600 .95rem/1 var(--f-display); letter-spacing: .02em; }
-.brand__mark { width: 30px; height: 30px; }
-.brand__mark .ring { transform-origin: 50% 50%; animation: spin 14s linear infinite; }
+/* The mark turns as a whole (the outer <svg> box: no SVG layout or repaint per frame; turning only the
+   ring inside it re-laid out the whole document every frame). It turns while the page is at the very
+   top (the hero animates there anyway) and while the brand is hovered or focused, and rests otherwise,
+   so the blurred bar costs nothing at rest; core/nav.js also twists it a little with scrolling. */
+.brand__mark { width: 30px; height: 30px; animation: spin 14s linear infinite paused; }
+.nav:not(.is-scrolled) .brand__mark, .brand:hover .brand__mark, .brand:focus-visible .brand__mark { animation-play-state: running; }
 .nav__center { display: flex; align-items: center; gap: .8rem; font: 500 var(--fs-micro)/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .nav__chapter { color: var(--ink); min-width: 18ch; }
 .nav__right { display: flex; align-items: center; gap: .6rem; }
@@ -536,10 +540,7 @@ html.has-cursor input[type="range"] { cursor: none; }
 .hero__meta { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.4rem; margin-top: clamp(1.4rem, 4vh, 2.6rem); align-items: end; }
 .hero__lede { grid-column: 1 / span 6; }
 .hero__actions { grid-column: 8 / span 5; display: flex; justify-content: flex-end; gap: .7rem; flex-wrap: wrap; }
-.hero__scroll { position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%); z-index: 2; display: grid; justify-items: center; gap: .5rem; }
-.hero__scroll i { width: 1px; height: 46px; background: linear-gradient(var(--cyan), transparent); transform-origin: 50% 0; animation: scrollcue 2.2s var(--ease-in-out) infinite; }
-@keyframes scrollcue { 0% { transform: scaleY(0); } 45% { transform: scaleY(1); transform-origin: 50% 0; } 55% { transform-origin: 50% 100%; } 100% { transform: scaleY(0); transform-origin: 50% 100%; } }
-@media (max-width: 860px) { .hero__lede, .hero__actions { grid-column: 1 / -1; justify-content: flex-start; } .hero__scroll { display: none; } }
+@media (max-width: 860px) { .hero__lede, .hero__actions { grid-column: 1 / -1; justify-content: flex-start; } }
 
 /* ------------------------------------------------------------------ footer */
 .footer { position: relative; padding: clamp(5rem, 14vh, 9rem) 0 2rem; overflow: hidden; border-top: 1px solid var(--line); }
@@ -602,18 +603,20 @@ html.has-cursor input[type="range"] { cursor: none; }
 .nav__kbd { padding: .18rem .35rem; border-radius: 5px; border: 1px solid var(--line-strong); color: var(--ink-3); font-size: .62rem; }
 .sound-btn { width: 38px; justify-content: center; padding: 0; }
 .sound-btn__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-.sound-btn__bars i { width: 2px; height: 3px; background: currentColor; border-radius: 1px; opacity: .55; transition: height .3s, opacity .3s; }
-.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(1) { height: 5px; }
-.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(2) { height: 10px; }
-.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(3) { height: 7px; }
-.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(4) { height: 12px; }
+/* the bars are 12px tall and scaled from the bottom (transform: no layout per frame while sound plays) */
+.sound-btn__bars i { width: 2px; height: 12px; background: currentColor; border-radius: 1px; opacity: .55; transform-origin: 50% 100%; transform: scaleY(.25); transition: transform .3s, opacity .3s; }
+.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(1) { transform: scaleY(.4167); }
+.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(2) { transform: scaleY(.8333); }
+.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(3) { transform: scaleY(.5833); }
+.sound-btn:not(.is-on) .sound-btn__bars i:nth-child(4) { transform: scaleY(1); }
 .sound-btn:hover .sound-btn__bars i, .sound-btn.is-on .sound-btn__bars i { opacity: 1; }
 .sound-btn.is-on { color: var(--accent); border-color: rgba(var(--accent-rgb), .6); }
 .sound-btn.is-on .sound-btn__bars i { animation: eq 1s ease-in-out infinite; }
 .sound-btn.is-on .sound-btn__bars i:nth-child(2) { animation-delay: -.3s; }
 .sound-btn.is-on .sound-btn__bars i:nth-child(3) { animation-delay: -.6s; }
 .sound-btn.is-on .sound-btn__bars i:nth-child(4) { animation-delay: -.15s; }
-@keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+.nav.is-hidden .sound-btn__bars i { animation-play-state: paused; }
+@keyframes eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 @media (max-width: 760px) { .nav__gh, .nav__kbd { display: none; } .nav__search { width: 38px; justify-content: center; padding: 0; } }
 
 /* ------------------------------------------------------------------ command palette */
@@ -643,8 +646,9 @@ html.has-cursor input[type="range"] { cursor: none; }
 .is-flash { animation: flash 1.6s var(--ease-out); }
 @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .0); } 20% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb), .35); } 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); } }
 
-/* CSS loops in sections far from the viewport are paused (core/chapters.js toggles .is-far) */
-.is-far *, .is-far *::before, .is-far *::after { animation-play-state: paused !important; }
+/* CSS loops off screen are paused: core/chapters.js toggles .is-far on sections, their blocks and the
+   blocks' children as they leave and enter the viewport */
+.is-far, .is-far::before, .is-far::after, .is-far *, .is-far *::before, .is-far *::after { animation-play-state: paused !important; }
 
 /* inline formula + the punctuation after it never split across lines (tools/build.mjs) */
 .tex-nw { white-space: nowrap; }

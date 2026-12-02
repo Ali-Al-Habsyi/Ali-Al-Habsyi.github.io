@@ -14,6 +14,7 @@
 
 import { createStage } from '../core/stage.js';
 import { clamp, lerp, damp, rng, bindSeg, tip, fmt, $, isTouch, prefersReducedMotion } from '../core/utils.js';
+import { onceOnScreen } from './_offscreen.js';
 
 const TAU = Math.PI * 2;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -773,18 +774,22 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
     prog = st.progress || 0;
     ScrollTrigger.sort?.();
   }
+  let intro = null;
   if (!reduced && gsap) {
     const kids = [labelEl, ...(typeEl ? Array.from(typeEl.children).filter((n) => n !== levelEl) : []), uiEl, hudEl].filter(Boolean);
     levelEl?.classList.add('is-out');
-    gsap.fromTo(kids, { y: 26, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 1.1, stagger: 0.07, ease: 'creation', clearProps: 'transform,opacity',
-      scrollTrigger: { trigger: stageEl, start: 'top 75%', once: true, onEnter: () => setTimeout(() => levelEl?.classList.remove('is-out'), 450) },
-    });
+    gsap.set(kids, { y: 26, opacity: 0 });
+    const enter = () => {
+      gsap.to(kids, { y: 0, opacity: 1, duration: 1.1, stagger: 0.07, ease: 'creation', clearProps: 'transform,opacity' });
+      setTimeout(() => levelEl?.classList.remove('is-out'), 450);
+    };
+    // the type and controls rise in once the stage is really on screen (not while a jump flies past it)
+    if (ScrollTrigger) intro = onceOnScreen(ScrollTrigger, stageEl, 'top 75%', enter, { pinnedContainer: pin }); else enter();
   }
 
   return {
     destroy() {
-      st?.kill(); stage?.destroy(); ro.disconnect();
+      st?.kill(); intro?.kill(); stage?.destroy(); ro.disconnect();
       window.removeEventListener('scroll', onScroll);
       clearTimeout(capTimer); tip.hide();
     },

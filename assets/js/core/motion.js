@@ -227,26 +227,45 @@ function initMarquee(m, reduced) {
   m.__mq = true;
   const track = m.querySelector('.marquee__track');
   if (!track) return;
-  // duplicate content until it is at least twice the viewport width
+  // The track holds the items k times, then the same k copies again (aria-hidden), and loops over one
+  // half: period = (content width + gap) / 2, the exact distance between an item and its twin. It is
+  // measured when the track or the marquee changes size (fonts, viewport), never per frame.
   const original = Array.from(track.children);
-  let guard = 0;
-  while (track.scrollWidth < innerWidth * 2.2 && guard++ < 8) original.forEach((n) => track.append(n.cloneNode(true)));
-  const copy = Array.from(track.children).map((n) => n.cloneNode(true));
-  copy.forEach((n) => { n.setAttribute('aria-hidden', 'true'); track.append(n); });
+  let period = 0, rebuild = 0;
+  const build = () => {
+    while (track.children.length > original.length) track.lastElementChild.remove();
+    let guard = 0;
+    while (track.scrollWidth < Math.max(innerWidth, m.clientWidth) * 2.2 && guard++ < 8) original.forEach((n) => track.append(n.cloneNode(true)));
+    Array.from(track.children).forEach((n) => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.append(c); });
+  };
+  const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
+  const measure = () => {
+    const w = m.clientWidth;
+    if (!w) return; // not rendered
+    const g = gap();
+    period = (track.scrollWidth + g) / 2;
+    // the second half must cover the marquee for a seamless wrap: a much wider viewport needs more copies
+    // (rebuilt in the next frame, outside the ResizeObserver callback, which then measures again)
+    if (period < w + g + 1 && !rebuild) {
+      rebuild = requestAnimationFrame(() => { rebuild = 0; build(); period = (track.scrollWidth + gap()) / 2; });
+    }
+  };
+  build();
   if (reduced) return;
+  measure();
+  const ro = new ResizeObserver(measure);
+  ro.observe(track); ro.observe(m);
+  document.fonts?.ready?.then(measure);
   const dir = m.dataset.direction === 'right' ? 1 : -1;
   const base = parseFloat(m.dataset.speed) || 60; // px/s
   let x = 0, boost = 0, skew = 0;
-  const half = () => track.scrollWidth / 2;
   const onTick = (_, dtMs) => {
     const dt = dtMs / 1000;
     const vel = window.__site?.lenis?.velocity || 0;
     boost += (Math.min(40, Math.abs(vel)) * 14 - boost) * Math.min(1, dt * 4);
     skew += ((dir * Math.max(-8, Math.min(8, vel * 0.35))) - skew) * Math.min(1, dt * 6);
     x += dir * (base + boost) * dt * (vel < 0 ? -1 : 1);
-    const hw = half();
-    if (x <= -hw) x += hw;
-    if (x > 0) x -= hw;
+    if (period > 0) { x %= period; if (x > 0) x -= period; }
     track.style.transform = `translate3d(${x.toFixed(2)}px,0,0) skewX(${skew.toFixed(2)}deg)`;
   };
   let active = false;

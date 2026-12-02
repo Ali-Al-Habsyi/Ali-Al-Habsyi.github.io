@@ -15,6 +15,7 @@
 import { createStage, qPoint } from '../core/stage.js';
 import { clamp, lerp, damp, TAU, el, $, $$, tip, isTouch, bindSeg, bindRange, paintRange } from '../core/utils.js';
 import { compile, solve } from './explorer/engine.js';
+import { landing } from './_offscreen.js';
 
 const BASE = new URL('../../data/explorer/', import.meta.url);
 const TOL = 1e-12;
@@ -155,9 +156,11 @@ export default function init(section, site = {}) {
   const redrawAll = () => { stage.invalidate(); trace.invalidate(); strip.invalidate(); };
 
   // animation clock: advances the replayed solve and the intro, independent of which canvas is on screen
-  let tickRaf = 0, tickLast = 0;
+  let tickRaf = 0, tickLast = 0, onScreen = true, held = false;
   function kick() { if (!tickRaf) { tickLast = performance.now(); tickRaf = requestAnimationFrame(tick); } }
   function tick(now) {
+    // the chapter left the screen: hold the clock (and the redraws) until it comes back
+    if (!onScreen) { tickRaf = 0; held = true; return; }
     const dt = clamp((now - tickLast) / 1000, 0, 0.05); // a rAF stamp can precede the kick() time
     tickLast = now;
     let busy = false;
@@ -1175,16 +1178,23 @@ export default function init(section, site = {}) {
   }
   const ioPre = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { loadIndex().catch(() => {}); ioPre.disconnect(); } }, { rootMargin: '120% 0px' });
   ioPre.observe(section); ios.push(ioPre);
-  const ioStart = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { start(); ioStart.disconnect(); } }, { threshold: 0.22 });
+  const ioHold = new IntersectionObserver((en) => {
+    onScreen = en[en.length - 1].isIntersecting;
+    if (onScreen && held) { held = false; kick(); }
+  });
+  ioHold.observe(section); ios.push(ioHold);
+  // (a menu or palette jump that only flies past the chapter does not start it: see landing())
+  const ioStart = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting) && landing(stageEl)) { start(); ioStart.disconnect(); } }, { threshold: 0.22 });
   ioStart.observe(stageEl); ios.push(ioStart);
+  const bankEl = q('.xp-bankcv');
   const ioBank = new IntersectionObserver((en) => {
-    if (!en.some((e) => e.isIntersecting)) return;
+    if (!en.some((e) => e.isIntersecting) || !landing(bankEl)) return;
     ioBank.disconnect();
     start();
     if (reduced || !gsap) { S.bankIn = 1; bank.invalidate(); return; }
     gsap.to(S, { bankIn: 1, duration: 1.6, ease: 'power2.out', delay: 0.15, onUpdate: () => bank.invalidate() });
   }, { threshold: 0.3 });
-  ioBank.observe(q('.xp-bankcv')); ios.push(ioBank);
+  ioBank.observe(bankEl); ios.push(ioBank);
 
   // read-only probe for automated checks
   Object.defineProperty(section, '__explorer', {

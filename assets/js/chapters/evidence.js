@@ -16,6 +16,7 @@
 //      threshold acts on the real per-tensor smallest moves and coefficient values
 
 import { createStage } from '../core/stage.js';
+import { landing } from './_offscreen.js';
 import { C, clamp, lerp, rng, signal, bindSeg, bindRange, tip, el, $, $$, isTouch } from '../core/utils.js';
 
 const DATA_URL = new URL('../../data/evidence/evidence.json', import.meta.url);
@@ -76,11 +77,11 @@ export default async function init(section, site = {}) {
   const offs = [], ios = [], tweens = [];
   const on = (t, ev, fn, opt) => { if (!t) return; t.addEventListener(ev, fn, opt); offs.push(() => t.removeEventListener(ev, fn, opt)); };
   const tw = (t) => { if (t) tweens.push(t); return t; };
-  /** run fn once when node is well in view (immediately with reduced motion) */
+  /** run fn once when node is well in view (immediately with reduced motion); not while a jump flies past it */
   const once = (node, fn, threshold = 0.3) => {
     if (!node) return;
     if (reduced) { fn(); return; }
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && landing(node)) { io.disconnect(); fn(); } }, { threshold });
     io.observe(node); ios.push(io);
   };
 
@@ -681,6 +682,7 @@ export default async function init(section, site = {}) {
     return c;
   };
   function drawRace(g, t, dt, s) {
+    if (!s.visible) return; // off screen (a redraw requested far from the viewport): nothing to show
     if (R.running) {
       R.clock = Math.min(R.umax, R.clock + (dt / R.dur) * R.umax);
       let changed = false;
@@ -969,7 +971,7 @@ export default async function init(section, site = {}) {
     return `<b>${c.fit}</b> · readout for {${c.src.replace(/\+/g, ', ')}}<br>closed-form value ${c.k + 1} of ${c.of}: <b>${sci(c.v, 3)}</b><br><span class="t-dim">${Math.abs(c.v) > P.tau ? '|b| > τ' : '|b| ≤ τ'} · proposal-fusion/fits/${c.fit}/readouts.json</span>`;
   }
   function drawAudit(g, t, dt, s) {
-    if (!colOf) return;
+    if (!colOf || !s.visible) return; // off screen: the layers are rendered when the field comes near
     if (!P.layerOk) renderLayers(s);
     g.clearRect(0, 0, s.w, s.h);
     g.drawImage(base, 0, 0, s.w, s.h);
@@ -1022,9 +1024,14 @@ export default async function init(section, site = {}) {
       if (i >= 0) showTip(e.clientX, e.clientY - 10, auditTip(i), e); else tip.hide();
     },
   }) : null;
-  const roAudit = auditEl ? new ResizeObserver(() => { layoutAudit(); auditStage?.invalidate(); }) : null;
-  if (auditEl) { layoutAudit(); roAudit.observe(auditEl); }
-  document.fonts?.ready?.then(() => { P.layerOk = false; auditStage?.invalidate(); raceStage?.invalidate(); });
+  // the two layer bitmaps (every one of the 34,186 dots, twice) are rendered as the field comes within a
+  // viewport of the screen, not when the chapter is initialised far away
+  let auditNear = false;
+  const preRender = () => { if (auditNear && auditStage && colOf && !P.layerOk && auditStage.w > 1) renderLayers(auditStage); };
+  const roAudit = auditEl ? new ResizeObserver(() => { layoutAudit(); preRender(); auditStage?.invalidate(); }) : null;
+  const ioAudit = auditEl ? new IntersectionObserver((entries) => { auditNear = entries[entries.length - 1].isIntersecting; preRender(); }, { rootMargin: '100% 0px' }) : null;
+  if (auditEl) { layoutAudit(); roAudit.observe(auditEl); ioAudit.observe(auditEl); }
+  document.fonts?.ready?.then(() => { P.layerOk = false; preRender(); auditStage?.invalidate(); raceStage?.invalidate(); });
 
   // threshold slider (log10 τ) with ticks at the real landmarks
   const ticksEl = q('[data-ev-ticks]');
@@ -1090,7 +1097,7 @@ export default async function init(section, site = {}) {
       offs.forEach((f) => f()); ios.forEach((o) => o.disconnect());
       tweens.forEach((t) => t.kill?.());
       if (gsap) { gsap.killTweensOf(rows); gsap.killTweensOf(A); gsap.killTweensOf(P); }
-      roChart.disconnect(); roAudit?.disconnect();
+      roChart.disconnect(); roAudit?.disconnect(); ioAudit?.disconnect();
       raceStage?.destroy(); auditStage?.destroy();
       cancelAnimationFrame(litRaf); clearTimeout(refreshT);
       tip.hide();
