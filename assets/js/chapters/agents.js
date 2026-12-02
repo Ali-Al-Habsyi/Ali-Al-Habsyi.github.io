@@ -1794,12 +1794,16 @@ function initAlgos(root, ctx) {
   if (ghostFirst && ghostFirst.innerHTML !== STEP_NOTES[0]) ghostFirst.innerHTML = STEP_NOTES[0];
   if (ghostLast && ghostLast.innerHTML !== STEP_NOTES[steps.length - 1]) ghostLast.innerHTML = STEP_NOTES[steps.length - 1] || '';
   const reduced = Boolean(ctx.reduced);
+  // each step is a <button> inside its <li> (the partial); a step without one is made focusable itself
+  steps.forEach((li) => { li.__btn = $('button.ag-step', li); });
+  // the note follows the scroll and is not a live region: a step the visitor picks is announced here instead
+  const say = $('[data-a="say"]', block);
   let cur = -1;
   function set(i, animate = true) {
     i = clamp(Math.floor(i), 0, steps.length - 1);
     if (i === cur) return;
     cur = i;
-    steps.forEach((li, k) => { li.classList.toggle('is-active', k === i); li.classList.toggle('is-done', k < i); li.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+    steps.forEach((li, k) => { li.classList.toggle('is-active', k === i); li.classList.toggle('is-done', k < i); (li.__btn || li).setAttribute('aria-current', k === i ? 'step' : 'false'); });
     const ai = i < 3 ? 0 : i < 7 ? 1 : 2;
     cards.forEach((c, k) => c.classList.toggle('is-current', k === ai));
     if (rail) rail.style.transform = `scaleX(${((i + 1) / steps.length).toFixed(4)})`;
@@ -1811,7 +1815,7 @@ function initAlgos(root, ctx) {
   }
   set(0, false);
 
-  const sticky = !reduced && matchMedia('(min-width: 1001px) and (min-height: 700px)').matches && ctx.ScrollTrigger;
+  const sticky = !reduced && matchMedia('(min-width: 1200px) and (min-height: 800px), (min-width: 1001px) and (min-height: 900px)').matches /* = 09-agents.css */ && ctx.ScrollTrigger;
   let st = null, timer = 0, io = null, holdUntil = 0;
   if (sticky) {
     st = ctx.ScrollTrigger.create({
@@ -1820,22 +1824,31 @@ function initAlgos(root, ctx) {
     });
   } else if (!reduced && ctx.ScrollTrigger) {
     const list = $('.ag-algos__cards', block) || block;
+    // the floating step card shows once the steps it narrates have reached the line (before that it would cover them)
+    const shown = (self) => block.classList.toggle('is-on', self.progress > 0);
     st = ctx.ScrollTrigger.create({
       trigger: list, start: 'top 62%', end: 'bottom 62%',
-      onUpdate: (self) => { if (performance.now() > holdUntil) set(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))); },
+      onUpdate: (self) => { shown(self); if (performance.now() > holdUntil) set(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))); },
+      onRefresh: shown,
     });
     st.__free = true;
+    block.classList.add('is-tracked');
+    shown(st);
   }
+  const plain = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
   steps.forEach((li, k) => {
-    li.tabIndex = 0;
     const go = () => {
       if (st && !st.__free) {
         const y = st.start + ((k + 0.5) / steps.length) * (st.end - st.start);
         if (ctx.lenis) ctx.lenis.scrollTo(y, { duration: 1.1 }); else window.scrollTo({ top: y, behavior: 'smooth' });
       } else { holdUntil = performance.now() + 9000; set(k); }
+      if (say) say.textContent = `Step ${k + 1} of ${steps.length}: ${plain(STEP_NOTES[k] || '')}`;
     };
-    li.addEventListener('click', go);
-    li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    li.addEventListener('click', go); // a click on the row's edge too; the button's own keys arrive here as clicks
+    if (!li.__btn) {
+      li.tabIndex = 0;
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    }
   });
   return { destroy() { st?.kill(); io?.disconnect(); clearInterval(timer); } };
 }
@@ -1866,6 +1879,10 @@ function initTower(root, ctx) {
     liveLine.textContent = '';
   };
   boxes.forEach((b) => {
+    // a focused box says itself what it configures (the caption's line shows the same for the eye)
+    const id = b.dataset.box, to = TO[id] || [];
+    b.setAttribute('role', 'img');
+    b.setAttribute('aria-label', to.length ? `${LABEL[id]} configures ${to.map((k) => LABEL[k]).join(', ')}` : `${LABEL[id]}: the system every agent above configures`);
     b.addEventListener('pointerenter', () => focus(b.dataset.box));
     b.addEventListener('pointerleave', blur);
     b.addEventListener('focus', () => focus(b.dataset.box));

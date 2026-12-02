@@ -227,7 +227,11 @@ export default function init(section, site = {}) {
       if (user) syncFader(g);
       wake();
     }
-    function say(text, secs = 4.5) { S.status = text; S.statusUntil = performance.now() + secs * 1000; hudText(); }
+    // the HUD status changes by itself (build progress, drift in and out of view), so it is not a live region: the
+    // visually hidden [data-hud-say] announces only the port's arrival with its check result, and the visitor's actions
+    const hudSay = $('[data-hud-say]', root);
+    const announce = (t) => { if (hudSay && hudSay.textContent !== t) hudSay.textContent = t; };
+    function say(text, secs = 4.5) { S.status = text; S.statusUntil = performance.now() + secs * 1000; hudText(); announce(text); }
 
     /* ---------------------------------------------------------- world */
     let buildCancelled = false, worker = null;
@@ -247,7 +251,7 @@ export default function init(section, site = {}) {
         if (card?.boot) card.boot.textContent = step.parts > 1
           ? `Lens ${step.node} · sub-network ${step.part} / ${step.parts} · ${(WEIGHTS[step.node] * step.part / step.parts).toLocaleString('en-US')} weights`
           : `Lens ${step.node} · ${WEIGHTS[step.node].toLocaleString('en-US')} weights drawn`;
-        setStatus(`Port · ${Math.round((done / total) * 100)}%`);
+        setStatus(`Port · world 7 · ${Math.round((done / total) * 100)}%`); // shown, not announced (the status is not live)
       };
       const finish = (w, s) => {
         if (buildCancelled) return;
@@ -664,7 +668,7 @@ export default function init(section, site = {}) {
     function hudText() {
       if (!S.ready) return;
       const now = performance.now();
-      const status = now < S.statusUntil ? S.status : (S.drift ? (S.inView ? 'Port · live · drifting' : 'Port · live · paused') : 'Port · live');
+      const status = now < S.statusUntil ? S.status : (S.drift ? (S.inView ? 'Port · live · drifting' : 'Port · drift paused') : 'Port · live');
       const z = Array.from(S.z, (v) => fmtZ(v)).join(' ');
       const ms = S.ms ? `${S.ms.toFixed(S.ms < 10 ? 1 : 0)} ms` : '—';
       const key = `${status}|${S.label}|${z}|${ms}`;
@@ -1060,9 +1064,11 @@ export default function init(section, site = {}) {
         hud.check.classList.toggle('is-ok', S.checked.allExact);
         hud.check.classList.toggle('is-bad', !S.checked.allExact);
         proof.fill(S.checked, s);
+        announce(`Port live · port check ${S.checked.allExact ? 'bit-identical' : 'mismatch'}`);
       } catch (err) {
         setCheck('reference unavailable');
         proof.fail();
+        announce('Port live · port check: reference unavailable');
         console.warn('[reality] port check skipped:', err.message);
       }
     }
@@ -1075,6 +1081,14 @@ export default function init(section, site = {}) {
       // until the success text replaces it, the verdict keeps that text's size (its .rl-ghost in the partial): a
       // shorter message goes into the visible half only
       const verdictSay = $('[data-proof-say]', verdict) || verdict;
+      // the table's scroller (a phone) is a tab stop only while it hides columns: the keys can then scroll it
+      const scroller = $('.rl-proof__scroll', proot);
+      if (scroller && 'ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+          if (scroller.scrollWidth > scroller.clientWidth + 1) scroller.setAttribute('tabindex', '0'); else scroller.removeAttribute('tabindex');
+        });
+        ro.observe(scroller); ros.push(ro);
+      }
       let sample = null, panels = null, hoverCol = -1;
       const GL = { m: 0, title: 0, rowH: 0, labH: 0, pw: 0, ph: 0, gap: 0 };
       function geo(s) {

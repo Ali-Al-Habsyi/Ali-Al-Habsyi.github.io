@@ -228,13 +228,23 @@ jump puts it (below its `scroll-margin-top` and the root's `scroll-padding-top`)
   `cancelJump()` ends any guidance and every hold and voids jumps that still wait.
 
 **Experiments (chapter 15).** `openExperiment(id, { jump })` (result cards with `data-exp`, links to `#xp-E07`
-or `#E07`, the palette, a deep link) waits until every chapter has started, then sends the cancelable window
-event `creation:experiment` (`detail.id`). Chapter 15 handles it (`preventDefault()`), opens that page and
-moves the page there itself in one movement; the core then ends its own guidance and holds (`cancelJump()`)
-and keeps its reveals waiting until that movement is over. Not handled: the plain jump to `#experiments`.
-`window.__site.pendingExperiment` carries the id to a chapter 15 that starts after the event. A wheel, touch,
-key or click while the chapters start leaves the page to the visitor (no movement; the pending id still
-opens the page). `jump: true` (a deep link) shows chapter 15 at once and holds it while the chapters start.
+or `#E07`, the palette, a deep link) needs only chapter 15: it starts it at once if it has not started yet (out
+of page order, `window.__site.startChapter`; the sorted refreshes that follow put its triggers in order), then
+sends the cancelable window event `creation:experiment` (`detail.id`). Chapter 15 handles it
+(`preventDefault()`), opens that page and moves the page there itself in one movement; the core then ends its
+own guidance and holds (`cancelJump()`) and keeps its reveals waiting until that movement is over. The other
+chapters that have not started wait until it is over too, then start in page order while the view is kept.
+Not handled: the plain jump to `#experiments`. `window.__site.pendingExperiment` carries the id to a chapter 15
+that starts after the event. A wheel, touch, key or click while chapter 15 starts leaves the page to the
+visitor (no movement; the pending id still opens the page). `jump: true` (a deep link) shows chapter 15 at
+once and holds it there meanwhile, so its own movement is short.
+
+**The view is kept while chapters start.** A chapter that starts above what the visitor is looking at (and
+every ScrollTrigger refresh until 4 s after the last chapter has started) would push the content down: the core
+measures the block of `#main` at the middle of the screen before and moves the page with it before the frame
+is painted (`core/chapters.js` keepView, `followBy` in `core/motion.js`; a wheel's Lenis animation keeps its
+course). The browser's own scroll anchoring does not manage this page (its transforms and pins suppress it).
+Not while a jump is guided or held, or chapter 15 moves to a page: those keep their own target in place.
 
 **A chapter that scrolls the page itself.** A short `lenis.scrollTo(y, { duration })` (a scrub stop, a
 button that brings a stage into view) needs nothing: it ends any guidance or hold by itself. A chapter that

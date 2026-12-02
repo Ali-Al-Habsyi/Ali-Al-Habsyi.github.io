@@ -105,7 +105,7 @@ export function initChapters() {
     ready();
     return out;
   })());
-  if (window.__site) Object.assign(window.__site, { loadAllChapters: all, holdChapterStarts: holdStarts });
+  if (window.__site) Object.assign(window.__site, { loadAllChapters: all, holdChapterStarts: holdStarts, startChapter: startNow });
   return { loadAll: all };
 }
 
@@ -131,7 +131,16 @@ function releaseStarts() {
   };
   next();
 }
-const startAllowed = (section) => (startHolds ? new Promise((go) => waitingStarts.push({ section, go })) : null);
+const urgent = new WeakSet();
+const startAllowed = (section) => (startHolds && !urgent.has(section) ? new Promise((go) => waitingStarts.push({ section, go })) : null);
+// window.__site.startChapter(section): start this one now, out of page order and past any hold (chapter 15 for a
+// result card: the sorted refreshes that follow put its triggers in order). Resolves when it has started.
+function startNow(section) {
+  urgent.add(section);
+  const i = waitingStarts.findIndex((w) => w.section === section);
+  if (i >= 0) waitingStarts.splice(i, 1)[0].go();
+  return load(section);
+}
 
 // a new task (not throttled in a background tab, unlike timers): the browser can paint a frame in between
 const nextTask = () => new Promise((resolve) => {

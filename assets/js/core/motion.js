@@ -120,34 +120,46 @@ export function experimentFromHash(hash) {
   return m ? `E${m[1]}${m[2].toLowerCase()}` : null;
 }
 
-// Open one experiment of chapter 15 (result cards, the palette, #xp-E07 links). Once every chapter exists,
-// the cancelable window event "creation:experiment" goes out: the experiments chapter opens that page and, if
-// it handles the event (preventDefault), scrolls to it itself in one movement; otherwise the plain jump to
+// Open one experiment of chapter 15 (result cards, the palette, #xp-E07 links). Once chapter 15 exists, the
+// cancelable window event "creation:experiment" goes out: the experiments chapter opens that page and, if it
+// handles the event (preventDefault), moves the page there itself in one movement; otherwise the plain jump to
 // #experiments runs. window.__site.pendingExperiment covers a chapter that starts after the event.
-// jump (a deep link): the page shows the chapter at once and holds it there while the other chapters start,
-// so the chapter's own movement to the page is short. A jump asked for while this one waits for the chapters
-// wins: this one then moves nothing. So does the visitor: a wheel, a touch, a key or a click while the chapters
-// start leaves the page theirs (chapter 15 still opens the experiment from pendingExperiment if it starts
-// later, without moving the page). Resolves to true when the chapter handled it.
+// Only chapter 15 has to exist for this: it starts at once if it has not yet (out of page order), and the
+// chapters that have not started wait until its movement is over, so they neither cost it frames nor move the
+// page under it (then they start in page order, and the view is kept: core/chapters.js keepView).
+// jump (a deep link): the page shows the chapter at once and holds it there meanwhile, so the chapter's own
+// movement to the page is short. A jump asked for while this one waits wins: this one then moves nothing. So
+// does the visitor: a wheel, a touch, a key or a click while chapter 15 starts leaves the page theirs (it still
+// opens the experiment from pendingExperiment if it starts later, without moving the page).
+// Resolves to true when the chapter handled it.
 export function openExperiment(id, { jump = false } = {}) {
   const site = window.__site || {};
   const chapter = document.getElementById('experiments');
   site.pendingExperiment = id;
-  let ready = null, taken = false;
-  const take = () => { taken = true; };
-  if (jump && chapter) ready = scrollToTarget(chapter, { immediate: true, hold: 15000 });
-  else { cancelJump(); ready = chaptersSettled(); }
+  if (jump && chapter) scrollToTarget(chapter, { immediate: true, hold: 15000 });
+  else cancelJump();
   const req = jumpSerial;
+  const release = site.chaptersReady ? null : site.holdChapterStarts?.() || null;
+  const ready = chapter && site.startChapter ? Promise.resolve(site.startChapter(chapter)).catch(() => {}) : chaptersSettled();
+  let taken = false;
+  const take = () => { taken = true; };
   if (ready) TAKEOVER.forEach((ev) => addEventListener(ev, take, capture));
   return (ready || Promise.resolve()).then(() => new Promise((resolve) => requestAnimationFrame(() => {
     TAKEOVER.forEach((ev) => removeEventListener(ev, take, capture));
-    if (req !== jumpSerial || taken) { if (site.pendingExperiment === id) site.pendingExperiment = null; resolve(false); return; }
+    if (req !== jumpSerial || taken) { if (site.pendingExperiment === id) site.pendingExperiment = null; release?.(); resolve(false); return; }
     const ev = new CustomEvent('creation:experiment', { detail: { id }, cancelable: true });
     const handled = !window.dispatchEvent(ev);
-    if (handled) { cancelJump(); startHoming(); } // the chapter moves the page itself now: nothing may pull it back
-    else if (chapter && !jump) scrollToTarget(chapter);
+    if (handled) { cancelJump(); startHoming(); afterHoming(release); } // the chapter moves the page itself now
+    else { release?.(); if (chapter && !jump) scrollToTarget(chapter); }
     resolve(handled);
   })));
+}
+// chapters held back for chapter 15's own movement start once it is over (or the visitor has taken over)
+function afterHoming(release) {
+  if (!release) return;
+  const t0 = performance.now();
+  const wait = () => { if ((Number.isFinite(window.__site?.flightTo) || homing()) && performance.now() - t0 < 6000) setTimeout(wait, 100); else release(); };
+  setTimeout(wait, 300);
 }
 
 // ---------------------------------------------------------------------------------------------------- jumps

@@ -1123,8 +1123,11 @@ function initLab(section, { gsap, ST, reduced }) {
     el, val: $('[data-k="val"]', el), meta: $('[data-k="meta"]', el), line: $('.vcard__line', el), area: $('.vcard__area', el),
   }));
   const mat = $('.vmat', root);
-  const cells = [];
-  if (mat) {
+  // the partial carries the 16 cells (the card keeps its height when this module starts); built here if missing
+  const cells = mat ? $$('.vmat__c[data-e]', mat).sort((a, b) => +a.dataset.e - +b.dataset.e) : [];
+  if (mat && cells.length !== 16) {
+    cells.forEach((c) => c.remove()); cells.length = 0;
+    $$('.vmat__h', mat).slice(5).forEach((h) => h.remove());
     for (let i = 0; i < 4; i++) {
       const head = document.createElement('span');
       head.className = 'vmat__h'; head.setAttribute('aria-hidden', 'true'); head.textContent = `D${i + 1}`;
@@ -1441,8 +1444,11 @@ function initLab(section, { gsap, ST, reduced }) {
     R = clamp(Math.min(W, H) * 0.15, 54, 96);
     field.setSize(W, H, R);
     field.setTime(simT);
+    // a lens at its home keeps its tag (18 px under the lens, about 23 px tall) above the HUD bar over the stage's foot
+    const hudEl = $('.vlab__hud', stageEl);
+    const homeMax = Math.max(R * 0.5, Math.min(H - R * 0.5, (hudEl ? hudEl.offsetTop : H) - R - 46));
     lenses.forEach((L) => {
-      if (!L.placed || firstSize) { const [u, v] = home(L.i); L.u = u; L.v = v; L.placed = true; }
+      if (!L.placed || firstSize) { const [u, v] = home(L.i); L.u = u; L.v = Math.min(v, homeMax / H); L.placed = true; }
       L.tx = clamp(L.u * W, R * 0.5, W - R * 0.5); L.ty = clamp(L.v * H, R * 0.5, H - R * 0.5);
       L.x = L.tx; L.y = L.ty;
       L.btn?.style.setProperty('--d', `${Math.round(2 * R)}px`);

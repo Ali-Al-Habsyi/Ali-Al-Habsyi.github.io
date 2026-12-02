@@ -175,33 +175,33 @@
             </div>
             <p class="ag-algos__intro">“Reinforcement Learning Configuror with state-space (s<sup>3</sup>, a<sup>3</sup>, loss-configuration(r)), first lower-order reinforcement learner hyperparameters, first lower-order reinforcement learner action space). One such a first lower-order learner by reinforcement is [NavigatorDRL].”</p>
           </div>
-          <div class="ag-algos__cards" role="list">
-            <article class="ag-algo panel" role="listitem" data-algo="0">
+          <div class="ag-algos__cards">
+            <article class="ag-algo panel" data-algo="0">
               <header class="ag-algo__head"><span class="ag-algo__n">01</span><h4>Algorithm 1<small>First Preliminary Algorithm.</small></h4></header>
               <ol class="ag-algo__steps">
-                <li data-step="0"><span class="ag-pc" aria-hidden="true"></span><tex>(s',a',r')</tex> ← Environment Learning: Exploring Starts (e.g.)</li>
-                <li data-step="1"><span class="ag-pc" aria-hidden="true"></span><tex>(\pi_A,\pi_C)</tex> ← Navigation Learning: PPO (e.g.)</li>
-                <li data-step="2"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex> □</li>
+                <li data-step="0"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span><tex>(s',a',r')</tex> ← Environment Learning: Exploring Starts (e.g.)</button></li>
+                <li data-step="1"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span><tex>(\pi_A,\pi_C)</tex> ← Navigation Learning: PPO (e.g.)</button></li>
+                <li data-step="2"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex> □</button></li>
               </ol>
             </article>
-            <article class="ag-algo panel" role="listitem" data-algo="1">
+            <article class="ag-algo panel" data-algo="1">
               <header class="ag-algo__head"><span class="ag-algo__n">02</span><h4>Algorithm 2<small>Second Preliminary Algorithm.</small></h4></header>
               <ol class="ag-algo__steps">
-                <li data-step="3"><span class="ag-pc" aria-hidden="true"></span><tex>(s^2,a^2,r^2)</tex> ← Environment Learning: Exploring starts over <tex>\{s^2,a^2\}</tex></li>
-                <li data-step="4"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<tex>(\pi,[\text{CrossDL}]_{\mathcal D_f})</tex></li>
-                <li data-step="5"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex></li>
-                <li data-step="6"><span class="ag-pc" aria-hidden="true"></span>Re-define <tex>\{s^2,a^2,r^2\}</tex> and vary over loss-configuration. □</li>
+                <li data-step="3"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span><tex>(s^2,a^2,r^2)</tex> ← Environment Learning: Exploring starts over <tex>\{s^2,a^2\}</tex></button></li>
+                <li data-step="4"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<tex>(\pi,[\text{CrossDL}]_{\mathcal D_f})</tex></button></li>
+                <li data-step="5"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex></button></li>
+                <li data-step="6"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Re-define <tex>\{s^2,a^2,r^2\}</tex> and vary over loss-configuration. □</button></li>
               </ol>
             </article>
-            <article class="ag-algo panel" role="listitem" data-algo="2">
+            <article class="ag-algo panel" data-algo="2">
               <header class="ag-algo__head"><span class="ag-algo__n">03</span><h4>Algorithm 3<small>Third Preliminary Algorithm.</small></h4></header>
               <ol class="ag-algo__steps">
-                <li data-step="7"><span class="ag-pc" aria-hidden="true"></span>Environment learning: <tex>\{s,a,r\}\xleftarrow{\text{output}}</tex> Exploring starts over <span class="ag-nb"><tex>\{s,a,\text{loss-configuration}(r,L)\}</tex>.</span></li>
-                <li data-step="8"><span class="ag-pc" aria-hidden="true"></span>Navigation Learning: <tex>\{\pi\}</tex> ← PPO e.g.</li>
-                <li data-step="9"><span class="ag-pc" aria-hidden="true"></span>Target Generation ← Gen.</li>
-                <li data-step="10"><span class="ag-pc" aria-hidden="true"></span><tex>\{s,a,r\}</tex> ← Environment Learning: ExploringStarts (e.g.)</li>
-                <li data-step="11"><span class="ag-pc" aria-hidden="true"></span><tex>(\pi_A,\pi_C)</tex> ← Navigation Learning: PPO (e.g.)</li>
-                <li data-step="12"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<span class="ag-nb"><tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex>.</span> □</li>
+                <li data-step="7"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Environment learning: <tex>\{s,a,r\}\xleftarrow{\text{output}}</tex> Exploring starts over <span class="ag-nb"><tex>\{s,a,\text{loss-configuration}(r,L)\}</tex>.</span></button></li>
+                <li data-step="8"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Navigation Learning: <tex>\{\pi\}</tex> ← PPO e.g.</button></li>
+                <li data-step="9"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Target Generation ← Gen.</button></li>
+                <li data-step="10"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span><tex>\{s,a,r\}</tex> ← Environment Learning: ExploringStarts (e.g.)</button></li>
+                <li data-step="11"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span><tex>(\pi_A,\pi_C)</tex> ← Navigation Learning: PPO (e.g.)</button></li>
+                <li data-step="12"><button type="button" class="ag-step"><span class="ag-pc" aria-hidden="true"></span>Gen. ← Generation<span class="ag-nb"><tex>(\pi_A,\pi_C,[\text{CrossDL}]_{\mathcal D_f})</tex>.</span> □</button></li>
               </ol>
             </article>
           </div>
@@ -209,10 +209,11 @@
                in the page is that of the two invisible copies below (the notes of the first and the last step, which the
                reader rests on before and after the algorithms), so the chapter keeps one height whatever the step; the
                visible panel sits at the bottom of that box and may grow above it while it floats -->
+          <span class="sr-only" aria-live="polite" data-a="say"></span>
           <div class="ag-algos__foot">
             <div class="ag-algos__panel">
               <div class="ag-algos__rail" aria-hidden="true"><i></i></div>
-              <p class="ag-algos__note" aria-live="polite"><span class="ag-algos__count t-micro" data-a="count">Step 01 / 13</span><span data-a="note">Environment learning first: state–action–reward tuples (s′, a′, r′) are gathered, for example by exploring starts. In the walker above every episode starts afresh from D1.</span></p>
+              <p class="ag-algos__note"><span class="ag-algos__count t-micro" data-a="count">Step 01 / 13</span><span data-a="note">Environment learning first: state–action–reward tuples (s′, a′, r′) are gathered, for example by exploring starts. In the walker above every episode starts afresh from D1.</span></p>
             </div>
             <div class="ag-algos__ghosts" aria-hidden="true">
               <div class="ag-algos__panel"><div class="ag-algos__rail"><i></i></div><p class="ag-algos__note"><span class="ag-algos__count t-micro">Step 01 / 13</span><span data-a-ghost="first">Environment learning first: state–action–reward tuples (s′, a′, r′) are gathered, for example by exploring starts. In the walker above every episode starts afresh from D1.</span></p></div>
@@ -256,7 +257,7 @@
           </svg>
           <p class="ag-tower__etc t-micro">Et cetera.</p>
         </div>
-        <figcaption>Redrawn from <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;21</cite>. Hover or focus a box to see what it configures. “Note that there is no limit to CompletionExpansionDRL” (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;20</cite>).<span class="ag-tower__live" aria-live="polite"></span></figcaption>
+        <figcaption>Redrawn from <cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">CREATION__CONSTRUCTION_CYCLE_2 · p.&nbsp;21</cite>. Hover or focus a box to see what it configures. “Note that there is no limit to CompletionExpansionDRL” (<cite class="ag-ref" title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2 · p.&nbsp;20</cite>).<span class="ag-tower__live" aria-hidden="true"></span></figcaption>
       </figure>
       <div class="col-side prose ag-ooe" data-reveal="up" data-delay="0.1">
         <p class="t-micro ag-eyebrow">Two-layered optimal online explorer</p>

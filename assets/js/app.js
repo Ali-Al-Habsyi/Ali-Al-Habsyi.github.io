@@ -98,10 +98,10 @@ async function boot() {
   // re-measure once everything (images, fonts) is in
   window.addEventListener('load', sortedRefresh);
   // Deep links: index.html#evidence lands on the section at once, index.html#xp-E07 (or #E07) shows chapter 15 at
-  // once and opens experiment E07 there (the chapter moves to its page itself once every chapter has started). The
-  // landing is held in place while the chapters above start and keep growing (fonts, images, data, modules
-  // building their parts), until the visitor scrolls, presses a key or touches the page, something else moves
-  // it, or 15 s after the last chapter has started (core/motion.js holdPlace).
+  // once and opens experiment E07 there (chapter 15 starts first and moves to its page itself; the other chapters
+  // start after that movement). The landing is held in place while the chapters above start and keep growing
+  // (fonts, images, data, modules building their parts), until the visitor scrolls, presses a key or touches the
+  // page, something else moves it, or 15 s after the last chapter has started (core/motion.js holdPlace).
   const exp = experimentFromHash(location.hash);
   const chapter15 = document.getElementById('experiments');
   if (exp && chapter15) {

@@ -649,7 +649,8 @@
           </div>
           <div class="xp-ex__side">
             <p class="t-micro xp-ex__k">Test samples · per-sample NMSE</p>
-            <div class="xp-strip" role="group" aria-label="Choose a test sample" data-xp-strip></div>
+            <!-- 16 placeholders until the samples load (the strip has its final height from the start); experiments.js replaces them -->
+            <div class="xp-strip" role="group" aria-label="Choose a test sample" aria-busy="true" data-xp-strip><button type="button" disabled><span>#1</span><b>—</b><i></i></button><button type="button" disabled><span>#2</span><b>—</b><i></i></button><button type="button" disabled><span>#3</span><b>—</b><i></i></button><button type="button" disabled><span>#4</span><b>—</b><i></i></button><button type="button" disabled><span>#5</span><b>—</b><i></i></button><button type="button" disabled><span>#6</span><b>—</b><i></i></button><button type="button" disabled><span>#7</span><b>—</b><i></i></button><button type="button" disabled><span>#8</span><b>—</b><i></i></button><button type="button" disabled><span>#9</span><b>—</b><i></i></button><button type="button" disabled><span>#10</span><b>—</b><i></i></button><button type="button" disabled><span>#11</span><b>—</b><i></i></button><button type="button" disabled><span>#12</span><b>—</b><i></i></button><button type="button" disabled><span>#13</span><b>—</b><i></i></button><button type="button" disabled><span>#14</span><b>—</b><i></i></button><button type="button" disabled><span>#15</span><b>—</b><i></i></button><button type="button" disabled><span>#16</span><b>—</b><i></i></button></div>
             <dl class="xp-ex__facts">
               <div><dt>Test NMSE · all 2,000</dt><dd data-c="split">0.0316</dd></div>
               <div><dt>Median per sample · all 2,000</dt><dd data-c="p50">0.0181</dd></div>

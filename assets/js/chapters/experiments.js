@@ -224,6 +224,16 @@ export default function init(section, site = {}) {
     B.pstep = step;
     let x = padX;
     PORTS.forEach((p, i) => { if (i && p.act !== PORTS[i - 1].act) x += step * 0.75; p.x = x; x += step; });
+    // chapter names above the ports: one row where they fit, a second, staggered row where two would touch (a tablet),
+    // none where even that fails (the tooltip and the numbers remain)
+    lctx.font = '500 9px "JetBrains Mono", monospace';
+    const last = [-Infinity, -Infinity];
+    PORTS.forEach((p) => {
+      p.row = -1;
+      if (B.small) return;
+      const hw = lctx.measureText(p.short.toUpperCase()).width / 2;
+      for (let r = 0; r < 2; r++) if (p.x - hw >= last[r] + 6) { p.row = r; last[r] = p.x + hw; break; }
+    });
     B.jstep = (s.w - 2 * padX) / Math.max(1, X.length - 1);
     X.forEach((e, i) => { e.jx = padX + i * B.jstep; });
     B.cables = [];
@@ -302,10 +312,10 @@ export default function init(section, site = {}) {
       g.fillStyle = pHot ? C.ink : pOn ? C.ink3 : C.ink4;
       g.font = `600 ${small ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
       g.fillText(p.num, p.x, portY - (small ? 17 : 20));
-      if (!small) {
+      if (!small && p.row >= 0) {
         g.font = '500 9px "JetBrains Mono", monospace';
         g.fillStyle = pHot ? C.ink2 : C.ink3;
-        g.fillText(p.short.toUpperCase(), p.x, portY - 33);
+        g.fillText(p.short.toUpperCase(), p.x, portY - 33 - p.row * 10);
       }
     }
     // idle jacks
@@ -1333,7 +1343,8 @@ export default function init(section, site = {}) {
   function buildStrip() {
     if (!stripEl || !EX.meta) return;
     const m = EX.meta.nodes[EX.node], mx = Math.max(...m.perSample);
-    stripEl.innerHTML = '';
+    stripEl.innerHTML = ''; // also the 16 placeholders of the partial
+    stripEl.removeAttribute('aria-busy');
     m.perSample.forEach((e, i) => {
       const b = el('button', { type: 'button', 'aria-pressed': String(i === EX.i), 'aria-label': `Test sample ${i + 1}, per-sample NMSE ${f4(e)}`, style: `--e:${Math.max(6, (e / mx) * 100)}%` },
         [el('span', {}, [`#${i + 1}`]), el('b', {}, [f4(e)]), el('i', { 'aria-hidden': 'true' })]);
@@ -1411,6 +1422,7 @@ export default function init(section, site = {}) {
       buildStrip(); hudC(); stC?.invalidate(); tick();
     } catch {
       EX.failed = true; stC?.invalidate();
+      stripEl?.removeAttribute('aria-busy');
       section.classList.add('xp-noexamples');
     }
   }
