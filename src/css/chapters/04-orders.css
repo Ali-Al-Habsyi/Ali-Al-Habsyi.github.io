@@ -91,6 +91,8 @@
 #orders .od-stage__label b sup, #orders .od-stage__label b sub { font-size: .62em; }
 #orders .od-stage__hint { position: absolute; z-index: 2; left: 1.4rem; top: 2.7rem; margin: 0; color: var(--ink-4); max-width: calc(100% - 20rem); }
 #orders .od-stage__hint b { color: var(--ink-2); font-weight: 500; }
+#orders .od-hint--touch { display: none; }
+@media (hover: none), (pointer: coarse) { #orders .od-hint--fine { display: none; } #orders .od-hint--touch { display: inline; } }
 #orders .od-status {
   position: absolute; z-index: 2; top: .85rem; right: 1rem; margin: 0; display: inline-flex; align-items: center; gap: .55rem;
   padding: .45rem .75rem; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(5, 7, 15, .72); color: var(--ink-2);
@@ -215,10 +217,12 @@
   #orders .od-plot { grid-row: 3 / span 2; }
 }
 @media (max-width: 760px) {
-  #orders .od-stage { height: min(560px, 118vw); }
+  /* the status chip takes a line of its own under the label: the frame grows by it, and the graph
+     (orders.js layout) starts below it */
+  #orders .od-stage { height: calc(min(560px, 118vw) + 2.4rem); }
   #orders .od-stage__label { max-width: calc(100% - 2.4rem); }
   #orders .od-stage__hint { display: none; }
-  #orders .od-status { top: 2.5rem; right: auto; left: .9rem; padding: .32rem .65rem; }
+  #orders .od-status { top: 2.5rem; right: auto; left: .9rem; padding: .32rem .65rem; letter-spacing: .08em; }
   #orders .od-cap { bottom: 4.6rem; }
   #orders .od-hud { gap: .25rem .9rem; padding: .7rem .9rem; }
   #orders .od-hud__opt, #orders .od-hud__live { display: none; }

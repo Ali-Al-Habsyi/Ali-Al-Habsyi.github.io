@@ -262,9 +262,25 @@ export default function init(section, site = {}) {
   const stage = createStage(stageEl, { canvas, draw, onPointer, onResize, maxDpr: 1.75 });
   function onResize(st) {
     S.w = st.w; S.h = st.h;
-    const small = st.w < 640;
-    S.cx = st.w / 2; S.cy = st.h * (small ? 0.5 : 0.49);
-    S.R = Math.max(40, Math.min(st.w * (small ? 0.4 : 0.36), st.h * (small ? 0.32 : 0.35)));
+    layout();
+  }
+  // The graph and its node labels fit in the band between the overlays: the label, the hint and the status
+  // chip above (the chip measured with its longest text, so the graph does not move when the text changes),
+  // the HUD below. Layout boxes (offset*), so a reveal transform on the stage does not skew the measure.
+  const RING = 27, GAP = 6; // node labels sit about 27 px outside the node centres
+  function layout() {
+    const small = S.w < 640;
+    let top = 0;
+    let keep = null;
+    if (statusTxt) { keep = statusTxt.innerHTML; statusTxt.textContent = 'Holds · two interlinks swap into two'; }
+    for (const el of overTop) if (el.offsetParent) top = Math.max(top, el.offsetTop + el.offsetHeight);
+    if (statusTxt) statusTxt.innerHTML = keep;
+    let bot = S.h;
+    if (hudEl && hudEl.offsetParent) bot = hudEl.offsetTop + (parseFloat(getComputedStyle(hudEl).paddingTop) || 0);
+    if (!(bot > top + 120)) { top = 0; bot = S.h; } // overlays not laid out yet: use the whole frame
+    const free = bot - top - 2 * GAP;
+    S.cx = S.w / 2; S.cy = top + GAP + free / 2;
+    S.R = Math.max(40, Math.min(S.w * (small ? 0.4 : 0.36), free / 2 - RING));
   }
   const px = (x, y) => S.cx + (x * S.cs - y * S.sn) * S.R;
   const py = (x, y) => S.cy + (x * S.sn + y * S.cs) * S.R;
