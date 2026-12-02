@@ -102,7 +102,8 @@ spacing. Motion must explain the concept, not decorate it.
 
 ## Content rules
 
-* Base every statement on the two source repositories:
+* Base every statement on the three source repositories (the rules for Claude-CCycleI-2-Result1 are
+  under Act V below):
   `/home/user/ali-al-habsyi/claude-ccyclei-2` (Claude-CCycleI-2) and
   `/home/user/ali-al-habsyi/creation-ccyclei-24-prime` (Creation-CCycleI-24-PRIME). Read the relevant
   pages yourself (`pdftotext -layout "<pdf>" - | grep -n -i "<term>"`, then read around the hits;
@@ -176,7 +177,17 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
   sizing inside `createStage`), and its visibility observer reads the latest entry of a batch, so a
   canvas that leaves and re-enters the viewport quickly never stays paused. In your own
   `IntersectionObserver` callbacks, read `entries[entries.length - 1]`, not `([e])`.
-* **Film grain** is static; the only page-wide per-frame work is Lenis/GSAP's ticker and the cursor.
+* **A page at rest renders no frames** (core): Lenis runs on GSAP's ticker only while a scroll animates,
+  GSAP's ticker sleeps when no tween runs, marquees loop on the compositor (a Web Animation of
+  `translate`), the cursor ring stops once it has caught up and the film grain is static. Keep it that
+  way: animate only while visible (`createStage` does), no permanent `gsap.ticker` listeners or
+  `requestAnimationFrame` loops, no `repeat: -1` tweens off screen.
+* **`.is-far`** (core): infinite CSS loops are paused off screen (sections, and the blocks and block
+  children of a section that hold a loop). One-shot CSS animations are not paused: under an element
+  that leaves the screen, or starting under one, they run to their end at once. So do not rely on a
+  one-shot CSS animation waiting until it is seen; start it from a ScrollTrigger or an observer instead.
+  Prefer `background-color` to the `background` shorthand in `@keyframes` (Chromium repaints the whole
+  page in every frame while such an animation is paused).
 
 ## Act V and the third repository (Claude-CCycleI-2-Result1)
 
@@ -199,7 +210,10 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
   `window` event `creation:experiment` with `detail.id` ("E07", "E07b", …). The experiments chapter
   opens that experiment (reading `pendingExperiment` on init as well), scrolls to it itself and calls
   `preventDefault()`, so the visitor arrives in one movement; if nobody handles the event, the core
-  jumps to `#experiments`.
+  jumps to `#experiments`. The address then reads `#xp-E07`: `index.html#xp-E07` (or `#E07`) opens that
+  experiment on load, and so does any in-page link to `#xp-E07`. The ⌘K palette lists every experiment
+  row (`#experiments .xp-row[data-id]` with `data-short` and `.xp-row__title`) and opens it the same way
+  (`openExperiment(id)` in `core/motion.js`).
 * **Chapter order** (17 chapters, 5 acts + coda): Act I 01 vision · 02 star · 03 integration · 04 orders —
   Act II 05 cosmos · 06 worm · 07 crossdl · 08 cluster — Act III 09 agents · 10 math — Act IV 11 cycles ·
   12 evidence · 13 explorer — Act V 14 reality · 15 experiments · 16 findings — Coda 17 library.

@@ -83,16 +83,15 @@ function driveLenis(lenis) {
 
 // ScrollTrigger keeps an empty requestAnimationFrame loop alive for the life of the page (its "_rafBugFix", a
 // Firefox repaint workaround), which alone makes the browser render 60 frames a second on a page at rest.
-// Its next request is dropped; ScrollTrigger itself updates from scroll events and Lenis, as before.
+// Its next request is dropped (then requestAnimationFrame is itself again); ScrollTrigger itself updates
+// from scroll events and Lenis, as before.
 function stopIdleLoop() {
   const raf = window.requestAnimationFrame;
   const patched = function (cb) {
-    if (cb?.name === '_rafBugFix') { restore(); return 0; }
+    if (cb?.name === '_rafBugFix') { if (window.requestAnimationFrame === patched) window.requestAnimationFrame = raf; return 0; }
     return raf.call(window, cb);
   };
-  const restore = () => { if (window.requestAnimationFrame === patched) window.requestAnimationFrame = raf; };
   window.requestAnimationFrame = patched;
-  setTimeout(restore, 1000);
 }
 
 /** "E07" from "#xp-E07", "#E07", "#xp-e07b" …; null otherwise. */
