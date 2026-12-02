@@ -1041,9 +1041,11 @@ export default function init(section, site = {}) {
   function syncTChips() { tchips.forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.t === HL.hlT))); }
   tchips.forEach((c) => on(c, 'click', () => { HL.hlT = +c.dataset.t; HL.hover = -1; syncTChips(); stA?.invalidate(); stB?.invalidate(); hudA(); }));
   const Bp = { pts: [], x0: 0, x1: 0, y0: 0, y1: 0 };
+  // the axis keeps clear of the HUD, which wraps to two lines in a half-width card (height read by a ResizeObserver)
+  let bHudH = 0;
   function layoutB(s) {
     const small = s.w < 520;
-    Bp.x0 = small ? 46 : 62; Bp.x1 = s.w - 18; Bp.y0 = s.h - (small ? 112 : 70); Bp.y1 = 20;
+    Bp.x0 = small ? 46 : 62; Bp.x1 = s.w - 18; Bp.y0 = s.h - Math.max(small ? 112 : 70, bHudH + 40); Bp.y1 = 20;
   }
   const bx = (v) => xLog(v, Bp.x0, Bp.x1);
   const by = (v) => Bp.y0 - (Bp.y0 - Bp.y1) * (L10(v) - L10(0.0012)) / (L10(1.4) - L10(0.0012));
@@ -1135,6 +1137,12 @@ export default function init(section, site = {}) {
       },
     });
     stages.push(stB);
+    const bHudEl = q('[data-xp-bhud]');
+    if (bHudEl && typeof ResizeObserver === 'function') {
+      // measured idle only: a picked point's longer label must not move the plot under the pointer
+      const ro = new ResizeObserver(() => { if (HL.hoverB >= 0) return; const h = bHudEl.offsetHeight; if (h !== bHudH) { bHudH = h; stB?.invalidate(); } });
+      ro.observe(bHudEl); ios.push(ro);
+    }
   }
 
   // load the E04 data when the headline approaches

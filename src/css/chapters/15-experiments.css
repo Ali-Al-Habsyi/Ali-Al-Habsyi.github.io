@@ -424,6 +424,13 @@
   #experiments .xp-lightbox { width: calc(100vw - 1rem); max-height: calc(100vh - 1rem); }
   #experiments .xp-lightbox__view img { width: auto; height: min(70vh, 560px); max-width: none; }
 }
+@media (max-width: 360px) {
+  /* the page number stays on one line beside ‹ › ✕ */
+  #experiments .xp-detail__crumb > span { display: none; }
+  #experiments .xp-detail__crumb b { white-space: nowrap; }
+  /* the verdict names keep clear of their counts */
+  #experiments .xp-key__name { font-size: .6rem; letter-spacing: .06em; }
+}
 @media (prefers-reduced-motion: reduce) {
   #experiments .xp-dot, #experiments .xp-bay__live::before { animation: none; }
 }

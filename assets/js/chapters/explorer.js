@@ -15,7 +15,7 @@
 import { createStage, qPoint } from '../core/stage.js';
 import { clamp, lerp, damp, TAU, el, $, $$, tip, isTouch, bindSeg, bindRange, paintRange } from '../core/utils.js';
 import { compile, solve } from './explorer/engine.js';
-import { seen } from './_offscreen.js';
+import { seen, whenNear } from './_offscreen.js';
 
 const BASE = new URL('../../data/explorer/', import.meta.url);
 const TOL = 1e-12;
@@ -939,6 +939,7 @@ export default function init(section, site = {}) {
   // ---------------------------------------------------------------- drawing: convergence trace
   const traceGeo = { padL: 46, padR: 12, padT: 12, padB: 24, kmax: 1 };
   function drawTrace(g, time, dt, s) {
+    if (!s.visible) return; // off screen: drawn by its first frame on screen
     g.clearRect(0, 0, s.w, s.h);
     const r = S.run;
     if (!r) return;
@@ -1005,6 +1006,7 @@ export default function init(section, site = {}) {
   // ---------------------------------------------------------------- drawing: error strip
   const stripGeo = { cols: [] };
   function drawStrip(g, time, dt, s) {
+    if (!s.visible) return; // off screen: drawn by its first frame on screen
     g.clearRect(0, 0, s.w, s.h);
     if (!S.run) return;
     displayState();
@@ -1071,6 +1073,7 @@ export default function init(section, site = {}) {
   const bankGeo = { dots: [], hover: -1 };
   const LMIN = Math.log10(0.002), LMAX = Math.log10(0.25);
   function drawBank(g, time, dt, s) {
+    if (!s.visible) return; // off screen (the index arrived far from the viewport): drawn by its first frame on screen
     g.clearRect(0, 0, s.w, s.h);
     const idx = S.index;
     if (!idx) return;
@@ -1176,8 +1179,9 @@ export default function init(section, site = {}) {
     loadingEl.hidden = false;
     loadIndex().then((d) => load(d.default || d.checkpoints[0].id)).catch(() => { loadingEl.hidden = true; });
   }
-  const ioPre = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { loadIndex().catch(() => {}); ioPre.disconnect(); } }, { rootMargin: '120% 0px' });
-  ioPre.observe(section); ios.push(ioPre);
+  // the checkpoint index is fetched as the chapter comes within 1.2 viewports (not while a jump flies past it)
+  const pre = whenNear(section, () => { loadIndex().catch(() => {}); }, { margin: 1.2 });
+  ios.push({ disconnect: () => pre.cancel() });
   const ioHold = new IntersectionObserver((en) => {
     onScreen = en[en.length - 1].isIntersecting;
     if (onScreen && held) { held = false; kick(); }

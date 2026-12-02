@@ -5924,6 +5924,13 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #experiments .xp-key__note { font-size: .86rem; line-height: 1.5; color: var(--ink-3); }
 #experiments .xp-key__src { color: var(--ink-4); }
 
+#experiments .xp-arch { margin: clamp(.2rem, 1.2vh, 1rem) 0 0; }
+@media (min-width: 861px) {
+  #experiments .xp-intro > .xp-key { grid-row: 1; }
+  #experiments .xp-intro > .xp-arch { grid-row: 2; }
+}
+#experiments .xp-plate__src { display: block; margin-top: .3rem; color: var(--ink-4); overflow-wrap: anywhere; }
+
 #experiments .xp-lab {
   position: relative; margin-top: clamp(3.4rem, 9vh, 6.5rem); padding: clamp(.7rem, 1.4vw, 1.2rem);
   border-radius: 24px; border: 1px solid var(--line);
@@ -5986,7 +5993,7 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #experiments .xp-row { position: relative; border-bottom: 1px solid var(--line); }
 #experiments .xp-row.is-out { display: none; }
 #experiments .xp-row__btn {
-  position: relative; width: 100%; display: grid; grid-template-columns: 3.3rem 1.55rem minmax(0, 1fr); gap: .15rem .7rem; align-items: start;
+  position: relative; width: 100%; display: grid; grid-template-columns: 3.4rem 1.55rem minmax(0, 1fr); gap: .15rem .7rem; align-items: start;
   padding: .92rem 1.05rem .95rem 1.15rem; text-align: left; isolation: isolate; transition: background .35s;
 }
 #experiments .xp-row__btn::before {
@@ -6113,6 +6120,7 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #experiments .xp-qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1.2rem 1.8rem; margin-top: 1.6rem; }
 #experiments .xp-qa__k { margin-bottom: .45rem; color: var(--violet); }
 #experiments .xp-qa__v { font-size: .95rem; line-height: 1.6; color: var(--ink-2); }
+#experiments .xp-qa__v code { overflow-wrap: anywhere; }
 #experiments .xp-qa__item:first-child .xp-qa__v { font: 500 1.08rem/1.45 var(--f-head); color: var(--ink); }
 #experiments .xp-claim { margin-top: 1.7rem; display: grid; gap: .95rem; }
 #experiments .xp-claim__k { color: var(--ink-4); }
@@ -6130,6 +6138,8 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
 #experiments .xp-ledger li .xp-glyph { margin-top: .12rem; }
 #experiments .xp-ledger__v { font: 600 .68rem/1.6 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--vc); }
 #experiments .xp-ledger__t { font-size: .92rem; line-height: 1.55; color: var(--ink-2); }
+#experiments .xp-ledger__note { margin-top: .8rem; padding: .1rem 0 .1rem .95rem; border-left: 1px solid var(--line-strong); font-size: .84rem; line-height: 1.55; color: var(--ink-3); overflow-wrap: anywhere; }
+#experiments .xp-ledger__note .t-micro { color: var(--ink-4); margin-right: .6rem; }
 #experiments .xp-entry__jump {
   display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.4rem; padding: .7rem 1rem; border-radius: 999px;
   border: 1px solid rgba(var(--violet-rgb), .5); font: 500 .8rem/1.2 var(--f-head); color: var(--ink); background: rgba(var(--violet-rgb), .08);
@@ -6258,7 +6268,7 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
     -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); }
   #experiments .xp-chips::-webkit-scrollbar { display: none; }
   #experiments .xp-chipgroup { flex-wrap: nowrap; }
-  #experiments .xp-row__btn { grid-template-columns: 2.9rem 1.3rem minmax(0, 1fr); gap: .15rem .55rem; padding: .74rem .7rem .78rem .8rem; }
+  #experiments .xp-row__btn { grid-template-columns: 3.4rem 1.3rem minmax(0, 1fr); gap: .15rem .55rem; padding: .74rem .7rem .78rem .8rem; } 
   
   #experiments .xp-row__body { gap: .22rem; }
   #experiments .xp-row__title { font-size: .94rem; }
@@ -6285,6 +6295,13 @@ html:not(.has-cursor) #cycles .cy-ledger.is-track.is-dragging .cy-view { cursor:
   #experiments .xp-plate__paper { cursor: zoom-in; }
   #experiments .xp-lightbox { width: calc(100vw - 1rem); max-height: calc(100vh - 1rem); }
   #experiments .xp-lightbox__view img { width: auto; height: min(70vh, 560px); max-width: none; }
+}
+@media (max-width: 360px) {
+  
+  #experiments .xp-detail__crumb > span { display: none; }
+  #experiments .xp-detail__crumb b { white-space: nowrap; }
+  
+  #experiments .xp-key__name { font-size: .6rem; letter-spacing: .06em; }
 }
 @media (prefers-reduced-motion: reduce) {
   #experiments .xp-dot, #experiments .xp-bay__live::before { animation: none; }

@@ -358,7 +358,7 @@ const PANELS = {
     const E = cx.D.e11.bias;
     const svg = mkSvg(cx.host('a'));
     const g = S('g', {}, svg);
-    const box = { l: 52, r: 420, t: 28, b: 254 };
+    const box = { l: 52, r: 382, t: 28, b: 254 }; // the line-end labels sit right of box.r and must end before 480
     const x = lg(140, 28000, box.l, box.r), y = lin(0, 0.09, box.b, box.t);
     axes(g, { x, y, box, xt: [200, 1000, 5000, 20000], yt: [0, 0.02, 0.04, 0.06, 0.08], xf: (v) => (v >= 1000 ? `${v / 1000}k` : String(v)), yf: f2, xl: 'samples · log', yl: 'mean |Â − A| on the support' });
     const cyc = E.filter((b) => b[0].startsWith('cyclic')), dag = E.filter((b) => b[0].startsWith('DAG'));
@@ -714,7 +714,7 @@ const PANELS = {
     const svg = mkSvg(cx.host('a'));
     const g = S('g', {}, svg);
     // number line of eigenvalues
-    const nx = lin(-1, 2, 34, 214), ny = 92;
+    const nx = lin(-1, 2, 50, 230), ny = 92; // the label centred on −1/φ needs 62 units on its left
     T(g, 26, 24, 'eigenvalues of [[1, 1], [1, 0]]', 'fd-lab');
     const ax = S('g', { class: 'fd-ax' }, g);
     S('line', { x1: nx(-1), x2: nx(2), y1: ny, y2: ny }, ax);
@@ -741,7 +741,7 @@ const PANELS = {
       return { gg, set(vx, vy) { const [x2, y2] = P(vx, vy); setA(l, { x2: x2.toFixed(1), y2: y2.toFixed(1) }); const a = Math.atan2(y2 - oy, x2 - ox); const L = 7; h.setAttribute('d', `M${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2 - L * Math.cos(a - 0.4)).toFixed(1)} ${(y2 - L * Math.sin(a - 0.4)).toFixed(1)}L${(x2 - L * Math.cos(a + 0.4)).toFixed(1)} ${(y2 - L * Math.sin(a + 0.4)).toFixed(1)}Z`); } };
     };
     const v1 = arrow(LIME); v1.set(PHI, 1);
-    T(g, P(PHI, 1)[0] + 7, P(PHI, 1)[1] + 4, 'v1 = [φ,1]', 'fd-lab fd-lab--ok', 'start').style.textTransform = 'none';
+    T(g, P(PHI, 1)[0] + 5, P(PHI, 1)[1] + 4, 'v1 = [φ,1]', 'fd-lab fd-lab--ok', 'start').style.textTransform = 'none';
     const vd = arrow(AMBER, '3 3'); vd.set(-PHI, 1);
     const vdT = T(g, P(-PHI, 1)[0] - 6, P(-PHI, 1)[1] + 16, 'printed [−φ, 1]', 'fd-lab fd-lab--fix', 'middle');
     vdT.style.textTransform = 'none';
@@ -837,7 +837,7 @@ const PANELS = {
     const E = cx.D.e18;
     const svg = mkSvg(cx.host('a'));
     const g = S('g', {}, svg);
-    const box = { l: 52, r: 392, t: 24, b: 252 };
+    const box = { l: 52, r: 354, t: 24, b: 252 }; // the series labels sit right of box.r and must end before 480
     const x = lin(0, 5, box.l, box.r), y = lg(0.7, 2e6, box.b, box.t);
     axes(g, { x, y, box, xt: [0, 1, 2, 3, 4, 5], yt: [1, 10, 100, 1e3, 1e4, 1e5, 1e6], xf: String, yf: (v) => (v >= 1e6 ? '1M' : v >= 1e3 ? `${v / 1e3}k` : String(v)), xl: 'order k of the vertex–edge swap', yl: 'vertices of the k-th swap · log' });
     const series = Object.keys(E.lg).map((nk) => {
@@ -1050,7 +1050,7 @@ const PANELS = {
     // b · training methods
     const sb = mkSvg(cx.host('b'));
     const gb = S('g', {}, sb);
-    const bb = { l: 150, r: 440, t: 40, b: 272 };
+    const bb = { l: 160, r: 440, t: 40, b: 272 }; // room for 'concat · worm_loopless' at phone size
     const xb = lin(0, 1.6, bb.l, bb.r);
     T(gb, 14, 20, 'mean leave-one-out code NMSE · 1,500 steps each', 'fd-lab');
     const axb = S('g', { class: 'fd-ax' }, gb);
