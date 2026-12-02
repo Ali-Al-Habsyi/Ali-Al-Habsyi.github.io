@@ -329,7 +329,8 @@ export default function init(section, site = {}) {
 
   function setTarget(v) {
     S.target = clamp(v, 0, N - 1);
-    if (reduced || !stage.running) stage.invalidate();
+    // (off screen, e.g. a refresh far from the ledger, the rail is drawn by its first frame on screen)
+    if ((reduced || !stage.running) && stage.visible) stage.invalidate();
   }
 
   const yFor = (raw) => (st ? st.start + (raw / (N - 1)) * (st.end - st.start) : 0);

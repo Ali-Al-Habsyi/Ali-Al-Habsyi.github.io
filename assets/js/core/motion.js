@@ -358,6 +358,7 @@ function initMarquee(m, reduced) {
   // eased back to rest, then stops
   let boost = 0, skew = 0, reacting = false;
   const onTick = (_, dtMs) => {
+    if (!visible) { gsap.ticker.remove(onTick); reacting = false; return; } // reset when it left the screen
     const dt = Math.min(0.1, dtMs / 1000);
     const vel = window.__site?.lenis?.velocity || 0;
     boost += (Math.min(40, Math.abs(vel)) * 14 - boost) * Math.min(1, dt * 4);
@@ -367,7 +368,7 @@ function initMarquee(m, reduced) {
     const r = ((base + boost) / base) * (vel < 0 ? -1 : 1);
     if (anim && Math.abs(r - rate) > 0.002) { rate = r; anim.updatePlaybackRate(r); }
     track.style.transform = skew ? `skewX(${skew.toFixed(2)}deg)` : '';
-    if (settled || !visible) { gsap.ticker.remove(onTick); reacting = false; }
+    if (settled) { gsap.ticker.remove(onTick); reacting = false; }
   };
   window.__site?.lenis?.on?.('scroll', () => { if (visible && !reacting) { reacting = true; gsap.ticker.add(onTick); } });
   const io = new IntersectionObserver((entries) => {

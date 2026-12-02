@@ -31,9 +31,13 @@
 // is already where it stops. Ordinary scrolling (wheel, touch, keys) stops a few hundred pixels ahead at
 // most, moves in smaller steps, and behaves exactly as without these helpers.
 
-/** Pixels the page still has to travel (a Lenis jump or smooth scroll in progress), else 0. */
+/** Pixels the page still has to travel (a Lenis jump or smooth scroll in progress), else 0. A script that moves
+ *  the page frame by frame itself can say where it is going: window.__site.flightTo (a scroll position) while
+ *  it travels, null when it stops. */
 function travel() {
-  const a = window.__site?.lenis?.animate;
+  const site = window.__site, to = site?.flightTo;
+  if (Number.isFinite(to)) return to - window.scrollY;
+  const a = site?.lenis?.animate;
   return a && a.isRunning && Number.isFinite(a.to) ? a.to - window.scrollY : 0;
 }
 
