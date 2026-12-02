@@ -1192,6 +1192,7 @@ function initLab(section, { gsap, ST, reduced }) {
   // a zig-zag for narrow or portrait stages, a wide arc for landscape ones
   const home = (i) => (W < 640 || W < H * 1.15 ? HOME_NARROW : HOME_WIDE)[i];
   function moveTo(L, x, y) {
+    L.atHome = false;
     L.tx = clamp(x, R * 0.5, W - R * 0.5);
     L.ty = clamp(y, R * 0.5, H - R * 0.5);
     L.u = L.tx / W; L.v = L.ty / H;
@@ -1438,17 +1439,28 @@ function initLab(section, { gsap, ST, reduced }) {
   }
 
   // ---- stage
+  // a lens at its home keeps its tag (18 px under the lens, about 23 px tall) above the HUD bar over the stage's foot;
+  // the bar rewraps as its values fill in (a narrow phone), and the lenses still at home follow it
+  const hudEl = stageEl && $('.vlab__hud', stageEl);
+  const homeMaxV = () => Math.max(R * 0.5, Math.min(H - R * 0.5, (hudEl ? hudEl.offsetTop : H) - R - 46)) / H;
+  const hudRO = hudEl && 'ResizeObserver' in window ? new ResizeObserver(() => {
+    if (W <= 1) return;
+    const m = homeMaxV();
+    lenses.forEach((L) => {
+      if (!L.atHome) return;
+      const v = Math.min(home(L.i)[1], m);
+      if (Math.abs(v - L.v) > 1e-4) { L.v = v; L.ty = clamp(v * H, R * 0.5, H - R * 0.5); kick(); }
+    });
+  }) : null;
+  hudRO?.observe(hudEl);
   function onResize(st) {
     const firstSize = W <= 1;
     W = st.w; H = st.h;
     R = clamp(Math.min(W, H) * 0.15, 54, 96);
     field.setSize(W, H, R);
     field.setTime(simT);
-    // a lens at its home keeps its tag (18 px under the lens, about 23 px tall) above the HUD bar over the stage's foot
-    const hudEl = $('.vlab__hud', stageEl);
-    const homeMax = Math.max(R * 0.5, Math.min(H - R * 0.5, (hudEl ? hudEl.offsetTop : H) - R - 46));
     lenses.forEach((L) => {
-      if (!L.placed || firstSize) { const [u, v] = home(L.i); L.u = u; L.v = Math.min(v, homeMax / H); L.placed = true; }
+      if (!L.placed || firstSize) { const [u, v] = home(L.i); L.u = u; L.v = Math.min(v, homeMaxV()); L.placed = true; L.atHome = true; }
       L.tx = clamp(L.u * W, R * 0.5, W - R * 0.5); L.ty = clamp(L.v * H, R * 0.5, H - R * 0.5);
       L.x = L.tx; L.y = L.ty;
       L.btn?.style.setProperty('--d', `${Math.round(2 * R)}px`);
@@ -1499,7 +1511,7 @@ function initLab(section, { gsap, ST, reduced }) {
 
   return {
     destroy() {
-      s?.destroy(); introST?.kill(); introTl?.kill(); iris?.scrollTrigger?.kill(); iris?.kill(); stackTw?.kill();
+      s?.destroy(); hudRO?.disconnect(); introST?.kill(); introTl?.kill(); iris?.scrollTrigger?.kill(); iris?.kill(); stackTw?.kill();
       clearTimeout(liveTimer); clearTimeout(hintTimer); cancelPend(); tip.hide();
       document.removeEventListener('pointerdown', onDocDown);
     },

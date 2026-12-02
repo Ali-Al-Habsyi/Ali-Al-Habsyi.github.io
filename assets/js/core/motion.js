@@ -212,6 +212,11 @@ function chaptersSettled() {
 export function scrollToTarget(target, { offset = 0, immediate = false, hold = 5000 } = {}) {
   cancelJump();
   if (!target?.isConnected) return Promise.resolve();
+  // A chapter that moves the page itself (chapter 15 on its way to a page, or holding it there) stops for a newer
+  // jump: the window event "creation:jump" says so. Chapter 15 ends its movement at the visitor's wheel, so a
+  // wheel without a delta (Lenis ignores it) tells it the same until it listens to that event.
+  window.dispatchEvent(new CustomEvent('creation:jump'));
+  if (homingAt) { endHoming(); window.dispatchEvent(new WheelEvent('wheel', { deltaY: 0 })); }
   const loading = chaptersSettled();
   guideJump(target, { offset, immediate, hold, loading });
   return loading || Promise.resolve();
@@ -364,7 +369,7 @@ export function holdPlace(node, { ms = 5000, ready = null } = {}) {
   let over = false, timer = 0, heldY = window.scrollY, h = main ? main.offsetHeight : 0, ro = null;
   const drift = () => node.getBoundingClientRect().top - at;
   const resumeAnchoring = pauseAnchoring();
-  const api = { stop };
+  const api = { stop, fix };
   function stop() {
     if (over) return;
     over = true; clearTimeout(timer); ro?.disconnect();
@@ -401,6 +406,10 @@ export function holdPlace(node, { ms = 5000, ready = null } = {}) {
   holds.add(api);
   return api;
 }
+
+/** Every hold puts its node back at once. Called right after a chapter has started (core/chapters.js), so no
+ *  other task sees the page moved: the hold's ResizeObserver would only correct it before the next paint. */
+export function settleHolds() { holds.forEach((h) => h.fix()); }
 
 /** ScrollTrigger.refresh() with the triggers in page order first (lazily created pins); window.__site.refreshedAt
  *  tells the core's own scheduled refreshes that one has just run. */

@@ -8,7 +8,7 @@
 // the page keeps working.
 
 import { $$ } from './utils.js';
-import { initReveals, sortedRefresh, followBy, jumpBusy } from './motion.js';
+import { initReveals, sortedRefresh, followBy, jumpBusy, settleHolds } from './motion.js';
 import { sinceScroll } from './onscreen.js';
 
 const loaded = new WeakMap();
@@ -261,6 +261,7 @@ async function load(section) {
       const follow = keepView();
       const api = (await mod.default(section, { ...site, initReveals })) || {};
       follow();
+      settleHolds();
       section.classList.add('module-ready');
       onModuleReady?.(section);
       scheduleRefresh();

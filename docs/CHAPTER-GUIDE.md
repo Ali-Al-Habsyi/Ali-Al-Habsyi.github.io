@@ -252,7 +252,9 @@ moves the page frame by frame (chapter 15's homing) calls `cancelJump()` first (
 handled `creation:experiment`) and sets `window.__site.flightTo` to the scroll position it is heading for
 while it travels (updated every frame), `null` when it lands or is interrupted: the on-screen helpers and the
 reveals then judge "near" and "on screen" where it is going, so nothing it flies past starts on the way.
-It ends at the visitor's wheel, touch or scrolling key.
+It ends at the visitor's wheel, touch or scrolling key, and when the core starts a newer jump: listen to the
+window event `creation:jump` (sent at the start of every `scrollToTarget`) and stop moving and holding the page.
+(Until chapter 15 listens to it, the core also sends it a wheel without a delta, which Lenis ignores.)
 
 **Reveals.** `data-reveal`, `data-split`, `data-stagger`, `data-scramble` and `data-count` (wired by
 `initReveals(root)`; a chapter that injects such markup later calls `ctx.initReveals(root)`) start when their

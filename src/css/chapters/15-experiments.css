@@ -314,6 +314,9 @@
 #experiments .xp-lightbox__view { isolation: isolate; overflow: auto; max-height: calc(100vh - 6.5rem); background: radial-gradient(130% 90% at 15% 0%, #fbfaf5, var(--xp-paper) 55%, #e6e3d8); overscroll-behavior: contain; }
 #experiments .xp-lightbox__view img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 #experiments .xp-lightbox.is-natural .xp-lightbox__view img { width: auto; max-width: none; }
+/* the dialog lies in the top layer, above the custom cursor: the system pointer is used inside it */
+html.has-cursor #experiments .xp-lightbox, html.has-cursor #experiments .xp-lightbox * { cursor: auto; }
+html.has-cursor #experiments .xp-lightbox :is(a, button) { cursor: pointer; }
 
 /* ------------------------------------------------------------------ headline */
 #experiments .xp-marquee { margin-top: clamp(4rem, 10vh, 7rem); }
@@ -416,13 +419,15 @@
   #experiments .xp-stage { height: 320px; }
   #experiments .xp-stage--ex { height: 300px; }
   #experiments .xp-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #experiments .xp-hud { font-size: .62rem; letter-spacing: .08em; gap: .3rem .9rem; padding: .6rem .75rem; }
+  #experiments .xp-hud { font-size: .6875rem; letter-spacing: .06em; gap: .3rem .9rem; padding: .6rem .75rem; }
+  #experiments .xp-strip button { font-size: .6875rem; letter-spacing: .04em; }
+  #experiments .xp-chip b, #experiments .xp-ex__facts dt { font-size: .6875rem; }
   #experiments .xp-hud__pick { margin-left: 0; flex-basis: 100%; }
   #experiments .xp-card__head { align-items: flex-start; }
   #experiments .xp-stamp { font-size: .7rem; letter-spacing: .18em; }
   #experiments .xp-plate__paper { cursor: zoom-in; }
   #experiments .xp-lightbox { width: calc(100vw - 1rem); max-height: calc(100vh - 1rem); }
-  #experiments .xp-lightbox__view img { width: auto; height: min(70vh, 560px); max-width: none; }
+  /* the plate opens fitted to the width; 1:1 shows it at its own size, to pan */
 }
 @media (max-width: 360px) {
   /* the page number stays on one line beside ‹ › ✕ */
