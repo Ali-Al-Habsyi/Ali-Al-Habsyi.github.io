@@ -1,7 +1,7 @@
 // Entry point. Boot order: grain → motion (Lenis/GSAP) → hero → preloader →
 // reveals, cursor, nav, lazy chapter modules → hero intro.
 
-import { initMotion, initReveals, scrollToTarget } from './core/motion.js';
+import { initMotion, initReveals, scrollToTarget, sortedRefresh, openExperiment, experimentFromHash } from './core/motion.js';
 import { initCursor } from './core/cursor.js';
 import { initNav } from './core/nav.js';
 import { runPreloader } from './core/preloader.js';
@@ -83,7 +83,8 @@ async function boot() {
         .from('.hero__actions > *', { y: 24, opacity: 0, stagger: 0.08, duration: 1 }, 0.55)
         .from('.hero__labels', { opacity: 0, duration: 1.6 }, 0.3)
         .from('.hero__hud', { opacity: 0, y: 12, duration: 1 }, 0.8)
-        .from('.nav', { yPercent: -100, opacity: 0, duration: 1.1 }, 0.2);
+        // the bar's inline transform must go afterwards: it would override .nav.is-hidden (hide on scroll)
+        .from('.nav', { yPercent: -100, opacity: 0, duration: 1.1, clearProps: 'transform,opacity' }, 0.2);
     }
     ScrollTrigger.create({
       trigger: heroSection, start: 'top top', end: 'bottom top', scrub: true,
@@ -95,22 +96,55 @@ async function boot() {
   }
 
   // re-measure once everything (images, fonts) is in
-  window.addEventListener('load', () => ScrollTrigger.refresh());
-  // deep links (index.html#evidence): land on the section once every pinned chapter above it exists,
-  // then correct a couple of times for late layout shifts, unless the visitor has started scrolling
-  if (location.hash.length > 1) {
+  window.addEventListener('load', sortedRefresh);
+  // Deep links: index.html#evidence lands on the section, index.html#xp-E07 (or #E07) opens experiment E07 in
+  // chapter 15 (which moves to its page itself). Both wait until every pinned chapter above exists, and the
+  // landing is then held in place while chapters above keep growing (fonts, images, data, modules building
+  // their parts), until the visitor scrolls, presses a key or touches the page, or 15 s have passed.
+  const exp = experimentFromHash(location.hash);
+  if (exp && document.getElementById('experiments')) {
+    const landing = holdLanding();
+    // the chapter's own movement to the page takes about a second: hold from where it ends
+    openExperiment(exp, { jump: true }).then(() => setTimeout(() => landing.hold(document.getElementById('experiments')), 1500));
+  } else if (location.hash.length > 1) {
     let t = null;
     try { t = document.querySelector(location.hash); } catch { t = null; }
     if (t) {
-      let touched = false;
-      const stop = () => { touched = true; };
-      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
-      const settle = (n) => scrollToTarget(t, { immediate: true }).then(() => setTimeout(() => {
-        if (!touched && n > 0 && Math.abs(t.getBoundingClientRect().top) > 4) settle(n - 1);
-      }, 650));
-      setTimeout(() => settle(3), 60);
+      const landing = holdLanding();
+      setTimeout(() => scrollToTarget(t, { immediate: true }).then(() => landing.hold(t)), 60);
     }
   }
+  // an address edited to another experiment (#xp-E12) opens it too
+  addEventListener('hashchange', () => { const id = experimentFromHash(location.hash); if (id) openExperiment(id); });
+}
+
+// Keeps a node where it is on screen while content above it changes size (#main resizes, or a refresh moves
+// pins), until the visitor scrolls, presses a key or touches the page, or 15 s after the landing began.
+function holdLanding() {
+  let node = null, at = 0, touched = false, ro = null;
+  const main = document.getElementById('main');
+  const ST = window.__site?.ScrollTrigger;
+  const fix = () => {
+    if (touched || !node?.isConnected) return;
+    const d = node.getBoundingClientRect().top - at;
+    if (Math.abs(d) < 2) return;
+    const y = window.scrollY + d, lenis = window.__site?.lenis;
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+  };
+  const stop = () => {
+    touched = true; ro?.disconnect(); ST?.removeEventListener?.('refresh', fix);
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, stop));
+  };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, stop, { passive: true }));
+  setTimeout(stop, 15000);
+  return {
+    hold(n) {
+      if (touched || !n || !main) return;
+      node = n; at = n.getBoundingClientRect().top;
+      ro = new ResizeObserver(fix); ro.observe(main);
+      ST?.addEventListener?.('refresh', fix);
+    },
+  };
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

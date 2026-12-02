@@ -110,9 +110,7 @@ export function openExperiment(id, { jump = false } = {}) {
   const site = window.__site || {};
   const chapter = document.getElementById('experiments');
   site.pendingExperiment = id;
-  const ready = !site.chaptersReady && site.loadAllChapters
-    ? site.loadAllChapters().then(() => { site.ScrollTrigger?.sort?.(); site.ScrollTrigger?.refresh(); })
-    : Promise.resolve();
+  const ready = !site.chaptersReady && site.loadAllChapters ? site.loadAllChapters().then(sortedRefresh) : Promise.resolve();
   return ready.then(() => new Promise((resolve) => requestAnimationFrame(() => {
     // jump: land on the chapter first (a deep link), so the chapter's own movement to the page is short
     if (jump && chapter) scrollToTarget(chapter, { immediate: true });
@@ -133,12 +131,22 @@ export function scrollToTarget(target, { offset = 0, immediate = false } = {}) {
   // make sure every pinned chapter above the target exists first, otherwise the target moves after the jump
   if (!site.chaptersReady && site.loadAllChapters) {
     return site.loadAllChapters().then(() => new Promise((res) => {
-      site.ScrollTrigger?.sort?.(); site.ScrollTrigger?.refresh();
+      sortedRefresh();
       requestAnimationFrame(() => { go(); res(); });
     }));
   }
   go();
   return Promise.resolve();
+}
+
+/** ScrollTrigger.refresh() with the triggers in page order first (lazily created pins); window.__site.refreshedAt
+ *  tells the core's own scheduled refreshes that one has just run. */
+export function sortedRefresh() {
+  const site = window.__site || {};
+  if (!site.ScrollTrigger) return;
+  site.ScrollTrigger.sort?.();
+  site.ScrollTrigger.refresh();
+  site.refreshedAt = performance.now();
 }
 
 /** Wire all declarative reveal hooks inside root (call again for injected content). */

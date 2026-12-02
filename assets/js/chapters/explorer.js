@@ -1179,8 +1179,17 @@ export default function init(section, site = {}) {
     loadingEl.hidden = false;
     loadIndex().then((d) => load(d.default || d.checkpoints[0].id)).catch(() => { loadingEl.hidden = true; });
   }
-  // the checkpoint index is fetched as the chapter comes within 1.2 viewports (not while a jump flies past it)
-  const pre = whenNear(section, () => { loadIndex().catch(() => {}); }, { margin: 1.2 });
+  // The checkpoint index is fetched as the chapter comes within 1.2 viewports (not while a jump flies past it).
+  // The default checkpoint's name, facts and picker go in as soon as it arrives, while the console is still out
+  // of sight: the head has its final size before the reader gets there, so it does not push the stage down
+  // when the solve starts.
+  function preview() {
+    const d = S.index, id = d && (d.default || d.checkpoints[0]?.id), e = id && d.checkpoints.find((c) => c.id === id);
+    if (S.entry || !e) return;
+    S.entry = e; S.group = e.group;
+    renderPicker(); renderHead();
+  }
+  const pre = whenNear(section, () => { loadIndex().then(preview).catch(() => {}); }, { margin: 1.2 });
   ios.push({ disconnect: () => pre.cancel() });
   const ioHold = new IntersectionObserver((en) => {
     onScreen = en[en.length - 1].isIntersecting;

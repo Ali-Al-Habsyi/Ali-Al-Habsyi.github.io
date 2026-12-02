@@ -12,6 +12,8 @@ const ACT_CHORDS = {
   2: [34, 41, 46, 53, 57, 62],      // Bbmaj9
   3: [31, 38, 43, 50, 53, 58],      // Gm9
   4: [29, 36, 41, 48, 52, 57],      // Fmaj7
+  5: [33, 40, 45, 52, 55, 60],      // Am7: Act V, the reconstruction
+  6: [38, 45, 50, 57, 62, 66],      // D: the coda resolves the opening
 };
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -123,7 +125,7 @@ export function initSound() {
   document.addEventListener('pointerdown', (e) => { if (e.target.closest('button, .btn, input[type=range]') && !e.target.closest('[data-sound-toggle]')) blip(); });
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
 
-  // follow the acts: interludes carry data-act; chapters inherit the last act seen
+  // follow the acts: the i-th interlude (Act I … Act V, the Coda) sets chord i + 1; chapters keep the last one
   const { ScrollTrigger } = window;
   document.querySelectorAll('.interlude').forEach((sec, i) => {
     ScrollTrigger?.create({ trigger: sec, start: 'top 60%', onEnter: () => setChord(i + 1), onLeaveBack: () => setChord(i) });

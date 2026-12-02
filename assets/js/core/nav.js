@@ -22,22 +22,25 @@ export function initNav() {
   }
 
   // hide nav on scroll down, show on scroll up. Below the top the brand mark rests (base.css) and turns
-  // a little with the scroll instead (deltas only, capped, so jumps never spin it wildly)
-  let lastY = 0, twist = 0;
+  // a little with the scroll instead (deltas only, capped, so a jump never spins it wildly). A refresh
+  // measures with the page scrolled to 0 and moves it back: those updates are not scrolling, and are skipped.
+  let lastY = window.scrollY, twist = 0;
   const mark = reduced ? null : $('.brand__mark');
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate(self) {
+      if (ScrollTrigger.isRefreshing) return;
       const y = self.scroll();
       nav?.classList.toggle('is-scrolled', y > 40);
       if (!document.body.classList.contains('menu-open')) nav?.classList.toggle('is-hidden', y > lastY && y > 400);
-      if (mark) {
-        twist = (twist + Math.max(-400, Math.min(400, y - lastY)) * 0.025) % 360;
+      if (mark && y !== lastY) {
+        twist = (twist + Math.max(-120, Math.min(120, y - lastY)) * 0.025) % 360;
         mark.style.rotate = `${twist.toFixed(2)}deg`;
       }
       lastY = y;
     },
   });
+  ScrollTrigger.addEventListener('refresh', () => { lastY = window.scrollY; nav?.classList.toggle('is-scrolled', lastY > 40); });
 
   // chapter indicator + rail
   const railLinks = new Map();
@@ -52,8 +55,10 @@ export function initNav() {
     });
   }
   // The current section is the last one (hero, act interlude or chapter) whose top has passed 55 % of
-  // the viewport. Positions are measured on every ScrollTrigger refresh, so jumps (menu, palette,
-  // deep links) and lazily created pins always resolve to the right label.
+  // the viewport. Positions are measured on every ScrollTrigger refresh and whenever #main changes size
+  // (chapters keep growing after a refresh: fonts, images, data, modules building their parts), so jumps
+  // (menu, palette, deep links), lazily created pins and late growth always resolve to the right label.
+  // A section pinned as a whole is measured by its pin-spacer, which holds its place in the page.
   const total = String(chapters.length).padStart(2, '0');
   const marks = $$('main > section').map((s) => ({
     s, chapter: s.classList.contains('chapter') && s.id ? chapters.indexOf(s) : -1,
@@ -61,7 +66,8 @@ export function initNav() {
   }));
   let tops = [];
   let current = null;
-  const measure = () => { tops = marks.map((m) => m.s.getBoundingClientRect().top + window.scrollY); };
+  const box = (s) => (s.parentElement?.classList.contains('pin-spacer') ? s.parentElement : s);
+  const measure = () => { tops = marks.map((m) => box(m.s).getBoundingClientRect().top + window.scrollY); };
   const setCurrent = (m) => {
     if (m === current) return;
     current = m;
@@ -89,6 +95,8 @@ export function initNav() {
   if (chapters.length) {
     ScrollTrigger.addEventListener('refresh', () => { measure(); update(); });
     measure();
+    const main = document.getElementById('main');
+    if (main && window.ResizeObserver) new ResizeObserver(() => { measure(); update(); }).observe(main);
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => update(self.scroll()) });
     update();
   } else if (document.body.classList.contains('page-404')) {

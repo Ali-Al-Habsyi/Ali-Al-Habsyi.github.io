@@ -5,7 +5,7 @@
 // Also wires J/K (or ]/[) to jump to the next/previous chapter.
 
 import { $, $$, el, prefersReducedMotion } from './utils.js';
-import { scrollToTarget } from './motion.js';
+import { scrollToTarget, openExperiment } from './motion.js';
 
 let entries = [];
 let glossaryLoaded = false;
@@ -13,12 +13,19 @@ let glossaryLoaded = false;
 function collect() {
   const chapters = $$('section.chapter[id]');
   const out = chapters.map((c, i) => ({
-    kind: 'Chapter', label: `${String(i + 1).padStart(2, '0')} · ${c.dataset.title || c.id}`, desc: c.dataset.preview || '', target: c, key: `${c.dataset.title} ${c.dataset.preview} ${c.id}`,
+    kind: 'Chapter', label: `${String(i + 1).padStart(2, '0')} · ${c.dataset.title || c.id}`, name: c.dataset.title || c.id, desc: c.dataset.preview || '', target: c, key: `${c.dataset.title} ${c.dataset.preview} ${c.id}`,
   }));
   $$('[data-palette]').forEach((n) => {
     const [label, desc = ''] = n.dataset.palette.split('|');
     const chapter = n.closest('section.chapter');
     out.push({ kind: n.dataset.paletteKind || 'Section', label, desc: desc || (chapter ? `in ${chapter.dataset.title}` : ''), target: n, key: `${label} ${desc}` });
+  });
+  // one entry per experiment of chapter 15; choosing it opens that page (core/motion.js openExperiment)
+  $$('#experiments .xp-row[data-id]').forEach((row) => {
+    const id = row.dataset.id, short = row.dataset.short || '';
+    const text = (sel) => (row.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
+    const title = text('.xp-row__title');
+    out.push({ kind: 'Experiment', label: short ? `${id} · ${short}` : id, desc: title, target: row, exp: id, key: `${id} ${short} ${title} ${text('.xp-row__concept')}` });
   });
   return out;
 }
@@ -53,6 +60,12 @@ function score(q, text) {
   }
   return s;
 }
+// a match in an entry's name outranks a match in its description only: "reality" finds 14 · The synthetic
+// reality before a chapter whose preview mentions reality, "E07" the experiment before documents citing it
+const rank = (q, e) => {
+  const s = score(q, e.key);
+  return q && s && (e.name || e.label).toLowerCase().includes(q) ? s + 60 : s;
+};
 
 export function initPalette() {
   const { gsap } = window;
@@ -78,7 +91,7 @@ export function initPalette() {
 
   const render = () => {
     const q = input.value.trim().toLowerCase();
-    results = entries.map((e) => ({ e, s: score(q, e.key) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 40).map((r) => r.e);
+    results = entries.map((e) => ({ e, s: rank(q, e) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 40).map((r) => r.e);
     active = Math.min(active, Math.max(0, results.length - 1));
     list.replaceChildren(...results.map((r, i) => el('li', {
       class: `palette__item${i === active ? ' is-active' : ''}`, role: 'option', id: `pal-${i}`, 'aria-selected': String(i === active),
@@ -98,6 +111,7 @@ export function initPalette() {
     const r = results[i];
     if (!r) return;
     close();
+    if (r.exp) { openExperiment(r.exp); return; }
     if (r.target) {
       scrollToTarget(r.target, { offset: -90 });
       r.target.classList.remove('is-flash');

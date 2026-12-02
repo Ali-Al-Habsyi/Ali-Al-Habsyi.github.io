@@ -8,21 +8,18 @@
 // the page keeps working.
 
 import { $$ } from './utils.js';
-import { initReveals } from './motion.js';
+import { initReveals, sortedRefresh } from './motion.js';
 
 const loaded = new WeakMap();
 let onModuleReady = null;
 
-let refreshTimer = 0;
+let refreshTimer = 0, refreshAsked = 0;
 function scheduleRefresh() {
-  // lazily created pins must be ordered by page position before refreshing
+  // lazily created pins must be ordered by page position before refreshing; skipped when a sorted refresh
+  // has run since the request (a menu or palette jump refreshes before it moves)
+  refreshAsked = performance.now();
   clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(() => {
-    const ST = window.__site?.ScrollTrigger;
-    if (!ST) return;
-    ST.sort?.();
-    ST.refresh();
-  }, 120);
+  refreshTimer = setTimeout(() => { if ((window.__site?.refreshedAt || 0) < refreshAsked) sortedRefresh(); }, 120);
 }
 
 export function initChapters() {
@@ -34,23 +31,45 @@ export function initChapters() {
   }, { rootMargin: '100% 0px' });
   sections.forEach((s) => io.observe(s));
 
-  // CSS animation loops off screen are paused (.is-far, see base.css): a running loop costs a style recalc
-  // every frame even when it is composited, because the page renders frames all the time (Lenis on the
-  // GSAP ticker), and a loop on a paint or layout property repaints or re-lays out the page as well.
-  // Watched are the sections, their blocks (the children of .wrap and the section's other children) and
-  // the blocks' children, so a loop in one part of a tall chapter rests while the visitor reads another.
-  // A paused loop resumes where it stopped, so no margin is needed; a group of loops that belong
-  // together lives inside one block and pauses and resumes together.
+  pauseFarLoops();
+  refreshOnGrowth();
+
+  // Load every remaining module in page order during idle time, so pinned chapters create their
+  // pin-spacers early and menu / palette / hash jumps land where they should.
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 60));
+  const queue = sections.slice();
+  const ready = () => { if (window.__site) window.__site.chaptersReady = true; };
+  const pump = () => {
+    const next = queue.shift();
+    if (!next) { ready(); return; }
+    load(next).finally(() => idle(pump, { timeout: 600 }));
+  };
+  setTimeout(() => idle(pump, { timeout: 800 }), 900);
+  const all = () => Promise.all(sections.map(load)).then((r) => { ready(); return r; });
+  if (window.__site) window.__site.loadAllChapters = all;
+  return { loadAll: all };
+}
+
+// CSS animation loops off screen are paused (.is-far, see base.css): a running loop costs a style recalc in
+// every frame the page renders, and a loop on a paint or layout property makes the page render frames.
+// Watched are the sections, their blocks (the children of .wrap and the section's other children) and the
+// blocks' children, so a loop in one part of a tall chapter rests while the visitor reads another. A paused
+// loop resumes where it stopped, so no margin is needed; loops that belong together live in one block.
+function pauseFarLoops() {
+  const watched = new WeakSet();
+  let farther = false;
   const far = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const t = e.target;
       if (!t.isConnected) { far.unobserve(t); watched.delete(t); continue; }
       // an element without a box of its own (display: contents or none) never intersects: leave it to the
       // elements around it
-      t.classList.toggle('is-far', !e.isIntersecting && t.getClientRects().length > 0);
+      const isFar = !e.isIntersecting && t.getClientRects().length > 0;
+      if (isFar && !t.classList.contains('is-far')) farther = true;
+      t.classList.toggle('is-far', isFar);
     }
+    if (farther) { farther = false; finishFinite(); }
   });
-  const watched = new WeakSet();
   const skip = /^(SCRIPT|STYLE|TEMPLATE|DIALOG|LINK|META)$/i;
   // an <svg> that only holds definitions (symbols, gradients) has no box of its own to watch
   const defsOnly = (el) => el.tagName.toLowerCase() === 'svg' && Array.from(el.children).every((k) => /^(defs|symbol|style|lineargradient|radialgradient|filter|clippath|mask|marker|pattern)$/i.test(k.tagName));
@@ -70,19 +89,49 @@ export function initChapters() {
   // chapter modules build parts of their blocks: watch those once the module has started
   onModuleReady = (s) => { if (s.matches('main > section, main > .pin-spacer > section')) watchSection(s); };
 
-  // Load every remaining module in page order during idle time, so pinned chapters create their
-  // pin-spacers early and menu / palette / hash jumps land where they should.
-  const idle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 60));
-  const queue = sections.slice();
-  const pump = () => {
-    const next = queue.shift();
-    if (!next) { window.__site && (window.__site.chaptersReady = true); return; }
-    load(next).finally(() => idle(pump, { timeout: 600 }));
+  // .is-far is for loops. A one-shot animation it caught would stay paused off screen for good, and some
+  // paused animations cost a full repaint of the page in every frame it renders (Chromium does so for a
+  // paused animation of the background shorthand): one-shot animations run to their end instead, as they
+  // would off screen, both those under an element that moves away and those that start under one.
+  const finite = (a) => a instanceof CSSAnimation && a.playState !== 'finished' && Number.isFinite(a.effect?.getTiming().iterations);
+  const finish = (a) => { try { a.finish(); } catch { /* not finishable (zero playback rate) */ } };
+  const finishFinite = () => {
+    for (const a of document.getAnimations()) if (finite(a) && a.effect.target?.closest('.is-far')) finish(a);
   };
-  setTimeout(() => idle(pump, { timeout: 800 }), 900);
-  const all = () => Promise.all(sections.map(load));
-  if (window.__site) window.__site.loadAllChapters = all;
-  return { loadAll: all };
+  document.addEventListener('animationstart', (e) => {
+    const t = e.target;
+    if (!t.closest?.('.is-far')) return;
+    for (const a of t.getAnimations({ subtree: true })) if (a.effect?.target === t && a.animationName === e.animationName && finite(a)) finish(a);
+  }, true);
+}
+
+// Chapters keep growing after the last refresh (fonts, images, data, modules building their parts), which
+// leaves the scroll triggers below them where the content used to be. When #main changes height, a sorted
+// refresh runs once the page has been still for a moment: never while it scrolls, a jump runs, the menu or
+// a lightbox holds the page, or a refresh is under way, since a refresh mid-scroll can move the page.
+function refreshOnGrowth() {
+  const main = document.getElementById('main');
+  const site = window.__site || {};
+  const ST = site.ScrollTrigger;
+  if (!main || !ST || !window.ResizeObserver) return;
+  let measured = main.offsetHeight, timer = 0, lastScroll = 0;
+  ST.addEventListener('refresh', () => { measured = main.offsetHeight; });
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  const still = () => {
+    const l = site.lenis;
+    return !ST.isRefreshing && !document.hidden && performance.now() - lastScroll > 400 && !(l && (l.isScrolling || l.isStopped));
+  };
+  const attempt = () => {
+    timer = 0;
+    if (Math.abs(main.offsetHeight - measured) < 2) return; // refreshed meanwhile (a chapter's own refresh)
+    if (!still()) { timer = setTimeout(attempt, 300); return; }
+    sortedRefresh();
+  };
+  new ResizeObserver(() => {
+    if (Math.abs(main.offsetHeight - measured) < 2) return;
+    clearTimeout(timer);
+    timer = setTimeout(attempt, 700);
+  }).observe(main);
 }
 
 async function load(section) {
