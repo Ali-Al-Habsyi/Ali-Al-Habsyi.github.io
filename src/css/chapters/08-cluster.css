@@ -267,6 +267,7 @@
   font: 500 clamp(1.6rem, 3.6vw, 3.4rem)/1.12 var(--f-display); letter-spacing: -.035em; color: var(--ink);
 }
 #cluster .cl-finale p .katex { font-size: .72em; }
+#cluster .cl-finale__vis { display: block; }
 #cluster .cl-finale cite { display: block; margin-top: 1.4rem; font: 500 var(--fs-micro)/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); font-style: normal; }
 #cluster .cl-finale cite::before { content: ""; display: inline-block; width: 26px; height: 1px; margin-right: .7rem; vertical-align: middle; background: var(--magenta); box-shadow: 0 0 12px var(--magenta); }
 #cluster .cl-stats { margin-top: clamp(1rem, 3vh, 2rem); }
@@ -350,3 +351,10 @@
 
 /* ------------------------------------------------------------------ result cards · Claude-CCycleI-2-Result1 */
 #cluster .cl-r1row--intro { margin-top: clamp(2.4rem, 6vh, 4rem); }
+
+/* short frames side by side (a phone held sideways, a low window; cluster.js does not pin them): the type starts
+   at the top and its numeral is smaller, so the caption clears the order buttons */
+@media (min-width: 761px) and (max-height: 680px) {
+  #cluster .cl-type { top: calc(var(--nav-h) + 1.4rem); transform: none; gap: .8rem; }
+  #cluster .cl-order { font-size: clamp(4.5rem, 8vw, 7.5rem); }
+}

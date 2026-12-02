@@ -39,40 +39,40 @@
     <div class="ev-board" id="ev-board" data-palette="Evidence board|The consolidated Cycle 24 dashboard: held-out NRMSE, solver race, parameter audit and counters">
       <div class="ev-board__bar">
         <p class="t-micro ev-board__title"><span class="ev-dot" aria-hidden="true"></span><b>Evidence board</b><span class="ev-board__sep" aria-hidden="true">/</span>Cycle 24</p>
-        <p class="t-micro ev-board__meta"><span>12 new fitted cases</span><span>7,680 held-out rows</span><span class="ev-board__live" data-ev-live>Live · τ 0.150 · 17/24 below</span></p>
+        <p class="t-micro ev-board__meta"><span>12 new fitted cases</span><span>7,680 held-out rows</span><span class="ev-board__live" data-ev-live>Live · <span class="nocase">τ</span> 0.150 · 17/24 below</span></p>
       </div>
 
       <div class="ev-grid">
         <!-- ======================================================== D · counters -->
         <div class="ev-kpis" role="list" data-stagger="0.08" data-palette="The record in four numbers|18,152 source lines, 61 browser checkpoints, 36/36 and 18/18 corrected comparisons">
-          <article class="ev-kpi" role="listitem" data-kpi="lines">
+          <div class="ev-kpi" role="listitem" data-kpi="lines">
             <p class="ev-kpi__k t-micro"><span>01</span>Source</p>
             <p class="ev-kpi__v"><span data-kv>18,152</span></p>
             <p class="ev-kpi__l">tracked source lines · 121 files in six languages</p>
             <div class="ev-kpi__viz ev-lines" data-kviz="lines" aria-hidden="true"></div>
             <p class="ev-kpi__src">results/cycle24-inventory.json</p>
-          </article>
-          <article class="ev-kpi" role="listitem" data-kpi="ckpt">
+          </div>
+          <div class="ev-kpi" role="listitem" data-kpi="ckpt">
             <p class="ev-kpi__k t-micro"><span>02</span>Explorer</p>
             <p class="ev-kpi__v"><span data-kv>61</span></p>
             <p class="ev-kpi__l">browser-ready checkpoints · 25 inherited, 36 migrated</p>
             <div class="ev-kpi__viz ev-cells ev-cells--ckpt" data-kviz="ckpt" aria-hidden="true"></div>
             <p class="ev-kpi__src">website/data/checkpoints</p>
-          </article>
-          <article class="ev-kpi" role="listitem" data-kpi="inq">
+          </div>
+          <div class="ev-kpi" role="listitem" data-kpi="inq">
             <p class="ev-kpi__k t-micro"><span>03</span>Inquiry</p>
             <p class="ev-kpi__v"><span data-kv>36</span><span class="ev-kpi__of">/36</span></p>
             <p class="ev-kpi__l">nominal comparisons won after Holm correction · p ≤ 0.0030</p>
             <div class="ev-kpi__viz ev-cells ev-cells--inq" data-kviz="inq" aria-hidden="true"></div>
             <p class="ev-kpi__src">results/proposal-fusion/summary.json</p>
-          </article>
-          <article class="ev-kpi" role="listitem" data-kpi="dl">
+          </div>
+          <div class="ev-kpi" role="listitem" data-kpi="dl">
             <p class="ev-kpi__k t-micro"><span>04</span>DLCOSMOS</p>
             <p class="ev-kpi__v"><span data-kv>18</span><span class="ev-kpi__of">/18</span></p>
             <p class="ev-kpi__l">corrected comparisons won · local, ridge, dense · p ≤ 0.0015</p>
             <div class="ev-kpi__viz ev-cells ev-cells--dl" data-kviz="dl" aria-hidden="true"></div>
             <p class="ev-kpi__src">results/dlcosmos/verification.json</p>
-          </article>
+          </div>
         </div>
 
         <!-- ======================================================== A · NRMSE ranges -->
@@ -92,20 +92,20 @@
             </div>
           </div>
           <div class="ev-chart" data-ev-chart data-cursor="none">
-            <p class="ev-chart__hint t-micro" aria-hidden="true" data-ev-hint>Drag across the chart to move the probe τ · hover a row or a fit</p>
+            <p class="ev-chart__hint t-micro" aria-hidden="true" data-ev-hint>Drag across the chart to move the probe <span class="nocase">τ</span> · hover a row or a fit</p>
           </div>
           <div class="ev-probe">
             <div class="ctrl ev-probe__ctrl">
-              <label class="ctrl__label" for="ev-tau">Probe threshold τ <output data-ev-tau>0.150</output></label>
+              <label class="ctrl__label" for="ev-tau"><span>Probe threshold <span class="nocase">τ</span></span> <output data-ev-tau>0.150</output></label>
               <input type="range" id="ev-tau" min="0.005" max="0.3" step="0.001" value="0.15" aria-describedby="ev-tau-help">
               <span class="sr-only" id="ev-tau-help">Moves a probe line across the chart; the counters show how many fits fall at or below it.</span>
             </div>
             <dl class="ev-probe__hud">
-              <div><dt>Point estimate ≤ τ</dt><dd data-hud="pt">17 / 24</dd></div>
-              <div><dt>95% upper ≤ τ</dt><dd data-hud="up">16 / 24</dd></div>
-              <div><dt>Studies fully ≤ τ</dt><dd data-hud="rows">4 / 6</dd></div>
+              <div><dt>Point estimate ≤ <span class="nocase">τ</span></dt><dd data-hud="pt">17 / 24</dd></div>
+              <div><dt>95% upper ≤ <span class="nocase">τ</span></dt><dd data-hud="up">16 / 24</dd></div>
+              <div><dt>Studies fully ≤ <span class="nocase">τ</span></dt><dd data-hud="rows">4 / 6</dd></div>
             </dl>
-            <button type="button" class="btn btn--sm ev-probe__reset" data-ev-reset>Reset τ to 0.15</button>
+            <button type="button" class="btn btn--sm ev-probe__reset" data-ev-reset>Reset <span class="nocase">τ</span> to 0.15</button>
           </div>
           <p class="ev-panel__fine t-micro">Bars span the point estimates of a study’s fits; dots are fits, whiskers their 95% scenario-bootstrap intervals (hover or focus a row; ↑ ↓ ← → step through). Controls: best single route, equal averaging, inverse-MSE weighting for the inquiry; node-local MLP, global ridge, dense MLP for graphs; from scratch and unchanged modules for Cycle 23. Every value is read from the result files named in the tooltips.</p>
           <div class="sr-only"><table>
@@ -194,15 +194,15 @@
           <div class="ev-split">
           <div class="ev-audit__bar">
             <div class="ctrl ev-audit__ctrl">
-              <label class="ctrl__label" for="ev-thr">Threshold τ <output data-ev-thr>1.0 × 10<sup>−8</sup></output></label>
+              <label class="ctrl__label" for="ev-thr"><span>Threshold <span class="nocase">τ</span></span> <output data-ev-thr>1.0 × 10<sup>−8</sup></output></label>
               <input type="range" id="ev-thr" min="-9" max="-2" step="0.01" value="-8" aria-describedby="ev-thr-help">
               <span class="sr-only" id="ev-thr-help">Logarithmic threshold for the smallest move of trained scalars and the magnitude of calibration coefficients.</span>
               <div class="ev-audit__ticks t-micro" aria-hidden="true" data-ev-ticks></div>
             </div>
             <dl class="ev-audit__hud">
-              <div><dt>Trained scalars clear of τ</dt><dd><b data-hud="moved">32,380</b> / 32,380</dd></div>
-              <div><dt>Tensors clear of τ</dt><dd><b data-hud="tensors">1,288</b> / 1,288</dd></div>
-              <div><dt>Coefficients |b| &gt; τ</dt><dd><b data-hud="coefs">1,806</b> / 1,806</dd></div>
+              <div><dt>Trained scalars clear of <span class="nocase">τ</span></dt><dd><b data-hud="moved">32,380</b> / 32,380</dd></div>
+              <div><dt>Tensors clear of <span class="nocase">τ</span></dt><dd><b data-hud="tensors">1,288</b> / 1,288</dd></div>
+              <div><dt>Coefficients |b| &gt; <span class="nocase">τ</span></dt><dd><b data-hud="coefs">1,806</b> / 1,806</dd></div>
             </dl>
           </div>
           <div class="ev-audit__foot">

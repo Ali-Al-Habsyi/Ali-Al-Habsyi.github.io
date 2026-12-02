@@ -676,7 +676,7 @@
   #library .lib-card__cover { aspect-ratio: 480 / 290; margin-bottom: .8rem; }
   #library .lib-card__sheet { border-radius: 10px; }
   #library .lib-card__pp { font-size: 1.35rem; }
-  #library .lib-card__ed { font-size: .64rem; padding: .28rem .45rem; }
+  #library .lib-card__ed { font-size: .6875rem; padding: .28rem .45rem; }
   #library .lib-card__body { gap: .45rem; padding: 0 .2rem .1rem; }
   #library .lib-card__title { font-size: .95rem; }
   #library .lib-card__desc { font-size: .84rem; }
@@ -751,6 +751,9 @@
   #library .lib-tile.is-xs .lib-tile__k { letter-spacing: 0; }
   #library .lib-r1__out { min-height: 24rem; }
   #library .lib-term__c { font-size: .6875rem; }
+  /* small print no smaller than 11 px */
+  #library .lib-more__leg { font-size: .6875rem; }
+  #library .lib-cite__ex { font-size: .8em; }
   /* the Result1 sum on two lines (one line is wider than a phone) */
   #library .lib-eq__wide { display: none; }
   #library .lib-eq__narrow { display: block; }

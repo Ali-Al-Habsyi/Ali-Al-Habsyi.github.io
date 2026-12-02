@@ -116,7 +116,9 @@ export default async function init(section, site = {}) {
   }
   const live = { tau: TARGET, pt: 17, n: 24 };
   const liveEl = q('[data-ev-live]');
-  const renderLive = () => { if (liveEl) liveEl.textContent = `Live · τ ${live.tau.toFixed(3)} · ${live.pt}/${live.n} below`; };
+  // τ stays lower case inside the uppercase micro labels (an upper-case tau reads as T, the target)
+  const TAU = '<span class="nocase">τ</span>';
+  const renderLive = () => { if (liveEl) liveEl.innerHTML = `Live · ${TAU} ${live.tau.toFixed(3)} · ${live.pt}/${live.n} below`; };
 
   // ======================================================================== D · counters
   const kpiRoot = q('.ev-kpis');
@@ -209,7 +211,7 @@ export default async function init(section, site = {}) {
   const tauIn = q('#ev-tau'), tauOut = q('[data-ev-tau]');
   const hudPt = q('[data-hud="pt"]'), hudUp = q('[data-hud="up"]'), hudRows = q('[data-hud="rows"]');
   const hint = q('[data-ev-hint]');
-  if (hint && touch) hint.textContent = 'Drag sideways on the chart to move τ · tap a row or a fit';
+  if (hint && touch) hint.innerHTML = `Drag sideways on the chart to move ${TAU} · tap a row or a fit`;
   const A = { scope: 'c24', ctl: false, tau: TARGET, judged: true, intro: reduced ? 1 : 0, introDone: reduced, hot: -1, hotFit: -1, drag: null, ptr: 'mouse', w: 0, h: 0, x0: 0, x1: 0, small: false, top: 40, rowH: 60 };
   const S = svg('svg', { class: 'ev-chart__svg', role: 'group', 'aria-label': 'Held-out NRMSE by study against the 0.15 target' }, chartEl);
   const defs = svg('defs', null, S);
@@ -376,7 +378,8 @@ export default async function init(section, site = {}) {
       }
       const k = r.fits.length;
       clean += pass === k;
-      r.stat.textContent = `${pass}/${k} ≤ τ`;
+      r.stat.replaceChildren(`${pass}/${k} ≤ `, r.tau || (r.tau = svg('tspan', { class: 'nocase' })));
+      r.tau.textContent = 'τ';
       r.stat.setAttribute('class', `ev-row__stat${pass === k ? ' is-pass' : !judged ? '' : pass ? ' is-part' : ' is-fail'}`);
     }
     if (hudPt) hudPt.textContent = `${pt} / ${n}`;
@@ -1046,6 +1049,10 @@ export default async function init(section, site = {}) {
   if (thrIn) bindRange(thrIn, null, (v) => {
     P.tau = 10 ** v;
     if (thrOut) thrOut.innerHTML = sci(P.tau, 1);
+    // a screen reader hears the threshold, not the slider's logarithm
+    let e = Math.floor(v + 1e-9), m = (10 ** (v - e)).toFixed(1);
+    if (m === '10.0') { m = '1.0'; e += 1; }
+    thrIn.setAttribute('aria-valuetext', `${m} times 10 to the ${e < 0 ? 'minus ' : ''}${Math.abs(e)}`);
     if (!thrReady) return;
     finishSweep();
     if (!litRaf) litRaf = requestAnimationFrame(() => { litRaf = 0; if (P.layerOk && auditStage) paintLit(auditStage); renderAuditHud(); auditStage?.invalidate(); });

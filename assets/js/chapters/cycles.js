@@ -334,16 +334,18 @@ export default function init(section, site = {}) {
   }
 
   const yFor = (raw) => (st ? st.start + (raw / (N - 1)) * (st.end - st.start) : 0);
+  let glideEnd = 0; // while the ledger glides to a stop
   function scrollToY(y, immediate) {
+    if (!immediate) glideEnd = performance.now() + 1250;
     if (lenis) lenis.scrollTo(y, { immediate, force: true, duration: immediate ? 0 : 1.2, easing: (t) => 1 - (1 - t) ** 4 });
     else window.scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' });
   }
   let goal = 0, goalT = -1e9; // last requested stop, so repeated keys or swipes add up while the ledger travels
   const base = () => (performance.now() - goalT < 1300 ? goal : Math.max(0, S.active));
-  function goTo(i) {
+  function goTo(i, now = false) {
     i = clamp(Math.round(i), 0, N - 1);
     goal = i; goalT = performance.now();
-    if (S.mode === 'track' && st) { scrollToY(yFor(i), false); return; }
+    if (S.mode === 'track' && st) { scrollToY(yFor(i), now); return; }
     const card = cards[i];
     if (lenis) lenis.scrollTo(card, { offset: -88, duration: 1.2 });
     else card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -525,7 +527,16 @@ export default function init(section, site = {}) {
     if (S.mode !== 'track') return;
     view.scrollLeft = 0;
     const card = e.target.closest('.cy-card');
-    if (card && +card.dataset.i !== S.active) goTo(+card.dataset.i);
+    // keyboard focus moves the ledger at once: a glide would carry the page away from the next focus
+    if (card && +card.dataset.i !== S.active) goTo(+card.dataset.i, !!e.target.matches?.(':focus-visible'));
+  });
+  // focus that leaves the ledger while it glides (arrow keys, then Tab): stop the glide, show the new focus
+  track.addEventListener('focusout', (e) => {
+    const to = e.relatedTarget;
+    if (S.mode !== 'track' || !to || track.contains(to) || performance.now() > glideEnd) return;
+    glideEnd = 0;
+    if (lenis) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    requestAnimationFrame(() => to.scrollIntoView?.({ block: 'nearest' }));
   });
   const noScroll = () => { if (view.scrollLeft) view.scrollLeft = 0; };
   view.addEventListener('scroll', noScroll);

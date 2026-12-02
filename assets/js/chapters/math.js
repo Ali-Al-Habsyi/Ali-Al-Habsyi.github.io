@@ -1180,8 +1180,18 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
   }
 
   // ---------------------------------------------------------------- controls
+  // the matrix follows the scroll silently; a change the visitor asks for (buttons, slider) is announced once
+  const sayEl = f('say');
+  let sayT = 0;
+  cleanups.push(() => clearTimeout(sayT));
+  const say = (n) => {
+    if (!sayEl) return;
+    clearTimeout(sayT);
+    sayT = setTimeout(() => { sayEl.textContent = `A to the power ${n} equals ${[F[n + 1], F[n], F[n], F[n - 1]].map((v) => v.toLocaleString('en-US')).join(', ')}`; }, 350);
+  };
   function gotoN(n) {
     n = clamp(Math.round(n), 1, N);
+    say(n);
     if (S.mode === 'pin' && S.st) {
       const y = S.st.start + ((n - 1) / (N - 1)) * (S.st.end - S.st.start) + 1;
       if (lenis) lenis.scrollTo(y, { duration: 0.7 }); else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });

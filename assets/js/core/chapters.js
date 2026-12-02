@@ -8,7 +8,8 @@
 // the page keeps working.
 
 import { $$ } from './utils.js';
-import { initReveals, sortedRefresh } from './motion.js';
+import { initReveals, sortedRefresh, followBy, jumpBusy } from './motion.js';
+import { sinceScroll } from './onscreen.js';
 
 const loaded = new WeakMap();
 let onModuleReady = null;
@@ -19,7 +20,50 @@ function scheduleRefresh() {
   // has run since the request (a menu or palette jump refreshes before it moves)
   refreshAsked = performance.now();
   clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(() => { if ((window.__site?.refreshedAt || 0) < refreshAsked) sortedRefresh(); }, 120);
+  refreshTimer = setTimeout(refreshNow, 120);
+}
+// A refresh puts the scroll position back where it found it, which cuts a native smooth scroll short (a key, the
+// scrollbar, a touch fling on a phone): while the visitor's own native scroll is under way it waits. (Lenis's
+// animations set the position every frame and the core's holds move it instantly: neither needs a wait.)
+let lastInput = -1e9, pointerDown = false;
+const input = () => { lastInput = performance.now(); };
+['keydown', 'touchstart', 'touchmove', 'wheel'].forEach((ev) => addEventListener(ev, input, { capture: true, passive: true }));
+addEventListener('pointerdown', () => { input(); pointerDown = true; }, { capture: true, passive: true });
+['pointerup', 'pointercancel'].forEach((ev) => addEventListener(ev, () => { input(); pointerDown = false; }, { capture: true, passive: true }));
+const scrollingNatively = () => sinceScroll() < 200 && (pointerDown || performance.now() - lastInput < 3000) && !window.__site?.lenis?.animate?.isRunning;
+function refreshNow() {
+  if ((window.__site?.refreshedAt || 0) >= refreshAsked) return;
+  if (scrollingNatively()) { refreshTimer = setTimeout(refreshNow, 150); return; }
+  sortedRefresh();
+}
+
+// What the visitor sees stays where it is while chapters start above it, and through every ScrollTrigger refresh
+// until 4 s after the last one has started (theirs and the core's): the block of #main at the middle of the
+// screen (a section, or the pin-spacer around a pinned one) is measured before, and the page follows it if it
+// moved (core/motion.js followBy), before the frame is painted. The browser's own scroll anchoring would do
+// this, but the transforms and pins on this page often suppress it. Not while a jump is guided or held, or
+// chapter 15 moves to a page: those keep their own target in place.
+let readyAt = 0;
+function keepViewInRefreshes() {
+  const ST = window.__site?.ScrollTrigger;
+  if (!ST?.addEventListener) return;
+  let follow = null;
+  ST.addEventListener('refreshInit', () => { follow = !readyAt || performance.now() - readyAt < 4000 ? keepView() : null; });
+  ST.addEventListener('refresh', () => { const f = follow; follow = null; f?.(); });
+}
+function keepView() {
+  const main = document.getElementById('main');
+  if (!main || jumpBusy()) return () => {};
+  const mid = innerHeight / 2;
+  let block = null;
+  for (const c of main.children) { const r = c.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { block = c; break; } }
+  if (!block) return () => {};
+  const at = block.getBoundingClientRect().top;
+  return () => {
+    if (!block.isConnected || jumpBusy()) return;
+    const d = block.getBoundingClientRect().top - at;
+    if (Math.abs(d) >= 1) followBy(d);
+  };
 }
 
 export function initChapters() {
@@ -33,12 +77,13 @@ export function initChapters() {
 
   pauseFarLoops();
   refreshOnGrowth();
+  keepViewInRefreshes();
 
   // Load every remaining module in page order during idle time, so pinned chapters create their
   // pin-spacers early and menu / palette / hash jumps land where they should.
   const idle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 60));
   const queue = sections.slice();
-  const ready = () => { if (window.__site) window.__site.chaptersReady = true; };
+  const ready = () => { if (window.__site) window.__site.chaptersReady = true; readyAt = performance.now(); };
   const pump = () => {
     const next = queue.shift();
     if (!next) { ready(); return; }
@@ -60,9 +105,33 @@ export function initChapters() {
     ready();
     return out;
   })());
-  if (window.__site) window.__site.loadAllChapters = all;
+  if (window.__site) Object.assign(window.__site, { loadAllChapters: all, holdChapterStarts: holdStarts });
   return { loadAll: all };
 }
+
+// A chapter's start (its module's init) is one long task. While a guided jump flies (core/motion.js), new starts
+// wait: the flight gets every frame, and nothing it flies past changes size under it, so it lands where it aimed;
+// what the chapters then add above the target is followed by the hold that keeps the target in place. The starts
+// that waited go on once the last hold is released (at the latest after 8 s), in page order, one per task.
+let startHolds = 0;
+const waitingStarts = [];
+function holdStarts() {
+  startHolds++;
+  let done = false;
+  const release = () => { if (done) return; done = true; clearTimeout(cap); if (--startHolds === 0) releaseStarts(); };
+  const cap = setTimeout(release, 8000);
+  return release;
+}
+function releaseStarts() {
+  waitingStarts.sort((a, b) => (a.section.compareDocumentPosition(b.section) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const next = () => {
+    if (startHolds || !waitingStarts.length) return;
+    waitingStarts.shift().go();
+    if (waitingStarts.length) nextTask().then(next);
+  };
+  next();
+}
+const startAllowed = (section) => (startHolds ? new Promise((go) => waitingStarts.push({ section, go })) : null);
 
 // a new task (not throttled in a background tab, unlike timers): the browser can paint a frame in between
 const nextTask = () => new Promise((resolve) => {
@@ -177,8 +246,12 @@ async function load(section) {
   const p = (async () => {
     try {
       const mod = await import(`../chapters/${name}.js`);
+      const wait = startAllowed(section); // a guided jump is flying (holdStarts)
+      if (wait) await wait;
       const site = window.__site || {};
+      const follow = keepView();
       const api = (await mod.default(section, { ...site, initReveals })) || {};
+      follow();
       section.classList.add('module-ready');
       onModuleReady?.(section);
       scheduleRefresh();

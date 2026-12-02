@@ -22,6 +22,7 @@ import { clamp, lerp, damp, TAU, rng, bindSeg, tip, el, $, $$, isTouch, countTo 
 const COL = ['#4df3ff', '#8c6bff', '#ff4fd8', '#c3ff4a', '#ffb547']; // D1 … D5
 const RGB = COL.map((h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; });
 const MAG = '#ff4fd8', AMB = '#ffb547', INK = '#eef1fa', INK3 = '#7d86a3', INK4 = '#4c5470';
+const INK4T = '#737fa8'; // the dimmest text colour that still reads at 4.5:1 on the stage (INK4 stays for lines and dots)
 const LANES = [[8, 0.07], [1.6, 0.6]];
 
 // CREATION_CONSTRUCTION_CYCLE_2_PRIME p. 4, in printed order (node numbers, D_T := D1)
@@ -467,9 +468,9 @@ export default function init(section, site = {}) {
         const y = spY(L.rowY[5 - k]), a = rankA(k);
         g.globalAlpha = 0.5 * a; g.strokeStyle = 'rgba(160,180,255,0.16)';
         g.beginPath(); g.moveTo(L.small ? 24 : 92, y); g.lineTo(L.w - 12, y); g.stroke();
-        g.globalAlpha = a; g.fillStyle = k ? INK3 : INK4;
+        g.globalAlpha = a; g.fillStyle = k ? INK3 : INK4T;
         if (L.small) g.fillText(k ? `k${k}` : 'src', 4, y);
-        else { g.fillText(k ? `k = ${k}` : 'sources', 20, y - 7); g.fillStyle = INK4; g.fillText(k ? `${names[k]} · ${CNT[k]}` : 'data nodes', 20, y + 8); }
+        else { g.fillText(k ? `k = ${k}` : 'sources', 20, y - 7); g.fillStyle = INK4T; g.fillText(k ? `${names[k]} · ${CNT[k]}` : 'data nodes', 20, y + 8); }
       }
       g.setLineDash([]);
       if (L.sweep >= 0) {
@@ -1023,12 +1024,12 @@ export default function init(section, site = {}) {
         g.lineWidth = src || tgt ? 2.2 : 1.2; g.strokeStyle = withheld ? INK4 : src || tgt ? COL[i] : '#39405a';
         if (withheld) g.setLineDash([3, 3]);
         g.beginPath(); g.arc(P.x, P.y, r, 0, TAU); g.stroke(); g.setLineDash([]);
-        g.fillStyle = src || tgt ? (withheld ? INK3 : INK) : INK4;
+        g.fillStyle = src || tgt ? (withheld ? INK3 : INK) : INK4T;
         g.font = `600 ${R.small ? 11 : 12}px "JetBrains Mono", monospace`;
         g.fillText(`D${i + 1}`, P.x, P.y + 0.5);
         g.font = '500 11px "JetBrains Mono", monospace';
         if (tgt) { g.fillStyle = AMB; g.fillText('TARGET', P.x, P.y - r - 12); }
-        if (withheld) { g.fillStyle = INK3; g.fillText('WITHHELD', P.x, P.y - r - 12); g.fillStyle = INK4; g.fillText(i === 1 ? 'D1 → D2 → D5 still runs' : 'D2 → D1 → D5 still runs', P.x, P.y + r + 13); }
+        if (withheld) { g.fillStyle = INK3; g.fillText('WITHHELD', P.x, P.y - r - 12); g.fillStyle = INK4T; g.fillText(i === 1 ? 'D1 → D2 → D5 still runs' : 'D2 → D1 → D5 still runs', P.x, P.y + r + 13); }
         if (!src && !tgt) { g.fillStyle = INK4; g.globalAlpha = 0.9; g.fillText('NO ACCESS', P.x, P.y + r + 13); g.globalAlpha = 1; }
       }
       g.restore();

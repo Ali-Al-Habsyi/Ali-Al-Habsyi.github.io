@@ -163,6 +163,8 @@ export default function init(section, site = {}) {
   const ordEl = q('[data-star-ordinal]');
   const sigEl = q('[data-star-sig]');
   const hintEl = q('[data-star-hint]');
+  const topEl = q('[data-star-top]'); // label + hint block over the stage
+  const topOf = () => (topEl && topEl.offsetParent ? topEl.offsetTop + topEl.offsetHeight : 0);
   const hud = (k) => q(`[data-hud="${k}"]`);
   const out = (k) => $(`[data-o="${k}"]`, insp);
   const panels = $$('[data-panel]', insp);
@@ -182,7 +184,8 @@ export default function init(section, site = {}) {
     S.w = s.w; S.h = s.h;
     const overlay = getComputedStyle(insp).position === 'absolute';
     const iw = overlay ? insp.offsetWidth + 28 : 0;
-    const top = 80, bottom = 54;
+    S.topB = topOf();
+    const top = Math.max(80, S.topB + 12), bottom = 54; // below the label + hint block (taller when they wrap)
     const availW = s.w - iw;
     S.small = s.w < 600;
     S.cx = availW / 2 + (overlay ? 6 : 0);
@@ -1153,6 +1156,7 @@ export default function init(section, site = {}) {
     set(hud('links'), fmtInt(nLinks(n)));
     set(hud('pairs'), `${fmtInt(nLinks(n) / 2)} × 2`);
     if (sigEl) sigEl.innerHTML = `<i class="nocase">n</i> = ${n} · ${fmtInt(nLinks(n))} interlinks`;
+    if (stage && stage.w && topOf() !== S.topB) layout(stage); // a longer label wrapped: keep the graph below it
     const ord = ORDINAL[n] || `${n}th`;
     if (ordEl && ord !== lastOrdinal) {
       lastOrdinal = ord;
@@ -1356,15 +1360,6 @@ export default function init(section, site = {}) {
       .to(fh, { opacity: 1, stagger: 0.03, duration: 0.08 }, 0.5);
   }
 
-  // the long C2P p. 3 formula scrolls sideways on phones: its fade follows the side that has more to read
-  const longEq = q('.star-nota__eq--long .math-display');
-  const onEqScroll = () => {
-    const max = longEq.scrollWidth - longEq.clientWidth, x = longEq.scrollLeft;
-    longEq.classList.toggle('is-mid', max > 2 && x > 2 && x < max - 2);
-    longEq.classList.toggle('is-end', max > 2 && x >= max - 2);
-  };
-  longEq?.addEventListener('scroll', onEqScroll, { passive: true });
-
   const ios = [];
   // assemble the star when the stage is well in view (not while a menu or palette jump flies over it: seen())
   if (reduced) assemble(); else ios.push(seen(stageEl, assemble, { threshold: 0.3 }));
@@ -1396,7 +1391,6 @@ export default function init(section, site = {}) {
       triggers.forEach((t) => t.kill());
       figTl?.scrollTrigger?.kill();
       figTl?.kill();
-      longEq?.removeEventListener('scroll', onEqScroll);
       ios.forEach((o) => o.disconnect());
     },
   };

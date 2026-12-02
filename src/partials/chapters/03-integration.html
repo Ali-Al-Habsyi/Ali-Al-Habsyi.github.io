@@ -37,7 +37,7 @@
         </figcaption>
       </figure>
       <div class="r1-cards col-main ig-r1 ig-r1--intro" data-reveal="up">
-        <a class="r1-card" href="#experiments" data-exp="E05" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E05"><span class="r1-card__id">E05</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">One amortised network serves every subset of sources, standing in for up to 2,147,483,647 dedicated models as the star grows to 32 nodes.</span><span class="r1-card__num"><b>0.0066</b>D1 test NMSE at <i>N</i> = 32 · 1.032 at <i>N</i> = 3</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E05" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E05"><span class="r1-card__id">E05</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">One amortised network serves every subset of sources, standing in for up to 2,147,483,647 dedicated models as the star grows to 32 nodes.</span><span class="r1-card__num"><b>0.0066</b><span>D1 test NMSE at <i>N</i> = 32 · 1.032 at <i>N</i> = 3</span></span></a>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
       </div>
 
       <div class="ig-lab__grid">
-        <div class="stage ig-stage" tabindex="0" aria-describedby="ig-stage-help" data-cursor="none">
+        <div class="stage ig-stage" tabindex="0" role="application" aria-label="Integration lattice" aria-describedby="ig-stage-help" data-cursor="none">
           <canvas class="stage__canvas" role="img" aria-label="Integration lattice: the target data node at the top, its four source nodes at the bottom, and between them all fifteen non-empty subsets of the sources in four ranks — four singles, six pairs, four triples and the full set — with an edge wherever a subset adds one source. Streams climb from the selected subset’s sources, fuse at the subset and flow into the target."></canvas>
           <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
           <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
@@ -95,7 +95,7 @@
 
           <div class="ig-insp__sec ig-trace">
             <p class="ig-insp__k"><span class="t-micro">Automated · Cycle 24</span><span class="t-micro ig-trace__path">fusion.py</span></p>
-            <pre class="ig-code" aria-label="Excerpt of MaskedFusion.fit in src/creation_prime/fusion.py"><code><span class="ig-code__l" data-l="1"><span class="k">for</span> width <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="f">len</span>(sources) + <span class="n">1</span>):</span>
+            <pre class="ig-code" role="figure" aria-label="Excerpt of MaskedFusion.fit in src/creation_prime/fusion.py"><code><span class="ig-code__l" data-l="1"><span class="k">for</span> width <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="f">len</span>(sources) + <span class="n">1</span>):</span>
 <span class="ig-code__l" data-l="2">    <span class="k">for</span> subset <span class="k">in</span> <span class="f">combinations</span>(sources, width):</span>
 <span class="ig-code__l ig-code__l--dim">        ⋮</span>
 <span class="ig-code__l" data-l="3">        result[subset] = <span class="f">WeightedReadout</span>(…)</span></code></pre>
@@ -120,7 +120,7 @@
 
     <blockquote class="pull ig-pullbig" data-reveal="up">Permutative Integration gives various avenues of inference of D<sub>T</sub>, so vary avenue of inference by Traversal over permutative integration configurations.<cite title="CREATION_CONSTRUCTION_CYCLE_2_PRIME.pdf">CREATION_CONSTRUCTION_CYCLE_2_PRIME · p. 7</cite></blockquote>
     <div class="r1-cards ig-r1 ig-r1--lattice" data-reveal="up">
-      <a class="r1-card" href="#experiments" data-exp="E04" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E04"><span class="r1-card__id">E04</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Trained for every target and every subset, all 75 integrations follow the Bayes floors: the networks find the informative combinations themselves.</span><span class="r1-card__num"><b>0.985</b>Spearman ρ · achieved error vs floor</span></a>
+      <a class="r1-card" href="#experiments" data-exp="E04" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E04"><span class="r1-card__id">E04</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Trained for every target and every subset, all 75 integrations follow the Bayes floors: the networks find the informative combinations themselves.</span><span class="r1-card__num"><b>0.985</b><span>Spearman ρ · achieved error vs floor</span></span></a>
     </div>
   </div>
 
@@ -155,7 +155,7 @@
           <div><dt>Validation</dt><dd>360 <span>rows rank the routes</span></dd></div>
           <div><dt>Calibration</dt><dd>920 <span>rows fit each <tex>\widehat B_S</tex></span></dd></div>
           <div><dt>Held out</dt><dd>480 <span>scenes per fit</span></dd></div>
-          <div class="ig-spec__src t-micro" title="Creation-Construction-Cycle-24-PRIME.pdf">Creation-Construction-Cycle-24-PRIME · §1.2 · p. 5</div>
+          <div class="ig-spec__src t-micro" title="Creation-Construction-Cycle-24-PRIME.pdf"><dt class="sr-only">Source</dt><dd>Creation-Construction-Cycle-24-PRIME · §1.2 · p. 5</dd></div>
         </dl>
       </aside>
 
@@ -211,19 +211,19 @@
             <div class="ig-block">
               <p class="ig-block__k"><span class="t-micro">Each route alone · hover to trace</span><span class="t-micro">held-out MSE</span></p>
               <ol class="ig-rlist" data-ig-rlist>
-                <li class="ig-route" data-route="0" tabindex="0" style="--c:#4df3ff" data-cursor="trace">
+                <li class="ig-route" data-route="0" style="--c:#4df3ff" data-cursor="trace">
                   <span class="ig-route__name">D1 → D5</span><span class="ig-route__tex"><tex>T_{1\to5}(z_1)</tex></span>
                   <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.005153</b>
                 </li>
-                <li class="ig-route" data-route="1" tabindex="0" style="--c:#8c6bff" data-cursor="trace">
+                <li class="ig-route" data-route="1" style="--c:#8c6bff" data-cursor="trace">
                   <span class="ig-route__name">D2 → D5</span><span class="ig-route__tex"><tex>T_{2\to5}(z_2)</tex></span>
                   <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.006169</b>
                 </li>
-                <li class="ig-route" data-route="2" tabindex="0" style="--c:#4df3ff" data-cursor="trace">
+                <li class="ig-route" data-route="2" style="--c:#4df3ff" data-cursor="trace">
                   <span class="ig-route__name">D1 → D2 → D5</span><span class="ig-route__tex"><tex>T_{2\to5}(T_{1\to2}(z_1))</tex></span>
                   <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.011016</b>
                 </li>
-                <li class="ig-route" data-route="3" tabindex="0" style="--c:#8c6bff" data-cursor="trace">
+                <li class="ig-route" data-route="3" style="--c:#8c6bff" data-cursor="trace">
                   <span class="ig-route__name">D2 → D1 → D5</span><span class="ig-route__tex"><tex>T_{1\to5}(T_{2\to1}(z_2))</tex></span>
                   <span class="ig-route__bar" aria-hidden="true"><i></i></span><b class="ig-route__v" data-v>0.010968</b>
                 </li>
@@ -234,10 +234,10 @@
             <div class="ig-block ig-fuse">
               <p class="ig-block__k"><span class="t-micro">Fused · held-out NRMSE</span><span class="t-micro" data-ig-fuse-n>480 scenes · both seen</span></p>
               <ul class="ig-fuse__rows" role="list" data-ig-fuse>
-                <li class="ig-fuse__row is-main" data-k="0" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab"><span>Calibrated readout <tex>\widehat B_S</tex></span><small>all four routes</small></span><span class="ig-fuse__bar"><i></i><em class="ig-fuse__ci" aria-hidden="true"></em></span><b data-v>0.0669</b></li>
-                <li class="ig-fuse__row" data-k="1" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab">Best single route<small>chosen on validation</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0991</b></li>
-                <li class="ig-fuse__row" data-k="2" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab">Equal averaging<small>top route per source</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0886</b></li>
-                <li class="ig-fuse__row" data-k="3" tabindex="0" data-cursor="trace"><span class="ig-fuse__lab">Inverse-MSE weighting<small>top route per source</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0882</b></li>
+                <li class="ig-fuse__row is-main" data-k="0" data-cursor="trace"><span class="ig-fuse__lab"><span>Calibrated readout <tex>\widehat B_S</tex></span><small>all four routes</small></span><span class="ig-fuse__bar"><i></i><em class="ig-fuse__ci" aria-hidden="true"></em></span><b data-v>0.0669</b></li>
+                <li class="ig-fuse__row" data-k="1" data-cursor="trace"><span class="ig-fuse__lab">Best single route<small>chosen on validation</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0991</b></li>
+                <li class="ig-fuse__row" data-k="2" data-cursor="trace"><span class="ig-fuse__lab">Equal averaging<small>top route per source</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0886</b></li>
+                <li class="ig-fuse__row" data-k="3" data-cursor="trace"><span class="ig-fuse__lab">Inverse-MSE weighting<small>top route per source</small></span><span class="ig-fuse__bar"><i></i></span><b data-v>0.0882</b></li>
               </ul>
               <div class="ig-fuse__axis" aria-hidden="true"><span>0</span><span>0.05</span><span>0.10</span><span class="ig-fuse__target">0.15<i> goal</i></span></div>
               <p class="ig-block__note" data-ig-fuse-note>Controls see exactly the sources the readout sees. Readout 95% interval <span data-ig-ci>0.0634–0.0707</span>; NRMSE 1 = the training-mean predictor.</p>

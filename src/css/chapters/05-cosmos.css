@@ -90,7 +90,7 @@
 #cosmos .cos-gain.is-over input[type="range"]::-webkit-slider-thumb { border-color: var(--red); box-shadow: 0 0 0 4px rgba(var(--cos-red-rgb), .18), 0 0 18px rgba(var(--cos-red-rgb), .7); }
 #cosmos .cos-gain__scale { display: grid; grid-template-columns: 70% 0 1fr; font-size: .69rem; letter-spacing: .08em; color: var(--ink-4); margin-top: -.15rem; }
 #cosmos .cos-gain__scale > span:first-child { text-align: right; padding-right: .6rem; }
-#cosmos .cos-gain__scale > span:last-child { padding-left: .6rem; color: rgba(var(--cos-red-rgb), .75); white-space: nowrap; }
+#cosmos .cos-gain__scale > span:last-child { padding-left: .6rem; color: rgb(var(--cos-red-rgb)); white-space: nowrap; }
 #cosmos .cos-gain__one { position: relative; width: 0; overflow: visible; color: var(--ink-2); text-indent: -.2em; }
 /* "no certificate" runs past the end of the slider: with the controls flush right, keep it inside the content edge
    (it used to sit in the gutter, touching the window edge, and widened the page at 1181–1280 px) */
@@ -210,7 +210,8 @@
 #cosmos .cos-insp__note { margin: .45rem 0 0; font-size: .82rem; line-height: 1.5; color: var(--ink-3); }
 #cosmos .cos-insp__newton:not(.is-idle) .cos-insp__note { display: none; }
 #cosmos .cos-try {
-  display: inline-flex; align-items: center; gap: .35rem; margin-left: .15rem; padding: .18rem 0; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .35rem; margin-left: .15rem; border: 0; background: none; cursor: pointer;
+  padding: .34rem 0; margin-block: -.16rem; /* a 26 px tall target that does not open up its line */
   font: 500 .74rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--magenta);
   border-bottom: 1px solid rgba(var(--cos-term-rgb), .45); transition: color .3s, border-color .3s;
 }

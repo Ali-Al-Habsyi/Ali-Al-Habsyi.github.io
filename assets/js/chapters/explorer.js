@@ -86,7 +86,7 @@ export default function init(section, site = {}) {
   mqSmall.addEventListener('change', placeInsp);
   const SPR = { cyan: sprite(RGB.cyan), violet: sprite(RGB.violet), amber: sprite(RGB.amber), lime: sprite(RGB.lime), white: sprite(RGB.ink) };
   canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label', `${canvas.getAttribute('aria-label')} Keyboard: arrow keys choose a node, W withholds it, M measures it, Escape closes.`);
+  // (an interactive graph: role application in the markup, its keys described by #xp-keys)
   if (touch && X('hint')) X('hint').textContent = 'Tap a node to perturb, withhold or measure it · tap an interlink to cut it';
   // first visit: once the first solve is certified, a callout beside one node says what the stage does,
   // until the visitor touches the stage (or loads another checkpoint)

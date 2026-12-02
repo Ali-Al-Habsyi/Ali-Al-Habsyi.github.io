@@ -262,6 +262,7 @@ export default function init(section, site = {}) {
   // (declared before createStage, which lays the graph out at once)
   const RING = 27, GAP = 6; // node labels sit about 27 px outside the node centres
   const stage = createStage(stageEl, { canvas, draw, onPointer, onResize, maxDpr: 1.75 });
+  document.fonts?.ready.then(() => layout()); // the overlays' heights can change once the web fonts are in
   function onResize(st) {
     S.w = st.w; S.h = st.h;
     layout();
@@ -746,8 +747,9 @@ export default function init(section, site = {}) {
     }
   }
   function syncRound(s) {
-    ticks.forEach((b) => b.classList.toggle('is-on', +b.dataset.s === s));
-    if (tbody) $$('tr', tbody).forEach((tr) => tr.classList.toggle('is-on', +tr.dataset.s === s));
+    ticks.forEach((b) => { const on = +b.dataset.s === s; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    // the table rows mirror the tick buttons (click only); the current row says so to screen readers
+    if (tbody) $$('tr', tbody).forEach((tr) => { const on = +tr.dataset.s === s; tr.classList.toggle('is-on', on); if (on) tr.setAttribute('aria-current', 'true'); else tr.removeAttribute('aria-current'); });
     const nEl = o('now-n'), nmEl = o('now-name');
     if (nEl) {
       nEl.textContent = String(s);
@@ -791,7 +793,7 @@ export default function init(section, site = {}) {
     if (!tbody) return;
     tbody.innerHTML = rows.map((r, s) => {
       const cloud = r.V > CAP_V || r.E > CAP_E, cls = [cloud ? 'is-cloud' : '', s > SMAX ? 'is-beyond' : ''].join(' ').trim();
-      return `<tr data-s="${s}" class="${cls}" style="--c:${rgb(ORGB[s])}"${s <= SMAX ? ' tabindex="0"' : ''}><th scope="row"><i aria-hidden="true"></i>${s}<span>${NAMES[s]}</span></th><td>${fmtN(r.V)}</td><td>${fmtN(r.E)}</td><td class="${r.complete ? 'od-yes' : 'od-no'}">${r.V === 0 ? '∅' : r.complete ? '✓' : '—'}</td></tr>`;
+      return `<tr data-s="${s}" class="${cls}" style="--c:${rgb(ORGB[s])}"><th scope="row"><i aria-hidden="true"></i>${s}<span>${NAMES[s]}</span></th><td>${fmtN(r.V)}</td><td>${fmtN(r.E)}</td><td class="${r.complete ? 'od-yes' : 'od-no'}">${r.V === 0 ? '∅' : r.complete ? '✓' : '—'}</td></tr>`;
     }).join('');
     const th = o('th-links');
     if (th) th.textContent = S.dir ? 'Interlinks' : 'Links';
@@ -806,7 +808,7 @@ export default function init(section, site = {}) {
     let h = '<g class="ax">';
     for (const [v, lab] of [[1, '1'], [100, '100'], [1e4, '10k'], [1e6, '1M']]) h += `<line x1="${PL}" x2="${PW - PR}" y1="${pY(v).toFixed(1)}" y2="${pY(v).toFixed(1)}"/><text x="${PL - 6}" y="${(pY(v) + 3).toFixed(1)}" text-anchor="end">${lab}</text>`;
     for (let s = 0; s < ROWS; s++) h += `<text x="${pX(s).toFixed(1)}" y="${PH - 5}" text-anchor="middle">${s}</text>`;
-    h += `</g><line class="cap" x1="${PL}" x2="${PW - PR}" y1="${pY(CAP_V).toFixed(1)}" y2="${pY(CAP_V).toFixed(1)}"/><text class="cap-t" x="${PW - PR}" y="${(pY(CAP_V) - 4).toFixed(1)}" text-anchor="end">drawn up to ${CAP_V} nodes</text>`;
+    h += `</g><line class="cap" x1="${PL}" x2="${PW - PR}" y1="${pY(CAP_V).toFixed(1)}" y2="${pY(CAP_V).toFixed(1)}"/>`;
     for (let n = NMIN; n <= NMAX; n++) {
       const rr = counts(n, S.dir);
       let d = '', end = -1;
@@ -815,6 +817,8 @@ export default function init(section, site = {}) {
       h += end >= 0 ? `<text class="lab" x="${(pX(end) + 6).toFixed(1)}" y="${(pY(0) + 3).toFixed(1)}">∅ n=${n}</text>` : `<text class="lab" x="${(pX(ROWS - 1) + 5).toFixed(1)}" y="${(pY(rr[ROWS - 1].V) + 3).toFixed(1)}">${n}</text>`;
       h += '</g>';
     }
+    // the cap label over the curves, on its halo
+    h += `<text class="cap-t" x="${PW - PR}" y="${(pY(CAP_V) - 4).toFixed(1)}" text-anchor="end">drawn up to ${CAP_V} nodes</text>`;
     h += '<circle class="mk" r="4.2" cx="0" cy="0"/>';
     plotSvg.innerHTML = h;
     plotSel();
@@ -847,6 +851,7 @@ export default function init(section, site = {}) {
     if (nOut) nOut.textContent = String(S.n);
     const rl = o('read-label');
     if (rl) rl.textContent = S.dir ? 'two interlinks per pair' : 'one edge per pair';
+    layout(); // the label may wrap differently now
     lastRound = -1;
     settle();
     stage.invalidate();
@@ -876,11 +881,6 @@ export default function init(section, site = {}) {
   const touchedNow = () => { S.touched = true; swapBtn?.classList.remove('is-invite'); };
   machineEl?.addEventListener('pointerdown', touchedNow);
   machineEl?.addEventListener('keydown', touchedNow);
-  const onKey = (e) => {
-    const tr = tbody && e.target.closest && e.target.closest('tr[data-s]');
-    if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTo(+tr.dataset.s); }
-  };
-  section.addEventListener('keydown', onKey);
   if (scrub) {
     paintRange(scrub);
     scrub.addEventListener('input', () => {
@@ -945,6 +945,9 @@ export default function init(section, site = {}) {
     nodes.forEach((el) => { el.addEventListener('pointerenter', enter); el.addEventListener('click', pick); el.addEventListener('keydown', key); el.addEventListener('focus', pick); });
     const leave = () => show(...pinned);
     svg.addEventListener('pointerleave', leave);
+    // keyboard focus on a node still at scale 0 (the scrubbed reveal): finish the reveal and stop scrubbing it
+    const revealAll = () => { if (tl && tl.progress() < 1) { tl.scrollTrigger?.kill(); tl.progress(1); } };
+    svg.addEventListener('focusin', revealAll);
     show(...pinned);
     let tl = null;
     if (!reduced && gsap && ST) {
@@ -964,6 +967,7 @@ export default function init(section, site = {}) {
       destroy() {
         tl?.scrollTrigger?.kill(); tl?.kill();
         svg.removeEventListener('pointerleave', leave);
+        svg.removeEventListener('focusin', revealAll);
         nodes.forEach((el) => { el.removeEventListener('pointerenter', enter); el.removeEventListener('click', pick); el.removeEventListener('keydown', key); el.removeEventListener('focus', pick); });
       },
     };
@@ -997,7 +1001,6 @@ export default function init(section, site = {}) {
       section.removeEventListener('click', onClick);
       machineEl?.removeEventListener('pointerdown', touchedNow);
       machineEl?.removeEventListener('keydown', touchedNow);
-      section.removeEventListener('keydown', onKey);
       tip.hide();
     },
   };

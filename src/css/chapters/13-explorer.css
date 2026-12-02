@@ -83,6 +83,8 @@
   -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 10%, transparent 78%);
   mask-image: radial-gradient(70% 70% at 50% 50%, #000 10%, transparent 78%);
 }
+/* the canvas takes keyboard focus, but the stage clips its outline: the stage draws the ring instead */
+#explorer .xp-stage:has(> canvas:focus-visible) { outline: 2px solid var(--cyan); outline-offset: -2px; }
 #explorer .xp-stage__label { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; max-width: calc(100% - 3rem); }
 #explorer .xp-stage__label b { color: var(--ink); font-weight: 500; }
 #explorer .xp-stage__label [data-x="sha"] { color: var(--ink-4); }
@@ -234,5 +236,6 @@
   #explorer .xp-groups button { padding: .5rem .62rem; }
 }
 @media (max-width: 420px) {
-  #explorer .xp-groups button { padding: .5rem .5rem; letter-spacing: .06em; }
+  /* the four studies stay on one row down to 360 px (nothing clipped): tighter padding and tracking */
+  #explorer .xp-groups button { padding: .5rem .4rem; letter-spacing: .02em; }
 }

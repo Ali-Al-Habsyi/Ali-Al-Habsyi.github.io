@@ -64,7 +64,8 @@ src/partials/chapters/      one partial per chapter (NN-<id>.html) + act interlu
 src/css/base.css            design system (tokens, typography, components, motion utilities)
 src/css/chapters/           chapter styles, concatenated into assets/css/site.css
 assets/js/app.js            entry: Lenis smooth scroll, GSAP, preloader, cursor, nav, lazy chapters
-assets/js/core/             hero (three.js), motion system, stage helper, utilities
+assets/js/core/             hero (three.js), motion system (guided jumps, reveals), on-screen helpers,
+                            lazy chapter loader, stage helper, utilities
 assets/js/chapters/         one lazily imported interactive module per chapter
 assets/js/chapters/reality/ world.js: a port of Claude-CCycleI-2-Result1's synthetic-reality generator,
                             checked against reference output of the Python original
@@ -72,7 +73,7 @@ assets/js/chapters/reality/ world.js: a port of Claude-CCycleI-2-Result1's synth
 assets/data/, assets/img/   chapter data (results, checkpoints, experiment records) and optimised images
 assets/vendor/              three.js r186, GSAP 3.15, Lenis 1.3, KaTeX 0.19 (with licences)
 assets/fonts/               Unbounded, Space Grotesk, Inter, JetBrains Mono (OFL)
-docs/CHAPTER-GUIDE.md       contract for writing a chapter
+docs/CHAPTER-GUIDE.md       contract for writing a chapter (incl. jumps, holds and reveals of the core)
 tools/build.mjs             assembles the page, pre-renders all maths with KaTeX
 tools/check.cjs             headless-Chromium smoke test (console errors, overflow, frame rate, screenshots)
 tools/overflow.cjs          finds the elements behind any horizontal overflow (--mobile for a phone)

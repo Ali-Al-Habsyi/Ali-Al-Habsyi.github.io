@@ -196,48 +196,81 @@ Look at the screenshots (Read tool) and iterate until it is excellent and error-
 
 ## Jumps, holds and reveals (core)
 
-**Jumps.** Move the page to an element with `scrollToTarget(el, { offset })` from `core/motion.js` (the
-menu, the palette with `offset: -90`, in-page links, J / K, deep links with `immediate: true`, chapter
-buttons such as reality's). The element's top lands where a native jump puts it (below its
-`scroll-margin-top` and the root's `scroll-padding-top`), less the offset, exactly, however the page
-changes while it flies:
+**Jumps.** Move the page to an element with `scrollToTarget(el, { offset, immediate, hold })` from
+`core/motion.js` (the menu, the palette with `offset: -90`, in-page links, J / K, deep links with
+`immediate: true`, chapter buttons such as reality's `offset: -70`). The element's top lands where a native
+jump puts it (below its `scroll-margin-top` and the root's `scroll-padding-top`), less the offset, exactly
+(within a pixel), however the page changes while it flies or afterwards:
 
-* The flight starts at once. Chapters that have not started yet start while the page moves, and the
-  flight follows what they add above the target: whenever `#main` changes size or a ScrollTrigger refresh
-  moves the pins, it is aimed again in the time it had left (a target already on screen keeps its place,
-  the flight its course, as scroll anchoring would). A landing that still missed glides the rest of the
-  way (at most three times, while it gets closer, never past either end of the page).
+* The flight starts at once, one movement (1.6 s, ease-out). Chapters that have not started yet wait while
+  it flies (`window.__site.holdChapterStarts()`, `core/chapters.js`): a chapter's start is a long task that
+  would cost the flight its frames, and nothing the flight passes changes size under it. They start once it
+  has landed, in page order, one per task (at the latest 8 s after the flight began).
+* In flight, whenever `#main` changes size or a ScrollTrigger refresh moves the pins, the flight is aimed
+  again in the time it had left (a target already on screen keeps its place, the flight its course, as
+  scroll anchoring would). A landing that still missed glides the rest of the way (at most three times,
+  while it gets closer, never past either end of the page).
 * The flight is the visitor's as soon as Lenis animates anything else or stops (a wheel, a touch that
-  scrolls, the menu or the palette opening, a chapter's own `lenis.scrollTo`): the guidance lets go.
-  Inputs that do not move the page (a tap, a click, a key Lenis overrides) leave it alone.
-* After landing, the target is held where it landed (`holdPlace`) for 5 s (deep links 15 s), counted from
-  the moment every chapter has started: content above it that changes size moves the page with it before
-  the frame is painted. The hold lets go at once at any input (wheel, touch, a key, a pointer), when
-  anything else moves the page (the scrollbar, find in page, a chapter scrolling by itself), and when a
-  newer jump starts. It never pulls the page back from someone else. The browser's own scroll anchoring is
-  paused while a jump flies or is held (on this page it can pick an element that a pin refresh moves and
-  throw the page by thousands of pixels); the guidance makes the same corrections exactly.
+  scrolls, the menu or the palette opening, a chapter's own `lenis.scrollTo`), or a key that scrolls the
+  page (arrows, Page Up / Down, Home, End, space) is pressed outside a field and not kept by a control: it
+  stops where it is and the key scrolls from there. A tap, a click or Tab leave it alone.
+* After landing, the target is held where it landed (`holdPlace`) for `hold` ms (5 s; deep links 15 s),
+  counted from the moment every chapter has started: content above it that changes size (chapters
+  starting, fonts, images, a refresh) moves the page with it before the frame is painted. The hold lets go
+  at once at any input (wheel, touch, a key, a pointer), when anything else moves the page (the scrollbar,
+  find in page, a chapter scrolling by itself) and when a newer jump starts; it never pulls the page back
+  from someone else. The browser's own scroll anchoring is paused while a jump flies or is held (on this
+  page it can pick an element that a pin refresh moves and throw the page by thousands of pixels); the
+  guidance makes the same corrections exactly.
 * A newer jump always wins, also over an older one that still waits (a result card waits for chapter 15).
 * Reduced motion (no Lenis): the jump is instant, then held the same way.
+* `holdPlace(node, { ms, ready })` is exported for the same hold without a jump (it returns `{ stop() }`);
+  `cancelJump()` ends any guidance and every hold and voids jumps that still wait.
 
-So: a chapter that scrolls the page *itself* (frame by frame, like chapter 15's homing) calls
-`cancelJump()` before it starts (the core does this for `creation:experiment` when the chapter handles
-it) and sets `window.__site.flightTo` (a scroll position) while it travels, `null` when it stops. A
-chapter's own short `lenis.scrollTo(y, { duration })` (a scrub stop, a button that brings a stage into
-view) needs nothing: it ends any guidance or hold by itself.
+**Experiments (chapter 15).** `openExperiment(id, { jump })` (result cards with `data-exp`, links to `#xp-E07`
+or `#E07`, the palette, a deep link) waits until every chapter has started, then sends the cancelable window
+event `creation:experiment` (`detail.id`). Chapter 15 handles it (`preventDefault()`), opens that page and
+moves the page there itself in one movement; the core then ends its own guidance and holds (`cancelJump()`)
+and keeps its reveals waiting until that movement is over. Not handled: the plain jump to `#experiments`.
+`window.__site.pendingExperiment` carries the id to a chapter 15 that starts after the event. A wheel, touch,
+key or click while the chapters start leaves the page to the visitor (no movement; the pending id still
+opens the page). `jump: true` (a deep link) shows chapter 15 at once and holds it while the chapters start.
 
-**Reveals.** A reveal starts when its element is on screen and the page is not flying past it: while the
-page scrolls, when the element crosses its line (top 90 %, 88 % for split and stagger, 92 % for scramble
-and count) where the scroll is going to stop; and whenever the page comes to rest, every pending reveal on
-screen at all (below its line at the foot of the screen, at the very end of the page, after a jump, a deep
-link, a resize, a tab coming back) starts within about 0.3 s. A jump, a card arrival or a deep link leaves
-the reveals it passes over for the visitor's return, and nothing on screen stays hidden. `.is-in` is added
-when a `data-reveal` starts, so CSS keyed on it (bars that grow, lines that draw) follows the same rule.
+**A chapter that scrolls the page itself.** A short `lenis.scrollTo(y, { duration })` (a scrub stop, a
+button that brings a stage into view) needs nothing: it ends any guidance or hold by itself. A chapter that
+moves the page frame by frame (chapter 15's homing) calls `cancelJump()` first (the core does this for a
+handled `creation:experiment`) and sets `window.__site.flightTo` to the scroll position it is heading for
+while it travels (updated every frame), `null` when it lands or is interrupted: the on-screen helpers and the
+reveals then judge "near" and "on screen" where it is going, so nothing it flies past starts on the way.
+It ends at the visitor's wheel, touch or scrolling key.
+
+**Reveals.** `data-reveal`, `data-split`, `data-stagger`, `data-scramble` and `data-count` (wired by
+`initReveals(root)`; a chapter that injects such markup later calls `ctx.initReveals(root)`) start when their
+element is on screen and the page is not flying past it:
+
+* while the page scrolls, when the element crosses its line (top 90 %, 88 % for split and stagger, 92 % for
+  scramble and count) where the scroll is going to stop (a once-only ScrollTrigger that is active until the
+  element's bottom has left the top of the screen, so coming back up after a jump plays it);
+* whenever the page comes to rest (no scroll for 180 ms, no Lenis animation with a pixel to go, no chapter
+  15 homing), every pending reveal whose element is on screen at all: below its line at the foot of the
+  screen, at the very end of the page, after a jump, a deep link, a resize or a tab coming back. The check
+  runs at most 0.22 s after something happened and then every 0.15 s until the page is at rest; nothing that
+  keeps happening (chapters starting, refreshes) can postpone it.
+
+A jump, a card arrival or a deep link leaves the reveals it passes over for the visitor's return, and nothing
+on screen stays hidden: each on-screen target starts within about 0.4 s of rest. Its animation exists from
+the start at its starting point (hidden, or the counter at 0) and is played then; `node.__revealedAt` is the
+time it started. `.is-in` is added when a `data-reveal` starts, so CSS keyed on it (bars that grow, lines
+that draw) follows the same rule. Reduced motion: everything is shown at once (`.is-in`, `.is-split`, final
+counts). An element revealed with a `y` offset can leave ScrollTriggers measured inside it late: the core asks
+for one still-gated sorted refresh when it arrives (`window.__site.refreshWhenStill()`).
 
 **On-screen helpers.** `whenNear`, `onceOnScreen`, `landing`, `seen` and `watchNear` live in
 `core/onscreen.js` (the reveals use them too); import them from `./_offscreen.js`, which re-exports them
-and documents them. `onceOnScreen(ST, el, start, fn, { ready })` takes an optional predicate that can hold
-the start back further.
+and documents them. All of them judge a Lenis flight (and `window.__site.flightTo`) where it is going to stop,
+and a page that moves in steps of more than a third of the screen per frame as flying.
+`onceOnScreen(ST, el, start, fn, { ready, ...vars })` takes an optional predicate `ready` that can hold the
+start back further (looked at again every 150 ms).
 
 ## Act V and the third repository (Claude-CCycleI-2-Result1)
 

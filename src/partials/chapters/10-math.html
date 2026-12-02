@@ -177,7 +177,7 @@ e^{t(\lambda I+N)} &amp;= e^{t\lambda}\sum_{k=0}^{d-1}\frac{t^k}{k!}N^k,\qquad N
           <div class="mx-jd__grid" data-o="grid" role="img" aria-label="Heat map of the matrix exponential of a Jordan block: the k-th superdiagonal holds e^(λt) t^k / k!, every entry below the diagonal is zero."></div>
           <span class="mx-jd__stamp" data-o="stamp" aria-hidden="true">N<sup>5</sup> = 0</span>
         </div>
-        <p class="mx-jd__term" data-o="term" aria-live="polite">Superdiagonal <i>k</i> holds e<sup>λt</sup> t<sup>k</sup>/k! · hover a cell</p>
+        <p class="mx-jd__term" data-o="term">Superdiagonal <i>k</i> holds e<sup>λt</sup> t<sup>k</sup>/k! · hover a cell</p>
         <div class="ctrl mx-jd__ctrl">
           <label class="ctrl__label" for="mx-jd-t"><span>Time <i class="mx-var">t</i> · on the 81-point grid</span><output data-o="jdt">1.00</output></label>
           <input id="mx-jd-t" type="range" min="-2" max="2" step="0.05" value="1">
@@ -234,7 +234,7 @@ e^{tA} &amp;= e^{\mu_+ t}P_+ + e^{\mu_- t}P_-
       <div class="mx-fib__panel">
         <div class="mx-fmat-row">
           <span class="mx-fmat__lhs" aria-hidden="true">A<sup data-f="n2">8</sup> =</span>
-          <div class="mx-fmat" aria-live="polite" aria-atomic="true">
+          <div class="mx-fmat">
             <span class="sr-only" data-f="sr">A to the power 8 equals 34, 21, 21, 13</span>
             <span class="mx-fmat__cell is-big" data-f="a" aria-hidden="true">34</span><span class="mx-fmat__cell" data-f="b" aria-hidden="true">21</span>
             <span class="mx-fmat__cell" data-f="c" aria-hidden="true">21</span><span class="mx-fmat__cell" data-f="d" aria-hidden="true">13</span>
@@ -253,6 +253,7 @@ e^{tA} &amp;= e^{\mu_+ t}P_+ + e^{\mu_- t}P_-
         <div class="mx-fib__ctrl">
           <button class="mx-fib__step" type="button" data-step="-1" aria-label="Lower the power" data-cursor="n − 1">−</button>
           <input class="mx-fib__range" type="range" min="1" max="30" step="1" value="8" aria-label="Power n" data-f="range">
+          <span class="sr-only" aria-live="polite" data-f="say"></span>
           <button class="mx-fib__step" type="button" data-step="1" aria-label="Raise the power" data-cursor="n + 1">+</button>
         </div>
         <p class="t-micro mx-fib__hint"><span class="mx-fib__hint-scroll">Scroll to raise the power · </span><i class="mx-var">n</i> <b data-f="nn">8</b> / 30</p>
@@ -282,17 +283,17 @@ e^{tA} &amp;= e^{\mu_+ t}P_+ + e^{\mu_- t}P_-
         <div class="mx-val__plot">
           <div class="mx-val__axis mx-val__axis--top" aria-hidden="true"><span style="--x:45.31%">10<sup>−15</sup></span><span style="--x:92.76%">10<sup>−14</sup></span></div>
           <ul class="mx-val__rows" role="list">
-            <li class="is-s" style="--x:42.86%;--i:0" tabindex="0"><span class="mx-val__lab">y″ = y <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">8.88 × 10<sup>−16</sup> <b>4 ε</b></span></li>
-            <li class="is-f" style="--x:94.07%;--i:1" tabindex="0"><span class="mx-val__lab">Fibonacci <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">1.07 × 10<sup>−14</sup> <b>48 ε</b></span></li>
-            <li class="is-j" style="--x:73.86%;--i:2" tabindex="0"><span class="mx-val__lab">Jordan λ −0.7 <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
-            <li class="is-j" style="--x:14.29%;--i:3" tabindex="0"><span class="mx-val__lab">Jordan λ 0 <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">2.22 × 10<sup>−16</sup> <b>1 ε</b></span></li>
-            <li class="is-j" style="--x:73.86%;--i:4" tabindex="0"><span class="mx-val__lab">Jordan λ 0.7 <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
-            <li class="is-j" style="--x:73.86%;--i:5" tabindex="0"><span class="mx-val__lab">Jordan λ −0.7 <em>d 5</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
-            <li class="is-j" style="--x:28.57%;--i:6" tabindex="0"><span class="mx-val__lab">Jordan λ 0 <em>d 5</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.44 × 10<sup>−16</sup> <b>2 ε</b></span></li>
-            <li class="is-j" style="--x:73.86%;--i:7" tabindex="0"><span class="mx-val__lab">Jordan λ 0.7 <em>d 5</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
-            <li class="is-j" style="--x:73.86%;--i:8" tabindex="0"><span class="mx-val__lab">Jordan λ −0.7 <em>d 12</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
-            <li class="is-j" style="--x:28.57%;--i:9" tabindex="0"><span class="mx-val__lab">Jordan λ 0 <em>d 12</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.44 × 10<sup>−16</sup> <b>2 ε</b></span></li>
-            <li class="is-j" style="--x:73.86%;--i:10" tabindex="0"><span class="mx-val__lab">Jordan λ 0.7 <em>d 12</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
+            <li class="is-s" style="--x:42.86%;--i:0"><span class="mx-val__lab">y″ = y <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">8.88 × 10<sup>−16</sup> <b>4 ε</b></span></li>
+            <li class="is-f" style="--x:94.07%;--i:1"><span class="mx-val__lab">Fibonacci <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">1.07 × 10<sup>−14</sup> <b>48 ε</b></span></li>
+            <li class="is-j" style="--x:73.86%;--i:2"><span class="mx-val__lab">Jordan λ −0.7 <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
+            <li class="is-j" style="--x:14.29%;--i:3"><span class="mx-val__lab">Jordan λ 0 <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">2.22 × 10<sup>−16</sup> <b>1 ε</b></span></li>
+            <li class="is-j" style="--x:73.86%;--i:4"><span class="mx-val__lab">Jordan λ 0.7 <em>d 2</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
+            <li class="is-j" style="--x:73.86%;--i:5"><span class="mx-val__lab">Jordan λ −0.7 <em>d 5</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
+            <li class="is-j" style="--x:28.57%;--i:6"><span class="mx-val__lab">Jordan λ 0 <em>d 5</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.44 × 10<sup>−16</sup> <b>2 ε</b></span></li>
+            <li class="is-j" style="--x:73.86%;--i:7"><span class="mx-val__lab">Jordan λ 0.7 <em>d 5</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
+            <li class="is-j" style="--x:73.86%;--i:8"><span class="mx-val__lab">Jordan λ −0.7 <em>d 12</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
+            <li class="is-j" style="--x:28.57%;--i:9"><span class="mx-val__lab">Jordan λ 0 <em>d 12</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.44 × 10<sup>−16</sup> <b>2 ε</b></span></li>
+            <li class="is-j" style="--x:73.86%;--i:10"><span class="mx-val__lab">Jordan λ 0.7 <em>d 12</em></span><span class="mx-val__track"><i class="mx-val__stem"></i><i class="mx-val__dot"></i></span><span class="mx-val__v">4.00 × 10<sup>−15</sup> <b>18 ε</b></span></li>
           </ul>
           <div class="mx-val__axis mx-val__axis--bottom" aria-hidden="true"><span style="--x:14.29%">1 ε</span><span style="--x:28.57%">2 ε</span><span style="--x:42.86%">4 ε</span><span style="--x:57.14%">8 ε</span><span style="--x:71.43%">16 ε</span><span style="--x:85.71%">32 ε</span><span style="--x:100%">64 ε</span></div>
         </div>

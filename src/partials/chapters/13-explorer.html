@@ -38,7 +38,8 @@
 
         <div class="xp-console">
           <div class="stage xp-stage" data-cursor="none">
-            <canvas class="stage__canvas" role="img" aria-label="The selected checkpoint’s graph: data nodes with their drive inputs and state coordinates, directed interlinks carrying messages while the equilibrium is solved, coloured by the error against the held-out target."></canvas>
+            <canvas class="stage__canvas" role="application" aria-describedby="xp-keys" aria-label="The selected checkpoint’s graph: data nodes with their drive inputs and state coordinates, directed interlinks carrying messages while the equilibrium is solved, coloured by the error against the held-out target."></canvas>
+            <p class="sr-only" id="xp-keys">Keyboard: arrow keys choose a node, W withholds it, M measures it, Escape closes.</p>
             <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
             <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
             <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>

@@ -187,6 +187,8 @@
 }
 #worm .worm-kind::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, #ffd27a, #ff7a59); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease-out); }
 #worm .worm-kind:hover { background: #0a0d1a; }
+/* the grid clips overflow (rounded corners): draw the focus ring inside the card */
+#worm .worm-kind:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; border-radius: 0; }
 #worm .worm-kind[aria-pressed="true"] { background: linear-gradient(180deg, rgba(var(--w-a-rgb), .11), rgba(var(--w-a-rgb), .015) 70%), var(--bg-2); }
 #worm .worm-kind[aria-pressed="true"]::before { transform: scaleX(1); }
 #worm .worm-kind__name { display: block; color: var(--ink-3); }

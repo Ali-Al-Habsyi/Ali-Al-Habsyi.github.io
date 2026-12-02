@@ -144,7 +144,8 @@
 #orders .od-time__ticks { position: absolute; left: 8px; right: 8px; top: 30px; height: 2.4rem; }
 #orders .od-time__ticks button {
   position: absolute; top: 0; left: calc(var(--x) * 100%); transform: translateX(-50%);
-  display: grid; justify-items: center; gap: .3rem; color: var(--ink-4); transition: color .35s; white-space: nowrap;
+  display: grid; justify-items: center; align-content: start; gap: .3rem; color: var(--ink-4); transition: color .35s; white-space: nowrap;
+  min-width: 2rem; min-height: 1.6rem; /* a 32 × 26 px target even when only the number shows (phones) */
 }
 #orders .od-time__ticks button:first-child { transform: translateX(-8px); justify-items: start; }
 #orders .od-time__ticks button:last-child { transform: translateX(calc(-100% + 8px)); justify-items: end; }
@@ -180,7 +181,6 @@
 #orders .od-table tbody tr:not(.is-beyond):hover { background: rgba(255, 255, 255, .035); }
 #orders .od-table tbody tr.is-on { background: rgba(var(--od-rgb), .09); box-shadow: inset 2px 0 0 var(--od); }
 #orders .od-table tbody tr.is-on td, #orders .od-table tbody tr.is-on th { color: var(--ink); }
-#orders .od-table tbody tr:focus-visible { outline: 1px solid var(--od); outline-offset: -1px; }
 #orders .od-table .od-yes { color: var(--od) !important; }
 #orders .od-table .od-no { color: var(--ink-4); }
 #orders .od-table__key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: -.4rem; color: var(--ink-4); }
@@ -198,7 +198,7 @@
 #orders .od-plot .ax line { stroke: rgba(160, 180, 255, .1); }
 #orders .od-plot .ax text, #orders .od-plot .cap-t { fill: var(--ink-4); font: 500 11.5px var(--f-mono); }
 #orders .od-plot .cap { stroke: rgba(var(--amber-rgb), .5); stroke-dasharray: 3 3; }
-#orders .od-plot .cap-t { fill: rgba(var(--amber-rgb), .75); }
+#orders .od-plot .cap-t { fill: rgba(var(--amber-rgb), .75); paint-order: stroke; stroke: #05070f; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; } /* a halo where the curves cross it */
 #orders .od-plot .pl { fill: none; stroke: rgba(185, 192, 214, .26); stroke-width: 1.2; stroke-linejoin: round; transition: stroke .3s, stroke-width .3s; }
 #orders .od-plot .hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
 #orders .od-plot .lab { fill: var(--ink-4); font: 600 11.5px var(--f-mono); transition: fill .3s; }
@@ -228,8 +228,8 @@
   #orders .od-hud__opt, #orders .od-hud__live { display: none; }
   #orders .od-deck { padding: .9rem 1rem 1rem; }
   #orders .od-deck__btns { flex: 1 1 100%; justify-content: space-between; }
-  #orders .od-time__ticks button span { display: none; }
-  #orders .od-time__ticks button.is-on span { display: block; }
+  /* only the current order's name shows; the others stay in the buttons' names */
+  #orders .od-time__ticks button:not(.is-on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #orders .od-time { padding-bottom: 2.9rem; }
   #orders .od-side { grid-template-columns: minmax(0, 1fr); }
   #orders .od-now, #orders .od-table, #orders .od-table__key, #orders .od-formula, #orders .od-plot { grid-column: 1; grid-row: auto; }
