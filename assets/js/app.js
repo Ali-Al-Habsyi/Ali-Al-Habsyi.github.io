@@ -1,13 +1,14 @@
 // Entry point. Boot order: grain → motion (Lenis/GSAP) → hero → preloader →
 // reveals, cursor, nav, lazy chapter modules → hero intro.
 
-import { initMotion, initReveals, scrollToTarget, sortedRefresh, openExperiment, experimentFromHash, holdPlace } from './core/motion.js';
+import { initMotion, initReveals, initScrollRegions, scrollToTarget, sortedRefresh, openExperiment, experimentFromHash, holdPlace } from './core/motion.js';
 import { initCursor } from './core/cursor.js';
 import { initNav } from './core/nav.js';
 import { runPreloader } from './core/preloader.js';
 import { initChapters } from './core/chapters.js';
 import { initPalette } from './core/palette.js';
 import { initSound } from './core/sound.js';
+import { initMotionPause } from './core/pause.js';
 import { prefersReducedMotion } from './core/utils.js';
 
 document.documentElement.classList.add('js');
@@ -32,6 +33,7 @@ function makeGrain() {
 
 async function boot() {
   makeGrain();
+  initMotionPause(); // before any loop starts (hero, marquees, stages)
   const { gsap, ScrollTrigger } = window;
   if (!gsap || !ScrollTrigger) {
     console.error('[creation] GSAP failed to load; showing static page');
@@ -52,9 +54,13 @@ async function boot() {
       .then(({ initHero }) => {
         hero = initHero(heroSection, {
           onReady: resolve,
-          onTarget: (i, name, sources) => {
+          onTarget: (i, name, sources, { say = false } = {}) => {
             const out = heroSection.querySelector('[data-hero-infer]');
             if (out) out.innerHTML = `<b>${name}</b> ← (${sources.join(', ')})`;
+            // the HUD changes every few seconds by itself and is not a live region: only a target the visitor
+            // chose (a click, Enter) is said
+            const said = heroSection.querySelector('[data-hero-say]');
+            if (said && say) said.textContent = `${name} is the inference target, inferred from ${sources.join(', ')}.`;
           },
         });
       })
@@ -66,6 +72,7 @@ async function boot() {
   await runPreloader(ready);
 
   initReveals(document);
+  initScrollRegions(document);
   initCursor();
   initNav();
   initChapters();

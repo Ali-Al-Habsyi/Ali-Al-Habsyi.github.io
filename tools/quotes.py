@@ -13,6 +13,8 @@ in order. Reported: quotes that are not found verbatim, and quotes found on a di
 or in a different document than the citation says. Quotations of the READMEs and of
 Claude-CCycleI-2-Result1's REPORT.md are checked against the repositories themselves: pass
 their clones with --repos, or keep them next to this repository under their GitHub names.
+A quotation whose cited source is not available here (a repository not found, no per-page text
+for a PDF) is reported as UNCHECKED, not as a failure. Exit code 1 when any quotation is flagged.
 """
 import json
 import re
@@ -61,6 +63,8 @@ def squash(s):
 
 # ---------------------------------------------------------------- corpus
 corpus = {}  # stem -> list of (page, squashed text)
+if not any(TXT.glob('*.txt')):
+    print(f'note: no per-page PDF text in {TXT} (use --txt, or tools/pdftext.sh); quotations of the PDFs are reported as unchecked', file=sys.stderr)
 for f in sorted(TXT.glob('*.txt')):
     pages = {}
     for line in f.read_text(errors='ignore').splitlines():
@@ -82,11 +86,13 @@ def find_repos():
                 found.append(cand)
                 break
         else:
-            print(f'note: repository {name} not found next to the site (use --repos); its texts are skipped', file=sys.stderr)
+            print(f'note: repository {name} not found next to the site (use --repos); quotations of it are reported as unchecked', file=sys.stderr)
     return found
 
 
 REPOS = find_repos()
+# some sources are missing: a quotation that names none of the available ones cannot be judged here
+INCOMPLETE = len(REPOS) < 3 or not corpus
 R1 = next((r for r in REPOS if r.name.lower() == 'claude-ccyclei-2-result1'), Path('/nonexistent'))
 if (R1 / 'REPORT.md').exists():  # Claude-CCycleI-2-Result1's report, cited as "R1 · E07"
     corpus['R1:REPORT'] = [(0, squash((R1 / 'REPORT.md').read_text(errors='ignore')))]
@@ -206,6 +212,15 @@ def check(chapter, kind, frags, cite):
     for fr in frags:
         hits = locate(squash(fr)) or locate_words(fr)
         if not hits:
+            # every source the citation names is missing here (a repository not found, a PDF without text)
+            if cite and cite['entries'] and all(e['docs'] == [] for e in cite['entries']):
+                res['status'] = 'UNCHECKED'
+                res['detail'] = f'source not available here: {", ".join(e["key"] for e in cite["entries"])}'
+                return res
+            if INCOMPLETE and not (cite and any(e['docs'] for e in cite['entries'])):
+                res['status'] = 'UNCHECKED'
+                res['detail'] = 'not found in the sources available here, and some sources are missing'
+                return res
             r, doc, p = best_ratio(squash(fr), cite['docs'] if cite and cite['docs'] else None)
             res['status'] = 'NOT FOUND'
             res['detail'] = f'fragment not verbatim: “{fr[:120]}” (best partial match {r:.0%} in {doc} p. {p})'
@@ -281,15 +296,18 @@ for f in sorted((SITE / 'src/partials').rglob('*.html')):
             if frs:
                 results.append(check(chapter, 'inline', frs, parse_cite(tail[cm.start():cm.start() + 140])))
 
-bad = [r for r in results if r['status'] != 'ok']
+bad = [r for r in results if r['status'] not in ('ok', 'UNCHECKED')]
+unchecked = [r for r in results if r['status'] == 'UNCHECKED']
 by_ch = {}
 for r in results:
     by_ch.setdefault(r['chapter'], [0, 0])
     by_ch[r['chapter']][0] += 1
-    by_ch[r['chapter']][1] += r['status'] != 'ok'
-print(f'{len(results)} quotations checked, {len(bad)} flagged')
+    by_ch[r['chapter']][1] += r in bad
+print(f'{len(results) - len(unchecked)} quotations checked, {len(bad)} flagged'
+      + (f', {len(unchecked)} unchecked (their sources are not available here)' if unchecked else ''))
 print('  ' + '  '.join(f'{c}:{n}/{b}' for c, (n, b) in sorted(by_ch.items())))
-for r in (results if SHOW_ALL else bad):
+for r in (results if SHOW_ALL else bad + unchecked):
     print(f"[{r['status']}] {r['chapter']} ({r['kind']}) {r['cite'] or '-'}\n    {r['quote'][:160]}\n    {r['detail']}")
 if OUT:
     OUT.write_text(json.dumps(results, ensure_ascii=False, indent=1))
+sys.exit(1 if bad else 0)

@@ -2,9 +2,10 @@
 // Browser smoke test for the site (headless Chromium via Playwright).
 //
 //   node tools/check.cjs [--url http://localhost:8080/] [--page _dev-x.html] [--out .tmp/shots] [--mobile] [--reduced]
-//                        [--only id1,id2] [--deep 6]   (--deep N: up to N extra screenshots down each chapter)
+//                        [--only id1,id2] [--deep 6] [--port 8123]   (--deep N: up to N extra screenshots down each chapter)
 //
-// Serves the repository on :8080 if no --url is given, waits for the
+// Serves the repository on a random port from 8100 to 8899 (or --port) if no --url is given, and stops that
+// server when it ends, also after a crash (exit code 2). Waits for the
 // preloader, scrolls to every chapter, screenshots it, exercises basic
 // interactions and reports console errors, failed requests, horizontal
 // overflow, chapter modules that failed and an approximate frame rate.

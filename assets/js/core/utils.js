@@ -13,6 +13,16 @@ export const isTouch = () =>
   typeof matchMedia === 'function' && matchMedia('(hover: none), (pointer: coarse)').matches;
 export const isSmall = () => innerWidth < 760;
 
+/** "Pause motion" (the nav button, core/pause.js) sets html.motion-paused: loops that run on their own (marquees,
+ *  the hero, createStage loops, CSS animations) stop, and run again only for a moment after the visitor
+ *  interacts with them. The window event "creation:motion" (detail.paused) says when it changes. */
+export const motionPaused = () => document.documentElement.classList.contains('motion-paused');
+export function onMotionChange(fn) {
+  const h = (e) => fn(!!e.detail?.paused);
+  addEventListener('creation:motion', h);
+  return () => removeEventListener('creation:motion', h);
+}
+
 /** Deterministic PRNG (mulberry32). */
 export function rng(seed = 1) {
   let a = seed >>> 0;
@@ -31,7 +41,7 @@ export function cssVar(name, el = document.documentElement) {
 
 /** Palette used by canvases (kept in sync with base.css tokens). */
 export const C = {
-  bg: '#04050a', ink: '#eef1fa', ink2: '#b9c0d6', ink3: '#7d86a3', ink4: '#4c5470',
+  bg: '#04050a', ink: '#eef1fa', ink2: '#b9c0d6', ink3: '#7d86a3', ink4: '#737fa8', // ink4: >= 4.5:1 as text (was #4c5470)
   line: 'rgba(160,180,255,0.12)', lineStrong: 'rgba(160,180,255,0.24)',
   cyan: '#4df3ff', violet: '#8c6bff', magenta: '#ff4fd8', lime: '#c3ff4a', amber: '#ffb547', red: '#ff5d6c',
 };

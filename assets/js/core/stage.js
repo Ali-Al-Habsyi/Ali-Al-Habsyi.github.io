@@ -6,8 +6,10 @@
 //
 // draw() receives seconds since start (t) and frame delta (dt, capped). With
 // { continuous: false } the stage only redraws after invalidate() calls.
+// While motion is paused (the nav's "Pause motion", core/pause.js) a continuous stage draws on invalidate() only,
+// and runs its loop just for a few seconds after the visitor interacts with it or with its chapter's controls.
 
-import { prefersReducedMotion } from './utils.js';
+import { prefersReducedMotion, motionPaused, onMotionChange } from './utils.js';
 
 export function createStage(container, opts = {}) {
   const {
@@ -24,7 +26,8 @@ export function createStage(container, opts = {}) {
     invalidate() { dirty = true; if (!s.running) requestAnimationFrame(oneShot); },
     destroy,
   };
-  let dirty = true, raf = 0, last = 0, start = performance.now(), ready = false;
+  let dirty = true, raf = 0, last = 0, start = performance.now(), ready = false, wakeUntil = 0;
+  const awake = () => !motionPaused() || s.pointer.down || performance.now() < wakeUntil;
 
   function resize() {
     // layout size (clientWidth/Height) is immune to CSS transforms such as reveal scales
@@ -55,17 +58,30 @@ export function createStage(container, opts = {}) {
   function loop(now) {
     if (!s.running) return;
     render(now);
+    if (!awake()) { pause(); return; } // motion paused: the moment after an interaction is over
     raf = requestAnimationFrame(loop);
   }
   function oneShot(now) { if (dirty && !s.running) { last = now; render(now); } }
 
   function play() {
     if (s.running || !s.visible || document.hidden) return;
-    if (!continuous || s.reduced) { s.invalidate(); return; }
+    if (!continuous || s.reduced || !awake()) { s.invalidate(); return; }
     s.running = true; last = performance.now(); raf = requestAnimationFrame(loop);
   }
   function pause() { s.running = false; cancelAnimationFrame(raf); }
   s.play = play; s.pause = pause;
+  // motion paused: an interaction lets the loop run for `ms` (what it set going plays out, then the stage rests)
+  function wake(ms) {
+    if (!motionPaused()) return;
+    wakeUntil = Math.max(wakeUntil, performance.now() + ms);
+    play();
+  }
+  const offMotion = onMotionChange((paused) => { if (!paused) play(); });
+  // the chapter's own controls (buttons, sliders, keys) drive this stage too
+  const scope = container.closest?.('section') || container;
+  const onControl = () => wake(6000);
+  const CONTROL = ['pointerdown', 'keydown', 'input', 'change'];
+  CONTROL.forEach((ev) => scope.addEventListener(ev, onControl, { capture: true, passive: true }));
 
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -87,9 +103,9 @@ export function createStage(container, opts = {}) {
     s.pointer.vx = x - s.pointer.x; s.pointer.vy = y - s.pointer.y;
     s.pointer.x = x; s.pointer.y = y;
   };
-  const pm = (e) => { local(e); s.pointer.inside = true; onPointer?.('move', s.pointer, e); if (!s.running) s.invalidate(); };
-  const pd = (e) => { local(e); s.pointer.down = true; onPointer?.('down', s.pointer, e); s.invalidate(); };
-  const pu = (e) => { local(e); s.pointer.down = false; onPointer?.('up', s.pointer, e); s.invalidate(); };
+  const pm = (e) => { local(e); s.pointer.inside = true; onPointer?.('move', s.pointer, e); wake(1500); if (!s.running) s.invalidate(); };
+  const pd = (e) => { local(e); s.pointer.down = true; onPointer?.('down', s.pointer, e); wake(4000); s.invalidate(); };
+  const pu = (e) => { const was = s.pointer.down; local(e); s.pointer.down = false; onPointer?.('up', s.pointer, e); if (was) wake(2500); s.invalidate(); };
   const pl = (e) => { s.pointer.inside = false; s.pointer.down = false; s.pointer.x = -1e4; s.pointer.y = -1e4; onPointer?.('leave', s.pointer, e); s.invalidate(); };
   canvas.addEventListener('pointermove', pm);
   canvas.addEventListener('pointerdown', pd);
@@ -97,7 +113,8 @@ export function createStage(container, opts = {}) {
   canvas.addEventListener('pointerleave', pl);
 
   function destroy() {
-    pause(); ro.disconnect(); io.disconnect();
+    pause(); ro.disconnect(); io.disconnect(); offMotion();
+    CONTROL.forEach((ev) => scope.removeEventListener(ev, onControl, { capture: true }));
     document.removeEventListener('visibilitychange', onVis);
     canvas.removeEventListener('pointermove', pm); canvas.removeEventListener('pointerdown', pd);
     window.removeEventListener('pointerup', pu); canvas.removeEventListener('pointerleave', pl);

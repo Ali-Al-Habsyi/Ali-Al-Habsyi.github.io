@@ -14,7 +14,7 @@
 // The five reveals ("on enter") start when their element is on screen and the page is not flying past it
 // (see armReveal); jumps go through scrollToTarget (see guideJump).
 
-import { prefersReducedMotion, isTouch, $$, countTo } from './utils.js';
+import { prefersReducedMotion, isTouch, $$, countTo, motionPaused, onMotionChange } from './utils.js';
 import { onceOnScreen, sinceScroll } from './onscreen.js';
 
 const { gsap, ScrollTrigger, SplitText, ScrambleTextPlugin, CustomEase, Observer, ScrollToPlugin } = window;
@@ -32,6 +32,7 @@ export function initMotion() {
   let lenis = null;
   if (!reduced && window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
+    keepElementJumps(lenis);
     lenis.on('scroll', ScrollTrigger.update);
     driveLenis(lenis);
     gsap.ticker.lagSmoothing(0);
@@ -53,7 +54,7 @@ export function initMotion() {
     const exp = a.dataset.exp || experimentFromHash(id);
     if (exp && document.getElementById('experiments')) {
       e.preventDefault();
-      openExperiment(exp);
+      openExperiment(exp, { focus: true });
       history.replaceState(null, '', `#xp-${exp}`);
       return;
     }
@@ -69,15 +70,32 @@ export function initMotion() {
   return { lenis, reduced };
 }
 
-// As after a native jump, the next Tab continues from the target (the skip link, a menu link that the closing
-// menu makes inert): focus moves there, without scrolling, and without a ring around a whole chapter (base.css).
-function focusTarget(el) {
-  if (!el.matches('a[href], button, input, select, textarea, [tabindex], [contenteditable]')) {
-    el.setAttribute('tabindex', '-1');
-    el.setAttribute('data-jump-focus', '');
-    // focusable only for this visit: a later click inside it must not move the focus there
-    el.addEventListener('blur', () => { el.removeAttribute('tabindex'); el.removeAttribute('data-jump-focus'); }, { once: true });
-  }
+// The root's scroll-padding-top (base.css) keeps focused elements clear of the fixed bar when the browser scrolls
+// them into view. Lenis subtracts it from every element jump too (scrollTo(element): Lenis 1.3), which would move
+// the chapters' own jumps (offsets like -90 that already allow for the bar) about 80 px lower: an element target
+// is turned into its place here, less its own scroll-margin only, as before the padding.
+function keepElementJumps(lenis) {
+  const scrollTo = lenis.scrollTo.bind(lenis);
+  lenis.scrollTo = (target, opts) => {
+    let node = target instanceof Element ? target : null;
+    if (typeof target === 'string' && !/^(top|left|start|bottom|right|end)$/.test(target)) {
+      try { node = document.querySelector(target); } catch { node = null; }
+    }
+    if (node) target = node.getBoundingClientRect().top + lenis.animatedScroll - (parseFloat(getComputedStyle(node).scrollMarginTop) || 0);
+    return scrollTo(target, opts);
+  };
+}
+
+// As after a native jump, the next Tab continues from the target (the skip link, the menu, the rail, the hero's
+// buttons, the palette, J / K, result cards): focus moves there, without scrolling, and without a ring around a
+// whole chapter (base.css). A target that is focusable anyway keeps its ring (data-jump-focus="own").
+export function focusTarget(el) {
+  if (!el?.isConnected) return;
+  const own = el.matches('a[href], button, input, select, textarea, [tabindex], [contenteditable]');
+  if (!own) el.setAttribute('tabindex', '-1');
+  el.setAttribute('data-jump-focus', own ? 'own' : '');
+  // focusable only for this visit: a later click inside it must not move the focus there
+  el.addEventListener('blur', () => { if (!own) el.removeAttribute('tabindex'); el.removeAttribute('data-jump-focus'); }, { once: true });
   try { el.focus({ preventScroll: true }); } catch { /* not focusable */ }
 }
 
@@ -132,7 +150,8 @@ export function experimentFromHash(hash) {
 // does the visitor: a wheel, a touch, a key or a click while chapter 15 starts leaves the page theirs (it still
 // opens the experiment from pendingExperiment if it starts later, without moving the page).
 // Resolves to true when the chapter handled it.
-export function openExperiment(id, { jump = false } = {}) {
+// focus: the experiment's heading takes the focus once the chapter has opened it (a result card, the palette).
+export function openExperiment(id, { jump = false, focus = false } = {}) {
   const site = window.__site || {};
   const chapter = document.getElementById('experiments');
   site.pendingExperiment = id;
@@ -151,6 +170,10 @@ export function openExperiment(id, { jump = false } = {}) {
     const handled = !window.dispatchEvent(ev);
     if (handled) { cancelJump(); startHoming(); afterHoming(release); } // the chapter moves the page itself now
     else { release?.(); if (chapter && !jump) scrollToTarget(chapter); }
+    if (focus) {
+      const head = document.getElementById(`xp-${id}-t`) || document.getElementById(`xp-${id}`);
+      focusTarget(head && !head.closest('[hidden]') ? head : chapter);
+    }
     resolve(handled);
   })));
 }
@@ -165,7 +188,8 @@ function afterHoming(release) {
 // ---------------------------------------------------------------------------------------------------- jumps
 // scrollToTarget(target, { offset, immediate, hold }) moves the page to an element: in-page links, the menu,
 // the palette (offset -90), J / K, deep links (immediate), chapter buttons. The target's top lands where a native
-// jump puts it (below its scroll-margin and the root's scroll-padding), less the offset, and the jump is guided:
+// jump puts it (below its scroll-margin; the root's scroll-padding, there for focus scrolling, is left out, so a
+// chapter lands at the top of the screen), less the offset, and the jump is guided:
 //  · It starts at once. Chapters that have not started yet start while the page moves (window.__site
 //    .loadAllChapters), and the pins they add above the target are followed (below).
 //  · In flight: Lenis fixes a destination when a flight starts, so whenever #main changes size or a
@@ -263,8 +287,9 @@ export function followBy(d) {
 }
 
 /** Is the page being guided somewhere (a jump in flight or held, chapter 15 moving to a page)? Such guidance
- *  keeps its own target in place. */
-export const jumpBusy = () => !!guide || holds.size > 0 || Number.isFinite(window.__site?.flightTo) || homing();
+ *  keeps its own target in place. (Chapter 15 holding its page after the movement is not: it corrects before the
+ *  next paint, the view kept by core/chapters.js at once, and both keep the same place.) */
+export const jumpBusy = () => !!guide || holds.size > 0 || Number.isFinite(window.__site?.flightTo);
 
 function guideJump(target, { offset, immediate, hold, loading }) {
   const site = window.__site || {};
@@ -274,7 +299,9 @@ function guideJump(target, { offset, immediate, hold, loading }) {
   let state = 'flying', tries = 0, last = Infinity, dest = NaN, h = main ? main.offsetHeight : 0;
   let ro = null, offLenis = null, cap = 0, held = null, checking = false, resumeAnchoring = null, resumeStarts = null;
   const px = (v) => parseFloat(v) || 0;
-  const rest = () => px(getComputedStyle(target).scrollMarginTop) + px(getComputedStyle(document.documentElement).scrollPaddingTop) - offset;
+  // the target's own scroll-margin counts; the root's scroll-padding (base.css: for focus scrolling) does not, so
+  // a chapter lands at the top of the screen as before
+  const rest = () => px(getComputedStyle(target).scrollMarginTop) - offset;
   const miss = () => target.getBoundingClientRect().top - rest(); // 0 once the target sits where it should
   const goal = () => clampY(window.scrollY + miss());
   // the page cannot move further that way (the target sits near the end or the start of the page)
@@ -528,6 +555,10 @@ export function initReveals(root = document) {
     try {
       split = SplitText.create(node, {
         type: types, mask: 'lines', linesClass: 'split-line', autoSplit: true,
+        // Line splits keep their words whole, so the text stays as it is for screen readers (aria "none"): the
+        // default puts the text in an aria-label, which a <p> may not carry (its quotes were silent) and which lost
+        // the space at a <br> in headings. Word and character splits keep the default.
+        aria: type === 'lines' ? 'none' : 'auto',
         onSplit(self) {
           const targets = type === 'chars' ? self.chars : type === 'words' ? self.words : self.lines;
           // a re-split (late font, new width) creates the tween again: SplitText hands it the old one's time, and
@@ -579,8 +610,10 @@ export function initReveals(root = document) {
     // explicit end values: a from() tween reads them when it starts, and a child with a CSS transition on its
     // transform would then report a value still on its way, which the child keeps for good
     const ends = kids.map((k) => +getComputedStyle(k).opacity);
+    // once in place the children lose the inline transform, so their own CSS (a hover lift) applies again
     const tween = gsap.fromTo(kids, { y: 40, opacity: 0 }, {
-      y: 0, opacity: (i) => ends[i], duration: 1.1, stagger: +group.dataset.stagger || 0.08, paused: true, onComplete: () => arrived(group),
+      y: 0, opacity: (i) => ends[i], duration: 1.1, stagger: +group.dataset.stagger || 0.08, paused: true,
+      onComplete: () => { gsap.set(kids, { clearProps: 'transform' }); arrived(group); },
     });
     armReveal(group, 'top 88%', () => tween.play());
   });
@@ -591,7 +624,16 @@ export function initReveals(root = document) {
     node.__scr = true;
     if (reduced) return;
     const text = node.textContent;
-    armReveal(node, 'top 92%', () => gsap.to(node, { duration: 1.2, scrambleText: { text, chars: '01░▒▓<>/\\|=+*#', revealDelay: 0.25, speed: 0.6 } }));
+    // the scrambled part has no spaces (one long word): the kicker keeps its height meanwhile, and the
+    // scramble breaks anywhere (base.css .is-scrambling), so the section below does not move for a second
+    armReveal(node, 'top 92%', () => {
+      node.style.height = `${node.offsetHeight}px`;
+      node.classList.add('is-scrambling');
+      gsap.to(node, {
+        duration: 1.2, scrambleText: { text, chars: '01░▒▓<>/\\|=+*#', revealDelay: 0.25, speed: 0.6 },
+        onComplete: () => { node.style.height = ''; node.classList.remove('is-scrambling'); },
+      });
+    });
   });
 
   // --- counters
@@ -654,6 +696,32 @@ export function initReveals(root = document) {
   });
 }
 
+/** Display maths and equation boxes that scroll sideways (a long formula on a phone) become focusable regions, so a
+ *  keyboard can scroll them too (WCAG 2.1.1); the others stay out of the tab order. Checked again on resize. */
+export function initScrollRegions(root = document) {
+  const boxes = $$('.math-display, .eq', root);
+  if (!boxes.length) return;
+  const ATTRS = ['tabindex', 'role', 'aria-label', 'data-scroll-region'];
+  const check = () => boxes.forEach((b) => {
+    const scrolls = b.isConnected && b.scrollWidth > b.clientWidth + 1;
+    const marked = b.hasAttribute('data-scroll-region');
+    if (scrolls && !marked && !b.hasAttribute('tabindex')) {
+      b.setAttribute('data-scroll-region', '');
+      b.setAttribute('tabindex', '0');
+      b.setAttribute('role', 'region');
+      b.setAttribute('aria-label', 'Equation, scrolls sideways');
+    } else if (!scrolls && marked) {
+      ATTRS.forEach((a) => b.removeAttribute(a));
+    }
+  });
+  let t = 0;
+  const soon = () => { clearTimeout(t); t = setTimeout(check, 400); };
+  addEventListener('resize', soon);
+  addEventListener('load', soon);
+  document.fonts?.ready?.then(soon);
+  soon();
+}
+
 function initMarquee(m, reduced) {
   if (m.__mq) return;
   m.__mq = true;
@@ -696,7 +764,7 @@ function initMarquee(m, reduced) {
     const p = (((dir < 0 ? -x : x + period) % period) + period) % period / period;
     anim.currentTime = (HEADROOM + p) * dur;
     anim.playbackRate = rate;
-    if (!visible) anim.pause();
+    if (!visible || motionPaused()) anim.pause();
   };
   const measure = () => {
     const w = m.clientWidth, n = track.children.length / 2;
@@ -734,14 +802,20 @@ function initMarquee(m, reduced) {
     track.style.transform = skew ? `skewX(${skew.toFixed(2)}deg)` : '';
     if (settled) { gsap.ticker.remove(onTick); reacting = false; }
   };
-  window.__site?.lenis?.on?.('scroll', () => { if (visible && !reacting) { reacting = true; gsap.ticker.add(onTick); } });
-  const io = new IntersectionObserver((entries) => {
-    visible = entries[entries.length - 1].isIntersecting;
-    if (visible) { try { anim?.play(); } catch { /* reversed past its start: restarted on the next resize */ } return; }
-    // off screen: paused, and back at rest for the next time it shows
+  window.__site?.lenis?.on?.('scroll', () => { if (visible && !reacting && !motionPaused()) { reacting = true; gsap.ticker.add(onTick); } });
+  const rest = () => { // paused where it is, back at rest
     anim?.pause();
     boost = 0; skew = 0; track.style.transform = '';
     if (anim && rate !== 1) { rate = 1; anim.updatePlaybackRate(1); }
+  };
+  const go = () => { try { anim?.play(); } catch { /* reversed past its start: restarted on the next resize */ } };
+  // "Pause motion" (core/pause.js) stops it where it is
+  onMotionChange((paused) => { if (paused) { rest(); gsap.ticker.remove(onTick); reacting = false; } else if (visible) go(); });
+  const io = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    if (visible) { if (!motionPaused()) go(); return; }
+    // off screen: paused, and back at rest for the next time it shows
+    rest();
   });
   io.observe(m);
 }

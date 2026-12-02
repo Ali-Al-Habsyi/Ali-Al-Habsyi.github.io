@@ -19,13 +19,17 @@
     <button class="nav__icon sound-btn" type="button" data-sound-toggle aria-pressed="false" aria-label="Ambient sound" data-cursor="sound">
       <span class="sound-btn__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </button>
+    <button class="nav__icon motion-btn" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause motion" data-cursor="none">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="motion-btn__pause" d="M5.5 3.5v9M10.5 3.5v9"/><path class="motion-btn__play" d="M5 3.3v9.4L12.8 8z"/></svg>
+      <span class="nav__tip" aria-hidden="true">Pause motion</span>
+    </button>
     <button class="nav__search" type="button" data-palette-open aria-label="Search chapters and concepts (Ctrl K)" data-cursor="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>
       <span class="nav__kbd" aria-hidden="true">⌘K</span>
     </button>
-    <a class="btn btn--sm btn--ghost nav__gh" href="https://github.com/Ali-Al-Habsyi" target="_blank" rel="noopener" data-cursor="github">GitHub ↗</a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-cursor="index">
-      <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span><span>Index</span>
+    <a class="btn btn--sm btn--ghost nav__gh" href="https://github.com/Ali-Al-Habsyi" target="_blank" rel="noopener" data-cursor="none">GitHub ↗</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-cursor="none">
+      <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span><span class="menu-btn__label">Index</span>
     </button>
   </div>
 </header>
@@ -45,4 +49,3 @@
     </div>
   </aside>
 </nav>
-<nav class="rail" aria-label="Chapter navigation"></nav>
