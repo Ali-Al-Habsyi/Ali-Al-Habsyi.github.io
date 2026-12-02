@@ -249,7 +249,8 @@
 #experiments .xp-claim { margin-top: 1.7rem; display: grid; gap: .95rem; }
 #experiments .xp-claim__k { color: var(--ink-4); }
 #experiments .xp-quote { font-size: clamp(1rem, 1.25vw, 1.16rem); border-left-color: rgba(var(--violet-rgb), .6); }
-#experiments .xp-quote::before { top: -1.55rem; font-size: 3.2rem; color: rgba(var(--violet-rgb), .4); }
+/* the glyph as before .pull got its .9rem of headroom (-1.55rem + .9rem): it keeps clear of the label above */
+#experiments .xp-quote::before { top: -.65rem; font-size: 3.2rem; color: rgba(var(--violet-rgb), .4); }
 #experiments .xp-quote p { margin: 0; }
 #experiments .xp-quote cite { display: block; margin-top: .7rem; font: 500 var(--fs-micro)/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-style: normal; }
 #experiments .xp-ledger { margin-top: 1.7rem; }

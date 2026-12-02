@@ -8,7 +8,7 @@
 // the page keeps working.
 
 import { $$ } from './utils.js';
-import { initReveals, sortedRefresh, followBy, jumpBusy, settleHolds } from './motion.js';
+import { initReveals, sortedRefresh, followBy, placePage, pauseAnchoring, jumpBusy, settleHolds } from './motion.js';
 import { sinceScroll } from './onscreen.js';
 
 const loaded = new WeakMap();
@@ -42,7 +42,8 @@ function refreshNow() {
 // screen (a section, or the pin-spacer around a pinned one) is measured before, and the page follows it if it
 // moved (core/motion.js followBy), before the frame is painted. The browser's own scroll anchoring would do
 // this, but the transforms and pins on this page often suppress it. Not while a jump is guided or held, or
-// chapter 15 moves to a page: those keep their own target in place.
+// chapter 15 moves to a page: those keep their own target in place. Not after a resize either: keepViewOnResize
+// (below) keeps the reader's place then.
 let readyAt = 0;
 function keepViewInRefreshes() {
   const ST = window.__site?.ScrollTrigger;
@@ -53,7 +54,7 @@ function keepViewInRefreshes() {
 }
 function keepView() {
   const main = document.getElementById('main');
-  if (!main || jumpBusy()) return () => {};
+  if (!main || jumpBusy() || resizeKept()) return () => {};
   const mid = innerHeight / 2;
   let block = null;
   for (const c of main.children) { const r = c.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { block = c; break; } }
@@ -64,6 +65,149 @@ function keepView() {
     const d = block.getBoundingClientRect().top - at;
     if (Math.abs(d) >= 1) followBy(d);
   };
+}
+
+// The view is kept through window resizes and orientation changes. A resize reflows the page, and 0.2 s later
+// ScrollTrigger measures its pins again and puts the scroll position back in pixels: whatever changed size above
+// the reader (text that wraps anew, pins as long as the screen is high) moves what they were reading, by
+// thousands of pixels on a phone that turns. So whenever the page comes to rest the core notes the reader's
+// place (place()):
+//  · in a pinned scene (the middle of the screen falls in the pinned element): that pin and its progress;
+//  · elsewhere the element at the middle of the screen (the innermost block there that is not fixed or sticky)
+//    and the share of it above the middle; inside a box that scrolls by itself (chapter 15's notebook pages on
+//    wide screens), that box's share too. With none there, the first such element below the bar and its
+//    distance from the bar;
+//  · at the very top or the very end of the page: that.
+// A resize keeps the note as it is (a phone turned and turned back comes back to the same place), and every
+// ScrollTrigger refresh, and every change of #main's height after the first one, until 1.5 s after the last
+// resize or refresh, puts that place back before the frame is painted: the element's share at the new middle (or
+// the same distance below the bar; a box that still scrolls by itself is put back at its share and scrolled so
+// that the element is at the middle again), the pin at the same progress of its new length. The browser's own scroll
+// anchoring is paused meanwhile. It lets go at the visitor's first input (wheel, touch, a key, a pointer) and at a
+// jump, and it does nothing while a jump is guided or held, chapter 15 moves to a page or Lenis animates a scroll
+// (theirs). A scroll in progress leaves no note: the next one is taken when the page rests (0.25 s after the
+// last scroll, and again 1.2 s later, when reveals that were under way have settled).
+let keepResizeUntil = 0;
+const resizeKept = () => performance.now() < keepResizeUntil;
+function keepViewOnResize() {
+  const site = window.__site || {};
+  const ST = site.ScrollTrigger, main = document.getElementById('main'), root = document.documentElement;
+  if (!ST?.addEventListener || !main) return;
+  const navH = () => parseFloat(getComputedStyle(root).getPropertyValue('--nav-h')) || 0;
+  let note = null, noteAt = 0, noteT = 0, endT = 0, ownY = NaN, resizedAt = 0, refreshedAt = 0, resume = null;
+
+  const scrolls = (n, cs) => /auto|scroll/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1;
+  // the innermost block that shows at (x, y), and the outermost box around it that scrolls by itself (sc);
+  // fixed: the fixed element it is part of (a pinned scene)
+  function blockAt(x, y) {
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || hit === main || !main.contains(hit)) return {};
+    let el = null, sc = null;
+    for (let n = hit; n && n !== main; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.position === 'fixed') return { fixed: n };
+      if (cs.position === 'sticky') { el = null; sc = null; continue; } // it moves with its box: what holds it
+      if (!el && !/^(inline|contents)/.test(cs.display) && n.getBoundingClientRect().height > 0) el = n;
+      if (el && el !== n && scrolls(n, cs)) sc = n;
+    }
+    return { el, sc };
+  }
+  const scrollerOf = (el) => {
+    let sc = null;
+    for (let n = el.parentElement; n && n !== main; n = n.parentElement) if (scrolls(n, getComputedStyle(n))) sc = n;
+    return sc;
+  };
+  function place() {
+    const y = window.scrollY;
+    if (y < 1) return { top: true };
+    if (y >= root.scrollHeight - innerHeight - 1) return { end: true };
+    const mid = innerHeight / 2;
+    let pin = null;
+    for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+      const { el, sc, fixed } = blockAt(innerWidth * fx, mid);
+      if (el) {
+        const r = el.getBoundingClientRect(), rs = sc?.getBoundingClientRect();
+        return { el, f: (mid - r.top) / Math.max(1, r.height), sc, fs: rs ? (mid - rs.top) / Math.max(1, rs.height) : 0 };
+      }
+      if (fixed && !pin) pin = ST.getAll().find((t) => t.pin && t.isActive && t.pin.contains(fixed)) || null;
+    }
+    if (pin) {
+      const sp = pin.pin.parentElement, r = sp.getBoundingClientRect(); // the spacer, in the flow
+      return { pin: pin.pin, p: pin.progress, f: (mid - r.top) / Math.max(1, r.height) };
+    }
+    const bar = navH();
+    for (let yy = bar + 8; yy < innerHeight; yy += 24) {
+      const { el, sc } = blockAt(innerWidth / 2, yy);
+      const a = sc || el; // below the bar, the box that scrolls by itself stands for what it shows
+      if (a) { const t = a.getBoundingClientRect().top; if (t >= bar - 1) return { el: a, off: t - bar }; }
+    }
+    return null;
+  }
+  const shown = (el) => el.isConnected && el.getClientRects().length > 0; // laid out (not display: none)
+  function restore() {
+    if (!note || jumpBusy() || site.lenis?.animate?.isRunning) return;
+    let y = null;
+    if (note.top) y = 0;
+    else if (note.end) y = Infinity;
+    else if (note.pin) {
+      const t = note.pin.isConnected && ST.getAll().find((x) => x.pin === note.pin && x.end > x.start);
+      if (t) y = t.start + note.p * (t.end - t.start);
+      else if (shown(note.pin)) { const r = note.pin.getBoundingClientRect(); y = window.scrollY + r.top - (innerHeight / 2 - note.f * r.height); }
+    } else if (shown(note.el)) {
+      const sc = note.off == null && scrollerOf(note.el);
+      if (sc && sc === note.sc) {
+        // the box that scrolls by itself at its share, then the element at the middle inside it
+        const rs = sc.getBoundingClientRect();
+        placePage(window.scrollY + rs.top - (innerHeight / 2 - note.fs * rs.height));
+        const r = note.el.getBoundingClientRect();
+        sc.scrollTop += r.top + note.f * r.height - innerHeight / 2;
+        ownY = window.scrollY;
+        return;
+      }
+      if (sc) { const r = note.el.getBoundingClientRect(), rs = sc.getBoundingClientRect(); sc.scrollTop += r.top + note.f * r.height - (rs.top + rs.height / 2); }
+      const r = note.el.getBoundingClientRect();
+      y = window.scrollY + r.top - (note.off != null ? navH() + note.off : innerHeight / 2 - note.f * r.height);
+    }
+    if (y === null) return;
+    placePage(y);
+    ownY = window.scrollY;
+  }
+  const letGo = () => { keepResizeUntil = 0; clearTimeout(endT); resume?.(); resume = null; };
+  const end = () => {
+    if (resizeKept()) { endT = setTimeout(end, keepResizeUntil - performance.now() + 20); return; }
+    letGo();
+    // the page was placed by someone else meanwhile (a jump's hold): the place it shows now is the reader's
+    if (!(Math.abs(window.scrollY - ownY) < 1)) { note = null; later(); }
+  };
+  const keep = () => {
+    keepResizeUntil = Math.max(keepResizeUntil, performance.now() + 1500);
+    resume ||= pauseAnchoring();
+    clearTimeout(endT); endT = setTimeout(end, 1520);
+  };
+  function rest() {
+    noteT = 0;
+    if (resizeKept() || ST.isRefreshing || site.lenis?.animate?.isRunning || sinceScroll() < 200) { noteT = setTimeout(rest, 250); return; }
+    note = place(); noteAt = performance.now(); ownY = NaN;
+    // once more when reveals that were under way have settled (not after a resize: the note is kept as it was)
+    noteT = setTimeout(() => { noteT = 0; if (note && resizedAt < noteAt && !resizeKept() && sinceScroll() > 1000) { note = place(); noteAt = performance.now(); } }, 1200);
+  }
+  const later = () => { clearTimeout(noteT); noteT = setTimeout(rest, 250); };
+
+  addEventListener('scroll', () => {
+    if (resizeKept() || ST.isRefreshing || Math.abs(window.scrollY - ownY) < 1) return; // the resize's own movements
+    note = null; later();
+  }, { passive: true });
+  addEventListener('resize', () => { resizedAt = performance.now(); if (note) keep(); });
+  ST.addEventListener('refresh', () => {
+    refreshedAt = performance.now();
+    // other refreshes: the note is taken again, unless it came through a resize (the reader has not moved since)
+    if (resizeKept()) { restore(); keep(); } else if (!noteT && resizedAt < noteAt) later();
+  });
+  // content that changes height meanwhile (chapters laying themselves out again for the new screen)
+  new ResizeObserver(() => { if (resizeKept() && refreshedAt > resizedAt) restore(); }).observe(main);
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, () => { if (resizeKept()) letGo(); }, { capture: true, passive: true }));
+  addEventListener('creation:jump', () => { letGo(); note = null; later(); });
+  later();
 }
 
 export function initChapters() {
@@ -78,6 +222,7 @@ export function initChapters() {
   pauseFarLoops();
   refreshOnGrowth();
   keepViewInRefreshes();
+  keepViewOnResize();
 
   // Load every remaining module in page order during idle time, so pinned chapters create their
   // pin-spacers early and menu / palette / hash jumps land where they should.

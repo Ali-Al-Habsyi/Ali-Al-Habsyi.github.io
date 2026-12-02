@@ -248,6 +248,30 @@ is painted (`core/chapters.js` keepView, `followBy` in `core/motion.js`; a wheel
 course). The browser's own scroll anchoring does not manage this page (its transforms and pins suppress it).
 Not while a jump is guided or held, or chapter 15 moves to a page: those keep their own target in place.
 
+**The view is kept through resizes and orientation changes.** A resize reflows the page, and ScrollTrigger
+re-measures its pins 0.2 s later and puts the scroll position back in pixels, so what changed size above the
+reader (text that wraps anew, pins as long as the screen is high) used to move what they were reading (seen:
+1,604 px after a late resize). The core (`core/chapters.js` keepViewOnResize) notes
+the reader's place whenever the page comes to rest (0.25 s after the last scroll, and again 1.2 s later, once
+reveals under way have settled):
+
+* in a pinned scene (the middle of the screen falls in the pinned element): that pin and its progress;
+* elsewhere: the innermost block at the middle of the screen (not fixed, not sticky) and the share of it above
+  the middle; inside a box that scrolls by itself (chapter 15's notebook page on wide screens), that box's
+  share too; with nothing there, the first block below the bar and its distance from the bar;
+* at the very top or the very end of the page: that.
+
+A resize keeps the note as it was (a phone turned and turned back comes back to the same place, within a
+pixel), and every ScrollTrigger refresh, and every change of `#main`'s height after the first one, until 1.5 s
+after the last resize or refresh, puts the place back before the frame is painted (`placePage` in
+`core/motion.js`): the element's share at the new middle (a box that still scrolls by itself at its share, and
+scrolled so the element is at the middle again), the pin at the same progress of its new length (the pins then
+updated at that position). The browser's own scroll anchoring is paused meanwhile. It never fights a scroll: it
+lets go at the visitor's first input (wheel, touch, a key, a pointer) and at a jump, does nothing while a jump is
+guided or held, chapter 15 moves to a page or Lenis animates a scroll, and a scroll in progress leaves no note. A
+chapter that rebuilds its layout for the new screen within that time needs nothing; a pinned scene that has no pin
+at the new size keeps the share of the screen it had (its element at the middle).
+
 **A chapter that scrolls the page itself.** A short `lenis.scrollTo(y, { duration })` (a scrub stop, a
 button that brings a stage into view) needs nothing: it ends any guidance or hold by itself. A chapter that
 moves the page frame by frame (chapter 15's homing) calls `cancelJump()` first (the core does this for a
@@ -255,8 +279,8 @@ handled `creation:experiment`) and sets `window.__site.flightTo` to the scroll p
 while it travels (updated every frame), `null` when it lands or is interrupted: the on-screen helpers and the
 reveals then judge "near" and "on screen" where it is going, so nothing it flies past starts on the way.
 It ends at the visitor's wheel, touch or scrolling key, and when the core starts a newer jump: listen to the
-window event `creation:jump` (sent at the start of every `scrollToTarget`) and stop moving and holding the page.
-(Until chapter 15 listens to it, the core also sends it a wheel without a delta, which Lenis ignores.)
+window event `creation:jump` (sent at the start of every `scrollToTarget`) and stop moving and holding the page
+(chapter 15 ends its homing and the settle after it there).
 
 **Reveals.** `data-reveal`, `data-split`, `data-stagger`, `data-scramble` and `data-count` (wired by
 `initReveals(root)`; a chapter that injects such markup later calls `ctx.initReveals(root)`) start when their
@@ -323,6 +347,13 @@ paused. While paused:
 * A chapter with a loop of its own (its own `requestAnimationFrame`, a GSAP tween with `repeat: -1`, an
   interval) reads `motionPaused()` and listens to `onMotionChange((paused) => …)` from `core/utils.js` (the
   window event `creation:motion`, `detail.paused`), and treats paused like reduced motion for ambient motion.
+  A loop that runs beside a stage asks the stage's `awake()` every frame (motion on, or paused and within the
+  moment after an interaction, as above), so what the visitor sets going plays out and then stops. Chapter 13's
+  clock (explorer.js) shows the intro and a solve at their end while paused and stops; a pressed Solve plays out.
+  Chapter 17's map loop (library.js) draws its end state and stops; a pointer moving over it lets a document's
+  relations flow for a moment; its two tours (the map's and Result1's) wait while paused and go on when
+  unpaused. Paused, with either chapter on screen, no frames are requested but ScrollTrigger's own check of the
+  scroll position (every 250 ms).
 
 **Screen readers.** `data-split="lines"` keeps the text itself readable (SplitText `aria: 'none'`: words stay
 whole, no `aria-label` on a `<p>`), so a split quote needs no hidden copy. Word and character splits keep
@@ -334,9 +365,10 @@ scrollers the same. A live region announces what the visitor did, never what cha
 scroll.
 
 **Shared components.** `.pull` has `.9rem` of top padding and its opening glyph sits at `top: -1rem`, so the
-glyph no longer overprints the line above; a chapter that sets its own `.pull::before { top }` should add
-`.9rem` to keep its old look. `data-stagger` children lose their inline transform when they arrive (a CSS
-hover lift applies again); a chapter must still not put `transform` in a CSS transition of such a child.
+glyph no longer overprints the line above; a chapter that sets its own `.pull::before { top }` adds `.9rem` to
+keep its old look (chapter 15's `.xp-quote` at `-.65rem`, chapter 17's `.lib-pull` at `-1.3rem`).
+`data-stagger` children lose their inline transform when they arrive (a CSS hover lift applies again); a chapter
+must still not put `transform` in a CSS transition of such a child.
 Headings (`h1`–`h4`, `.t-display`, `.t-h1`–`.t-h3`) wrap with `text-wrap: balance`, ledes with `pretty`.
 `--ink-4` is `#737fa8` (4.5:1 on the page and the panels; `C.ink4` in `core/utils.js` the same) and stays a
 step below `--ink-3`; use `--ink-4` for text only on the page or a panel, and `--ink-3` or lighter on lighter

@@ -250,7 +250,7 @@ export function scrollToTarget(target, { offset = 0, immediate = false, hold = 5
 // refresh moves and throw the page thousands of pixels (seen: content above shrank by 661 px, the page moved
 // by 2,821). Outside jumps it stays on.
 let anchorPauses = 0;
-function pauseAnchoring() {
+export function pauseAnchoring() {
   if (anchorPauses++ === 0) document.documentElement.style.overflowAnchor = 'none';
   let done = false;
   return () => { if (done) return; done = true; if (--anchorPauses === 0) document.documentElement.style.removeProperty('overflow-anchor'); };
@@ -283,6 +283,13 @@ export function followBy(d) {
   if (shiftLenis(window.__site?.lenis, d)) return;
   const y = clampY(window.scrollY + d);
   if (Math.abs(y - window.scrollY) >= 1) setPageY(y);
+}
+/** The page moves to y at once, within its ends (Lenis in step; without Lenis the pins follow before the paint). */
+export function placePage(y) {
+  const t = clampY(y);
+  if (Math.abs(t - window.scrollY) < 1) return;
+  setPageY(t);
+  if (!window.__site?.lenis) window.__site?.ScrollTrigger?.update?.();
 }
 
 /** Is the page being guided somewhere (a jump in flight or held, chapter 15 moving to a page)? Such guidance
