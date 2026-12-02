@@ -259,6 +259,8 @@ export default function init(section, site = {}) {
   }
 
   // ---------------------------------------------------------------- canvas
+  // (declared before createStage, which lays the graph out at once)
+  const RING = 27, GAP = 6; // node labels sit about 27 px outside the node centres
   const stage = createStage(stageEl, { canvas, draw, onPointer, onResize, maxDpr: 1.75 });
   function onResize(st) {
     S.w = st.w; S.h = st.h;
@@ -267,7 +269,6 @@ export default function init(section, site = {}) {
   // The graph and its node labels fit in the band between the overlays: the label, the hint and the status
   // chip above (the chip measured with its longest text, so the graph does not move when the text changes),
   // the HUD below. Layout boxes (offset*), so a reveal transform on the stage does not skew the measure.
-  const RING = 27, GAP = 6; // node labels sit about 27 px outside the node centres
   function layout() {
     const small = S.w < 640;
     let top = 0;
