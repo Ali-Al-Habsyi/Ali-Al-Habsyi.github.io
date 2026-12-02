@@ -93,5 +93,8 @@ python3 tools/quotes.py  # every quotation vs. its source (needs beautifulsoup4)
 ```
 
 Accessibility and performance: every chapter module is lazy-loaded and pauses its animation
-loop off-screen; `prefers-reduced-motion` turns autoplaying motion into static frames; all
+loop off-screen; a page at rest does almost no work (Lenis runs only while a scroll animates,
+marquees loop on the compositor, CSS loops far from the viewport are paused); menu, palette and
+deep-link jumps re-aim while they fly, so they land exactly even while chapters above them are
+still building; `prefers-reduced-motion` turns autoplaying motion into static frames; all
 interactive controls are real buttons and inputs; maths is pre-rendered (HTML + MathML).
