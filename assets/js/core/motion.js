@@ -23,6 +23,8 @@ export function initMotion() {
   CustomEase.create('creation', '0.16, 1, 0.3, 1');
   CustomEase.create('creationInOut', '0.77, 0, 0.175, 1');
   gsap.defaults({ ease: 'creation', duration: 1 });
+  // the ticker goes to sleep half a second after the last tween ends (GSAP waits 120 frames by default)
+  gsap.config({ autoSleep: 30 });
 
   let lenis = null;
   if (!reduced && window.Lenis) {

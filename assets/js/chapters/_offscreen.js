@@ -24,13 +24,37 @@
 //                                      late (an instant deep-link jump included). Returns { near, kill() }.
 //
 // A jump is a Lenis scroll animation (scrollTo): while one runs, "near" and "on screen" are judged where it
-// is going to stop, so a jump that only flies past a chapter never wakes it. Ordinary scrolling (wheel,
-// touch, keys) stops a few hundred pixels ahead at most and behaves exactly as without these helpers.
+// is going to stop, so a jump that only flies past a chapter never wakes it. A jump that moves the page
+// frame by frame without Lenis's animation (the experiments chapter homing in on a result card) is
+// recognised by its steps: while the last two frames each moved the page by more than a third of a
+// viewport nothing is landing, and the helpers look again shortly. An instant jump is a single step and
+// is already where it stops. Ordinary scrolling (wheel, touch, keys) stops a few hundred pixels ahead at
+// most, moves in smaller steps, and behaves exactly as without these helpers.
 
 /** Pixels the page still has to travel (a Lenis jump or smooth scroll in progress), else 0. */
 function travel() {
   const a = window.__site?.lenis?.animate;
   return a && a.isRunning && Number.isFinite(a.to) ? a.to - window.scrollY : 0;
+}
+
+// recent scroll positions [time, y, time, y, …] (one passive listener for all chapters)
+const trail = [];
+addEventListener('scroll', () => {
+  trail.push(performance.now(), window.scrollY);
+  if (trail.length > 48) trail.splice(0, trail.length - 48);
+}, { passive: true });
+/** Is the page travelling frame by frame without a Lenis animation to tell where to (two consecutive steps of
+ *  more than a third of a viewport, the last one in this frame or the previous one)? */
+function flying() {
+  const n = trail.length, now = performance.now(), y = window.scrollY, big = window.innerHeight / 3;
+  if (n < 4) return false;
+  // the newest positions, with the current one if the scroll event for it has not been recorded yet
+  const pts = trail.slice(Math.max(0, n - 6));
+  if (y !== pts[pts.length - 1]) pts.push(now, y);
+  const k = pts.length;
+  if (k < 6 || now - pts[k - 2] > 50) return false;
+  const step = (i) => pts[i] - pts[i - 2] < 60 && Math.abs(pts[i + 1] - pts[i - 1]) > big;
+  return step(k - 2) && step(k - 4);
 }
 
 /** Is el within m viewports of the screen after the page has scrolled dy further? */
@@ -39,7 +63,10 @@ function within(el, m, dy = 0) {
   return r.width + r.height > 0 && r.bottom - dy > -pad && r.top - dy < H + pad;
 }
 
-export function landing(el, margin = 0) { return within(el, margin, travel()); }
+export function landing(el, margin = 0) {
+  const dy = travel();
+  return dy || !flying() ? within(el, margin, dy) : false;
+}
 
 export function seen(els, fn, { once = true, ...io } = {}) {
   const list = (Array.isArray(els) ? els : [els]).filter(Boolean);
@@ -76,7 +103,7 @@ export function whenNear(el, fn, { margin = 1 } = {}) {
     timer = 0;
     if (done || !inside) return;
     // flying past (or not quite there yet): look again shortly, the observer stops the polling once it leaves
-    if (!within(el, margin, travel())) { timer = setTimeout(check, 150); return; }
+    if (!landing(el, margin)) { timer = setTimeout(check, 150); return; }
     done = true; io.disconnect();
     fn();
   };
@@ -91,9 +118,11 @@ export function whenNear(el, fn, { margin = 1 } = {}) {
 }
 
 export function onceOnScreen(ST, el, start, fn, vars = {}) {
-  let st = null, done = false;
+  let st = null, done = false, timer = 0;
   const fire = (self) => {
-    if (done || !self.isActive || !within(el, 0) || !within(el, 0, travel())) return;
+    if (done || !self?.isActive || !within(el, 0)) return;
+    // on screen, but flying past it: look again shortly (the page may stop here with no further update)
+    if (!landing(el)) { if (!timer) timer = setTimeout(() => { timer = 0; fire(st); }, 150); return; }
     done = true;
     st?.kill(); st = null;
     fn();
@@ -103,20 +132,22 @@ export function onceOnScreen(ST, el, start, fn, vars = {}) {
   // (refreshed after every other trigger: pins above or inside the element have their spacing by then)
   st = ST.create({ refreshPriority: -1, ...vars, trigger: el, start, end: 'bottom top', onToggle: fire, onUpdate: fire });
   if (done) { st.kill(); st = null; }
-  return { kill() { done = true; st?.kill(); st = null; } };
+  return { kill() { done = true; clearTimeout(timer); st?.kill(); st = null; } };
 }
 
 export function watchNear(ST, el, onChange, { margin = 1 } = {}) {
-  let near = false;
+  let near = false, timer = 0, dead = false;
   const pct = Math.round(margin * 100);
   const check = (self) => {
+    if (dead) return;
     const act = self.isActive;
     if (act === near) return;
-    if (act && !within(el, margin, travel())) return; // a jump flying past: decided on a later update
+    // a jump flying past: decided on a later update, or shortly (the page may stop here with no further update)
+    if (act && !landing(el, margin)) { if (!timer) timer = setTimeout(() => { timer = 0; check(st); }, 150); return; }
     near = act;
     onChange(near);
   };
   const st = ST.create({ trigger: el, start: `top bottom+=${pct}%`, end: `bottom top-=${pct}%`, refreshPriority: -1, onToggle: check, onUpdate: check, onRefresh: check });
   check(st);
-  return { get near() { return near; }, kill() { st.kill(); } };
+  return { get near() { return near; }, kill() { dead = true; clearTimeout(timer); st.kill(); } };
 }

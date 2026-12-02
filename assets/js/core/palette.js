@@ -60,11 +60,13 @@ function score(q, text) {
   }
   return s;
 }
-// a match in an entry's name outranks a match in its description only: "reality" finds 14 · The synthetic
-// reality before a chapter whose preview mentions reality, "E07" the experiment before documents citing it
+// a match in an entry's name outranks a match in its description only, and a chapter's title outranks other
+// names: "reality" finds 14 · The synthetic reality before a chapter whose preview mentions reality (and
+// before E01 · Reality and data nodes), "E07" the experiment before the documents that cite it
 const rank = (q, e) => {
   const s = score(q, e.key);
-  return q && s && (e.name || e.label).toLowerCase().includes(q) ? s + 60 : s;
+  if (!q || !s || !(e.name || e.label).toLowerCase().includes(q)) return s;
+  return s + (e.kind === 'Chapter' ? 100 : 60);
 };
 
 export function initPalette() {

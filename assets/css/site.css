@@ -1418,7 +1418,7 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #integration .ig-li.is-done { box-shadow: inset 0 -1px 0 rgba(var(--magenta-rgb), .75); }
 #integration .ig-li[data-li="11"].is-done, #integration .ig-li[data-li="11"].is-on { box-shadow: inset 0 -1px 0 rgba(var(--amber-rgb), .95), 0 0 0 1px rgba(var(--amber-rgb), .35); }
 #integration .ig-doc__quote.is-scan .ig-li { animation: ig-scan .9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + .2s); }
-@keyframes ig-scan { 0% { background: rgba(var(--magenta-rgb), 0); } 35% { background: rgba(var(--magenta-rgb), .3); color: #fff; } 100% { background: rgba(var(--magenta-rgb), 0); } }
+@keyframes ig-scan { 0% { background-color: rgba(var(--magenta-rgb), 0); } 35% { background-color: rgba(var(--magenta-rgb), .3); color: #fff; } 100% { background-color: rgba(var(--magenta-rgb), 0); } }
 #integration .ig-doc__auto { color: var(--ink); font-weight: 500; padding-left: .9rem; border-left: 2px solid var(--magenta); box-shadow: -8px 0 18px -12px var(--magenta); }
 #integration .ig-doc figcaption { display: grid; gap: .9rem; }
 #integration .ig-tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; border-radius: 10px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
@@ -1544,8 +1544,8 @@ html:not(.has-cursor) #vision .vlens.is-drag { cursor: grabbing; }
 #integration .ig-code[data-tick="a"] .ig-code__l[data-l="2"], #integration .ig-code[data-tick="a"] .ig-code__l[data-l="3"], #integration .ig-code[data-tick="a"] .ig-code__l.is-w { animation: ig-hot-a 1.1s var(--ease-out); }
 #integration .ig-code[data-tick="b"] .ig-code__l[data-l="2"], #integration .ig-code[data-tick="b"] .ig-code__l[data-l="3"], #integration .ig-code[data-tick="b"] .ig-code__l.is-w { animation: ig-hot-b 1.1s var(--ease-out); }
 #integration .ig-code .ig-code__l[data-l="3"] { animation-delay: .25s; }
-@keyframes ig-hot-a { 0% { background: rgba(var(--magenta-rgb), .32); color: #fff; } 100% { background: rgba(var(--magenta-rgb), 0); } }
-@keyframes ig-hot-b { 0% { background: rgba(var(--magenta-rgb), .32); color: #fff; } 100% { background: rgba(var(--magenta-rgb), 0); } }
+@keyframes ig-hot-a { 0% { background-color: rgba(var(--magenta-rgb), .32); color: #fff; } 100% { background-color: rgba(var(--magenta-rgb), 0); } }
+@keyframes ig-hot-b { 0% { background-color: rgba(var(--magenta-rgb), .32); color: #fff; } 100% { background-color: rgba(var(--magenta-rgb), 0); } }
 #integration .ig-watch { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .65rem 0 .9rem; color: var(--ink-3); letter-spacing: .08em; }
 #integration .ig-watch b { color: #ffd6f6; font-weight: 500; letter-spacing: .02em; text-transform: none; }
 #integration .ig-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
