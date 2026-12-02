@@ -422,7 +422,9 @@ export default function init(section, ctx) {
     const near = (sel, margin, gen) => {
       const node = $(sel, section);
       if (!node) return;
-      const w = whenNear(node, () => { if (!dead) jobs.push(sliced(gen(), () => {})); }, { margin });
+      // short slices that also run while the page scrolls (a slice at least every 120 ms), so the part is
+      // ready by the time the reader gets there
+      const w = whenNear(node, () => { if (!dead) jobs.push(sliced(gen(), () => {}, { timeout: 120 })); }, { margin });
       jobs.push({ cancel: () => w.cancel() });
     };
     near('[data-ag="walker"]', 3, function* walker() { const world = yield* starWorld(7); safe((s, c) => initWalker(s, c, world), 'walker'); });
@@ -1367,7 +1369,8 @@ function initSimplex(root, ctx) {
   function buildHeat() {
     heatJob?.cancel();
     heatStale = false;
-    heatJob = sliced(heatRows(), (c) => { heat = c; heatJob = null; stageRef?.invalidate(); });
+    // built as the stage approaches (see ioHeat): slices keep coming while the page scrolls
+    heatJob = sliced(heatRows(), (c) => { heat = c; heatJob = null; stageRef?.invalidate(); }, { timeout: 120 });
   }
   // a resize far from the viewport only marks the heat map stale: it is rebuilt when the stage comes near
   const ioHeat = new IntersectionObserver((entries) => {
