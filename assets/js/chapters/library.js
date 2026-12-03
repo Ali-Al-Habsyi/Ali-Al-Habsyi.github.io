@@ -1397,8 +1397,16 @@ export default function init(section, site = {}) {
   const R1_TOUR = ['wp', 'cc2p', 'fp', 'cdl1', 'cc2'];
   const R1S = { sel: null, hov: null, tour: null, tourI: -1, tourTimer: 0, userAt: -1e9, vis: false, shown: '', ro: null, io: null, aspect: 0, boxH: 0, outW: 0 };
   // where the mouse last moved or turned the wheel (window, after every handler of the move, which compares with
-  // the move before): see the hover of Result1's panel below
-  const trackPointer = (e) => { if (e.pointerType === 'mouse' || e.type === 'wheel') { R1S.px = e.clientX; R1S.py = e.clientY; } };
+  // the move before): see the hover of Result1's panel below. A hover that a scroll carried away from under the
+  // pointer ends at the pointer's next move off the panel (unless the focus is in it: a keyboard hover ends on blur).
+  // (a pointer event's place has fractions of a pixel, a wheel event's is whole: under a pixel is no move)
+  const movedFrom = (e) => !(Math.abs(e.clientX - R1S.px) < 1 && Math.abs(e.clientY - R1S.py) < 1);
+  const trackPointer = (e) => {
+    if (e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+    const movedNow = movedFrom(e);
+    R1S.px = e.clientX; R1S.py = e.clientY;
+    if (movedNow && e.type === 'pointermove' && R1S.hov && r1 && !r1.contains(e.target) && !r1.contains(document.activeElement)) { R1S.hov = null; r1Update(); }
+  };
   window.addEventListener('pointermove', trackPointer, { passive: true });
   window.addEventListener('wheel', trackPointer, { passive: true });
   const listOf = (v) => (v || '').split(' ').filter(Boolean);
@@ -1595,7 +1603,7 @@ export default function init(section, site = {}) {
     // still sends enter and leave events as the files and packages pass under it, and the readout would change its
     // height under the reader. So only a pointer that has moved hovers (R1S.px / py: where the last move or wheel
     // left it), and its next move over the panel sets right whatever the scroll passed under it.
-    const moved = (e) => e.clientX !== R1S.px || e.clientY !== R1S.py;
+    const moved = movedFrom;
     const hoverAt = (target) => {
       const n = target?.closest?.('.lib-cf[data-cf], .lib-tile[data-pkg]');
       const d = !n ? null : n.classList.contains('lib-cf') ? { t: 'cf', id: n.dataset.cf } : { t: 'pkg', id: n.dataset.pkg };
