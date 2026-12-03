@@ -91,6 +91,8 @@
 #orders .od-stage__label b sup, #orders .od-stage__label b sub { font-size: .62em; }
 #orders .od-stage__hint { position: absolute; z-index: 2; left: 1.4rem; top: 2.7rem; margin: 0; color: var(--ink-4); max-width: calc(100% - 20rem); }
 #orders .od-stage__hint b { color: var(--ink-2); font-weight: 500; }
+#orders .od-hint--touch { display: none; }
+@media (hover: none), (pointer: coarse) { #orders .od-hint--fine { display: none; } #orders .od-hint--touch { display: inline; } }
 #orders .od-status {
   position: absolute; z-index: 2; top: .85rem; right: 1rem; margin: 0; display: inline-flex; align-items: center; gap: .55rem;
   padding: .45rem .75rem; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(5, 7, 15, .72); color: var(--ink-2);
@@ -142,7 +144,8 @@
 #orders .od-time__ticks { position: absolute; left: 8px; right: 8px; top: 30px; height: 2.4rem; }
 #orders .od-time__ticks button {
   position: absolute; top: 0; left: calc(var(--x) * 100%); transform: translateX(-50%);
-  display: grid; justify-items: center; gap: .3rem; color: var(--ink-4); transition: color .35s; white-space: nowrap;
+  display: grid; justify-items: center; align-content: start; gap: .3rem; color: var(--ink-4); transition: color .35s; white-space: nowrap;
+  min-width: 2rem; min-height: 1.6rem; /* a 32 × 26 px target even when only the number shows (phones) */
 }
 #orders .od-time__ticks button:first-child { transform: translateX(-8px); justify-items: start; }
 #orders .od-time__ticks button:last-child { transform: translateX(calc(-100% + 8px)); justify-items: end; }
@@ -178,7 +181,6 @@
 #orders .od-table tbody tr:not(.is-beyond):hover { background: rgba(255, 255, 255, .035); }
 #orders .od-table tbody tr.is-on { background: rgba(var(--od-rgb), .09); box-shadow: inset 2px 0 0 var(--od); }
 #orders .od-table tbody tr.is-on td, #orders .od-table tbody tr.is-on th { color: var(--ink); }
-#orders .od-table tbody tr:focus-visible { outline: 1px solid var(--od); outline-offset: -1px; }
 #orders .od-table .od-yes { color: var(--od) !important; }
 #orders .od-table .od-no { color: var(--ink-4); }
 #orders .od-table__key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: -.4rem; color: var(--ink-4); }
@@ -191,12 +193,16 @@
 #orders .od-formula__l .katex { font-size: .98em; }
 #orders .od-formula__eq { color: var(--ink-4); }
 #orders .od-formula__l b { font: 500 .78rem/1.35 var(--f-mono); color: var(--od); font-variant-numeric: tabular-nums; }
+/* the sum's value can take a line of its own: in a box too narrow for the first swap's value (order 0 → 1, which
+   the intro plays by itself) that line keeps room for two lines, so the intro never moves the plot below */
+#orders .od-formula { container: od-formula / inline-size; }
+@container od-formula (max-width: 17.6rem) { #orders .od-formula__l--2 { min-height: 2.472rem; } }
 #orders .od-plot { display: grid; gap: .35rem; margin: 0; }
 #orders .od-plot__svg { width: 100%; height: auto; overflow: visible; }
 #orders .od-plot .ax line { stroke: rgba(160, 180, 255, .1); }
 #orders .od-plot .ax text, #orders .od-plot .cap-t { fill: var(--ink-4); font: 500 11.5px var(--f-mono); }
 #orders .od-plot .cap { stroke: rgba(var(--amber-rgb), .5); stroke-dasharray: 3 3; }
-#orders .od-plot .cap-t { fill: rgba(var(--amber-rgb), .75); }
+#orders .od-plot .cap-t { fill: rgba(var(--amber-rgb), .75); paint-order: stroke; stroke: #05070f; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; } /* a halo where the curves cross it */
 #orders .od-plot .pl { fill: none; stroke: rgba(185, 192, 214, .26); stroke-width: 1.2; stroke-linejoin: round; transition: stroke .3s, stroke-width .3s; }
 #orders .od-plot .hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
 #orders .od-plot .lab { fill: var(--ink-4); font: 600 11.5px var(--f-mono); transition: fill .3s; }
@@ -215,17 +221,19 @@
   #orders .od-plot { grid-row: 3 / span 2; }
 }
 @media (max-width: 760px) {
-  #orders .od-stage { height: min(560px, 118vw); }
+  /* the status chip takes a line of its own under the label: the frame grows by it, and the graph
+     (orders.js layout) starts below it */
+  #orders .od-stage { height: calc(min(560px, 118vw) + 2.4rem); }
   #orders .od-stage__label { max-width: calc(100% - 2.4rem); }
   #orders .od-stage__hint { display: none; }
-  #orders .od-status { top: 2.5rem; right: auto; left: .9rem; padding: .32rem .65rem; }
+  #orders .od-status { top: 2.5rem; right: auto; left: .9rem; padding: .32rem .65rem; letter-spacing: .08em; }
   #orders .od-cap { bottom: 4.6rem; }
   #orders .od-hud { gap: .25rem .9rem; padding: .7rem .9rem; }
   #orders .od-hud__opt, #orders .od-hud__live { display: none; }
   #orders .od-deck { padding: .9rem 1rem 1rem; }
   #orders .od-deck__btns { flex: 1 1 100%; justify-content: space-between; }
-  #orders .od-time__ticks button span { display: none; }
-  #orders .od-time__ticks button.is-on span { display: block; }
+  /* only the current order's name shows; the others stay in the buttons' names */
+  #orders .od-time__ticks button:not(.is-on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #orders .od-time { padding-bottom: 2.9rem; }
   #orders .od-side { grid-template-columns: minmax(0, 1fr); }
   #orders .od-now, #orders .od-table, #orders .od-table__key, #orders .od-formula, #orders .od-plot { grid-column: 1; grid-row: auto; }

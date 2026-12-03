@@ -124,6 +124,8 @@
   background: linear-gradient(90deg, rgba(var(--violet-rgb), .17), rgba(var(--violet-rgb), .04) 55%, transparent);
 }
 #experiments .xp-row__btn:hover { background: rgba(var(--accent-rgb), .045); }
+/* the index scrolls (overflow), which clips an outside ring: draw it inside the row */
+#experiments .xp-row__btn:focus-visible { outline-offset: -2px; }
 #experiments .xp-row__btn[aria-pressed="true"]::before { transform: scaleY(1); }
 #experiments .xp-row__btn[aria-pressed="true"]::after { opacity: 1; }
 #experiments .xp-row__id { font: 600 1.02rem/1.25 var(--f-display); letter-spacing: -.02em; color: var(--ink-3); transition: color .3s; }
@@ -249,7 +251,8 @@
 #experiments .xp-claim { margin-top: 1.7rem; display: grid; gap: .95rem; }
 #experiments .xp-claim__k { color: var(--ink-4); }
 #experiments .xp-quote { font-size: clamp(1rem, 1.25vw, 1.16rem); border-left-color: rgba(var(--violet-rgb), .6); }
-#experiments .xp-quote::before { top: -1.55rem; font-size: 3.2rem; color: rgba(var(--violet-rgb), .4); }
+/* the glyph as before .pull got its .9rem of headroom (-1.55rem + .9rem): it keeps clear of the label above */
+#experiments .xp-quote::before { top: -.65rem; font-size: 3.2rem; color: rgba(var(--violet-rgb), .4); }
 #experiments .xp-quote p { margin: 0; }
 #experiments .xp-quote cite { display: block; margin-top: .7rem; font: 500 var(--fs-micro)/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-style: normal; }
 #experiments .xp-ledger { margin-top: 1.7rem; }
@@ -314,6 +317,9 @@
 #experiments .xp-lightbox__view { isolation: isolate; overflow: auto; max-height: calc(100vh - 6.5rem); background: radial-gradient(130% 90% at 15% 0%, #fbfaf5, var(--xp-paper) 55%, #e6e3d8); overscroll-behavior: contain; }
 #experiments .xp-lightbox__view img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 #experiments .xp-lightbox.is-natural .xp-lightbox__view img { width: auto; max-width: none; }
+/* the dialog lies in the top layer, above the custom cursor: the system pointer is used inside it */
+html.has-cursor #experiments .xp-lightbox, html.has-cursor #experiments .xp-lightbox * { cursor: auto; }
+html.has-cursor #experiments .xp-lightbox :is(a, button) { cursor: pointer; }
 
 /* ------------------------------------------------------------------ headline */
 #experiments .xp-marquee { margin-top: clamp(4rem, 10vh, 7rem); }
@@ -416,13 +422,15 @@
   #experiments .xp-stage { height: 320px; }
   #experiments .xp-stage--ex { height: 300px; }
   #experiments .xp-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #experiments .xp-hud { font-size: .62rem; letter-spacing: .08em; gap: .3rem .9rem; padding: .6rem .75rem; }
+  #experiments .xp-hud { font-size: .6875rem; letter-spacing: .06em; gap: .3rem .9rem; padding: .6rem .75rem; }
+  #experiments .xp-strip button { font-size: .6875rem; letter-spacing: .04em; }
+  #experiments .xp-chip b, #experiments .xp-ex__facts dt { font-size: .6875rem; }
   #experiments .xp-hud__pick { margin-left: 0; flex-basis: 100%; }
   #experiments .xp-card__head { align-items: flex-start; }
   #experiments .xp-stamp { font-size: .7rem; letter-spacing: .18em; }
   #experiments .xp-plate__paper { cursor: zoom-in; }
   #experiments .xp-lightbox { width: calc(100vw - 1rem); max-height: calc(100vh - 1rem); }
-  #experiments .xp-lightbox__view img { width: auto; height: min(70vh, 560px); max-width: none; }
+  /* the plate opens fitted to the width; 1:1 shows it at its own size, to pan */
 }
 @media (max-width: 360px) {
   /* the page number stays on one line beside ‹ › ✕ */

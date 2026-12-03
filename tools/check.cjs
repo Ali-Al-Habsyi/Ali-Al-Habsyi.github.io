@@ -2,9 +2,10 @@
 // Browser smoke test for the site (headless Chromium via Playwright).
 //
 //   node tools/check.cjs [--url http://localhost:8080/] [--page _dev-x.html] [--out .tmp/shots] [--mobile] [--reduced]
-//                        [--only id1,id2] [--deep 6]   (--deep N: up to N extra screenshots down each chapter)
+//                        [--only id1,id2] [--deep 6] [--port 8123]   (--deep N: up to N extra screenshots down each chapter)
 //
-// Serves the repository on :8080 if no --url is given, waits for the
+// Serves the repository on a random port from 8100 to 8899 (or --port) if no --url is given, and stops that
+// server when it ends, also after a crash (exit code 2). Waits for the
 // preloader, scrolls to every chapter, screenshots it, exercises basic
 // interactions and reports console errors, failed requests, horizontal
 // overflow, chapter modules that failed and an approximate frame rate.
@@ -36,7 +37,9 @@ async function main() {
     url = `http://127.0.0.1:${PORT}/${PAGE}`;
     await new Promise((r) => setTimeout(r, 800));
   }
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  let browser = null;
+  try {
+  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({
     viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
     deviceScaleFactor: 1, isMobile: MOBILE, hasTouch: MOBILE,
@@ -133,8 +136,7 @@ async function main() {
 
   fs.writeFileSync(path.join(OUT, `report-${tag}.json`), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ loadMs, chapters: report.chapters, problems }, null, 2));
-  await browser.close();
-  server?.kill();
   process.exitCode = problems.some((p) => !p.startsWith('[console.warning]')) ? 1 : 0;
+  } finally { await browser?.close().catch(() => {}); server?.kill(); } // the server goes on a crash too
 }
 main().catch((e) => { console.error(e); process.exit(2); });

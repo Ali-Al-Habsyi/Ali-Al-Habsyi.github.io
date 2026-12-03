@@ -78,7 +78,10 @@ export function initNav() {
     else if (m?.act) { num = (m.act[0] || '').trim(); label = (m.act[1] || '').trim() || 'Creation'; }
     if (chapterNum) chapterNum.textContent = num;
     if (chapterLabel) chapterLabel.textContent = label;
-    railLinks.forEach((a, sec) => a.classList.toggle('is-active', sec === c));
+    railLinks.forEach((a, sec) => {
+      a.classList.toggle('is-active', sec === c);
+      if (sec === c) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
     const accent = (c || m?.s)?.dataset.accent;
     if (accent) {
       document.documentElement.style.setProperty('--accent', `var(--${accent})`);
@@ -113,11 +116,23 @@ export function initNav() {
       .to(menu, { clipPath: 'inset(0 0 0% 0)', duration: reduced ? 0.01 : 0.9 });
     if (items.length) tl.from(items, { yPercent: 120, opacity: 0, stagger: 0.035, duration: reduced ? 0.01 : 0.9, ease: 'creation' }, '-=0.45');
     if (aside.length) tl.from(aside, { opacity: 0, y: 20, stagger: 0.08, duration: reduced ? 0.01 : 0.6 }, '-=0.6');
+    // While the menu is open it keeps the focus: everything else on the page (the skip link, the rest of the bar,
+    // the rail, the chapters, the footer) is inert, so Tab and Shift+Tab move between the Index button and the
+    // menu's links only (Escape closes it and hands the focus back to the button).
+    let benched = [];
+    const bench = () => {
+      const rest = Array.from(document.body.children).filter((n) => n !== menu && n !== nav && !n.matches('script, .palette, .cursor'));
+      const bar = nav ? Array.from(nav.querySelectorAll('.brand, .nav__center, .nav__right > *')).filter((n) => n !== btn) : [];
+      benched = [...rest, ...bar].filter((n) => !n.inert);
+      benched.forEach((n) => { n.inert = true; });
+    };
+    const unbench = () => { benched.forEach((n) => { n.inert = false; }); benched = []; };
     const open = () => {
       document.body.classList.add('menu-open');
       menu.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
       menu.removeAttribute('inert');
+      bench();
       window.__site?.lenis?.stop();
       tl.timeScale(1).play();
       items[0]?.querySelector('a')?.focus({ preventScroll: true });
@@ -126,6 +141,7 @@ export function initNav() {
       document.body.classList.remove('menu-open');
       btn.setAttribute('aria-expanded', 'false');
       menu.setAttribute('inert', '');
+      unbench();
       window.__site?.lenis?.start();
       tl.timeScale(1.6).reverse();
       tl.eventCallback('onReverseComplete', () => { menu.classList.remove('is-open'); gsap.set(menu, { visibility: 'hidden' }); });

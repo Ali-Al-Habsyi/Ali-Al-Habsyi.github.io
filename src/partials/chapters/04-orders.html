@@ -61,7 +61,7 @@
           <p class="t-micro od-eyebrow"><span class="od-dot" aria-hidden="true"></span>Vertex–edge swap machine · exact counts, illustrative layout</p>
           <h3 class="t-h2">Swap a <span class="od-grad" data-o="ordinal">fifth</span>-order star</h3>
         </div>
-        <div class="od-controls" aria-label="Swap machine controls">
+        <div class="od-controls" role="group" aria-label="Swap machine controls">
           <div class="ctrl od-ctrl">
             <span class="ctrl__label" id="od-n-l">Data nodes <output data-o="n-out">5</output></span>
             <div class="seg od-seg" data-od-n role="group" aria-labelledby="od-n-l">
@@ -91,7 +91,7 @@
           <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
           <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
           <div class="stage__label od-stage__label t-micro" aria-hidden="true"><b data-o="sig">L<sup>0</sup>(K<sub>5</sub>)</b> <span data-o="read-label">one edge per pair</span></div>
-          <p class="od-stage__hint t-micro" aria-hidden="true">Press <b>Swap</b> or drag the timeline · hover a node for its parentage</p>
+          <p class="od-stage__hint t-micro" aria-hidden="true">Press <b>Swap</b> or drag the timeline · <span class="od-hint--fine">hover</span><span class="od-hint--touch">tap</span> a node for its parentage</p>
           <p class="od-status t-micro" data-o="status" data-kind="grow" aria-hidden="true"><i></i><span data-o="status-text">Grows · ×2 nodes at the next swap</span></p>
           <p class="od-cap" data-o="cap" hidden></p>
           <div class="stage__hud od-hud" aria-hidden="true">
@@ -118,11 +118,11 @@
             <label class="sr-only" for="od-scrub">Interlink order, from 0 to 4</label>
             <input type="range" id="od-scrub" min="0" max="4" step="0.01" value="0" aria-valuetext="Order 0: data nodes">
             <div class="od-time__ticks" data-od-ticks>
-              <button type="button" data-s="0" style="--x:0" class="is-on"><b>0</b><span>data nodes</span></button>
-              <button type="button" data-s="1" style="--x:.25"><b>1</b><span>interlinks</span></button>
-              <button type="button" data-s="2" style="--x:.5"><b>2</b><span>interinterlinks</span></button>
-              <button type="button" data-s="3" style="--x:.75"><b>3</b><span>inter<sup>3</sup>links</span></button>
-              <button type="button" data-s="4" style="--x:1"><b>4</b><span>inter<sup>4</sup>links</span></button>
+              <button type="button" data-s="0" style="--x:0" class="is-on" aria-pressed="true"><b>0</b><span>data nodes</span></button>
+              <button type="button" data-s="1" style="--x:.25" aria-pressed="false"><b>1</b><span>interlinks</span></button>
+              <button type="button" data-s="2" style="--x:.5" aria-pressed="false"><b>2</b><span>interinterlinks</span></button>
+              <button type="button" data-s="3" style="--x:.75" aria-pressed="false"><b>3</b><span>inter<sup>3</sup>links</span></button>
+              <button type="button" data-s="4" style="--x:1" aria-pressed="false"><b>4</b><span>inter<sup>4</sup>links</span></button>
             </div>
           </div>
         </div>
@@ -148,9 +148,9 @@
           <div class="od-formula">
             <p class="t-micro od-formula__k" data-o="f-k">Next swap · order 0 → 1</p>
             <p class="od-formula__l" data-read="und"><tex>|V(L(G))| = |E(G)|</tex><span class="od-formula__eq">=</span><b data-o="f1">10</b></p>
-            <p class="od-formula__l" data-read="und"><tex>|E(L(G))| = \textstyle\sum_v \binom{\deg v}{2}</tex><span class="od-formula__eq">=</span><b data-o="f2">5 × C(4, 2) = 30</b></p>
+            <p class="od-formula__l od-formula__l--2" data-read="und"><tex>|E(L(G))| = \textstyle\sum_v \binom{\deg v}{2}</tex><span class="od-formula__eq">=</span><b data-o="f2">5 × C(4, 2) = 30</b></p>
             <p class="od-formula__l" data-read="dir" hidden><tex>|V(L(D))| = |A(D)|</tex><span class="od-formula__eq">=</span><b data-o="f1">20</b></p>
-            <p class="od-formula__l" data-read="dir" hidden><tex>|A(L(D))| = \textstyle\sum_v \deg^{-}\!v\,\deg^{+}\!v</tex><span class="od-formula__eq">=</span><b data-o="f2">5 × 4 × 4 = 80</b></p>
+            <p class="od-formula__l od-formula__l--2" data-read="dir" hidden><tex>|A(L(D))| = \textstyle\sum_v \deg^{-}\!v\,\deg^{+}\!v</tex><span class="od-formula__eq">=</span><b data-o="f2">5 × 4 × 4 = 80</b></p>
           </div>
           <figure class="od-plot">
             <svg class="od-plot__svg" viewBox="0 0 320 190" role="img" aria-label="Nodes per interlink order on a log scale, one line per data-node count from 2 to 7"></svg>
@@ -185,7 +185,7 @@
       </div>
 
       <div class="r1-cards od-r1 od-r1--swap" data-reveal="up">
-        <a class="r1-card" href="#experiments" data-exp="E06" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E06"><span class="r1-card__id">E06</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Counted exactly, one edge per pair: only K<sub>3</sub> is its own dual, K<sub>2</sub> dies out, and from K<sub>4</sub> on the orders grow super-exponentially.</span><span class="r1-card__num"><b>22,950</b>vertices at order 5 from K<sub>5</sub> · 5 → 10 → 30 → 150 → 1,350</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E06" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E06"><span class="r1-card__id">E06</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Counted exactly, one edge per pair: only K<sub>3</sub> is its own dual, K<sub>2</sub> dies out, and from K<sub>4</sub> on the orders grow super-exponentially.</span><span class="r1-card__num"><b>22,950</b><span>vertices at order 5 from K<sub>5</sub> · 5 → 10 → 30 → 150 → 1,350</span></span></a>
       </div>
 
       <div class="od-math" data-stagger="0.08">
@@ -241,7 +241,7 @@
       </div>
 
       <div class="r1-cards col-main od-r1 od-r1--ladder" data-reveal="up">
-        <a class="r1-card" href="#experiments" data-exp="E06" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E06"><span class="r1-card__id">E06</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Label-free interlink nodes of higher order help few-shot inference of D1: with 1,000 labels, complete pairing to order 3 beats order-0 codes alone.</span><span class="r1-card__num"><b>0.3605</b>code NMSE of D1 · order-0 codes only 0.4051</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E06" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E06"><span class="r1-card__id">E06</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Label-free interlink nodes of higher order help few-shot inference of D1: with 1,000 labels, complete pairing to order 3 beats order-0 codes alone.</span><span class="r1-card__num"><b>0.3605</b><span>code NMSE of D1 · order-0 codes only 0.4051</span></span></a>
       </div>
 
       <div class="stats od-stats col-wide" data-stagger="0.08">

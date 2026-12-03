@@ -53,6 +53,21 @@ export function initCursor() {
     root.classList.remove('is-hover');
   });
 
+  // A modal dialog (the figure lightboxes: the browser's top layer) or the palette (z 130) lies above the cursor's
+  // layer, so the cursor would move under it: while one is open the system pointer is back and the custom one hides.
+  const overlay = () => !!document.querySelector('dialog[open], .palette:not([hidden])');
+  let off = false;
+  const sync = () => {
+    const o = overlay();
+    if (o === off) return;
+    off = o;
+    document.documentElement.classList.toggle('has-cursor', !o);
+    root.classList.toggle('is-off', o);
+    if (o) root.classList.remove('is-hover', 'is-down');
+  };
+  const mo = new MutationObserver(sync);
+  mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'hidden'] });
+
   if (!reduced) raf = requestAnimationFrame(tick);
-  return { destroy() { cancelAnimationFrame(raf); raf = 0; root.remove(); } };
+  return { destroy() { cancelAnimationFrame(raf); raf = 0; mo.disconnect(); root.remove(); } };
 }

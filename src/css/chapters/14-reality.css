@@ -20,6 +20,15 @@
 #reality .rl-src { color: var(--ink-4); text-transform: none; letter-spacing: .04em; }
 #reality code { font: .84em/1.2 var(--f-mono); color: var(--ink); background: rgba(160, 180, 255, .08); padding: .08em .34em; border-radius: 5px; overflow-wrap: anywhere; }
 #reality .t-h2 .t-grad { padding-right: .05em; }
+/* Reserved sizes: everything reality.js builds or rewrites automatically already has its final size in the partial
+   (the faders, chips, floor controls, ladder and design track are there as markup), so the chapter keeps its height
+   while the module starts, the world builds and the port check runs. A value that is still shorter than its final
+   text carries an invisible copy of the rest (.rl-ghost); inside .rl-stack the copy and the current text share one
+   cell. Under reduced motion the HUD status has no drift state to make room for. */
+#reality .rl-ghost { visibility: hidden; user-select: none; pointer-events: none; }
+#reality .rl-stack { display: grid; }
+#reality .rl-stack > * { grid-area: 1 / 1; }
+@media (prefers-reduced-motion: reduce) { #reality .rl-ghost--motion { display: none; } }
 
 /* ------------------------------------------------------------ head: the reality from hidden to observed */
 #reality .chapter__lede { grid-column: 3 / span 6; }
@@ -163,15 +172,22 @@
 @media (max-width: 620px) {
   #reality .rl-stage { grid-template-areas: "core core" "d1 d2" "d3 d4" "d5 d5"; gap: .55rem; padding: .6rem; border-radius: 18px; }
   #reality .rl-core { min-height: 206px; }
-  #reality .rl-node__head { padding: .5rem .55rem .4rem; gap: .4rem; font-size: .56rem; letter-spacing: .08em; }
+  /* lens cards two by two: labels at 11 px; a card's head takes two rows (name and size, then the kind) and its caption
+     two reserved lines under the chips (the caption changes while the factors drift) */
+  #reality .rl-node__head { padding: .5rem .55rem .45rem; gap: .4rem; font-size: .6875rem; letter-spacing: .06em; }
   #reality .rl-node__head b { font-size: .88rem; }
+  #reality .rl-node:not([data-node="D5"]) .rl-node__head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .4rem; white-space: normal; }
+  #reality .rl-node:not([data-node="D5"]) .rl-node__head span { grid-area: 2 / 1 / 3 / 3; overflow: visible; }
+  #reality .rl-node:not([data-node="D5"]) .rl-node__head em { grid-area: 1 / 2; justify-self: end; }
   #reality .rl-node__view { height: 112px; }
-  #reality .rl-node__foot { padding: .38rem .5rem .42rem .55rem; font-size: .54rem; }
-  #reality .rl-node__obj { display: none; }
-  #reality .rl-node__foot { justify-content: flex-end; }
-  #reality .rl-node[data-node="D5"] .rl-node__obj { display: inline; }
-  #reality .rl-node[data-node="D5"] .rl-node__foot { justify-content: space-between; }
+  #reality .rl-node__foot { padding: .38rem .5rem .42rem .55rem; font-size: .6875rem; letter-spacing: .06em; }
+  #reality .rl-node:not([data-node="D5"]) .rl-node__foot { flex-wrap: wrap; justify-content: flex-start; row-gap: .3rem; }
+  #reality .rl-node:not([data-node="D5"]) .rl-node__obj {
+    order: 2; flex: 1 1 100%; height: 2.4em; white-space: normal;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  }
   #reality .rl-gchip { padding: .12rem .3rem .12rem .26rem; }
+  #reality .rl-fader__seen { font-size: .6875rem; letter-spacing: .06em; }
   #reality .rl-deck { padding: .8rem .8rem .9rem; }
   #reality .rl-faders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem .9rem; }
   #reality .rl-hud { gap: .35rem 1.1rem; }
@@ -183,6 +199,7 @@
 #reality .rl-sheet__recipe { display: grid; gap: .8rem; color: var(--ink-2); font-size: .96rem; }
 #reality .rl-eq { padding: 1.7rem 1rem .7rem; }
 #reality .rl-eq .katex { font-size: .98em; }
+@media (max-width: 400px) { #reality .rl-eq .katex { font-size: .86em; } } /* fits a 360 px phone: nothing to scroll */
 #reality .rl-sheet__note { font-size: .86rem; color: var(--ink-3); }
 #reality .rl-sheet__list { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
 #reality .rl-lens { display: grid; grid-template-columns: 11.5rem minmax(0, .9fr) minmax(0, 1.6fr) 14.5rem; grid-template-areas: "k obj eq sobol" "spec obj eq sobol"; gap: .35rem 1.6rem; align-items: center; padding: 1.05rem 1.3rem; background: rgba(6, 8, 18, .93); transition: background .4s; }
@@ -315,8 +332,8 @@
   #reality .rl-floor { padding: .9rem; border-radius: 18px; }
   #reality .rl-floor__read { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #reality .rl-budget { height: 250px; }
-  #reality .rl-rung { grid-template-columns: 6.4rem minmax(0, 1fr); gap: .3rem .7rem; padding: .35rem .45rem; font-size: .66rem; }
-  #reality .rl-rung__v { grid-column: 1 / -1; text-align: left; font-size: .62rem; color: var(--ink-4); }
+  #reality .rl-rung { grid-template-columns: 6.4rem minmax(0, 1fr); gap: .3rem .7rem; padding: .35rem .45rem; font-size: .6875rem; }
+  #reality .rl-rung__v { grid-column: 1 / -1; text-align: left; font-size: .6875rem; color: var(--ink-4); }
   #reality .rl-ladder__axis { margin-left: calc(6.4rem + 1.15rem); margin-right: .45rem; }
   #reality .rl-argue__list li { grid-template-columns: 2.1rem 3.3rem minmax(0, 1fr) 3.7rem; gap: .55rem; font-size: .72rem; }
   #reality .rl-argue__list li em { grid-column: 2 / -1; text-align: left; }
@@ -369,7 +386,21 @@
 #reality .rl-proof__cv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; border-radius: inherit; }
 #reality .rl-proof__cv:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
 #reality .rl-proof__port figcaption { color: var(--ink-3); letter-spacing: .08em; }
-#reality .rl-proof__check { margin-top: 1.2rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: rgba(6, 8, 18, .9); }
+#reality .rl-proof__check { margin-top: 1.2rem; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: rgba(6, 8, 18, .9); }
+/* the table's own scroller: where columns are hidden, a shadow at that edge (covers that scroll with the table, shadows
+   that stay with the box) */
+#reality .rl-proof__scroll {
+  overflow-x: auto; overscroll-behavior-x: contain;
+  background:
+    linear-gradient(90deg, #060811 35%, rgba(6, 8, 17, 0)) left / 2.5rem 100% no-repeat local,
+    linear-gradient(270deg, #060811 35%, rgba(6, 8, 17, 0)) right / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(var(--cyan-rgb), .28), transparent) left / 1rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(var(--cyan-rgb), .28), transparent) right / 1rem 100% no-repeat scroll;
+}
+#reality .rl-proof__scroll:focus-visible { outline-offset: -2px; }
+#reality .rl-proof__swipe { display: none; padding: .7rem .9rem 0; color: var(--ink-3); letter-spacing: .1em; }
+#reality .rl-proof__swipe span { color: var(--cyan); }
+@media (max-width: 680px) { #reality .rl-proof__swipe { display: block; } #reality .rl-proof__table td { white-space: nowrap; } }
 #reality .rl-proof__table { width: 100%; min-width: 600px; border-collapse: collapse; font: 500 .76rem/1.35 var(--f-mono); letter-spacing: .03em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 #reality .rl-proof__table th, #reality .rl-proof__table td { padding: .6rem .9rem; text-align: left; border-bottom: 1px solid var(--line); }
 #reality .rl-proof__table thead th { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }

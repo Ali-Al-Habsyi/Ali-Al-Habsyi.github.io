@@ -111,7 +111,7 @@ function planNested(ei) {
 }
 
 // ------------------------------------------------------------------ TeX in the documents' notation
-const LIME = '#c3ff4a', HOT = '#ff8fe8', DIM = '#4c5470';
+const LIME = '#c3ff4a', HOT = '#ff8fe8', DIM = '#7d86a3'; // DIM: terms not reached yet, still 4.5:1 on the panel
 const xs = (n) => `\\mathbf{x}_${n}(\\mathbf{M})`;
 const Ms = (a, b) => `\\mathbf{M}_{${a}${b}}`;
 const dfr = (n, k, t = 'frac') => `\\${t}{\\partial\\mathbf{x}_${n}(\\mathbf{M})}{\\partial\\mathbf{M}_{${k}}}`;
@@ -988,7 +988,7 @@ function initTriangle(section, { reduced }) {
         const on = reduced ? 1 : i === k ? 1 : 0.25;
         line(g, P(a), P(b), RGB.violet, 0.3 + 0.6 * on, 1.2 + on); line(g, P(b), P(a), RGB.violet, 0.3 + 0.6 * on, 1.2 + on);
         const mx = (P(a)[0] + P(b)[0]) / 2, my = (P(a)[1] + P(b)[1]) / 2, cx = S.cx, cy = S.cy;
-        g.fillStyle = i === k || reduced ? '#c3ff4a' : '#4c5470'; g.font = '600 13px Unbounded, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = i === k || reduced ? '#c3ff4a' : '#737fa8'; g.font = '600 13px Unbounded, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(String(i + 1), mx + (mx - cx) * 0.22, my + (my - cy) * 0.22);
         if (i === k && !reduced) { packet(g, P(a), P(b), v, RGB.cyan); packet(g, P(b), P(a), v, RGB.magenta); }
       });

@@ -1,13 +1,14 @@
 // Entry point. Boot order: grain → motion (Lenis/GSAP) → hero → preloader →
 // reveals, cursor, nav, lazy chapter modules → hero intro.
 
-import { initMotion, initReveals, scrollToTarget, sortedRefresh, openExperiment, experimentFromHash } from './core/motion.js';
+import { initMotion, initReveals, initScrollRegions, scrollToTarget, sortedRefresh, openExperiment, experimentFromHash, holdPlace, focusTarget } from './core/motion.js';
 import { initCursor } from './core/cursor.js';
 import { initNav } from './core/nav.js';
 import { runPreloader } from './core/preloader.js';
 import { initChapters } from './core/chapters.js';
 import { initPalette } from './core/palette.js';
 import { initSound } from './core/sound.js';
+import { initMotionPause } from './core/pause.js';
 import { prefersReducedMotion } from './core/utils.js';
 
 document.documentElement.classList.add('js');
@@ -32,6 +33,7 @@ function makeGrain() {
 
 async function boot() {
   makeGrain();
+  initMotionPause(); // before any loop starts (hero, marquees, stages)
   const { gsap, ScrollTrigger } = window;
   if (!gsap || !ScrollTrigger) {
     console.error('[creation] GSAP failed to load; showing static page');
@@ -52,9 +54,13 @@ async function boot() {
       .then(({ initHero }) => {
         hero = initHero(heroSection, {
           onReady: resolve,
-          onTarget: (i, name, sources) => {
+          onTarget: (i, name, sources, { say = false } = {}) => {
             const out = heroSection.querySelector('[data-hero-infer]');
             if (out) out.innerHTML = `<b>${name}</b> ← (${sources.join(', ')})`;
+            // the HUD changes every few seconds by itself and is not a live region: only a target the visitor
+            // chose (a click, Enter) is said
+            const said = heroSection.querySelector('[data-hero-say]');
+            if (said && say) said.textContent = `${name} is the inference target, inferred from ${sources.join(', ')}.`;
           },
         });
       })
@@ -63,9 +69,21 @@ async function boot() {
   const fonts = document.fonts?.ready ?? Promise.resolve();
   const ready = Promise.all([heroReady, fonts]).catch(() => {});
 
-  await runPreloader(ready);
+  // A deep link shows its place as the preloader opens: the browser's own jump to the fragment leaves the root's
+  // scroll-padding above the target (the bar's height, for focus scrolling), so the page is put where the jump
+  // below lands (the target's top less its own scroll-margin; chapter 15 for an experiment), now and again once
+  // the fonts and the hero are in.
+  const exp = experimentFromHash(location.hash);
+  const chapter15 = document.getElementById('experiments');
+  const hashTarget = () => { try { return location.hash.length > 1 ? document.querySelector(location.hash) : null; } catch { return null; } };
+  const deep = exp ? chapter15 : hashTarget();
+  const showDeep = () => { if (deep?.isConnected) window.scrollTo(0, deep.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(deep).scrollMarginTop) || 0)); };
+  showDeep();
+
+  await runPreloader(ready.then(showDeep));
 
   initReveals(document);
+  initScrollRegions(document);
   initCursor();
   initNav();
   initChapters();
@@ -97,54 +115,36 @@ async function boot() {
 
   // re-measure once everything (images, fonts) is in
   window.addEventListener('load', sortedRefresh);
-  // Deep links: index.html#evidence lands on the section, index.html#xp-E07 (or #E07) opens experiment E07 in
-  // chapter 15 (which moves to its page itself). Both wait until every pinned chapter above exists, and the
-  // landing is then held in place while chapters above keep growing (fonts, images, data, modules building
-  // their parts), until the visitor scrolls, presses a key or touches the page, or 15 s have passed.
-  const exp = experimentFromHash(location.hash);
-  if (exp && document.getElementById('experiments')) {
-    const landing = holdLanding();
+  // Deep links: index.html#evidence lands on the section at once, index.html#xp-E07 (or #E07) shows chapter 15 at
+  // once and opens experiment E07 there (chapter 15 starts first and moves to its page itself; the other chapters
+  // start after that movement), and its heading takes the focus (the next Tab goes on from there). The landing is
+  // held in place while the chapters above start and keep growing (fonts, images, data, modules building their
+  // parts), until the visitor scrolls, presses a key or touches the page, something else moves it, or 15 s after
+  // the last chapter has started (core/motion.js holdPlace).
+  if (exp && chapter15) {
+    let touched = false;
+    const touch = () => { touched = true; };
+    const INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    INPUT.forEach((ev) => addEventListener(ev, touch, { capture: true, passive: true }));
     // the chapter's own movement to the page takes about a second: hold from where it ends
-    openExperiment(exp, { jump: true }).then(() => setTimeout(() => landing.hold(document.getElementById('experiments')), 1500));
-  } else if (location.hash.length > 1) {
-    let t = null;
-    try { t = document.querySelector(location.hash); } catch { t = null; }
-    if (t) {
-      const landing = holdLanding();
-      setTimeout(() => scrollToTarget(t, { immediate: true }).then(() => landing.hold(t)), 60);
-    }
+    openExperiment(exp, { jump: true, focus: true }).then((handled) => setTimeout(() => {
+      INPUT.forEach((ev) => removeEventListener(ev, touch, { capture: true }));
+      if (handled && !touched) holdPlace(chapter15, { ms: 12000 });
+    }, 1500));
+  } else if (deep) {
+    setTimeout(() => scrollToTarget(deep, { immediate: true, hold: 15000 }), 60);
   }
-  // an address edited to another experiment (#xp-E12) opens it too
-  addEventListener('hashchange', () => { const id = experimentFromHash(location.hash); if (id) openExperiment(id); });
-}
-
-// Keeps a node where it is on screen while content above it changes size (#main resizes, or a refresh moves
-// pins), until the visitor scrolls, presses a key or touches the page, or 15 s after the landing began.
-function holdLanding() {
-  let node = null, at = 0, touched = false, ro = null;
-  const main = document.getElementById('main');
-  const ST = window.__site?.ScrollTrigger;
-  const fix = () => {
-    if (touched || !node?.isConnected) return;
-    const d = node.getBoundingClientRect().top - at;
-    if (Math.abs(d) < 2) return;
-    const y = window.scrollY + d, lenis = window.__site?.lenis;
-    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
-  };
-  const stop = () => {
-    touched = true; ro?.disconnect(); ST?.removeEventListener?.('refresh', fix);
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, stop));
-  };
-  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, stop, { passive: true }));
-  setTimeout(stop, 15000);
-  return {
-    hold(n) {
-      if (touched || !n || !main) return;
-      node = n; at = n.getBoundingClientRect().top;
-      ro = new ResizeObserver(fix); ro.observe(main);
-      ST?.addEventListener?.('refresh', fix);
-    },
-  };
+  // An address edited to another place, Back and Forward between places: the browser has jumped to the fragment
+  // (the root's scroll-padding above it); the page goes where a jump puts it, at once, and the focus with it. An
+  // experiment (#xp-E12) opens in chapter 15 as from a result card.
+  addEventListener('hashchange', () => {
+    const id = experimentFromHash(location.hash);
+    if (id) { openExperiment(id, { focus: true }); return; }
+    const t = hashTarget();
+    if (!t) return;
+    scrollToTarget(t, { immediate: true });
+    focusTarget(t);
+  });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

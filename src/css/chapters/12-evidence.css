@@ -18,6 +18,8 @@
 #evidence .ev-copy .katex { font-size: 1.02em; }
 #evidence .ev-rule { align-self: start; display: grid; gap: .8rem; }
 #evidence .ev-eq { padding: .8rem 1rem; }
+/* narrow: the source tag takes its own line above the formula instead of sitting on it */
+@media (max-width: 760px) { #evidence .ev-eq { padding-top: 1.75rem; } }
 #evidence .ev-eq .katex-display { margin: .1rem 0; }
 #evidence .ev-eq .katex { font-size: 1.02em; }
 #evidence .ev-rule__list { list-style: none; margin: .2rem 0 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; counter-reset: rule; }
@@ -229,6 +231,12 @@
   #evidence .ev-audit__ticks { height: 2.3rem; }
   #evidence .ev-audit__ticks span.is-coef { top: .85rem; }
   #evidence .ev-audit__ticks span.is-coef::before { top: -.85rem; height: 1.17rem; }
+  /* the two smallest values sit close together: both on the lower row, 'smallest move' ending at its tick and
+     'smallest |b|' starting at its own, so neither leader crosses a label */
+  #evidence .ev-audit__ticks span.is-move { top: .85rem; transform: translateX(-100%); }
+  #evidence .ev-audit__ticks span.is-move::before { left: auto; right: 0; top: -.85rem; height: 1.17rem; }
+  #evidence .ev-audit__ticks span.is-coef { transform: none; }
+  #evidence .ev-audit__ticks span.is-coef::before { left: 0; }
 }
 #evidence .ev-audit__eqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .7rem; }
 

@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from 'three-addons';
-import { clamp, lerp, damp, rng, prefersReducedMotion, isSmall } from './utils.js';
+import { clamp, lerp, damp, rng, prefersReducedMotion, isSmall, motionPaused, onMotionChange } from './utils.js';
 
 const NODE_COLORS = [0x4df3ff, 0x8c6bff, 0xff4fd8, 0xc3ff4a, 0xffb547];
 const NODE_NAMES = ['D1', 'D2', 'D3', 'D4', 'D5'];
@@ -240,20 +240,22 @@ export function initHero(section, { onReady, onTarget } = {}) {
     elx.innerHTML = `<i></i><span>${n.name}</span>`;
     elx.setAttribute('aria-label', `Make ${n.name} the inference target`);
     elx.dataset.cursor = 'infer';
-    elx.addEventListener('mouseenter', () => setTarget(i));
-    elx.addEventListener('focus', () => setTarget(i));
-    elx.addEventListener('click', () => setTarget(i));
+    elx.addEventListener('mouseenter', () => { setTarget(i); wake(2500); });
+    elx.addEventListener('focus', () => { setTarget(i); wake(2500); });
+    // a click (or Enter) also says the new target to a screen reader (app.js; the HUD itself is not live)
+    elx.addEventListener('click', () => { setTarget(i, true, true); wake(2500); });
     labelsLayer?.append(elx);
     return elx;
   });
 
   // ------------------------------------------------------------- interaction
   let target = -1, autoTarget = 0, lastUser = -1e9;
-  function setTarget(i, user = true) {
+  function setTarget(i, user = true, say = false) {
     target = i;
     if (user) lastUser = performance.now();
     labels.forEach((l, k) => l.classList.toggle('is-target', k === i));
-    onTarget?.(i, NODE_NAMES[i], NODE_NAMES.filter((_, k) => k !== i));
+    pillsAt = 0; // the target's pill is wider
+    onTarget?.(i, NODE_NAMES[i], NODE_NAMES.filter((_, k) => k !== i), { user, say });
   }
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   const onMove = (e) => {
@@ -271,12 +273,44 @@ export function initHero(section, { onReady, onTarget } = {}) {
     raycaster.setFromCamera(ndc, camera);
     const hit = raycaster.intersectObject(nodePoints).find((h) => h.index < 5);
     if (hit) { setTarget(hit.index); canvas.style.cursor = 'pointer'; } else canvas.style.cursor = '';
+    wake(1200);
   };
   canvas.addEventListener('pointermove', onCanvasMove);
 
   // ------------------------------------------------------------- loop
   let w = 1, h = 1, running = false, visible = true, raf = 0, last = performance.now(), t0 = last, scroll = 0, offsetX = 0, offsetY = 0, labelAlpha = 1;
+  // Labels give way to the text: a pill that would lie on the eyebrow, the title, the lede, the buttons or the HUD
+  // fades out (and takes no pointer) until the star turns it clear again; a focused one stays. The text's boxes
+  // (relative to the hero) are measured on resize and once a second at most, the pills' sizes when they change.
+  const shown = labels.map(() => 1);
+  let blocks = [], blocksAt = -1e9, pills = [], pillsAt = 0;
+  const content = section.querySelector('.hero__content');
+  const measureBlocks = (now) => {
+    blocksAt = now;
+    if (!content) { blocks = []; return; }
+    const o = section.getBoundingClientRect();
+    const bar = document.querySelector('.nav:not(.is-hidden) .nav__right, .nav:not(.is-hidden) .brand');
+    blocks = Array.from(content.querySelectorAll('.hero__eyebrow > *, .hero__word, .hero__lede, .hero__actions > *, .hero__hud > *'))
+      .concat(bar ? Array.from(document.querySelectorAll('.nav .brand, .nav .nav__center, .nav .nav__right')) : []) // the bar's controls too
+      .map((n) => n.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0)
+      .map((r) => ({ l: r.left - o.left - 6, t: r.top - o.top - 6, r: r.right - o.left + 6, b: r.bottom - o.top + 6 }));
+  };
+  const onText = (x, y, k) => {
+    const [lw, lh] = pills[k] || [70, 22];
+    const l = x + 14, t = y - 14, r = l + lw, b = t + lh; // .hero__label: margin -14px 0 0 14px
+    return blocks.some((q) => l < q.r && r > q.l && t < q.b && b > q.t);
+  };
+  // motion paused (core/pause.js): the star rests, and moves only for a moment after the visitor points at it
+  let wakeUntil = 0;
+  const awake = () => !motionPaused() || performance.now() < wakeUntil;
+  function wake(ms) {
+    if (!motionPaused()) return;
+    wakeUntil = Math.max(wakeUntil, performance.now() + ms);
+    play();
+  }
   function resize() {
+    blocksAt = -1e9;
     const r = section.getBoundingClientRect();
     w = Math.max(1, r.width); h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
@@ -298,10 +332,10 @@ export function initHero(section, { onReady, onTarget } = {}) {
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const t = (now - t0) / 1000;
+    const t = Math.max(0, now - t0) / 1000; // the first frame's time can precede t0 (no target -1, "undefined" in the HUD)
 
-    // auto-cycle the inference target when the visitor is idle
-    if (now - lastUser > 5200) {
+    // auto-cycle the inference target when the visitor is idle (not while motion is paused)
+    if (now - lastUser > 5200 && !motionPaused()) {
       const idx = Math.floor(t / 3.2) % 5;
       if (idx !== autoTarget || target < 0) { autoTarget = idx; setTarget(idx, false); }
     }
@@ -331,11 +365,19 @@ export function initHero(section, { onReady, onTarget } = {}) {
     // project labels (once they have faded out with the scroll, they are left alone until they return)
     const alpha = clamp(1 - scroll * 2.2);
     if (labelsLayer && (alpha > 0 || labelAlpha > 0)) {
+      if (now - blocksAt > 1000) measureBlocks(now);
+      if (!pillsAt) { pillsAt = now; pills = labels.map((l) => [l.offsetWidth, l.offsetHeight]); }
       nodes.forEach((n, i) => {
         v.copy(n.p).applyMatrix4(world.matrixWorld).project(camera);
-        const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
-        labels[i].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-        labels[i].style.opacity = String(alpha);
+        const L = labels[i];
+        // a pill near the right edge stays whole (it was cut there on landscape phones)
+        const x = Math.min((v.x * 0.5 + 0.5) * w, w - (pills[i]?.[0] || 70) - 20), y = (-v.y * 0.5 + 0.5) * h;
+        const clear = document.activeElement === L || !onText(x, y, i);
+        shown[i] = running ? damp(shown[i], clear ? 1 : 0, 9, dt) : clear ? 1 : 0;
+        const o = alpha * shown[i];
+        L.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        L.style.opacity = o.toFixed(3);
+        L.style.pointerEvents = o < 0.35 ? 'none' : '';
       });
     }
     labelAlpha = alpha;
@@ -343,13 +385,15 @@ export function initHero(section, { onReady, onTarget } = {}) {
   function loop(now) {
     if (!running) return;
     frame(now);
+    if (!awake()) { pause(); return; }
     raf = requestAnimationFrame(loop);
   }
   function play() {
     if (running || !visible || document.hidden) return;
-    if (reduced) { frame(performance.now()); return; }
+    if (reduced || !awake()) { frame(performance.now()); return; }
     running = true; last = performance.now(); raf = requestAnimationFrame(loop);
   }
+  const offMotion = onMotionChange((paused) => { if (!paused) play(); });
   function pause() { running = false; cancelAnimationFrame(raf); }
   const io = new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; visible ? play() : pause(); });
   io.observe(section);
@@ -363,10 +407,10 @@ export function initHero(section, { onReady, onTarget } = {}) {
   play();
 
   return {
-    setScroll(p) { scroll = clamp(p); if (reduced) frame(performance.now()); },
+    setScroll(p) { scroll = clamp(p); if (!running) frame(performance.now()); },
     setTarget,
     destroy() {
-      pause(); ro.disconnect(); io.disconnect();
+      pause(); ro.disconnect(); io.disconnect(); offMotion();
       window.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointermove', onCanvasMove);
       document.removeEventListener('visibilitychange', onVis);

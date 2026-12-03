@@ -288,6 +288,9 @@
 #findings .fd-tally__item i { width: 8px; height: 8px; border-radius: 2px; background: var(--fd-c); box-shadow: 0 0 8px var(--fd-c); }
 #findings .fd-tally__item b { color: var(--ink); font-weight: 600; }
 @media (min-width: 1101px) { #findings .fd-tally { display: none; } }
+/* shown for a moment after each stamp: a pill that stayed would sit on the cards scrolling under it */
+#findings .fd-tally { opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .35s, transform .45s var(--ease-out); }
+#findings .fd-tally.is-on { opacity: 1; transform: none; }
 
 /* ------------------------------------------------------------ two implementations */
 #findings .fd-twin { margin-top: clamp(5rem, 14vh, 9rem); }
@@ -421,13 +424,27 @@
   #findings .fd-board { padding: .55rem; border-radius: 20px; }
   #findings .fd-card { padding: .9rem; border-radius: 15px; }
   #findings .fd-gside__list { display: none; }
-  #findings .fd-seg button { padding: .45rem .6rem; font-size: .6rem; letter-spacing: .06em; }
-  #findings .fd-seg--4 button { padding: .45rem .42rem; font-size: .56rem; letter-spacing: .04em; }
+  #findings .fd-seg button { padding: .45rem .6rem; font-size: .6875rem; letter-spacing: .03em; }
+  #findings .fd-seg--4 button { padding: .45rem .42rem; font-size: .6875rem; letter-spacing: .02em; }
+  /* 11 px at least, and links that are easy to hit (24 px tall) */
+  #findings .fd-stamp small { font-size: .6875rem; letter-spacing: .08em; margin-right: -.08em; }
+  #findings .fd-card__src, #findings .fd-card__open { font-size: .6875rem; }
+  #findings a.fd-card__src, #findings .fd-card__open { display: inline-flex; align-items: center; min-height: 24px; }
+}
+@media (max-width: 420px) {
+  /* four options do not fit one row at 11 px: a 2 × 2 grid, the pressed one filled (no sliding thumb) */
+  #findings .fd-seg--4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; width: 100%; border-radius: 14px; }
+  #findings .fd-seg--4 .seg__thumb { display: none; }
+  #findings .fd-seg--4 button { border-radius: 11px; transition: color .3s, background-color .3s; }
+  #findings .fd-seg--4 button[aria-pressed="true"] { background: var(--grad-signal); }
 }
 @media (max-width: 760px) {
   #findings .fd-ax text, #findings text.fd-ax { font-size: 10.5px; }
   #findings .fd-lab { font-size: 10.5px; letter-spacing: .05em; }
 }
+/* a chart's phone layout (findings.js: a viewBox as wide as the chart) keeps its labels at 11 px at any width */
+#findings svg.fd-sm .fd-lab, #findings svg.fd-sm .fd-ax text, #findings svg.fd-sm text.fd-ax { font-size: calc(11px * var(--fd-k, 1)); letter-spacing: .02em; }
+#findings svg.fd-sm .fd-lab--big { font-size: calc(17px * var(--fd-k, 1)); letter-spacing: -.02em; }
 @media (max-width: 420px) {
   #findings .fd-card__h { font-size: 1.02rem; }
   #findings .fd-claim { font-size: .82rem; }

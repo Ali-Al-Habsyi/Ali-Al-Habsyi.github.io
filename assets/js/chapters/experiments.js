@@ -13,6 +13,7 @@
 //        world generator's seed and verified bit for bit against the experiment's split)
 
 import { createStage } from '../core/stage.js';
+import { pauseAnchoring } from '../core/motion.js';
 import { C, rgba, clamp, lerp, tip, el, $, $$, bindSeg, isTouch } from '../core/utils.js';
 
 const URL_E04 = new URL('../../data/experiments/e04.json', import.meta.url);
@@ -66,8 +67,20 @@ export default function init(section, site = {}) {
   // neither stop it short nor make it jump, and it always lands exactly. Any wheel, touch or key
   // input of the visitor ends it. onNear(): called once, as the target enters the viewport.
   let homing = null, homingOff = null, homingEnd = null;
+  // While the movement travels, window.__site.flightTo holds the scroll position it is heading for (updated every
+  // frame, as the target can move): the chapters it flies past judge "near" and "on screen" there (core/onscreen.js
+  // travel()), so none of them starts its intro on the way. null once it lands or is interrupted.
+  let ownFlight = false; // flightTo is ours to clear
+  const setFlight = (y) => {
+    const s = window.__site;
+    if (!s) return;
+    if (y == null) { if (ownFlight) { s.flightTo = null; ownFlight = false; } return; }
+    const L = lenis();
+    const max = L && Number.isFinite(L.limit) ? L.limit : document.documentElement.scrollHeight - innerHeight;
+    s.flightTo = clamp(y, 0, Math.max(0, max)); ownFlight = true;
+  };
   const stopHoming = () => {
-    homing?.kill(); homing = null; homingOff?.(); homingOff = null;
+    homing?.kill(); homing = null; homingOff?.(); homingOff = null; setFlight(null);
     const end = homingEnd; homingEnd = null; end?.(); // a page held for its entrance is never left hidden
   };
   const setPageY = (y) => {
@@ -76,22 +89,42 @@ export default function init(section, site = {}) {
   };
   // After landing, the target is held in place for a moment: chapters far above may still change height
   // (late loads, ScrollTrigger.refresh() restoring a stale offset). A ResizeObserver and the refresh
-  // event correct it before paint; a frame loop catches the rest. Any input of the visitor ends it.
+  // event correct it before paint; a frame loop catches the rest. Any input of the visitor ends it, and so
+  // does anything else that moves the page (a hash change, Back / Forward, the scrollbar, find in page): a
+  // scroll that settle did not make and that moved the node is someone else's, never pulled back (as the
+  // core's holdPlace). The browser's own scroll anchoring is paused meanwhile, so it cannot pass for one.
   let settleOff = null;
   const settle = (node, ms = 3000) => {
     settleOff?.();
     const off = navH() + 10, t0 = performance.now(), main = section.closest('main') || document.body;
-    let raf = 0;
-    const fix = () => { const d = node.getBoundingClientRect().top - off; if (Math.abs(d) > 0.5) setPageY(window.scrollY + d); };
+    const resumeAnchoring = pauseAnchoring();
+    let raf = 0, setY = window.scrollY, over = false;
+    const drift = () => node.getBoundingClientRect().top - off;
+    const pageMax = () => { const L = lenis(); return L && Number.isFinite(L.limit) ? L.limit : document.documentElement.scrollHeight - innerHeight; };
+    // the page moved since settle last placed it, and the node with it: someone else's scroll (except the
+    // browser's clamp when the end of the page moves up under it)
+    const taken = () => Math.abs(window.scrollY - setY) >= 1 && Math.abs(drift()) >= 2 && window.scrollY < pageMax() - 1;
+    const fix = () => {
+      if (over) return;
+      if (taken()) { stop(); return; }
+      const d = drift(); if (Math.abs(d) > 0.5) setPageY(window.scrollY + d);
+      setY = window.scrollY;
+    };
+    const onScroll = () => { if (over || Math.abs(window.scrollY - setY) < 1) return; if (taken()) stop(); else fix(); };
     const ro = new ResizeObserver(fix);
-    const stop = () => {
+    function stop() {
+      if (over) return;
+      over = true;
       cancelAnimationFrame(raf); ro.disconnect(); ST?.removeEventListener?.('refresh', fix);
       removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop); removeEventListener('pointerdown', stop);
+      removeEventListener('scroll', onScroll); removeEventListener('hashchange', stop); removeEventListener('popstate', stop);
+      resumeAnchoring();
       settleOff = null;
-    };
-    const loop = () => { if (performance.now() - t0 > ms || !node.isConnected) { stop(); return; } fix(); raf = requestAnimationFrame(loop); };
+    }
+    const loop = () => { if (performance.now() - t0 > ms || !node.isConnected) { stop(); return; } fix(); if (!over) raf = requestAnimationFrame(loop); };
     ro.observe(main); ST?.addEventListener?.('refresh', fix);
     addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', stop, { passive: true }); addEventListener('keydown', stop); addEventListener('pointerdown', stop);
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('hashchange', stop); addEventListener('popstate', stop);
     raf = requestAnimationFrame(loop);
     settleOff = stop;
   };
@@ -107,22 +140,27 @@ export default function init(section, site = {}) {
     const nearNow = (d) => { if (!near && onNear && d + off < innerHeight * 1.02) { near = true; homingEnd = null; onNear(); } };
     homingEnd = () => nearNow(-1e9);
     nearNow(left());
+    setFlight(window.scrollY + left());
     homing = tw(gsap.to(st, {
       p: 1, duration, ease: 'none',
       onUpdate() {
         const d = left(), y = window.scrollY, e1 = ease(st.p);
         const k = e1 >= 1 ? 1 : (e1 - e0) / (1 - e0);
         e0 = e1;
+        setFlight(y + d); // before the step: the scroll it causes already knows where the page is going
         setPageY(y + d * k);
         nearNow(d * (1 - k));
       },
-      onComplete() { homing = null; homingOff?.(); homingOff = null; homingEnd = null; nearNow(-1e9); settle(node); },
+      onComplete() { homing = null; homingOff?.(); homingOff = null; homingEnd = null; setFlight(null); nearNow(-1e9); settle(node); },
     }));
     const quit = () => stopHoming();
     const keys = (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) stopHoming(); };
     addEventListener('wheel', quit, { passive: true }); addEventListener('touchstart', quit, { passive: true }); addEventListener('keydown', keys);
     homingOff = () => { removeEventListener('wheel', quit); removeEventListener('touchstart', quit); removeEventListener('keydown', keys); };
   };
+  // a newer jump of the core (the menu, the palette, a link, J / K: scrollToTarget sends "creation:jump" as it
+  // starts) takes the page over: the movement and the hold after it end at once
+  on(window, 'creation:jump', () => { stopHoming(); settleOff?.(); });
   // tooltips: a touch tooltip stays until the next tap elsewhere or a scroll
   let tipTouch = false;
   const showTip = (x, y, html, e) => { tipTouch = e?.pointerType === 'touch'; tip.show(x, y, html, 'top'); };
@@ -210,6 +248,16 @@ export default function init(section, site = {}) {
     B.pstep = step;
     let x = padX;
     PORTS.forEach((p, i) => { if (i && p.act !== PORTS[i - 1].act) x += step * 0.75; p.x = x; x += step; });
+    // chapter names above the ports: one row where they fit, a second, staggered row where two would touch (a tablet),
+    // none where even that fails (the tooltip and the numbers remain)
+    lctx.font = '500 9px "JetBrains Mono", monospace';
+    const last = [-Infinity, -Infinity];
+    PORTS.forEach((p) => {
+      p.row = -1;
+      if (B.small) return;
+      const hw = lctx.measureText(p.short.toUpperCase()).width / 2;
+      for (let r = 0; r < 2; r++) if (p.x - hw >= last[r] + 6) { p.row = r; last[r] = p.x + hw; break; }
+    });
     B.jstep = (s.w - 2 * padX) / Math.max(1, X.length - 1);
     X.forEach((e, i) => { e.jx = padX + i * B.jstep; });
     B.cables = [];
@@ -288,10 +336,10 @@ export default function init(section, site = {}) {
       g.fillStyle = pHot ? C.ink : pOn ? C.ink3 : C.ink4;
       g.font = `600 ${small ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
       g.fillText(p.num, p.x, portY - (small ? 17 : 20));
-      if (!small) {
+      if (!small && p.row >= 0) {
         g.font = '500 9px "JetBrains Mono", monospace';
         g.fillStyle = pHot ? C.ink2 : C.ink3;
-        g.fillText(p.short.toUpperCase(), p.x, portY - 33);
+        g.fillText(p.short.toUpperCase(), p.x, portY - 33 - p.row * 10);
       }
     }
     // idle jacks
@@ -1319,7 +1367,8 @@ export default function init(section, site = {}) {
   function buildStrip() {
     if (!stripEl || !EX.meta) return;
     const m = EX.meta.nodes[EX.node], mx = Math.max(...m.perSample);
-    stripEl.innerHTML = '';
+    stripEl.innerHTML = ''; // also the 16 placeholders of the partial
+    stripEl.removeAttribute('aria-busy');
     m.perSample.forEach((e, i) => {
       const b = el('button', { type: 'button', 'aria-pressed': String(i === EX.i), 'aria-label': `Test sample ${i + 1}, per-sample NMSE ${f4(e)}`, style: `--e:${Math.max(6, (e / mx) * 100)}%` },
         [el('span', {}, [`#${i + 1}`]), el('b', {}, [f4(e)]), el('i', { 'aria-hidden': 'true' })]);
@@ -1397,6 +1446,7 @@ export default function init(section, site = {}) {
       buildStrip(); hudC(); stC?.invalidate(); tick();
     } catch {
       EX.failed = true; stC?.invalidate();
+      stripEl?.removeAttribute('aria-busy');
       section.classList.add('xp-noexamples');
     }
   }

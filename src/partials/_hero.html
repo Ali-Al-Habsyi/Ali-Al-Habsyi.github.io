@@ -1,6 +1,6 @@
 <section class="hero" id="top" aria-label="Creation">
   <canvas class="hero__canvas" role="img" aria-label="A living DL-StarSystem: five data nodes D1 to D5 joined by twenty directed interlinks, with twenty-seven satellite nodes completing a 32-node cluster system"></canvas>
-  <div class="hero__labels" aria-label="Choose an inference target"></div>
+  <div class="hero__labels" role="group" aria-label="Choose an inference target"></div>
   <div class="hero__veil" aria-hidden="true"></div>
   <div class="hero__content wrap">
     <div class="hero__eyebrow">
@@ -16,11 +16,12 @@
         <a class="btn btn--ghost" href="#library" data-magnetic data-cursor="read">Library</a>
       </div>
     </div>
-    <div class="hero__hud" aria-live="polite">
+    <div class="hero__hud">
       <span class="live">Live inference</span>
       <span data-hero-infer><b>D1</b> ← (D2, D3, D4, D5)</span>
       <span class="hero__hud-extra">5 data nodes · 20 interlinks · 32-node cluster</span>
-      <span class="t-dim hero__hud-extra">Hover a node to make it the target</span>
+      <span class="t-dim hero__hud-extra"><span class="hero__hint--hover">Hover a node to make it the target</span><span class="hero__hint--touch">Tap a node to make it the target</span></span>
     </div>
+    <p class="sr-only" aria-live="polite" data-hero-say></p>
   </div>
 </section>

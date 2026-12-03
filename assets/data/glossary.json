@@ -12,8 +12,8 @@
   "source": "final-proposal · p. 1, 5, 7, 9"
  },
  {
-  "term": "𝒟_f — the phenomenon of interest",
-  "definition": "𝒟_f names a phenomenon one has encountered but has little theory for. The system must first find a representation of it, then learn it.",
+  "term": "𝒟f, the phenomenon of interest",
+  "definition": "𝒟f names a phenomenon one has encountered but has little theory for. The system must first find a representation of it, then learn it.",
   "chapter": "vision",
   "source": "final-proposal · p. 4–5, 16–19"
  },
@@ -55,7 +55,7 @@
  },
  {
   "term": "[CrossDL]",
-  "definition": "The cross-domain deep-learning component that represents the target phenomenon 𝒟_f from observations. It is equated with [CrossCNNRNN] (CNN feature extraction plus a recurrent network), and its losses define the rewards.",
+  "definition": "The cross-domain deep-learning component that represents the target phenomenon 𝒟f from observations. It is equated with [CrossCNNRNN] (CNN feature extraction plus a recurrent network), and its losses define the rewards.",
   "chapter": "crossdl",
   "source": "final-proposal · p. 2–6, 12–13"
  },
@@ -73,7 +73,7 @@
  },
  {
   "term": "Lens construction",
-  "definition": "A trained RL agent assembles a CNN layer after layer (type, specification, depth), yielding what the doc calls an 'optimal lens'. The simplest alternative is greedy addition of C_i×C_o×K×K layers.",
+  "definition": "A trained RL agent assembles a CNN layer after layer (type, specification, depth), yielding what the doc calls an 'optimal lens'. The simplest alternative is greedy addition of Cᵢ × Cₒ × K × K layers.",
   "chapter": "agents",
   "source": "final-proposal · p. 7, 9, 13"
  },
@@ -121,7 +121,7 @@
  },
  {
   "term": "DL-StarSystem",
-  "definition": "A network of data-nodes D_1…D_n where every pair is linked in both directions, i.e. a complete bidirectional graph. The order of a StarSystem is its number of nodes.",
+  "definition": "A network of data-nodes D₁…Dₙ where every pair is linked in both directions, i.e. a complete bidirectional graph. The order of a StarSystem is its number of nodes.",
   "chapter": "star",
   "source": "construction-cycle-2 · p. 2–3, 9; original 16, 28–29"
  },
@@ -145,7 +145,7 @@
  },
  {
   "term": "Combinatoric integration",
-  "definition": "To infer a target node D_T := D1, any single node or combination of the other nodes can serve as input: D1 ← D5, D1 ← (D2, D3), …, D1 ← (D2, D3, D4, D5). The author asks to automate this for larger StarSystems.",
+  "definition": "To infer a target node, say D1, any single node or combination of the other nodes can serve as input: D1 ← D5, D1 ← (D2, D3), …, D1 ← (D2, D3, D4, D5). The author asks to automate this for larger StarSystems.",
   "chapter": "integration",
   "source": "construction-cycle-2 · p. 4, 7–8"
  },
@@ -175,7 +175,7 @@
  },
  {
   "term": "Optimal Online Exploration (OOE)",
-  "definition": "The search step that decides which data-environment nodes to integrate. Candidate nodes are scored by their loss against the target, L_i = loss(D_T, D_i).",
+  "definition": "The search step that decides which data-environment nodes to integrate. Candidate nodes are scored by their loss against the target node: Lᵢ = loss(target, Dᵢ).",
   "chapter": "agents",
   "source": "construction-cycle-2 · p. 5–7, 17; original 19–21"
  },
@@ -199,7 +199,7 @@
  },
  {
   "term": "Cross-backpropagation",
-  "definition": "How to backpropagate through a cross-linked triangle A, B, C: - One solution sends A into the concatenation [B : C] while B and C exchange (B ↔ C). - The cycle (A↔B)→(B↔C)→(C↔A) gives 'full StarSymmetry'.",
+  "definition": "How to backpropagate through a cross-linked triangle A, B, C. One solution sends A into the concatenation [B : C] while B and C exchange (B ↔ C); the cycle (A↔B)→(B↔C)→(C↔A) gives 'full StarSymmetry'.",
   "chapter": "crossdl",
   "source": "construction-cycle-2 · p. 12"
  },
@@ -217,13 +217,13 @@
  },
  {
   "term": "Star symmetry",
-  "definition": "LLMs are trained with L_CE, the cross-entropy negative log-likelihood. For a Star, the author asks whether derivatives are invariant under the star's symmetry ('Star-Group-Invariant backpropagation') or must be given separately.",
+  "definition": "LLMs are trained with the cross-entropy loss, the negative log-likelihood. For a Star, the author asks whether derivatives are invariant under the star's symmetry ('Star-Group-Invariant backpropagation') or must be given separately.",
   "chapter": "star",
   "source": "construction-cycle-2 · p. 9–11; original 25"
  },
  {
   "term": "DLCosmos",
-  "definition": "Six nodes A-F, each pair joined by two opposite directed links; the link u→v carries matrix M_uv (30 in all). Each node state is the ⊕-combination of the other five states, each multiplied by the matrix on its incoming link.",
+  "definition": "Six nodes A–F, each pair joined by two opposite directed links; each link u→v carries its own matrix (30 in all). Each node state is the ⊕-combination of the other five states, each multiplied by the matrix on its incoming link.",
   "chapter": "cosmos",
   "source": "wormpropagation · p. 1-6"
  },
@@ -235,7 +235,7 @@
  },
  {
   "term": "All-towards-one elimination",
-  "definition": "Substituting A-E into F expresses x_F through the inputs and itself: x_F = G + Hx_F, so x_F = (I−H)⁻¹G when invertible. The author says this generalizes to interlinks of all higher orders.",
+  "definition": "Substituting A–E into F expresses F's state through the inputs and itself: x = G + Hx, so x = (I − H)⁻¹G when I − H is invertible. The author says this generalizes to interlinks of all higher orders.",
   "chapter": "cosmos",
   "source": "wormpropagation · p. 1-2, 4"
  },
@@ -247,13 +247,13 @@
  },
  {
   "term": "WormPropagation",
-  "definition": "Only invoked here: 'Fortunately, we also have wormpropagation' and Worm²Propagation(x_A, x_C, x_E) inside StarPropagation. The superscript 2 is unexplained.",
+  "definition": "Only invoked here: 'Fortunately, we also have wormpropagation' and Worm²Propagation of the states of A, C and E inside StarPropagation. The superscript 2 is unexplained.",
   "chapter": "worm",
   "source": "wormpropagation · p. 2, 6"
  },
  {
   "term": "InnerConvergence",
-  "definition": "The derivative formulas refer to one another because the graph has cycles. The document therefore turns them into an ordered list of assignments, written with '←' instead of '='. For one matrix after another, the derivatives of x_A ...",
+  "definition": "The derivative formulas refer to one another because the graph has cycles. The document therefore turns them into an ordered list of assignments, written with '←' instead of '=', and works through them for one matrix after another.",
   "chapter": "crossdl",
   "source": "crossdl-derivatives · p. I pp.54-103"
  },
@@ -270,20 +270,20 @@
   "source": "crossdl-derivatives · p. I p.1"
  },
  {
-  "term": "Parameter matrices M_XY",
-  "definition": "Every directed link has its own parameter matrix. M_XY multiplies state x_X inside the equation for x_Y, so it carries information from X into Y. The equations use 36 such matrices.",
+  "term": "Parameter matrices",
+  "definition": "Every directed link has its own parameter matrix. The matrix on the link X→Y multiplies X's state inside the equation for Y's state, so it carries information from X into Y. The equations use 36 such matrices.",
   "chapter": "crossdl",
   "source": "crossdl-derivatives · p. I p.2 (also I pp.103, 110); II p.2"
  },
  {
   "term": "Terminal points",
-  "definition": "G, H and I each have a single input: x_G = σ(M_AG x_A), x_H = σ(M_CH x_C), x_I = σ(M_EI x_E). Their derivatives are single chain-rule terms.",
+  "definition": "G, H and I each have a single input, from A, C and E: each state is σ of its input's state multiplied by the matrix on that link. Their derivatives are single chain-rule terms.",
   "chapter": "cosmos",
   "source": "crossdl-derivatives · p. I p.2 (equations) and every derivative block, e.g. I p.3, I pp.50-52"
  },
  {
   "term": "Coupled equilibrium",
-  "definition": "The graph's output is not one forward pass. It is the state at which every node agrees with the messages it receives from the others, that is, a fixed point of the graph-wide update map F_theta.",
+  "definition": "The graph’s output is not one forward pass. It is the state at which every node agrees with the messages it receives from the others, that is, a fixed point of the graph-wide update map Fθ.",
   "chapter": "cosmos",
   "source": "cycle-reports · p. Cycle 24 PDF p. 6; README 'Mathematical model'"
  },
@@ -295,7 +295,7 @@
  },
  {
   "term": "Picard, Anderson and Newton solvers",
-  "definition": "- Picard repeats the map and is the reference solver. - Damping mixes old and new states, with bound 1-eta+eta*q. - Anderson accelerates, but checks the residual and falls back to a Picard update.",
+  "definition": "Picard repeats the map and is the reference solver. Damping mixes old and new states, with the bound 1 − η + ηq. Anderson accelerates, but checks the residual and falls back to a Picard update.",
   "chapter": "cosmos",
   "source": "cycle-reports · p. Cycle PRIME PDF p. 4; Cycle 24 PDF pp. 6-7"
  },
@@ -349,7 +349,7 @@
  },
  {
   "term": "Finite linear flows",
-  "definition": "Three exactly solvable linear systems from the final proposal: - a Jordan block lambda I + N, whose nilpotent shift makes the exponential a finite polynomial with d terms; - the Fibonacci transition, with eigenvalues (1 +/- sqrt5)/2;",
+  "definition": "Three exactly solvable linear systems from the final proposal: a Jordan block λI + N, whose nilpotent shift makes the exponential a finite polynomial with d terms; the Fibonacci transition, with eigenvalues (1 ± √5)/2; and y″ = y.",
   "chapter": "math",
   "source": "cycle-reports · p. Cycle 24 PDF p. 8; README"
  },
@@ -375,13 +375,13 @@
   "term": "Synthetic reality (Claude-CCycleI-2-Result1)",
   "chapter": "reality",
   "source": "R1 · E01",
-  "definition": "A generated stand-in for the reality D_f: six scalar latent factor groups g0…g5, and five data nodes that each observe three of them through a nonlinear, high-dimensional lens (image, spectrogram, time series, vector, graph; 3,584 dimensions in all), so the irreducible error of every inference is known."
+  "definition": "A generated stand-in for the reality 𝒟f: six scalar latent factor groups g0…g5, and five data nodes that each observe three of them through a nonlinear, high-dimensional lens (image, spectrogram, time series, vector, graph; 3,584 dimensions in all), so the irreducible error of every inference is known."
  },
  {
   "term": "Bayes floor",
   "chapter": "reality",
   "source": "R1 · Reading guide",
-  "definition": "The irreducible error of an inference D_T ← S: the Sobol total-effect share of the latent factors of D_T that no node in S observes, plus the observation-noise share. No estimator can beat it."
+  "definition": "The irreducible error of inferring a target node from a set S of nodes: the Sobol total-effect share of the target’s latent factors that no node in S observes, plus the observation-noise share. No estimator can beat it."
  },
  {
   "term": "NMSE",

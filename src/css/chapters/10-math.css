@@ -362,8 +362,9 @@
 /* ------------------------------------------------------------ printed vs standard */
 #math .mx-errata__intro { margin-bottom: .6rem; }
 #math .mx-err { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-#math .mx-err__card { display: grid; gap: .9rem; align-content: start; padding: 1.1rem 1.2rem 1.15rem; border-radius: var(--radius-s); border: 1px solid var(--line); background: rgba(7, 9, 19, .62); min-width: 0; transition: border-color .4s, transform .5s var(--ease-out); }
-#math .mx-err__card:hover { border-color: rgba(var(--cyan-rgb), .35); transform: translateY(-2px); }
+#math .mx-err__card { display: grid; gap: .9rem; align-content: start; padding: 1.1rem 1.2rem 1.15rem; border-radius: var(--radius-s); border: 1px solid var(--line); background: rgba(7, 9, 19, .62); min-width: 0; transition: border-color .4s, translate .5s var(--ease-out); }
+/* the hover lift uses translate: transform belongs to the stagger reveal (a transform transition would stall it) */
+#math .mx-err__card:hover { border-color: rgba(var(--cyan-rgb), .35); translate: 0 -2px; }
 #math .mx-err__card--wide { grid-column: 1 / -1; }
 #math .mx-err__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 #math .mx-err__head b { font: 600 1rem/1.25 var(--f-head); }

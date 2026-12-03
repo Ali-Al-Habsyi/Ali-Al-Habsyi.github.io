@@ -37,20 +37,20 @@
         <p class="t-micro fd-board__meta"><span>16 verdicts</span><span>11 experiments</span><span>results/*.json</span><span class="fd-board__live"><b data-fd-stamped>0</b>/16 stamped</span></p>
       </div>
 
-      <div class="fd-score" role="list" aria-label="Verdicts by kind" data-stagger="0.08">
-        <button type="button" class="fd-score__tile" role="listitem" data-jump="fd-ok" data-verdict="ok" data-cursor="jump">
+      <div class="fd-score" role="group" aria-label="Verdicts by kind" data-stagger="0.08">
+        <button type="button" class="fd-score__tile" data-jump="fd-ok" data-verdict="ok" data-cursor="jump">
           <span class="fd-score__k t-micro"><span>I</span>Confirmed</span>
           <span class="fd-score__v"><b data-fd-count="ok">0</b><i>/8</i></span>
           <span class="fd-score__cells" aria-hidden="true" data-fd-cells="ok"></span>
           <span class="fd-score__l">claims that hold on the reality</span>
         </button>
-        <button type="button" class="fd-score__tile" role="listitem" data-jump="fd-fix" data-verdict="fix" data-cursor="jump">
+        <button type="button" class="fd-score__tile" data-jump="fd-fix" data-verdict="fix" data-cursor="jump">
           <span class="fd-score__k t-micro"><span>II</span>Corrected</span>
           <span class="fd-score__v"><b data-fd-count="fix">0</b><i>/5</i></span>
           <span class="fd-score__cells" aria-hidden="true" data-fd-cells="fix"></span>
           <span class="fd-score__l">statements wrong as printed, fixed in E18</span>
         </button>
-        <button type="button" class="fd-score__tile" role="listitem" data-jump="fd-fail" data-verdict="fail" data-cursor="jump">
+        <button type="button" class="fd-score__tile" data-jump="fd-fail" data-verdict="fail" data-cursor="jump">
           <span class="fd-score__k t-micro"><span>III</span>Failed as prescribed</span>
           <span class="fd-score__v"><b data-fd-count="fail">0</b><i>/3</i></span>
           <span class="fd-score__cells" aria-hidden="true" data-fd-cells="fail"></span>
@@ -94,9 +94,9 @@
             </header>
             <h4 class="fd-card__h" id="fd-02-h">Every interlink has a direction</h4>
             <blockquote class="fd-claim">The above graph is bidirectional in every edge.<cite><abbr title="CREATION__CONSTRUCTION_CYCLE_2.pdf">C2</abbr> · p. 16</cite></blockquote>
-            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the five-by-five matrix of data-space test NMSE of the twenty directed links of the best family, cnnrnn. Right: for the ten node pairs, the asymmetry of the learned errors against the asymmetry of the Bayes floors, close to the diagonal."></div>
+            <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the five-by-five matrix of data-space test NMSE of the twenty directed links of the best family, CNN-RNN. Right: for the ten node pairs, the asymmetry of the learned errors against the asymmetry of the Bayes floors, close to the diagonal."></div>
             <div class="fd-read" data-fd-read></div>
-            <p class="fd-card__text">All 20 directed links were trained with six interlink families. Predicting <i>D<sub>j</sub></i> from <i>D<sub>i</sub></i> is not the reverse task: the asymmetry of the learned errors follows the asymmetry of the Bayes floors (ρ = 0.988), set by which latent factors each node sees. Architecture matters too: the best family is cnnrnn.</p>
+            <p class="fd-card__text">All 20 directed links were trained with six interlink families. Predicting <i>D<sub>j</sub></i> from <i>D<sub>i</sub></i> is not the reverse task: the asymmetry of the learned errors follows the asymmetry of the Bayes floors (ρ = 0.988), set by which latent factors each node sees. Architecture matters too: the best family is CNN-RNN.</p>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e03_interlinks.json" target="_blank" rel="noopener">results/e03_interlinks.json</a><a class="fd-card__open" href="#experiments" data-exp="E03" data-cursor="open">Open E03 <span aria-hidden="true">→</span></a></footer>
           </article>
 
@@ -110,7 +110,7 @@
             <blockquote class="fd-claim">Inifnite loopless converges, finite loopless needs [HyperparametricDRL], finite looped converges.<cite><abbr title="CROSSDL_DERIVATIVES.pdf">CD</abbr> · p. 1</cite></blockquote>
             <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Cosine between the WormPropagation gradient and the exact implicit gradient against worm length from 2 to 256: looped worms rise to 1.0000, loopless worms stall at 0.9492."></div>
             <div class="fd-read" data-fd-read></div>
-            <p class="fd-card__text">At length 256 the looped worm’s gradient has cosine 1.0000 to the implicit (adjoint) gradient, which itself matches finite differences to 6.43e-11. A loopless worm visits each node once, so it truncates the chain of dependencies and stalls at 0.9492. Only the looped half of the sentence holds.</p>
+            <p class="fd-card__text">At length 256 the looped worm’s gradient has cosine 1.0000 to the implicit (adjoint) gradient, which itself matches finite differences to 6.43&#8202;×&#8202;10<sup>−11</sup>. A loopless worm visits each node once, so it truncates the chain of dependencies and stalls at 0.9492. Only the looped half of the sentence holds.</p>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e07_cosmos.json" target="_blank" rel="noopener">results/e07_cosmos.json</a><a class="fd-card__open" href="#experiments" data-exp="E07" data-cursor="open">Open E07 <span aria-hidden="true">→</span></a></footer>
           </article>
 
@@ -196,7 +196,7 @@
                 <div class="fd-read" data-fd-read></div>
               </div>
               <div class="fd-split__bottom">
-                <p class="fd-card__text">S<sub>5</sub> relabels a five-node DLCosmos. With identical node data and a symmetric objective all 120 relabellings leave the loss invariant, and the gradients are equivariant to 2.78e-17 over 144 checks. Designating a target keeps the 24 that fix it; the real star data keep only the identity. <q>Symmetry is a property of the data and the objective, not of the star architecture.</q></p>
+                <p class="fd-card__text">S<sub>5</sub> relabels a five-node DLCosmos. With identical node data and a symmetric objective all 120 relabellings leave the loss invariant, and the gradients are equivariant to 2.78&#8202;×&#8202;10<sup>−17</sup> over 144 checks. Designating a target keeps the 24 that fix it; the real star data keep only the identity. <q>Symmetry is a property of the data and the objective, not of the star architecture.</q></p>
               </div>
             </div>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e19_symmetry.json" target="_blank" rel="noopener">results/e19_symmetry.json</a><a class="fd-card__open" href="#experiments" data-exp="E19" data-cursor="open">Open E19 <span aria-hidden="true">→</span></a></footer>
@@ -226,7 +226,7 @@
             <div class="eq fd-fixeq"><span class="eq__tag">verified · R1 · E18</span><tex display>\begin{gathered}\lambda_{1}=\varphi,\quad\lambda_{2}=-\tfrac{1}{\varphi}\\ x(t)=\tfrac{1}{\sqrt5}\Bigl(e^{\varphi t}\!\begin{bmatrix}\varphi\\1\end{bmatrix}-e^{-t/\varphi}\!\begin{bmatrix}-1/\varphi\\1\end{bmatrix}\Bigr)\end{gathered}</tex></div>
             <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: the eigenvalues of the Fibonacci matrix on a number line; the printed second eigenvalue phi moves to minus one over phi. Right: the eigenvector plane; the printed second eigenvector turns into the verified one, perpendicular to the first. Below: the numerical checks of experiment E18 on a logarithmic error ruler."></div>
             <div class="fd-read" data-fd-read></div>
-            <p class="fd-card__text">The second eigenvalue is <tex>-1/\varphi\approx-0.618</tex> with eigenvector <tex>[-1/\varphi,\,1]</tex>, so the second mode of <tex>x(t)</tex> decays as <tex>e^{-t/\varphi}</tex>, not <tex>e^{-\varphi t}</tex>. With <tex>x(0)=[1,0]</tex> the solution above is verified to 2.22e-16; powers of the matrix reproduce the Fibonacci numbers exactly.</p>
+            <p class="fd-card__text">The second eigenvalue is <tex>-1/\varphi\approx-0.618</tex> with eigenvector <tex>[-1/\varphi,\,1]</tex>, so the second mode of <tex>x(t)</tex> decays as <tex>e^{-t/\varphi}</tex>, not <tex>e^{-\varphi t}</tex>. With <tex>x(0)=[1,0]</tex> the solution above is verified to 2.22&#8202;×&#8202;10<sup>−16</sup>; powers of the matrix reproduce the Fibonacci numbers exactly.</p>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e18_math.json" target="_blank" rel="noopener">results/e18_math.json</a><a class="fd-card__open" href="#experiments" data-exp="E18" data-cursor="open">Open E18 <span aria-hidden="true">→</span></a></footer>
           </article>
 
@@ -243,7 +243,7 @@
             </div>
             <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="The superdiagonal coefficient of the k-th power of a two-by-two Jordan block for k from 1 to 9: verified k, printed k minus 1; below, the nine Jordan checks of experiment E18 on a logarithmic error ruler, all at machine precision."></div>
             <div class="fd-read" data-fd-read></div>
-            <p class="fd-card__text">The superdiagonal of <tex>A^k</tex> carries <tex>k\lambda^{k-1}</tex>: already <tex>A^1=A</tex> has a 1 there, which <tex>(k-1)\lambda^{k-1}</tex> misses. The exponential of a block is <tex>e^{\lambda t}\sum_j t^jN^j/j!</tex>, not a matrix with entries <tex>e^\lambda</tex> and <tex>\tfrac{\lambda-1}{\lambda}e^\lambda</tex>. Powers, closed forms and binomial forms pass to 3.55e-15 or better.</p>
+            <p class="fd-card__text">The superdiagonal of <tex>A^k</tex> carries <tex>k\lambda^{k-1}</tex>: already <tex>A^1=A</tex> has a 1 there, which <tex>(k-1)\lambda^{k-1}</tex> misses. The exponential of a block is <tex>e^{\lambda t}\sum_j t^jN^j/j!</tex>, not a matrix with entries <tex>e^\lambda</tex> and <tex>\tfrac{\lambda-1}{\lambda}e^\lambda</tex>. Powers, closed forms and binomial forms pass to 3.55&#8202;×&#8202;10<sup>−15</sup> or better.</p>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e18_math.json" target="_blank" rel="noopener">results/e18_math.json</a><a class="fd-card__open" href="#experiments" data-exp="E18" data-cursor="open">Open E18 <span aria-hidden="true">→</span></a></footer>
           </article>
 
@@ -271,7 +271,7 @@
             <blockquote class="fd-claim fd-claim--doc">The ▽-algebra is peculiar. Associative, commutative, transiitive. This is a proper algebra. Now consider the Group (G, ▽).<cite><abbr title="WORMPROPAGATION_PRIME.pdf">WP</abbr> · p. 7</cite></blockquote>
             <div class="fd-viz" data-v="a" tabindex="0" data-cursor="none" role="img" aria-label="Left: systems joined by the nabla operation stack as diagonal blocks, so the dimension only grows and no system can be undone. Right: the measured deviation from the nabla solution when the joined systems are coupled, from 0 at coupling 0 to 1.547 at coupling 0.4."></div>
             <div class="fd-read" data-fd-read></div>
-            <p class="fd-card__text">▽ is associative, commutative up to permutation similarity and has an identity, the empty 0×0 system, but no inverses: <tex>\dim(A\,\triangledown\,B)=\dim A+\dim B\ge\dim A</tex>, so no <tex>B</tex> can return a non-empty <tex>A</tex> to the identity. Solving <tex>A_1\triangledown A_2</tex> equals solving each part, to 1.78e-15, as long as the systems are not coupled.</p>
+            <p class="fd-card__text">▽ is associative, commutative up to permutation similarity and has an identity, the empty 0×0 system, but no inverses: <tex>\dim(A\,\triangledown\,B)=\dim A+\dim B\ge\dim A</tex>, so no <tex>B</tex> can return a non-empty <tex>A</tex> to the identity. Solving <tex>A_1\triangledown A_2</tex> equals solving each part, to 1.78&#8202;×&#8202;10<sup>−15</sup>, as long as the systems are not coupled.</p>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e11_functional.json" target="_blank" rel="noopener">results/e11_functional.json</a><span class="fd-card__src">REPORT.md § E18 errata</span><a class="fd-card__open" href="#experiments" data-exp="E11" data-cursor="open">Open E11 <span aria-hidden="true">→</span></a></footer>
           </article>
 
@@ -328,7 +328,7 @@
               <div class="fd-viz" data-v="b" tabindex="0" data-cursor="none" role="img" aria-label="Mean leave-one-out code NMSE of nine training methods: methods that fit the consistency objective score 1.0755 to 1.4576, methods that differentiate through the fixed point 0.6052 to 0.7299."></div>
             </div>
             <div class="fd-read" data-fd-read></div>
-            <p class="fd-card__text">All-towards-one consistency training gives the links into the latent interlink nodes a gradient of exactly 4.57e-14 at the fixed point; only relaxing the latent states (0 → 30 steps: 0.0482) lets them learn. Even then, methods that fit the consistency objective infer worse than methods that differentiate through the fixed point. Newton–Raphson lowers the consistency loss from 0.6230 to 0.5397 while the leave-one-out inference error rises from 1.0608 to 4.0752 and the fixed point stops converging. <q>The consistency optimum is not the inference optimum</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md § E07">R1 · E07</span></p>
+            <p class="fd-card__text">All-towards-one consistency training gives the links into the latent interlink nodes a gradient of exactly 4.57&#8202;×&#8202;10<sup>−14</sup> at the fixed point; only relaxing the latent states (0 → 30 steps: 0.0482) lets them learn. Even then, methods that fit the consistency objective infer worse than methods that differentiate through the fixed point. Newton–Raphson lowers the consistency loss from 0.6230 to 0.5397 while the leave-one-out inference error rises from 1.0608 to 4.0752 and the fixed point stops converging. <q>The consistency optimum is not the inference optimum</q> <span class="fd-ref" title="Claude-CCycleI-2-Result1 · REPORT.md § E07">R1 · E07</span></p>
             <footer class="fd-card__foot"><a class="fd-card__src" href="https://github.com/Ali-Al-Habsyi/Claude-CCycleI-2-Result1/blob/main/results/e07_cosmos.json" target="_blank" rel="noopener">results/e07_cosmos.json</a><span class="fd-card__src">README · Key finding 8</span><a class="fd-card__open" href="#experiments" data-exp="E07" data-cursor="open">Open E07 <span aria-hidden="true">→</span></a></footer>
           </article>
 
@@ -453,15 +453,15 @@
         </li>
         <li class="fd-rung fd-rung--viz" data-agree="agree" data-reveal="up">
           <div class="fd-rung__claim"><span class="fd-rung__n">D</span><h4>The implicit gradient is exact</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
-          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E07" class="fd-rung__exp">E07</a></span><p>Adjoint implicit gradient against finite differences: max abs error <b>6.43e-11</b>; forward-mode InnerConvergence against the adjoint: <b>9.04e-13</b>.</p></div>
-          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 17 · diagnostics/*.json</span><p>Maximum tested central-difference discrepancies of <b>3.51 × 10<sup>−11</sup></b> to <b>1.19 × 10<sup>−10</sup></b> at four checkpoints, in double precision.</p></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E07" class="fd-rung__exp">E07</a></span><p>Adjoint implicit gradient against finite differences: max abs error <b>6.43&#8202;×&#8202;10<sup>−11</sup></b>; forward-mode InnerConvergence against the adjoint: <b>9.04&#8202;×&#8202;10<sup>−13</sup></b>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 17 · diagnostics/*.json</span><p>Maximum tested central-difference discrepancies of <b>3.51&#8202;×&#8202;10<sup>−11</sup></b> to <b>1.19&#8202;×&#8202;10<sup>−10</sup></b> at four checkpoints, in double precision.</p></div>
           <p class="fd-rung__diff"><b>What differs</b> Different systems and coordinates. Both numbers are maximum absolute discrepancies in float64, so they share the ruler below.</p>
           <div class="fd-rung__viz" data-fd-twin="precision" tabindex="0" data-cursor="none" role="img" aria-label="Logarithmic error ruler: R1's adjoint check at 6.43e-11 and InnerConvergence check at 9.04e-13 next to C24's four central-difference checks between 3.51e-11 and 1.19e-10; below them the matrix-function checks of both repositories, R1 between 2.22e-16 and 3.55e-15 and C24 at 1.07e-14."></div>
         </li>
         <li class="fd-rung fd-rung--viz" data-agree="agree" data-reveal="up">
           <div class="fd-rung__claim"><span class="fd-rung__n">E</span><h4>Derivative walks converge to the implicit gradient</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
           <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E07" class="fd-rung__exp">E07</a></span><p>Looped worm: relative error <b>0.4024</b> at length 2, <b>0.0002</b> at 256 (cosine 1.0000). The loopless worm stalls at <b>0.2927</b>.</p></div>
-          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 17 · diagnostics/*.json</span><p>Deterministic walk expansion of the adjoint, ℓ<sub>1</sub> error <b>0.7184</b> at depth 0 and <b>1.03e-15</b> at depth 16 on the five-node graph; bound <tex>q^{K+1}\lVert\nabla_xL\rVert_1/(1-q)</tex>.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 17 · diagnostics/*.json</span><p>Deterministic walk expansion of the adjoint, ℓ<sub>1</sub> error <b>0.7184</b> at depth 0 and <b>1.03&#8202;×&#8202;10<sup>−15</sup></b> at depth 16 on the five-node graph; bound <tex>q^{K+1}\lVert\nabla_xL\rVert_1/(1-q)</tex>.</p></div>
           <p class="fd-rung__diff"><b>What differs</b> R1 measures the relative error of the whole gradient on its nine-node cosmos; C24 the ℓ<sub>1</sub> error of the adjoint vector on four certified graphs. Compare the shapes, not the levels. Only R1 tests loopless worms.</p>
           <div class="fd-rung__viz" data-fd-twin="walks" tabindex="0" data-cursor="none" role="img" aria-label="Error against walk length on logarithmic axes: R1's looped worm falls from 0.4024 to 0.0002, the loopless worm levels off at 0.2927; C24's walk expansions on four graphs fall to about 1e-15 by depth 16 or 32."></div>
         </li>
@@ -473,14 +473,14 @@
         </li>
         <li class="fd-rung" data-agree="agree" data-reveal="up">
           <div class="fd-rung__claim"><span class="fd-rung__n">G</span><h4>The Jordan and Fibonacci statements need correcting</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
-          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E18" class="fd-rung__exp">E18</a></span><p>Errata: <tex>\lambda_2=-1/\varphi</tex>, superdiagonal <tex>k\lambda^{k-1}</tex>, <tex>e^{t(\lambda I+N)}=e^{\lambda t}[[1,t],[0,1]]</tex>; every check passes, the largest error <b>3.55e-15</b> (the Binet formula aside, 4.66e-10).</p></div>
-          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · pp. 4, 8</span><p>The coverage table lists corrected Jordan, Fibonacci and second-order ODE flows for the final proposal’s pp. 10–12; the negative eigenvalue is <tex>(1-\sqrt5)/2</tex>; finite propagators agree with the float64 matrix exponential to <b>1.07 × 10<sup>−14</sup></b> (11 matrices, 81 times each).</p></div>
+          <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E18" class="fd-rung__exp">E18</a></span><p>Errata: <tex>\lambda_2=-1/\varphi</tex>, superdiagonal <tex>k\lambda^{k-1}</tex>, <tex>e^{t(\lambda I+N)}=e^{\lambda t}[[1,t],[0,1]]</tex>; every check passes, the largest error <b>3.55&#8202;×&#8202;10<sup>−15</sup></b> (the Binet formula aside, 4.66&#8202;×&#8202;10<sup>−10</sup>).</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · pp. 4, 8</span><p>The coverage table lists corrected Jordan, Fibonacci and second-order ODE flows for the final proposal’s pp. 10–12; the negative eigenvalue is <tex>(1-\sqrt5)/2</tex>; finite propagators agree with the float64 matrix exponential to <b>1.07&#8202;×&#8202;10<sup>−14</sup></b> (11 matrices, 81 times each).</p></div>
           <p class="fd-rung__diff"><b>What differs</b> Nothing of substance: <tex>(1-\sqrt5)/2=-1/\varphi</tex>. R1 compares with closed forms and RK4, C24 with PyTorch’s matrix exponential.</p>
         </li>
         <li class="fd-rung" data-agree="agree" data-reveal="up">
           <div class="fd-rung__claim"><span class="fd-rung__n">H</span><h4>Every trained parameter moved</h4><span class="fd-badge" data-agree="agree">Agree</span></div>
           <div class="fd-rung__r1"><span class="fd-rung__who">R1 · <a href="#experiments" data-exp="E20" class="fd-rung__exp">E20</a></span><p><b>0</b> of 4,657 tensors unchanged; <b>99.983%</b> of 73,804,046 entries moved; smallest relative change <b>0.0014</b>. The recorded total counts the star5 intralinks twice; distinct: 4,557 tensors, 70,021,148 parameters, 99.982% moved.</p></div>
-          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 3 · README</span><p>All <b>32,380</b> gradient-trained scalars moved by more than <tex>10^{-8}</tex>, the smallest by <b>1.13 × 10<sup>−5</sup></b>; all 1,806 closed-form coefficients at least <b>1.73 × 10<sup>−4</sup></b> in magnitude.</p></div>
+          <div class="fd-rung__c24"><span class="fd-rung__who">C24 · p. 3 · README</span><p>All <b>32,380</b> gradient-trained scalars moved by more than <tex>10^{-8}</tex>, the smallest by <b>1.13&#8202;×&#8202;10<sup>−5</sup></b>; all 1,806 closed-form coefficients at least <b>1.73&#8202;×&#8202;10<sup>−4</sup></b> in magnitude.</p></div>
           <p class="fd-rung__diff"><b>What differs</b> R1 audits tensors by relative change and the share of entries that moved, so single entries can stay put (98.344% for E15); C24 audits every scalar by absolute displacement.</p>
         </li>
         <li class="fd-rung" data-agree="agree" data-reveal="up">

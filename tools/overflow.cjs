@@ -11,7 +11,9 @@ const PORT = 8100 + Math.floor(Math.random() * 800);
 (async () => {
   const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.resolve(__dirname, '..'), stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 800));
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  let browser = null;
+  try {
+  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: MOBILE, hasTouch: MOBILE });
   await page.goto(`http://127.0.0.1:${PORT}/${PAGE}`, { waitUntil: 'load' });
   await page.waitForSelector('.preloader', { state: 'detached', timeout: 30000 }).catch(() => {});
@@ -40,5 +42,5 @@ const PORT = 8100 + Math.floor(Math.random() * 800);
     return { W, scrollW: document.documentElement.scrollWidth, offenders: out.slice(0, 30) };
   });
   console.log(JSON.stringify(res, null, 2));
-  await browser.close(); server.kill();
-})();
+  } finally { await browser?.close().catch(() => {}); server.kill(); } // the server goes on a crash too
+})().catch((e) => { console.error(e); process.exitCode = 2; });

@@ -796,6 +796,9 @@ function initLab(section, reduced, cleanups) {
   handle.addEventListener('pointermove', onMove);
   handle.addEventListener('pointerup', onUp);
   handle.addEventListener('pointercancel', onUp);
+  // the handle comes in with the intro (1.3 s after the stage shows); a keyboard visitor who reaches it sooner, or
+  // while motion is paused (the intro waits), gets it at once: it never holds the focus unseen
+  handle.addEventListener('focus', () => handle.classList.add('is-in'));
   handle.addEventListener('keydown', (e) => {
     const k = e.shiftKey ? 0.5 : 0.1;
     const d = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, k], ArrowDown: [0, -k] }[e.key];
@@ -1180,8 +1183,18 @@ function initFib(section, { reduced, gsap, ST, lenis, cleanups }) {
   }
 
   // ---------------------------------------------------------------- controls
+  // the matrix follows the scroll silently; a change the visitor asks for (buttons, slider) is announced once
+  const sayEl = f('say');
+  let sayT = 0;
+  cleanups.push(() => clearTimeout(sayT));
+  const say = (n) => {
+    if (!sayEl) return;
+    clearTimeout(sayT);
+    sayT = setTimeout(() => { sayEl.textContent = `A to the power ${n} equals ${[F[n + 1], F[n], F[n], F[n - 1]].map((v) => v.toLocaleString('en-US')).join(', ')}`; }, 350);
+  };
   function gotoN(n) {
     n = clamp(Math.round(n), 1, N);
+    say(n);
     if (S.mode === 'pin' && S.st) {
       const y = S.st.start + ((n - 1) / (N - 1)) * (S.st.end - S.st.start) + 1;
       if (lenis) lenis.scrollTo(y, { duration: 0.7 }); else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });

@@ -28,7 +28,8 @@
 // orbit that closes as the chapter ends.
 
 import { createStage } from '../core/stage.js';
-import { clamp, lerp, TAU, rng, $, $$, isTouch, tip } from '../core/utils.js';
+import { clamp, lerp, TAU, rng, $, $$, isTouch, tip, motionPaused, onMotionChange } from '../core/utils.js';
+import { seen } from './_offscreen.js';
 
 const A_RGB = [140, 107, 255]; // Claude-CCycleI-2
 const B_RGB = [77, 243, 255]; // Creation-CCycleI-24-PRIME
@@ -187,7 +188,9 @@ export default function init(section, site = {}) {
   const stage = createStage(stageEl, { canvas, draw, onResize: layout, onPointer, continuous: false });
   function poke() { needsDraw = true; stage.invalidate(); }
   // one frame per display frame while something moves, then nothing; the stage's own
-  // invalidations (resize, pointer moves, coming back on screen) arrive through draw()
+  // invalidations (resize, pointer moves, coming back on screen) arrive through draw(). While motion is paused
+  // (core/pause.js) it runs only in the moment after the visitor used the map or the chapter (stage.awake());
+  // otherwise every frame shows the end state at once, as with reduced motion, so the loop stops.
   function requestFrame() { if (!loopRaf) loopRaf = requestAnimationFrame(loopFrame); }
   function loopFrame(now) {
     loopRaf = 0;
@@ -792,7 +795,7 @@ export default function init(section, site = {}) {
   }
   function tourTick() {
     tourTimer = 0;
-    if (reduced || !stageOn || document.hidden || !S.started) return; // resumed by the observers below
+    if (reduced || motionPaused() || !stageOn || document.hidden || !S.started) return; // resumed by the observers below
     if (userFocus()) { if (stopTour()) refocus(); return; } // re-armed when the visitor lets go
     const now = performance.now();
     const intro = S.introT < INTRO.end ? (INTRO.end - S.introT) * 1000 + 1400 : S.introDoneAt + 1400 - now;
@@ -810,10 +813,19 @@ export default function init(section, site = {}) {
   document.addEventListener('visibilitychange', onVisTour);
   const onVisR1 = () => { if (!document.hidden && R1S.vis && !R1S.tourTimer) r1Arm(2600); };
   document.addEventListener('visibilitychange', onVisR1);
+  // Pause motion: the map draws its end state and stops, the two tours wait; unpaused, they go on
+  const offMotion = onMotionChange((paused) => {
+    poke();
+    if (paused) return;
+    if (stageOn && S.started && !tourTimer) scheduleTour(TOUR_MS);
+    if (R1S.vis && !R1S.tourTimer) r1Arm(2600);
+  });
 
   // ---------------------------------------------------------------- draw
   function draw(g, _t, _dt, s) {
     if (loopRaf) { needsDraw = true; return; } // the running loop paints this frame
+    // paused: the moment after an interaction picks up what the pause stopped (a document's flow under the pointer)
+    if (!reduced && motionPaused() && stage.awake()) needsDraw = true;
     frame(g, performance.now() / 1000, s);
   }
   function frame(g, t, s) {
@@ -824,12 +836,13 @@ export default function init(section, site = {}) {
     needsDraw = false;
     S.frames++;
     if (labelsStale) placeEdgeLabels(g);
+    const snap = reduced || !stage.awake(); // reduced motion, or paused with no interaction a moment ago
     if (S.started && S.introT < INTRO.end) {
-      S.introT = Math.min(INTRO.end, S.introT + dt);
+      S.introT = snap ? INTRO.end : Math.min(INTRO.end, S.introT + dt);
       if (S.introT >= INTRO.end) S.introDoneAt = performance.now();
     }
     let moving = S.started && S.introT < INTRO.end;
-    const kk = (l) => (reduced ? 1 : 1 - Math.exp(-l * dt));
+    const kk = (l) => (snap ? 1 : 1 - Math.exp(-l * dt));
     const ease = (v, to, l) => {
       const n = v + (to - v) * kk(l);
       if (Math.abs(to - n) < 0.004) return to;
@@ -845,17 +858,17 @@ export default function init(section, site = {}) {
     for (const e of EDGES) e.hi = ease(e.hi, e.inc ? 1 : 0, 9);
     S.lens = ease(S.lens, S.lensHot ? 1 : 0, 8);
     for (const r of ORBS) S.orb[r] = ease(S.orb[r], S.repoHi === r ? 1 : 0, 8);
-    if (S.relayT < 1) { S.relayT = reduced ? 1 : Math.min(1, S.relayT + dt / RELAY_S); moving = true; }
+    if (S.relayT < 1) { S.relayT = snap ? 1 : Math.min(1, S.relayT + dt / RELAY_S); moving = !snap; }
     // a document under the mouse keeps its relations flowing while it is pointed at; a tap,
     // a card or a tour step sends a single relay, so a selection left alone stops drawing
-    const flow = !reduced && S.hover >= 0 && S.tapSel < 0 && S.introT >= INTRO.end && EDGES.some((e) => e.inc && e.k.flow);
+    const flow = !snap && S.hover >= 0 && S.tapSel < 0 && S.introT >= INTRO.end && EDGES.some((e) => e.inc && e.k.flow);
     if (flow) moving = true;
 
     paintBack(g, s);
     if (lensBox && S.lens > 0.005) { g.globalAlpha = 0.065 * S.lens; g.drawImage(lensCv, lensBox[0], lensBox[1], lensBox[2], lensBox[3]); g.globalAlpha = 1; }
     drawOrbitGlow(g);
     drawEdges(g);
-    if (!reduced) drawPulses(g, t, flow);
+    if (!snap) drawPulses(g, t, flow);
     drawStars(g);
     drawEdgeLabels(g);
     animating = moving;
@@ -1289,15 +1302,11 @@ export default function init(section, site = {}) {
   // ---------------------------------------------------------------- code panel
   const code = q('.lib-code');
   if (code) {
-    const inView = [code, q('[data-lib-lang]'), q('[data-lib-growth]')].filter(Boolean);
+    // each bar block grows when it comes into view on its own (the whole panel is several screens tall on
+    // phones and tablets, so a share of it never shows at once); the package list may sit in a closed fold
+    const inView = [q('[data-lib-split]'), q('[data-lib-lang]'), q('[data-lib-growth]'), q('.lib-pkgs')].filter(Boolean);
     if (reduced) inView.forEach((n) => n.classList.add('is-in'));
-    else {
-      const ioCode = new IntersectionObserver((entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); ioCode.unobserve(e.target); }
-      }), { threshold: 0.25 });
-      inView.forEach((n) => ioCode.observe(n));
-      ios.push(ioCode);
-    }
+    else ios.push(seen(inView, (n) => n.classList.add('is-in'), { rootMargin: '0px 0px -12% 0px' }));
     // language highlight shared by the bar, the legend and the growth columns
     const langNodes = $$('[data-lang]', code);
     const setLang = (l) => langNodes.forEach((n) => {
@@ -1329,8 +1338,16 @@ export default function init(section, site = {}) {
     });
     showCycle(cols[cols.length - 1]);
 
-    // terminal: copy buttons + typing
+    // terminal: copy buttons + typing. A command breaks only between its words, never inside a flag
+    // (-s, -e) or a quoted argument ('.[report]'): each word is a no-wrap span
     const term = q('[data-lib-term]');
+    const showCmd = (l, s) => l.replaceChildren(...s.split(/( +)/).filter(Boolean).map((w) => {
+      if (!w.trim()) return document.createTextNode(w);
+      const t = document.createElement('span');
+      t.className = 'lib-tk'; t.textContent = w;
+      return t;
+    }));
+    if (term) $$('[data-cmd]', term).forEach((l) => showCmd(l, l.dataset.cmd || l.textContent));
     $$('[data-copy]', code).forEach((btn) => btn.addEventListener('click', async () => {
       const cmd = btn.parentElement?.querySelector('[data-cmd]')?.dataset.cmd || '';
       const ok = await copyText(cmd);
@@ -1351,8 +1368,8 @@ export default function init(section, site = {}) {
           tl.to(o, {
             n: text.length, duration: Math.max(0.35, text.length * 0.028), ease: 'none',
             onStart: () => l.classList.add('is-typing'),
-            onUpdate: () => { l.textContent = text.slice(0, Math.round(o.n)); },
-            onComplete: () => { l.textContent = text; l.classList.remove('is-typing'); },
+            onUpdate: () => { const n = Math.round(o.n); if (n !== o.k) { o.k = n; showCmd(l, text.slice(0, n)); } },
+            onComplete: () => { showCmd(l, text); l.classList.remove('is-typing'); },
           }, '+=0.18');
         });
       }, { threshold: 0.6 });
@@ -1368,6 +1385,7 @@ export default function init(section, site = {}) {
   // the readout names its experiments. While nobody points at it, it walks through the five files.
   const r1 = q('[data-lib-r1]');
   const tree = q('[data-lib-tree]');
+  const minNote = q('.lib-tree__min');
   const r1Main = q('.lib-r1__main');
   const wires = q('.lib-r1__wires');
   const outEl = q('[data-lib-r1out]');
@@ -1377,7 +1395,20 @@ export default function init(section, site = {}) {
   const R1_LINES = 13215;
   const GROUP = { concept: 'Implements the core files', engine: 'numpy engine', reality: 'The synthetic reality', tool: 'Measures & reports', exp: 'Experiments', tests: 'Tests' };
   const R1_TOUR = ['wp', 'cc2p', 'fp', 'cdl1', 'cc2'];
-  const R1S = { sel: null, hov: null, tour: null, tourI: -1, tourTimer: 0, userAt: -1e9, vis: false, shown: '', ro: null, io: null, aspect: 0 };
+  const R1S = { sel: null, hov: null, tour: null, tourI: -1, tourTimer: 0, userAt: -1e9, vis: false, shown: '', ro: null, io: null, aspect: 0, boxH: 0, outW: 0 };
+  // where the mouse last moved or turned the wheel (window, after every handler of the move, which compares with
+  // the move before): see the hover of Result1's panel below. A hover that a scroll carried away from under the
+  // pointer ends at the pointer's next move off the panel (unless the focus is in it: a keyboard hover ends on blur).
+  // (a pointer event's place has fractions of a pixel, a wheel event's is whole: under a pixel is no move)
+  const movedFrom = (e) => !(Math.abs(e.clientX - R1S.px) < 1 && Math.abs(e.clientY - R1S.py) < 1);
+  const trackPointer = (e) => {
+    if (e.type === 'pointermove' && e.pointerType !== 'mouse') return;
+    const movedNow = movedFrom(e);
+    R1S.px = e.clientX; R1S.py = e.clientY;
+    if (movedNow && e.type === 'pointermove' && R1S.hov && r1 && !r1.contains(e.target) && !r1.contains(document.activeElement)) { R1S.hov = null; r1Update(); }
+  };
+  window.addEventListener('pointermove', trackPointer, { passive: true });
+  window.addEventListener('wheel', trackPointer, { passive: true });
   const listOf = (v) => (v || '').split(' ').filter(Boolean);
   const cfBy = Object.fromEntries(cfs.map((b) => [b.dataset.cf, b]));
   const tileBy = Object.fromEntries(tiles.map((t) => [t.dataset.pkg, t]));
@@ -1415,9 +1446,24 @@ export default function init(section, site = {}) {
     const cw = tree.clientWidth, ch = tree.clientHeight;
     if (!cw || !ch) return;
     const W = cw / ch, H = 1;
-    if (Math.abs(W - R1S.aspect) > 0.01) {
-      R1S.aspect = W;
-      const res = squarify(tiles.map((t) => +t.dataset.lines || 1), W, H);
+    if (Math.abs(W - R1S.aspect) > 0.01 || Math.abs(ch - R1S.boxH) > 24) {
+      R1S.aspect = W; R1S.boxH = ch;
+      // area = lines of Python, except that the smallest packages grow to a tile of at least 24 × 24 px once
+      // drawn (2 px gaps), a target that is easy to hit (utils/ alone would be a 19 px strip on a desktop and an
+      // 11 px one on a phone); their labels keep the true counts and the legend says so
+      const vals = tiles.map((t) => +t.dataset.lines || 1);
+      let res = squarify(vals, W, H), grown = false;
+      for (let it = 0; it < 12; it++) {
+        let more = false;
+        res.forEach((r, i) => {
+          const m = Math.min(r.rect[2], r.rect[3]) * ch; // units of the box height → px
+          if (m < 28) { vals[i] *= Math.min(2, (28 / m) * 1.02); more = true; }
+        });
+        if (!more) break;
+        grown = true;
+        res = squarify(vals, W, H);
+      }
+      if (minNote) minNote.hidden = !grown;
       tiles.forEach((t, i) => {
         const [x, y, w, h] = res[i].rect;
         t.style.left = `calc(${((x / W) * 100).toFixed(3)}% + 2px)`;
@@ -1462,30 +1508,50 @@ export default function init(section, site = {}) {
     requestAnimationFrame(() => wires.classList.add('is-on'));
   }
 
-  function renderOut(d) {
-    if (!outEl) return;
-    if (!d) outEl.innerHTML = defaultOut;
-    else if (d.t === 'cf') {
+  function outHtml(d) {
+    if (!d) return defaultOut;
+    if (d.t === 'cf') {
       const b = cfBy[d.id];
       const pk = tiles.filter((t) => listOf(t.dataset.cf).includes(d.id));
       const err = b.dataset.err;
-      outEl.innerHTML = `<p class="lib-k t-micro"><span>Core file → code</span><b>${pk.length} package${pk.length === 1 ? '' : 's'}</b></p>`
+      return `<p class="lib-k t-micro"><span>Core file → code</span><b>${pk.length} package${pk.length === 1 ? '' : 's'}</b></p>`
         + `<p class="lib-r1__h">${b.querySelector('.lib-cf__k')?.textContent || ''}<small>${b.title}</small></p>`
         + `<p class="lib-r1__d">${b.querySelector('.lib-cf__c')?.innerHTML || ''}</p>`
         + `<p class="lib-r1__row"><span>Implemented in</span>${pk.map((t) => `<span class="lib-r1__pk">${t.dataset.pkg}/</span>`).join('')}</p>`
         + `<p class="lib-r1__row"><span>Tested in</span>${listOf(b.dataset.exp).map(xpLink).join('')}${err ? `<a class="lib-xp lib-xp--err" href="#experiments" data-exp="E18" aria-label="${err} in Result1’s errata, experiment E18">≠ ${err}</a>` : ''}</p>`;
-    } else {
-      const t = tileBy[d.id];
-      const lines = +t.dataset.lines || 0, files = +t.dataset.files || 0;
-      const cf = listOf(t.dataset.cf), ex = listOf(t.dataset.exp);
-      outEl.innerHTML = `<p class="lib-k t-micro"><span>${GROUP[t.dataset.group] || ''}</span><b>${((lines / R1_LINES) * 100).toFixed(1)}% of ${fmtInt(R1_LINES)} lines</b></p>`
+    }
+    const t = tileBy[d.id];
+    const lines = +t.dataset.lines || 0, files = +t.dataset.files || 0;
+    const cf = listOf(t.dataset.cf), ex = listOf(t.dataset.exp);
+    return `<p class="lib-k t-micro"><span>${GROUP[t.dataset.group] || ''}</span><b>${((lines / R1_LINES) * 100).toFixed(1)}% of ${fmtInt(R1_LINES)} lines</b></p>`
         + `<p class="lib-r1__h">${t.querySelector('.lib-tile__k')?.textContent || ''}<small>${files} file${files === 1 ? '' : 's'} · ${fmtInt(lines)} lines</small></p>`
         + `<p class="lib-r1__d">${t.querySelector('.lib-tile__d')?.innerHTML || ''}</p>`
         + (cf.length ? `<p class="lib-r1__row"><span>Implements</span>${cf.map((c) => `<span class="lib-r1__cfk">${cfBy[c]?.title || c}</span>`).join('')}</p>` : '')
         + (ex.length ? `<p class="lib-r1__row"><span>Tested in</span>${ex.map(xpLink).join('')}</p>` : '')
         + `<a class="lib-r1__gh" href="${R1GH}/tree/main/${t.dataset.path}" target="_blank" rel="noopener" data-cursor="open">Open ${t.dataset.path} <span aria-hidden="true">↗</span></a>`;
-    }
+  }
+  function renderOut(d) {
+    if (!outEl) return;
+    outEl.innerHTML = outHtml(d);
     outEl.classList.remove('is-swap'); void outEl.offsetWidth; outEl.classList.add('is-swap');
+  }
+  // The readouts that change by themselves (the tour's five core files, and the default one between them) never change
+  // the readout's height: it keeps the tallest of them at this width, measured on an invisible copy beside it (again
+  // when its width changes, and once the fonts are in).
+  function reserveOut(force = false) {
+    if (!outEl?.parentElement) return;
+    const w = outEl.offsetWidth;
+    if (!w || (w === R1S.outW && !force)) return;
+    R1S.outW = w;
+    const ghost = document.createElement('div');
+    ghost.className = outEl.className.replace(/\bis-swap\b/, '');
+    ghost.setAttribute('aria-hidden', 'true');
+    Object.assign(ghost.style, { position: 'absolute', left: '0', top: '0', width: `${w}px`, visibility: 'hidden', pointerEvents: 'none' });
+    outEl.parentElement.append(ghost);
+    let h = 0;
+    for (const d of [null, ...R1_TOUR.map((id) => ({ t: 'cf', id }))]) { ghost.innerHTML = outHtml(d); h = Math.max(h, ghost.offsetHeight); }
+    ghost.remove();
+    outEl.style.minHeight = `${h}px`;
   }
 
   function r1Update(instant = false) {
@@ -1516,7 +1582,7 @@ export default function init(section, site = {}) {
   function r1Arm(ms) { clearTimeout(R1S.tourTimer); R1S.tourTimer = reduced ? 0 : setTimeout(r1TourTick, ms); }
   function r1TourTick() {
     R1S.tourTimer = 0;
-    if (reduced || !R1S.vis || document.hidden) return; // re-armed when it comes back on screen
+    if (reduced || motionPaused() || !R1S.vis || document.hidden) return; // re-armed when it comes back on screen
     const idle = performance.now() - R1S.userAt;
     if (R1S.sel || R1S.hov || idle < 7000) { r1Arm(Math.max(900, 7000 - idle)); return; }
     R1S.tourI = (R1S.tourI + 1) % (R1_TOUR.length + 1);
@@ -1533,11 +1599,23 @@ export default function init(section, site = {}) {
     };
     const hoverOn = (t, id) => { R1S.hov = { t, id }; r1User(); r1Update(); };
     const hoverOff = (t, id) => { if (R1S.hov && R1S.hov.t === t && R1S.hov.id === id) { R1S.hov = null; r1Update(); } };
+    // A hover follows the pointer, not the page: when the page scrolls under a pointer that stays put, the browser
+    // still sends enter and leave events as the files and packages pass under it, and the readout would change its
+    // height under the reader. So only a pointer that has moved hovers (R1S.px / py: where the last move or wheel
+    // left it), and its next move over the panel sets right whatever the scroll passed under it.
+    const moved = movedFrom;
+    const hoverAt = (target) => {
+      const n = target?.closest?.('.lib-cf[data-cf], .lib-tile[data-pkg]');
+      const d = !n ? null : n.classList.contains('lib-cf') ? { t: 'cf', id: n.dataset.cf } : { t: 'pkg', id: n.dataset.pkg };
+      if ((d ? `${d.t}:${d.id}` : '') === (R1S.hov ? `${R1S.hov.t}:${R1S.hov.id}` : '')) return;
+      if (d) hoverOn(d.t, d.id); else hoverOff(R1S.hov.t, R1S.hov.id);
+    };
+    r1.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && moved(e)) hoverAt(e.target); }, { passive: true });
+    r1.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && moved(e) && R1S.hov) hoverOff(R1S.hov.t, R1S.hov.id); });
     cfs.forEach((b) => {
       const id = b.dataset.cf;
       b.addEventListener('click', () => pick('cf', id));
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hoverOn('cf', id); });
-      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hoverOff('cf', id); });
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && moved(e)) hoverOn('cf', id); });
       b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hoverOn('cf', id); });
       b.addEventListener('blur', () => hoverOff('cf', id));
     });
@@ -1545,8 +1623,7 @@ export default function init(section, site = {}) {
       const id = t.dataset.pkg;
       t.setAttribute('aria-label', `${t.querySelector('.lib-tile__k')?.textContent || id}: ${t.dataset.files} files, ${fmtInt(+t.dataset.lines)} lines`);
       t.addEventListener('click', () => pick('pkg', id));
-      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hoverOn('pkg', id); });
-      t.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hoverOff('pkg', id); });
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && moved(e)) hoverOn('pkg', id); });
       t.addEventListener('focus', () => { if (t.matches(':focus-visible')) hoverOn('pkg', id); });
       t.addEventListener('blur', () => hoverOff('pkg', id));
     });
@@ -1555,9 +1632,11 @@ export default function init(section, site = {}) {
       R1S.sel = null; R1S.hov = null; r1User(); r1Update();
     });
     layoutTree();
+    reserveOut();
+    document.fonts?.ready?.then(() => reserveOut(true));
     // re-squarify on a new box, and move the wires with it
     if ('ResizeObserver' in window) {
-      R1S.ro = new ResizeObserver(() => { layoutTree(); if (R1S.shown) r1Update(true); });
+      R1S.ro = new ResizeObserver(() => { layoutTree(); reserveOut(); if (R1S.shown) r1Update(true); });
       R1S.ro.observe(tree);
     }
     if (!reduced) r1.classList.add('is-pre');
@@ -1667,6 +1746,8 @@ export default function init(section, site = {}) {
       stage.destroy();
       tip.hide();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', trackPointer);
+      window.removeEventListener('wheel', trackPointer);
       window.removeEventListener('resize', onWinResize);
       deck.removeEventListener('scroll', onShelfScroll);
       shelfMQ.removeEventListener?.('change', onShelfMQ);
@@ -1680,6 +1761,7 @@ export default function init(section, site = {}) {
       cancelAnimationFrame(loopRaf);
       document.removeEventListener('visibilitychange', onVisTour);
       document.removeEventListener('visibilitychange', onVisR1);
+      offMotion();
       clearTimeout(R1S.tourTimer);
       R1S.ro?.disconnect();
       flatTimers.forEach((t) => clearTimeout(t));

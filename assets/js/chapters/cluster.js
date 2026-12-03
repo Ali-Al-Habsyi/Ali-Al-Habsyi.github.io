@@ -237,7 +237,7 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
       b.setAttribute('aria-label', `Order ${k}: ${k} × learning`);
       b.setAttribute('aria-pressed', 'false');
       b.style.setProperty('--c', rgbStr(colors[k]));
-      b.addEventListener('click', () => goTo(k));
+      b.addEventListener('click', () => { goTo(k); announce(k); });
       stepsEl.append(b);
       steps.push(b);
     }
@@ -249,6 +249,14 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
     if (L === levels) return [`${linkName(L)} — the root`, `One junction holds all ${leaves} data nodes: learning to the ${L}${ordinal(L)} order.`];
     if (L === 2) return [`Interlinks — ${n}`, 'A bar joins two data nodes. Its interlink learns from both intralinks: learning learning.'];
     return [`${linkName(L, true)} — ${n}`, `Each junction joins two of the order below and learns from what they learned: “learning”, ${L} times over.`];
+  }
+  // screen readers hear the order a step button chose (once), not every order the scroll passes
+  function announce(k) {
+    const live = O('live');
+    if (!live) return;
+    const plain = (h) => String(h).replace(/<[^>]+>/g, '');
+    const [ti, tx] = caption(k);
+    live.textContent = `Order ${k} of ${levels}. ${plain(ti)}. ${plain(tx)}`;
   }
   let shownK = 0, capTimer = 0, capFirst = true;
   function swapCaption(ti, tx) {
@@ -764,15 +772,23 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
   stage = createStage(stageEl, { canvas, draw, onPointer, onResize: () => { measure(); fitted = false; }, maxDpr: 1.75 });
   measure();
 
+  // pinned only where the frame fits the screen (its min-height is 620px stacked, 560px side by side): on a phone
+  // held sideways or at 200% zoom the block scrolls, and the step buttons drive the order
+  let mm = null;
   if (!reduced && ScrollTrigger) {
-    st = ScrollTrigger.create({
-      trigger: pin, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 2.2)}`,
-      pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: (self) => { prog = self.progress; manual = null; },
-      onRefresh: (self) => { prog = self.progress; },
-    });
-    prog = st.progress || 0;
-    ScrollTrigger.sort?.();
+    const pinIt = () => {
+      st = ScrollTrigger.create({
+        trigger: pin, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 2.2)}`,
+        pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+        onUpdate: (self) => { prog = self.progress; manual = null; },
+        onRefresh: (self) => { prog = self.progress; },
+      });
+      prog = st.progress || 0;
+      ScrollTrigger.sort?.();
+      return () => { st?.kill(true); st = null; };
+    };
+    if (gsap?.matchMedia) { mm = gsap.matchMedia(); mm.add('(min-height: 620px), (min-width: 761px) and (min-height: 560px)', pinIt); }
+    else pinIt();
   }
   let intro = null;
   if (!reduced && gsap) {
@@ -789,7 +805,7 @@ function initTree(section, { reduced, gsap, ScrollTrigger, lenis }) {
 
   return {
     destroy() {
-      st?.kill(); intro?.kill(); stage?.destroy(); ro.disconnect();
+      mm?.revert(); st?.kill(); intro?.kill(); stage?.destroy(); ro.disconnect();
       window.removeEventListener('scroll', onScroll);
       clearTimeout(capTimer); tip.hide();
     },

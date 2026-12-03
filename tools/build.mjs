@@ -6,7 +6,8 @@
 // 1. Assembles index.html from src/partials (head, preloader, nav, hero,
 //    chapters in file-name order, footer, tail).
 // 2. Pre-renders math with KaTeX: <tex>…</tex> (inline) and <tex display>…</tex>
-//    (display) become static KaTeX HTML+MathML, so no math is typeset at runtime.
+//    (display) become static KaTeX HTML+MathML, so the static math is not typeset at
+//    runtime (only the live formulas of chapters 07 and 10 load KaTeX on demand).
 // 3. Generates the fullscreen-menu items from each chapter's
 //    <section id data-title data-preview data-index> attributes.
 // 4. Concatenates src/css/base.css + src/css/chapters/*.css into assets/css/site.css.

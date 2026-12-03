@@ -334,16 +334,18 @@ export default function init(section, site = {}) {
   }
 
   const yFor = (raw) => (st ? st.start + (raw / (N - 1)) * (st.end - st.start) : 0);
+  let glideEnd = 0; // while the ledger glides to a stop
   function scrollToY(y, immediate) {
+    if (!immediate) glideEnd = performance.now() + 1250;
     if (lenis) lenis.scrollTo(y, { immediate, force: true, duration: immediate ? 0 : 1.2, easing: (t) => 1 - (1 - t) ** 4 });
     else window.scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' });
   }
   let goal = 0, goalT = -1e9; // last requested stop, so repeated keys or swipes add up while the ledger travels
   const base = () => (performance.now() - goalT < 1300 ? goal : Math.max(0, S.active));
-  function goTo(i) {
+  function goTo(i, now = false) {
     i = clamp(Math.round(i), 0, N - 1);
     goal = i; goalT = performance.now();
-    if (S.mode === 'track' && st) { scrollToY(yFor(i), false); return; }
+    if (S.mode === 'track' && st) { scrollToY(yFor(i), now); return; }
     const card = cards[i];
     if (lenis) lenis.scrollTo(card, { offset: -88, duration: 1.2 });
     else card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
@@ -353,8 +355,10 @@ export default function init(section, site = {}) {
     S.mode = 'track';
     ledger.classList.add('is-track');
     remeasure();
+    // the ledger is pinned, not .cy-pin (its only child, the same box): pinned itself, .cy-pin reported a layout shift
+    // of about 1.0 at every crossing of the pin's start and end (Chrome; nothing moved on screen)
     st = ST.create({
-      trigger: pin, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 2.4)}`,
+      trigger: ledger, start: 'top top', end: () => `+=${Math.round(window.innerHeight * 2.4)}`,
       pin: true, anticipatePin: 1, invalidateOnRefresh: true,
       onUpdate: (self) => { if (!S.drag) setTarget(dwell(self.progress * (N - 1))); },
       onRefresh: (self) => { remeasure(); if (!S.drag) setTarget(dwell(self.progress * (N - 1))); },
@@ -525,7 +529,16 @@ export default function init(section, site = {}) {
     if (S.mode !== 'track') return;
     view.scrollLeft = 0;
     const card = e.target.closest('.cy-card');
-    if (card && +card.dataset.i !== S.active) goTo(+card.dataset.i);
+    // keyboard focus moves the ledger at once: a glide would carry the page away from the next focus
+    if (card && +card.dataset.i !== S.active) goTo(+card.dataset.i, !!e.target.matches?.(':focus-visible'));
+  });
+  // focus that leaves the ledger while it glides (arrow keys, then Tab): stop the glide, show the new focus
+  track.addEventListener('focusout', (e) => {
+    const to = e.relatedTarget;
+    if (S.mode !== 'track' || !to || track.contains(to) || performance.now() > glideEnd) return;
+    glideEnd = 0;
+    if (lenis) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    requestAnimationFrame(() => to.scrollIntoView?.({ block: 'nearest' }));
   });
   const noScroll = () => { if (view.scrollLeft) view.scrollLeft = 0; };
   view.addEventListener('scroll', noScroll);
@@ -653,7 +666,7 @@ export default function init(section, site = {}) {
 
   // ================================================================ anatomy: four PDFs, page by page
   function initAnatomy() {
-    const box = q('[data-anat-chart]'), readout = q('[data-anat-readout]');
+    const box = q('[data-anat-chart]'), readout = q('[data-anat-readout]'), say = q('[data-anat-say]');
     if (!box) return null;
     const keys = $$('.cy-key[data-layer]', section);
     const A = { k: armed ? 0 : 4, pinned: null, hover: null, guide: null, touched: false, w: 0, rows: [], ribs: [], svg: null };
@@ -770,7 +783,8 @@ export default function init(section, site = {}) {
       paintHL();
     }
     keys.forEach((k) => {
-      k.addEventListener('click', () => { touch(); setPinned(A.pinned === k.dataset.layer ? null : k.dataset.layer); });
+      // the readout itself is not a live region (the guide and hovers change it): a pin by the visitor is spoken
+      k.addEventListener('click', () => { touch(); setPinned(A.pinned === k.dataset.layer ? null : k.dataset.layer); if (say && readout) say.textContent = readout.textContent; });
       k.addEventListener('pointerenter', () => { touch(); A.hover = k.dataset.layer; paintHL(); });
       k.addEventListener('pointerleave', () => { A.hover = null; paintHL(); });
     });

@@ -55,7 +55,7 @@
             <h3 class="t-h2">Release the <span class="worm-grad">worms</span></h3>
             <p class="worm-garden__sub">Each worm leaves the objective node, crawls against the interlinks and drops a gradient packet at every node it reaches. Averaged over many looped worms, the packets of the first <i>L</i> hops add up to the truncated adjoint <span class="worm-nw"><tex>\sum_{k\le L}(J^\top)^k\nabla_x Q</tex>.</span></p>
           </div>
-          <div class="worm-controls" aria-label="Worm controls">
+          <div class="worm-controls" role="group" aria-label="Worm controls">
             <div class="ctrl worm-ctrl worm-ctrl--len">
               <label class="ctrl__label" for="worm-L"><span>Worm length <i class="worm-nt">L</i></span> <output data-worm-L-out>8</output></label>
               <input type="range" id="worm-L" min="1" max="24" step="1" value="8" aria-describedby="worm-L-help">
@@ -173,7 +173,7 @@
           </div>
           <p class="worm-kinds__src t-micro">Quoted claims: CROSSDL_DERIVATIVES · p. 1. Values: computed for the illustrative cosmos above, current objective and length.</p>
           <div class="r1-cards worm-r1 worm-r1--kinds" data-reveal="up">
-            <a class="r1-card" href="#experiments" data-exp="E07" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Looped worms converge on the exact implicit gradient; loopless ones stall, because visiting each node once truncates the chain.</span><span class="r1-card__num"><b>1.0000</b>cosine at length 256 · loopless 0.9492</span></a>
+            <a class="r1-card" href="#experiments" data-exp="E07" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">Looped worms converge on the exact implicit gradient; loopless ones stall, because visiting each node once truncates the chain.</span><span class="r1-card__num"><b>1.0000</b><span>cosine at length 256 · loopless 0.9492</span></span></a>
           </div>
         </div>
 
@@ -184,12 +184,12 @@
 
   <div class="marquee worm-marquee" aria-hidden="true">
     <div class="marquee__track">
-      <span class="marquee__item">The Worm is a Brownian particle</span>
+      <span class="marquee__item">“The Worm is a Brownian particle”</span>
       <span class="marquee__item"><span class="t-outline">A→B→C→B→C→A</span></span>
-      <span class="marquee__item">Finite looped converges</span>
-      <span class="marquee__item"><span class="t-outline">The most elegent non-precise computational solution</span></span>
-      <span class="marquee__item">This works for all directed graphs!!!</span>
-      <span class="marquee__item"><span class="t-outline">Now iterate and deploy!</span></span>
+      <span class="marquee__item">“Finite looped converges”</span>
+      <span class="marquee__item"><span class="t-outline">“The most elegent non-precise computational solution”</span></span>
+      <span class="marquee__item">“This works for all directed graphs!!!”</span>
+      <span class="marquee__item"><span class="t-outline">“Now iterate and deploy!”</span></span>
     </div>
   </div>
 
@@ -228,8 +228,8 @@
       </article>
 
       <div class="r1-cards col-main worm-r1 worm-r1--star" data-reveal="up">
-        <a class="r1-card" href="#experiments" data-exp="E07" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">StarPropagation fits each node to its neighbours and infers worse than training through the fixed point.</span><span class="r1-card__num"><b>1.0779</b>mean LOO code NMSE · WormPropagation 0.6836</span></a>
-        <a class="r1-card" href="#experiments" data-exp="E08" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E08"><span class="r1-card__id">E08</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">The general N-link DLCosmos of the m-th interlink order works without hand-derived algebra; first-order interlink nodes lower the error for every N.</span><span class="r1-card__num"><b>24,300</b>sensitivity equations at <i>N</i> = 5, <i>m</i> = 2 · from 18</span></a>
+        <a class="r1-card" href="#experiments" data-exp="E07" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E07"><span class="r1-card__id">E07</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">StarPropagation fits each node to its neighbours and infers worse than training through the fixed point.</span><span class="r1-card__num"><b>1.0779</b><span>mean LOO code NMSE · WormPropagation 0.6836</span></span></a>
+        <a class="r1-card" href="#experiments" data-exp="E08" data-cursor="open" title="Claude-CCycleI-2-Result1 · REPORT.md § E08"><span class="r1-card__id">E08</span><span class="r1-card__repo">Tested in Claude-CCycleI-2-Result1</span><span class="r1-card__claim">The general N-link DLCosmos of the m-th interlink order works without hand-derived algebra; first-order interlink nodes lower the error for every N.</span><span class="r1-card__num"><b>24,300</b><span>sensitivity equations at <i>N</i> = 5, <i>m</i> = 2 · from 18</span></span></a>
       </div>
 
       <!-- ===================================================== evidence -->
@@ -246,7 +246,7 @@
                 <tr role="row"><th scope="row" role="rowheader">ring3</th><td role="cell" class="worm-evid__dim" data-label="dim λ">6</td><td role="cell" data-label="K = 4">2.3e-4</td><td role="cell" data-label="K = 8">1.8e-8</td><td role="cell" data-label="K = 16">1.4e-15</td><td role="cell" data-label="Sampled RMSE">0.0214</td></tr>
                 <tr role="row" class="is-hl"><th scope="row" role="rowheader">complete5</th><td role="cell" class="worm-evid__dim" data-label="dim λ">10</td><td role="cell" data-label="K = 4">1.2e-4</td><td role="cell" data-label="K = 8">1.3e-8</td><td role="cell" data-label="K = 16">1.0e-15</td><td role="cell" data-label="Sampled RMSE">0.0194</td></tr>
                 <tr role="row"><th scope="row" role="rowheader">mixed8</th><td role="cell" class="worm-evid__dim" data-label="dim λ">16</td><td role="cell" data-label="K = 4">1.5e-6</td><td role="cell" data-label="K = 8">1.3e-11</td><td role="cell" data-label="K = 16">1.9e-15</td><td role="cell" data-label="Sampled RMSE">0.0130</td></tr>
-                <tr role="row"><th scope="row" role="rowheader">ring32</th><td role="cell" class="worm-evid__dim" data-label="dim λ">64</td><td role="cell" data-label="K = 4">0.025</td><td role="cell" data-label="K = 8">3.1e-5</td><td role="cell" data-label="K = 16">5.8e-11</td><td role="cell" data-label="Sampled RMSE">0.0176</td></tr>
+                <tr role="row"><th scope="row" role="rowheader">ring32</th><td role="cell" class="worm-evid__dim" data-label="dim λ">64</td><td role="cell" data-label="K = 4">2.5e-2</td><td role="cell" data-label="K = 8">3.1e-5</td><td role="cell" data-label="K = 16">5.8e-11</td><td role="cell" data-label="Sampled RMSE">0.0176</td></tr>
               </tbody>
             </table>
           </div>
